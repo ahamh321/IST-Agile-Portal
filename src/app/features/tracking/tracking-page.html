@@ -1,0 +1,220 @@
+<div>
+  <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ t('tracking.title') }}</h1>
+  <p class="mt-1 max-w-3xl text-sm text-slate-600">
+    {{ isAdmin() ? t('tracking.introAdmin') : t('tracking.introEngineer') }}
+  </p>
+</div>
+
+<ng-template #taskLink let-task>
+  <a [routerLink]="['/tasks', task.id]" class="group block">
+    <span class="block font-mono text-xs text-slate-500"
+      >{{ task.id }} · {{ store.projectName(task.projectId) }}</span
+    >
+    <span class="mt-0.5 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-brand-700"
+      ><span dir="auto">{{ task.title }}</span></span
+    >
+  </a>
+  @if (task.request; as request) {
+    <p class="mt-1.5 text-xs text-amber-800">
+      <span class="rounded-full bg-amber-100 px-2 py-0.5 font-medium">{{
+        request.type === 'hold' ? t('common.holdRequested') : t('common.resumeRequested')
+      }}</span>
+      @if (request.reason) {
+        <span class="ms-1" dir="auto">{{ request.reason }}</span>
+      }
+    </p>
+  }
+</ng-template>
+
+<section class="mt-6" [attr.aria-label]="t('tracking.engineers')">
+  @if (isAdmin()) {
+    <h2 class="text-sm font-semibold text-slate-900">{{ t('tracking.engineers') }}</h2>
+  }
+  <div class="mt-3 grid gap-4" [class]="isAdmin() ? 'lg:grid-cols-2 xl:grid-cols-3' : ''">
+    @for (card of engineers(); track card.engineer.id) {
+      <article class="card p-5">
+        <header class="flex items-center justify-between gap-3">
+          <span class="flex min-w-0 items-center gap-2.5">
+            <app-avatar [name]="card.engineer.name" />
+            <span class="truncate font-medium text-slate-900">{{ card.engineer.name }}</span>
+          </span>
+          <span
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium"
+            [class]="
+              card.running ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+            "
+          >
+            <span
+              class="size-1.5 rounded-full"
+              [class]="card.running ? 'animate-pulse bg-emerald-500' : 'bg-slate-400'"
+              aria-hidden="true"
+            ></span>
+            {{ card.running ? t('tracking.timerRunning') : t('tracking.noTimer') }}
+          </span>
+        </header>
+
+        @if (card.working.length + card.onHold.length + card.waiting.length === 0) {
+          <p class="mt-4 text-sm text-slate-500">{{ t('tracking.nothingAssigned') }}</p>
+        } @else {
+          <div class="mt-4 grid gap-5" [class]="isAdmin() ? '' : 'lg:grid-cols-3'">
+            @if (card.working.length > 0) {
+              <div>
+                <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                  {{ t('tracking.workingOn') }}
+                </h3>
+                <ul class="mt-2 divide-y divide-slate-100">
+                  @for (task of card.working; track task.id) {
+                    <li class="py-3">
+                      <ng-container *ngTemplateOutlet="taskLink; context: { $implicit: task }" />
+                      <div class="mt-2"><app-task-timer [task]="task" /></div>
+                      <app-task-actions
+                        class="mt-2 block"
+                        [task]="task"
+                        [actions]="workActions(task)"
+                        [compact]="true"
+                      />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            @if (card.onHold.length > 0) {
+              <div>
+                <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                  {{ t('tracking.onHold') }}
+                  <span class="tabular-nums">· {{ card.onHold.length }}</span>
+                </h3>
+                <ul class="mt-2 divide-y divide-slate-100">
+                  @for (task of card.onHold; track task.id) {
+                    <li class="py-3">
+                      <ng-container *ngTemplateOutlet="taskLink; context: { $implicit: task }" />
+                      <div class="mt-2"><app-task-timer [task]="task" /></div>
+                      <app-task-actions
+                        class="mt-2 block"
+                        [task]="task"
+                        [actions]="workActions(task)"
+                        [compact]="true"
+                      />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            @if (card.waiting.length > 0) {
+              <div>
+                <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                  {{ t('tracking.waiting') }}
+                  <span class="tabular-nums">· {{ card.waiting.length }}</span>
+                </h3>
+                <ul class="mt-2 divide-y divide-slate-100">
+                  @for (item of card.waiting; track item.task.id) {
+                    <li class="py-3">
+                      <ng-container
+                        *ngTemplateOutlet="taskLink; context: { $implicit: item.task }"
+                      />
+                      <p class="mt-1 text-xs text-slate-500">
+                        {{ t('tracking.assignedAgo', { time: i18n.timeAgo(item.assignedAt) }) }}
+                        · {{ t('timer.estimate') }}:
+                        {{ i18n.duration(item.task.estimateMinutes ?? 0) }}
+                      </p>
+                      <app-task-actions
+                        class="mt-2 block"
+                        [task]="item.task"
+                        [actions]="workActions(item.task)"
+                        [compact]="true"
+                      />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+</section>
+
+@if (isAdmin()) {
+  <section class="mt-8">
+    <h2 class="text-sm font-semibold text-slate-900">{{ t('tracking.support') }}</h2>
+    <div class="mt-3 grid gap-4 md:grid-cols-2">
+      @for (card of support(); track card.person.id) {
+        <article class="card p-5">
+          <header class="flex flex-wrap items-center justify-between gap-3">
+            <span class="flex min-w-0 items-center gap-2.5">
+              <app-avatar [name]="card.person.name" />
+              <span class="truncate font-medium text-slate-900">{{ card.person.name }}</span>
+              @if (!card.person.active) {
+                <span
+                  class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700"
+                  >{{ t('masterData.inactive') }}</span
+                >
+              }
+            </span>
+            @if (card.questions > 0) {
+              <span
+                class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+                >{{ i18n.plural('tracking.needsAnswer', card.questions) }}</span
+              >
+            }
+          </header>
+
+          <!-- What they do themselves: their trips, the soonest first -->
+          @if (card.assigned.length > 0) {
+            <h3 class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              {{ t('tracking.assignedTasks') }}
+              <span class="tabular-nums">· {{ card.assigned.length }}</span>
+            </h3>
+            <ul class="mt-2 divide-y divide-slate-100">
+              @for (task of card.assigned; track task.id) {
+                <li class="flex items-center justify-between gap-3 py-2">
+                  <a [routerLink]="['/tasks', task.id]" class="min-w-0 hover:text-brand-700">
+                    <span class="block truncate text-sm">
+                      <span class="font-mono text-xs text-slate-500">{{ task.id }}</span>
+                      <span class="ms-2 font-medium text-slate-900" dir="auto">{{
+                        task.title
+                      }}</span>
+                    </span>
+                    <span class="block truncate text-xs text-slate-500"
+                      >{{ store.projectName(task.projectId) }}
+                      @if (when(task); as day) {
+                        · {{ day }}
+                      }
+                    </span>
+                  </a>
+                  <app-status-badge class="shrink-0" [status]="task.status" />
+                </li>
+              }
+            </ul>
+          }
+
+          @if (card.open.length === 0) {
+            <p class="mt-4 text-sm text-slate-500">{{ t('tracking.noOpenRequests') }}</p>
+          } @else {
+            <h3 class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              {{ t('tracking.openRequests') }}
+              <span class="tabular-nums">· {{ card.open.length }}</span>
+            </h3>
+            <ul class="mt-2 divide-y divide-slate-100">
+              @for (task of card.open; track task.id) {
+                <li class="flex items-center justify-between gap-3 py-2">
+                  <a
+                    [routerLink]="['/tasks', task.id]"
+                    class="min-w-0 truncate text-sm hover:text-brand-700"
+                  >
+                    <span class="font-mono text-xs text-slate-500">{{ task.id }}</span>
+                    <span class="ms-2 font-medium text-slate-900" dir="auto">{{ task.title }}</span>
+                  </a>
+                  <app-status-badge class="shrink-0" [status]="task.status" />
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}

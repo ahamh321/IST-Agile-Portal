@@ -1,0 +1,69 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { I18n } from '../../core/i18n/i18n';
+import { TaskStore } from '../../core/task-store';
+import { LabelListSection } from './label-list-section';
+import { NamedListSection } from './named-list-section';
+import { PeopleSection } from './people-section';
+import { ProjectsSection } from './projects-section';
+import { SettingsSection } from './settings-section';
+
+type Section = 'people' | 'projects' | 'products' | 'clients' | 'types' | 'priorities' | 'settings';
+const SECTIONS: readonly Section[] = [
+  'people',
+  'projects',
+  'products',
+  'clients',
+  'types',
+  'priorities',
+  'settings',
+];
+
+/**
+ * Managers and the Admin (`/master-data/:section`): the master data the whole portal works with,
+ * one tab per list, plus the defaults for new tasks. Statuses and roles stay fixed: the workflow
+ * and the permissions are built on them.
+ */
+@Component({
+  selector: 'app-master-data-page',
+  imports: [
+    RouterLink,
+    LabelListSection,
+    NamedListSection,
+    PeopleSection,
+    ProjectsSection,
+    SettingsSection,
+  ],
+  templateUrl: './master-data-page.html',
+})
+export class MasterDataPage {
+  /** From the route; anything unknown shows the people. */
+  readonly section = input<string>();
+  /** `?client=` and `?product=`: open the projects tab filtered (from the other tabs). */
+  readonly client = input<string>();
+  readonly product = input<string>();
+
+  private readonly store = inject(TaskStore);
+  protected readonly t = inject(I18n).t;
+
+  protected readonly current = computed<Section>(
+    () => SECTIONS.find((section) => section === this.section()) ?? 'people',
+  );
+
+  protected readonly tabs = computed(() => {
+    const counts: Record<Section, number | null> = {
+      people: this.store.users().length,
+      projects: this.store.projects().length,
+      products: this.store.products().length,
+      clients: this.store.clients().length,
+      types: this.store.taskTypes().length,
+      priorities: this.store.priorities().length,
+      settings: null,
+    };
+    return SECTIONS.map((id) => ({
+      id,
+      label: this.t(`masterData.tabs.${id}`),
+      count: counts[id],
+    }));
+  });
+}

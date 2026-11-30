@@ -1,0 +1,167 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <p class="max-w-2xl text-sm text-slate-600">{{ t(text().intro) }}</p>
+  <button type="button" class="btn-primary" (click)="startAdding()">
+    <span aria-hidden="true">+</span> {{ t(text().add) }}
+  </button>
+</div>
+
+@if (message()) {
+  <p class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
+    {{ message() }}
+  </p>
+}
+
+@if (rows().length === 0) {
+  <div class="card mt-4 px-6 py-12 text-center text-sm text-slate-500">{{ t(text().empty) }}</div>
+} @else {
+  <ul class="card mt-4 divide-y divide-slate-100">
+    @for (row of rows(); track row.item.id) {
+      <li
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5"
+        [class.bg-slate-50]="!row.item.active"
+      >
+        <div class="min-w-0 flex-1 basis-56">
+          <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="truncate text-sm font-medium text-slate-900" dir="auto">{{
+              row.item.name
+            }}</span>
+            @if (!row.item.active) {
+              <span
+                class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700"
+                >{{ t('masterData.archived') }}</span
+              >
+            }
+          </p>
+          @if (row.projects.length > 0) {
+            <ul
+              class="mt-1.5 flex flex-wrap gap-1.5"
+              [attr.aria-label]="t('masterData.tabs.projects')"
+            >
+              @for (project of row.projects; track project.id) {
+                <li
+                  class="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600"
+                  [class.line-through]="!project.active"
+                >
+                  {{ project.name }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        @if (row.projects.length > 0) {
+          <a
+            [routerLink]="['/master-data', 'projects']"
+            [queryParams]="
+              kind() === 'product' ? { product: row.item.id } : { client: row.item.id }
+            "
+            class="text-xs font-medium text-brand-700 tabular-nums hover:underline"
+            >{{ usage(row) }}</a
+          >
+        } @else {
+          <span class="text-xs text-slate-500 tabular-nums">{{ usage(row) }}</span>
+        }
+        <button
+          type="button"
+          class="btn-secondary px-3 py-1.5 text-xs"
+          [attr.aria-label]="t('masterData.editNamed', { name: row.item.name })"
+          (click)="startEditing(row)"
+        >
+          {{ t('masterData.edit') }}
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+@if (dialogOpen()) {
+  <app-modal [heading]="editing() ? t(text().editTitle) : t(text().addTitle)" [(open)]="dialogOpen">
+    <form class="space-y-4" (submit)="$event.preventDefault(); save()">
+      <div>
+        <label for="item-name" class="field-label">{{ t(text().name) }}</label>
+        <input
+          #itemName
+          id="item-name"
+          dir="auto"
+          autocomplete="off"
+          maxlength="80"
+          class="field-input"
+          [value]="name()"
+          (input)="name.set(itemName.value)"
+        />
+      </div>
+      @if (editing(); as row) {
+        <p class="text-sm text-slate-600">{{ usage(row) }}</p>
+        <label class="flex items-start gap-3">
+          <input
+            #itemArchived
+            id="item-archived"
+            type="checkbox"
+            class="mt-0.5 size-4 shrink-0 accent-brand-600"
+            [checked]="archived()"
+            (change)="archived.set(itemArchived.checked)"
+          />
+          <span>
+            <span class="block text-sm font-medium text-slate-900">{{
+              t('masterData.archived')
+            }}</span>
+            <span class="block text-xs text-slate-500">{{ t(text().archivedHint) }}</span>
+          </span>
+        </label>
+      }
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        @if (editing(); as row) {
+          <button
+            type="button"
+            class="btn-ghost text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+            [disabled]="inUse(row)"
+            (click)="askToDelete()"
+          >
+            {{ t('masterData.delete') }}
+          </button>
+        }
+        <div class="ms-auto flex gap-3">
+          <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">
+            {{ t('common.cancel') }}
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              {{ t('masterData.saving') }}
+            } @else if (editing()) {
+              {{ t('masterData.save') }}
+            } @else {
+              {{ t(text().add) }}
+            }
+          </button>
+        </div>
+      </div>
+      @if (editing(); as row) {
+        @if (inUse(row)) {
+          <p class="text-xs text-slate-500">{{ t(text().cantDelete) }}</p>
+        }
+      }
+    </form>
+  </app-modal>
+}
+
+@if (deleteOpen()) {
+  <app-modal
+    [heading]="t('masterData.deleteDialog.title', { name: editing()?.item?.name ?? '' })"
+    [description]="t('masterData.deleteDialog.description')"
+    [(open)]="deleteOpen"
+  >
+    @if (error()) {
+      <p class="mb-4 text-sm text-rose-600" role="alert">{{ error() }}</p>
+    }
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn-secondary" (click)="deleteOpen.set(false)">
+        {{ t('common.cancel') }}
+      </button>
+      <button type="button" class="btn-danger" [disabled]="saving()" (click)="confirmDelete()">
+        {{ saving() ? t('masterData.deleteDialog.working') : t('masterData.deleteDialog.confirm') }}
+      </button>
+    </div>
+  </app-modal>
+}

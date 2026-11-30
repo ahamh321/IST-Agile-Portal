@@ -1,0 +1,1178 @@
+import { addDays, startOfDay, toDateKey } from '../dates';
+import {
+  ActivityType,
+  Client,
+  Notification,
+  PortalSettings,
+  Priority,
+  Product,
+  Project,
+  Role,
+  Task,
+  TaskActivity,
+  TaskType,
+  User,
+} from '../models';
+import { notificationsFor } from '../notifications';
+import { DEFAULT_ESTIMATE_MINUTES } from '../time-tracking';
+import { PortalData } from './portal-api';
+
+// Demo data for the prototype: IST's team, products, projects and main clients (the project
+// names follow the project folders in TFS). Emails are placeholders. About a third of the tasks
+// are written in Arabic, so both kinds of text show up in both layouts.
+
+export const DEMO_USERS: User[] = [
+  person('u-blal', 'Blal Eid', 'blal.eid', 'tech-support'),
+  person('u-nasser', 'Ahmed Nasser', 'ahmed.nasser', 'tech-support'),
+  person('u-islam', 'Islam Tarek', 'islam.tarek', 'manager'),
+  person('u-marawan', 'Marawan Ali', 'marawan.ali', 'engineer'),
+  person('u-karim', 'Karim Ehab', 'karim.ehab', 'engineer'),
+  person('u-elgabry', 'Ahmed El-Gabry', 'ahmed.elgabry', 'engineer'),
+  // The one Admin account, to fall back on.
+  person('u-admin', 'Admin', 'admin', 'admin'),
+];
+
+function person(id: string, name: string, mailbox: string, role: Role): User {
+  return { id, name, email: `${mailbox}@ist.example`, role, active: true };
+}
+
+/**
+ * Every demo account's password, and the starting password of people an Admin adds. Prototype
+ * only: real passwords come with the backend, and never live in the frontend.
+ */
+export const DEMO_PASSWORD = '123456';
+
+export const DEMO_PRODUCTS: Product[] = [
+  { id: 'pr-forwarding', name: 'Forwarding', active: true },
+  { id: 'pr-shipping', name: 'Shipping', active: true },
+  { id: 'pr-fleet', name: 'Fleet', active: true },
+  { id: 'pr-yard', name: 'Yard', active: true },
+];
+
+/** Main clients: companies with several projects. The others need none. */
+export const DEMO_CLIENTS: Client[] = [
+  { id: 'c-eagle-trans', name: 'Eagle Trans', active: true },
+  { id: 'c-egyco', name: 'Egyco', active: true },
+];
+
+const EAGLE_TRANS = 'c-eagle-trans';
+const EGYCO = 'c-egyco';
+
+const BLAL = 'u-blal'; // Tech Support
+const NASSER = 'u-nasser'; // Tech Support
+const ISLAM = 'u-islam'; // Manager: approves the demo tasks and trips
+const MARAWAN = 'u-marawan';
+const KARIM = 'u-karim';
+const ELGABRY = 'u-elgabry';
+
+/**
+ * One product at one company, named like the project folders in TFS, with its team: Tech Support
+ * first, then engineers. Every demo task's engineer is on its project's team. FleetEagleTrans,
+ * the biggest, has everyone; the others have one or two engineers.
+ */
+export const DEMO_PROJECTS: Project[] = [
+  project('p-forwarding-eagle-trans', 'ForwardingEagleTrans', 'pr-forwarding', EAGLE_TRANS, [
+    BLAL,
+    ELGABRY,
+  ]),
+  project('p-fleet-eagle-trans', 'FleetEagleTrans', 'pr-fleet', EAGLE_TRANS, [
+    BLAL,
+    NASSER,
+    MARAWAN,
+    KARIM,
+    ELGABRY,
+  ]),
+  project('p-shipping-eagle-trans', 'ShippingEagleTrans', 'pr-shipping', EAGLE_TRANS, [
+    BLAL,
+    MARAWAN,
+  ]),
+  project('p-fleet-egyco', 'FleetEgyco', 'pr-fleet', EGYCO, [BLAL, MARAWAN, ELGABRY]),
+  project('p-yard-egyco', 'YardEgyco', 'pr-yard', EGYCO, [BLAL, MARAWAN]),
+  project('p-elmisrea-fleet', 'ElmisreaFleet', 'pr-fleet', null, [NASSER, ELGABRY]),
+  project('p-forwarding-nautic', 'ForwardingNautic', 'pr-forwarding', null, [BLAL, KARIM, ELGABRY]),
+  project('p-forwarding-new-trans', 'ForwardingNewTrans', 'pr-forwarding', null, [NASSER, KARIM]),
+  project('p-forwarding-unifreight', 'ForwardingUniFreight', 'pr-forwarding', null, [
+    NASSER,
+    MARAWAN,
+  ]),
+  project('p-forwarding-logistic-web', 'ForwardingLogisticWeb', 'pr-forwarding', null, [
+    NASSER,
+    MARAWAN,
+  ]),
+  project('p-forwarding-clearance', 'ForwardingClearance', 'pr-forwarding', null, [NASSER, KARIM]),
+  project('p-tokyo-marine', 'TokyoMarine', 'pr-shipping', null, [BLAL, NASSER, KARIM, ELGABRY]),
+];
+
+function project(
+  id: string,
+  name: string,
+  productId: string,
+  clientId: string | null,
+  memberIds: string[],
+): Project {
+  return { id, name, productId, clientId, memberIds, active: true };
+}
+
+/** Engineers do every type except Trip: Tech Support's visits to clients, the only one for now. */
+export const DEMO_TASK_TYPES: TaskType[] = [
+  { id: 'bug', name: 'Bug', nameAr: 'خلل', color: 'red', doneBy: 'engineer', active: true },
+  {
+    id: 'feature',
+    name: 'Feature',
+    nameAr: 'ميزة',
+    color: 'violet',
+    doneBy: 'engineer',
+    active: true,
+  },
+  {
+    id: 'change-request',
+    name: 'Change Request',
+    nameAr: 'طلب تغيير',
+    color: 'teal',
+    doneBy: 'engineer',
+    active: true,
+  },
+  {
+    id: 'support',
+    name: 'Support',
+    nameAr: 'دعم فني',
+    color: 'slate',
+    doneBy: 'engineer',
+    active: true,
+  },
+  { id: 'trip', name: 'Trip', nameAr: 'زيارة', color: 'sky', doneBy: 'tech-support', active: true },
+];
+
+export const DEMO_PRIORITIES: Priority[] = [
+  { id: 'low', name: 'Low', nameAr: 'منخفضة', color: 'slate', active: true, level: 1 },
+  { id: 'medium', name: 'Medium', nameAr: 'متوسطة', color: 'blue', active: true, level: 2 },
+  { id: 'high', name: 'High', nameAr: 'عالية', color: 'orange', active: true, level: 3 },
+  { id: 'critical', name: 'Critical', nameAr: 'حرجة', color: 'red', active: true, level: 4 },
+];
+
+export const DEMO_SETTINGS: PortalSettings = {
+  defaultEstimateMinutes: DEFAULT_ESTIMATE_MINUTES,
+  defaultPriorityId: 'medium',
+};
+
+/** The demo tasks use these ids (DEMO_TASK_TYPES and DEMO_PRIORITIES). */
+type SeedTypeId = 'bug' | 'feature' | 'change-request' | 'support' | 'trip';
+type SeedPriorityId = 'low' | 'medium' | 'high' | 'critical';
+
+const FORWARDING_EAGLE_TRANS = 'p-forwarding-eagle-trans';
+const FLEET_EAGLE_TRANS = 'p-fleet-eagle-trans';
+const SHIPPING_EAGLE_TRANS = 'p-shipping-eagle-trans';
+const FLEET_EGYCO = 'p-fleet-egyco';
+const YARD_EGYCO = 'p-yard-egyco';
+const ELMISREA_FLEET = 'p-elmisrea-fleet';
+const FORWARDING_NAUTIC = 'p-forwarding-nautic';
+const FORWARDING_NEW_TRANS = 'p-forwarding-new-trans';
+const FORWARDING_UNIFREIGHT = 'p-forwarding-unifreight';
+const FORWARDING_LOGISTIC_WEB = 'p-forwarding-logistic-web';
+const TOKYO_MARINE = 'p-tokyo-marine';
+
+/** One step after creation; `hours` is the time since the previous step. */
+type SeedStep =
+  | { kind: 'approve'; to: string; hours: number }
+  | { kind: 'reject'; reason: string; hours: number }
+  | { kind: 'reassign'; to: string; hours: number }
+  | { kind: 'confirm'; hours: number }
+  | { kind: 'complete'; note?: string; hours: number }
+  | { kind: 'comment'; by: string; text: string; hours: number }
+  | {
+      kind: 'question';
+      text: string;
+      hours: number;
+      answer?: { by: string; text: string; hours: number };
+    };
+
+interface SeedTask {
+  /** Lets a follow-up point at this task. */
+  key?: string;
+  /** Key of the Done task this one follows up. */
+  followUpOf?: string;
+  title: string;
+  description: string;
+  type: SeedTypeId;
+  priority: SeedPriorityId;
+  project: string;
+  by: string;
+  /** Created this many days before the seed date (0 = earlier today). */
+  daysAgo: number;
+  /** Due this many days after the seed date; negative means already overdue. */
+  dueIn: number | null;
+  /** Trips: when they start ('HH:mm') and where, if not at the client's. */
+  dueTime?: string;
+  location?: string;
+  /** Who approves the task and what happens next (the Manager, Islam, approves). */
+  steps?: SeedStep[];
+}
+
+const SEED_TASKS: SeedTask[] = [
+  // Pending approval
+  {
+    title: 'Shipment tracking map is blank for some users',
+    description:
+      'Since this morning several Eagle Trans dispatchers see an empty map on the Live Tracking page. Refreshing and clearing the cache don’t help. Other clients are not affected.',
+    type: 'bug',
+    priority: 'high',
+    project: FLEET_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 0,
+    dueIn: 3,
+  },
+  {
+    title: 'Export the invoices list to Excel',
+    description:
+      'UniFreight’s accounting team wants to export the filtered invoices list to Excel (.xlsx), with the same columns shown on screen.',
+    type: 'feature',
+    priority: 'medium',
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 14,
+  },
+  {
+    title: 'وضع ليلي لتطبيق السائقين',
+    description: 'طلب السائقون في المناوبات الليلية واجهة داكنة لتقليل وهج الشاشة أثناء القيادة.',
+    type: 'feature',
+    priority: 'low',
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 2,
+    dueIn: null,
+  },
+  {
+    title: 'Password reset emails go to spam',
+    description:
+      'Tokyo Marine users say password reset emails land in their spam folder. They use Microsoft 365 for email.',
+    type: 'support',
+    priority: 'high',
+    project: TOKYO_MARINE,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 2,
+    steps: [
+      {
+        kind: 'comment',
+        by: NASSER,
+        text: 'The client confirmed it happens for all of their users, not just a few.',
+        hours: 2,
+      },
+    ],
+  },
+  {
+    title: 'Add a “Delivered late” filter to the shipments list',
+    description:
+      'Nautic’s operations manager wants to quickly see shipments that were delivered after the promised date.',
+    type: 'feature',
+    priority: 'low',
+    project: FORWARDING_NAUTIC,
+    by: BLAL,
+    daysAgo: 3,
+    dueIn: 21,
+  },
+  {
+    title: 'إجماليات تقرير الوقود غير صحيحة للشهر الماضي',
+    description:
+      'إجمالي تقرير استهلاك الوقود الشهري لا يطابق مجموع الصفوف اليومية، والفرق حوالي 3%.',
+    type: 'bug',
+    priority: 'high',
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 2,
+    dueIn: -1,
+  },
+  {
+    title: 'New user accounts for the client’s second branch',
+    description:
+      'New Trans opened a second branch and needs 6 new accounts with the Operator role. The list of names is in the support mailbox.',
+    type: 'support',
+    priority: 'medium',
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 0,
+    dueIn: 5,
+  },
+  {
+    followUpOf: 'csv-import',
+    title: 'Follow-up: Import customers from a CSV file',
+    description:
+      'New Trans also wants to import their suppliers the same way, from the same kind of file.',
+    type: 'feature',
+    priority: 'medium',
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 10,
+  },
+
+  // Assigned, waiting for the engineer to confirm
+  {
+    title: 'Container status isn’t syncing from the shipping line',
+    description:
+      'Container statuses stopped updating two days ago for all Tokyo Marine shipments. Customers see “In transit” for containers that have already arrived.',
+    type: 'bug',
+    priority: 'critical',
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 3,
+    dueIn: 1,
+    steps: [
+      { kind: 'approve', to: KARIM, hours: 3 },
+      {
+        kind: 'question',
+        text: 'The shipping line’s API now returns 401 with our key. Did they send us new credentials?',
+        hours: 2,
+      },
+    ],
+  },
+  {
+    title: 'Speed up the shipment search',
+    description:
+      'Searching shipments takes 8–10 seconds for large accounts. Several clients complained about it in the last review meeting.',
+    type: 'feature',
+    priority: 'medium',
+    project: FORWARDING_LOGISTIC_WEB,
+    by: NASSER,
+    daysAgo: 6,
+    dueIn: 10,
+    steps: [
+      { kind: 'approve', to: MARAWAN, hours: 20 },
+      {
+        kind: 'question',
+        text: 'What response time should we aim for?',
+        hours: 4,
+        answer: {
+          by: ISLAM,
+          text: 'Under 2 seconds for accounts with up to 100,000 shipments.',
+          hours: 1,
+        },
+      },
+    ],
+  },
+  {
+    title: 'تحديث صفحة الشروط والأحكام',
+    description:
+      'أرسل القسم القانوني نسخة محدثة من الشروط والأحكام. يرجى استبدال النص الحالي في بوابة العملاء.',
+    type: 'change-request',
+    priority: 'low',
+    project: FORWARDING_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 4,
+    dueIn: 7,
+    steps: [{ kind: 'approve', to: ELGABRY, hours: 5 }],
+  },
+  {
+    title: 'GPS tracker on one truck stopped reporting',
+    description:
+      'Truck ET-214 has shown no position since yesterday afternoon. The client checked the device and it has power.',
+    type: 'support',
+    priority: 'high',
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 2,
+    dueIn: 0,
+    steps: [
+      { kind: 'approve', to: KARIM, hours: 1 },
+      {
+        kind: 'comment',
+        by: ISLAM,
+        text: 'Reassigning to Ahmed El-Gabry, Karim Ehab is on leave this week.',
+        hours: 2,
+      },
+      { kind: 'reassign', to: ELGABRY, hours: 0.1 },
+    ],
+  },
+  {
+    title: 'تجهيز بيئة تجريبية لعميل جديد',
+    description:
+      'لدى فريق المبيعات عرض تجريبي الأسبوع القادم. يرجى إعداد نسخة تجريبية من Fleet Eagle تحتوي على مركبات وسائقين ورحلات نموذجية.',
+    type: 'support',
+    priority: 'medium',
+    project: YARD_EGYCO,
+    by: ISLAM,
+    daysAgo: 1,
+    dueIn: 4,
+    steps: [{ kind: 'approve', to: MARAWAN, hours: 0 }],
+  },
+
+  // In progress
+  {
+    title: 'Driver app crashes when uploading a delivery photo',
+    description:
+      'Drivers can’t complete deliveries because the app closes when they attach the proof-of-delivery photo.',
+    type: 'bug',
+    priority: 'critical',
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 5,
+    dueIn: -2,
+    steps: [
+      { kind: 'approve', to: MARAWAN, hours: 2 },
+      { kind: 'confirm', hours: 1 },
+      {
+        kind: 'question',
+        text: 'Which phone models are affected? I can’t reproduce it on Android 14.',
+        hours: 6,
+        answer: {
+          by: BLAL,
+          text: 'Mostly older Samsung phones on Android 11. The client mentioned the Galaxy A12 and A21s.',
+          hours: 2,
+        },
+      },
+      {
+        kind: 'comment',
+        by: MARAWAN,
+        text: 'Reproduced it on an Android 11 emulator. The photo is too large before compression; working on a fix.',
+        hours: 20,
+      },
+    ],
+  },
+  {
+    title: 'Maintenance reminders aren’t sent for some vehicles',
+    description:
+      'Elmisrea says about a third of their vehicles never get the service reminder email, even when the service date has passed.',
+    type: 'bug',
+    priority: 'high',
+    project: ELMISREA_FLEET,
+    by: NASSER,
+    daysAgo: 7,
+    dueIn: 3,
+    steps: [
+      { kind: 'approve', to: ELGABRY, hours: 4 },
+      { kind: 'confirm', hours: 2 },
+      {
+        kind: 'question',
+        text: 'Should the reminder also go to the fleet manager, or only to the driver?',
+        hours: 24,
+      },
+    ],
+  },
+  {
+    title: 'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات',
+    description:
+      'تريد Eagle Trans معرفة السائق الذي نفّذ كل رحلة مباشرة من تقرير تكلفة الرحلات، دون فتح كل رحلة على حدة.',
+    type: 'change-request',
+    priority: 'medium',
+    project: FLEET_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 9,
+    dueIn: 5,
+    steps: [
+      { kind: 'approve', to: KARIM, hours: 6 },
+      { kind: 'confirm', hours: 3 },
+      {
+        kind: 'question',
+        text: 'إذا تغيّر السائق أثناء الرحلة، هل نعرض السائق الأول أم السائق الذي أنهى الرحلة؟',
+        hours: 30,
+      },
+    ],
+  },
+  {
+    title: 'Allow multiple delivery stops per trip',
+    description:
+      'Egyco plans routes with up to 10 drops per trip. Today they have to create a separate trip for every stop.',
+    type: 'feature',
+    priority: 'high',
+    project: FLEET_EGYCO,
+    by: NASSER,
+    daysAgo: 12,
+    dueIn: 9,
+    steps: [
+      { kind: 'approve', to: MARAWAN, hours: 20 },
+      { kind: 'confirm', hours: 4 },
+      {
+        kind: 'comment',
+        by: MARAWAN,
+        text: 'The backend part is done. Working on the trip planner screen now.',
+        hours: 48,
+      },
+    ],
+  },
+  {
+    title: 'تجديد شهادة SSL قبل انتهاء صلاحيتها',
+    description:
+      'تنتهي صلاحية شهادة بوابة العملاء في نهاية الأسبوع. يرجى تجديدها والتأكد من أنها تغطي جميع النطاقات الفرعية.',
+    type: 'support',
+    priority: 'critical',
+    project: TOKYO_MARINE,
+    by: ISLAM,
+    daysAgo: 3,
+    dueIn: 2,
+    steps: [
+      { kind: 'approve', to: ELGABRY, hours: 0 },
+      { kind: 'confirm', hours: 1 },
+    ],
+  },
+  {
+    title: 'Booking confirmation PDF cuts off long addresses',
+    description:
+      'Addresses longer than two lines are cut off in the booking confirmation PDF, so the consignee’s city is missing.',
+    type: 'bug',
+    priority: 'medium',
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 8,
+    dueIn: -3,
+    steps: [
+      { kind: 'approve', to: KARIM, hours: 5 },
+      { kind: 'confirm', hours: 20 },
+    ],
+  },
+  {
+    title: 'Client can’t see invoices from last year',
+    description:
+      'UniFreight’s finance team can only see this year’s invoices on the customer portal. They need last year’s invoices for an audit.',
+    type: 'support',
+    priority: 'medium',
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 4,
+    dueIn: 1,
+    steps: [
+      { kind: 'approve', to: MARAWAN, hours: 3 },
+      { kind: 'confirm', hours: 2 },
+    ],
+  },
+
+  // Done
+  {
+    title: 'إضافة دور للقراءة فقط للمدققين',
+    description:
+      'يحتاج المدققون الخارجيون لدى Nautic إلى الاطلاع على الشحنات والفواتير دون القدرة على تعديلها.',
+    type: 'feature',
+    priority: 'medium',
+    project: FORWARDING_NAUTIC,
+    by: BLAL,
+    daysAgo: 25,
+    dueIn: -10,
+    steps: [
+      { kind: 'approve', to: ELGABRY, hours: 24 },
+      { kind: 'confirm', hours: 3 },
+      {
+        kind: 'complete',
+        note: 'تمت إضافة دور «مدقق» جديد يتيح عرض كل البيانات دون إنشاء أو تعديل أي شيء.',
+        hours: 96,
+      },
+    ],
+  },
+  {
+    key: 'csv-import',
+    title: 'Import customers from a CSV file',
+    description:
+      'New Trans is moving 2,000 customers from their old system and wants to import them instead of typing them in.',
+    type: 'feature',
+    priority: 'medium',
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 20,
+    dueIn: -6,
+    steps: [
+      { kind: 'approve', to: KARIM, hours: 10 },
+      { kind: 'confirm', hours: 2 },
+      {
+        kind: 'question',
+        text: 'Is the CSV always comma-separated, or can it use semicolons too?',
+        hours: 5,
+        answer: { by: NASSER, text: 'Both. Their Excel exports use semicolons.', hours: 3 },
+      },
+      {
+        kind: 'complete',
+        note: 'Supports comma and semicolon files, with a preview before importing.',
+        hours: 72,
+      },
+    ],
+  },
+  {
+    title: 'Typo on the login page',
+    description: 'The password field on the customer portal login page is labelled “Pasword”.',
+    type: 'bug',
+    priority: 'low',
+    project: SHIPPING_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 15,
+    dueIn: null,
+    steps: [
+      { kind: 'approve', to: MARAWAN, hours: 5 },
+      { kind: 'confirm', hours: 1 },
+      { kind: 'complete', note: 'Fixed: “Pasword” → “Password”.', hours: 2 },
+    ],
+  },
+  {
+    title: 'Quotation totals are off by one cent',
+    description:
+      'Some quotations show a total that is 0.01 higher than the sum of the lines. UniFreight noticed it on several quotes.',
+    type: 'bug',
+    priority: 'high',
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 18,
+    dueIn: -12,
+    steps: [
+      { kind: 'approve', to: MARAWAN, hours: 2 },
+      { kind: 'confirm', hours: 1 },
+      {
+        kind: 'complete',
+        note: 'Rounding now happens once on the total instead of on every line.',
+        hours: 30,
+      },
+    ],
+  },
+  {
+    title: 'عرض رقم اللوحة في قائمة الرحلات',
+    description:
+      'يتعرّف موظفو التشغيل على الشاحنات من رقم اللوحة، لكن قائمة الرحلات تعرض الرمز الداخلي للمركبة فقط.',
+    type: 'change-request',
+    priority: 'low',
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 14,
+    dueIn: -5,
+    steps: [
+      { kind: 'approve', to: ELGABRY, hours: 8 },
+      { kind: 'confirm', hours: 4 },
+      { kind: 'complete', hours: 20 },
+    ],
+  },
+  {
+    title: 'Client logo on printed waybills',
+    description:
+      'Nautic wants their logo at the top of printed waybills instead of the default header.',
+    type: 'change-request',
+    priority: 'low',
+    project: FORWARDING_NAUTIC,
+    by: NASSER,
+    daysAgo: 11,
+    dueIn: -2,
+    steps: [
+      { kind: 'approve', to: KARIM, hours: 6 },
+      { kind: 'confirm', hours: 2 },
+      {
+        kind: 'complete',
+        note: 'The logo uploaded in the client settings now prints on waybills.',
+        hours: 12,
+      },
+    ],
+  },
+
+  // Rejected
+  {
+    title: 'Build a custom accounting module for one client',
+    description:
+      'UniFreight asked for full accounting (ledgers, VAT returns, payroll) inside Forwarding.',
+    type: 'feature',
+    priority: 'medium',
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 10,
+    dueIn: null,
+    steps: [
+      {
+        kind: 'reject',
+        reason:
+          'Out of scope for the product. We suggest integrating with the client’s existing accounting system instead.',
+        hours: 20,
+      },
+    ],
+  },
+  {
+    title: 'تغيير ألوان البوابة لتطابق هوية العميل',
+    description: 'تريد Tokyo Marine أن تستخدم بوابة العملاء ألوان علامتها التجارية لمستخدميها.',
+    type: 'change-request',
+    priority: 'low',
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 6,
+    dueIn: null,
+    steps: [
+      {
+        kind: 'reject',
+        reason: 'لا يدعم النظام المشترك تخصيص ألوان مختلفة لكل عميل.',
+        hours: 8,
+      },
+    ],
+  },
+  {
+    title: 'Send an SMS to drivers for every trip update',
+    description:
+      'Eagle Trans wants drivers to get an SMS whenever a trip is changed or a new stop is added.',
+    type: 'feature',
+    priority: 'medium',
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 5,
+    dueIn: null,
+    steps: [
+      {
+        kind: 'reject',
+        reason:
+          'SMS costs aren’t covered by the client’s contract. Push notifications in the driver app can do this instead.',
+        hours: 6,
+      },
+    ],
+  },
+
+  // Trips: Tech Support's visits to clients. Tech Support do them, and the Manager approving one
+  // picks who goes (whoever scheduled it, unless someone else should). The due date is the day.
+  {
+    title: 'Review the new fleet reports with Egyco’s operations team',
+    description: 'Walk through the fuel and maintenance reports, and collect their wish list.',
+    type: 'trip',
+    priority: 'medium',
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 3,
+    dueIn: 2,
+    dueTime: '10:00',
+    location: 'Egyco head office, 6th of October City',
+    steps: [
+      { kind: 'approve', to: BLAL, hours: 3 },
+      {
+        kind: 'comment',
+        by: ISLAM,
+        text: 'Please bring the new contract draft as well.',
+        hours: 0.2,
+      },
+    ],
+  },
+  {
+    title: 'Walk Tokyo Marine through the booking confirmation fix',
+    description: 'Show the fixed PDF with long addresses, and agree on the release date.',
+    type: 'trip',
+    priority: 'medium',
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 1,
+    dueIn: 5,
+    dueTime: '13:00',
+  },
+  {
+    title: 'Training for New Trans’s operators on the new shipment screens',
+    description:
+      'A two-hour session for the operators, at their depot, on the new shipment screens.',
+    type: 'trip',
+    priority: 'high',
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 7,
+    dueIn: -1, // its day has passed: overdue
+    dueTime: '14:00',
+    location: 'New Trans depot',
+    steps: [{ kind: 'approve', to: NASSER, hours: 4 }],
+  },
+  {
+    title: 'Nautic: sign-off for the read-only auditor role',
+    description:
+      'Demonstrate the read-only auditor role to Nautic’s finance team and get their sign-off.',
+    type: 'trip',
+    priority: 'medium',
+    project: FORWARDING_NAUTIC,
+    by: BLAL,
+    daysAgo: 15,
+    dueIn: -6,
+    dueTime: '11:00',
+    steps: [
+      { kind: 'approve', to: BLAL, hours: 2 },
+      { kind: 'confirm', hours: 214 }, // on the day
+      {
+        kind: 'complete',
+        note: 'They approved the auditor role. They’d also like an Excel export of shipments next.',
+        hours: 3,
+      },
+    ],
+  },
+  {
+    title: 'Show UniFreight last year’s invoices on the portal',
+    description: 'Show their finance team where last year’s invoices are, now that they’re back.',
+    type: 'trip',
+    priority: 'medium',
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 2,
+    dueIn: 1,
+    dueTime: '09:30',
+    location: 'UniFreight finance department',
+    steps: [{ kind: 'approve', to: NASSER, hours: 3 }],
+  },
+  {
+    title: 'Fleet roadmap meeting with Eagle Trans',
+    description:
+      'Multiple stops per trip: agree with their IT manager on how the stops are ordered.',
+    type: 'trip',
+    priority: 'high',
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 9,
+    dueIn: 4,
+    dueTime: '12:00',
+    steps: [{ kind: 'approve', to: NASSER, hours: 2 }],
+  },
+  {
+    title: 'مراجعة تذكيرات الصيانة مع فريق المصرية',
+    description: 'مراجعة إعدادات تذكيرات الصيانة مع فريق المصرية في مقرهم.',
+    type: 'trip',
+    priority: 'low',
+    project: ELMISREA_FLEET,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 3,
+    dueTime: '11:30',
+    steps: [{ kind: 'reject', reason: 'Let’s do this one over a video call first.', hours: 4 }],
+  },
+  {
+    title: 'عرض تجريبي لميزة المحطات المتعددة',
+    description: 'عرض الميزة الجديدة وجمع ملاحظات الفريق.',
+    type: 'trip',
+    priority: 'medium',
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 8,
+    dueTime: '10:30',
+    location: 'مقر إيجل ترانس',
+    steps: [{ kind: 'approve', to: NASSER, hours: 3 }],
+  },
+];
+
+/**
+ * Time tracking per task (by title): the Admin's estimate in hours (4 when missing), minutes
+ * worked, and for running timers, how many minutes ago the current run started.
+ */
+const TIMERS: Record<string, { estimateHours?: number; worked?: number; runningFor?: number }> = {
+  // Assigned, not started yet
+  'Container status isn’t syncing from the shipping line': { estimateHours: 8 },
+  'Speed up the shipment search': { estimateHours: 16 },
+  'تحديث صفحة الشروط والأحكام': { estimateHours: 2 },
+  'تجهيز بيئة تجريبية لعميل جديد': { estimateHours: 6 },
+  // Confirmed: the running one per engineer stays In Progress, the others are On Hold (HOLDS)
+  'Driver app crashes when uploading a delivery photo': { worked: 210 },
+  'Maintenance reminders aren’t sent for some vehicles': {
+    estimateHours: 8,
+    worked: 120,
+    runningFor: 50,
+  },
+  'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات': { worked: 90 },
+  'Allow multiple delivery stops per trip': { estimateHours: 16, worked: 600 },
+  'تجديد شهادة SSL قبل انتهاء صلاحيتها': { estimateHours: 2, worked: 30 },
+  'Booking confirmation PDF cuts off long addresses': { worked: 260, runningFor: 20 },
+  'Client can’t see invoices from last year': { worked: 60, runningFor: 35 },
+  // Done
+  'Nautic: sign-off for the read-only auditor role': { estimateHours: 3, worked: 170 },
+  'Import customers from a CSV file': { estimateHours: 8, worked: 450 },
+  'Typo on the login page': { estimateHours: 1, worked: 15 },
+  'Quotation totals are off by one cent': { worked: 200 },
+};
+
+/**
+ * How the confirmed tasks without a running timer went On Hold (by title): an Admin put them on
+ * hold (with an optional note), or approved the engineer's `request`.
+ */
+const HOLDS: Record<string, { note?: string; request?: string }> = {
+  'Driver app crashes when uploading a delivery photo': {
+    note: 'Please switch to UniFreight’s invoices first: they need them for an audit.',
+  },
+  'Allow multiple delivery stops per trip': {
+    request: 'Waiting for Eagle Trans to confirm how the stops should be ordered.',
+  },
+  'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات': {},
+  'تجديد شهادة SSL قبل انتهاء صلاحيتها': { note: 'سيتم التجديد في عطلة نهاية الأسبوع.' },
+};
+
+/** Engineers' requests still waiting for an Admin (by title), made this many minutes ago. */
+const OPEN_REQUESTS: Record<
+  string,
+  { type: 'hold' | 'resume'; minutesAgo: number; reason?: string }
+> = {
+  'Maintenance reminders aren’t sent for some vehicles': {
+    type: 'hold',
+    minutesAgo: 10,
+    reason: 'Waiting for Elmisrea to answer my question about the fleet managers.',
+  },
+  'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات': { type: 'resume', minutesAgo: 120 },
+};
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/**
+ * What the published build starts with: the people and the master data, and nothing made up for
+ * the demo. So there are no tasks, trips or notifications, and the project teams are empty: they
+ * were invented to match the demo tasks, and Master data sets the real ones.
+ */
+export function createStartingData(): PortalData {
+  return {
+    users: DEMO_USERS.map((user) => ({ ...user })),
+    products: DEMO_PRODUCTS.map((product) => ({ ...product })),
+    projects: DEMO_PROJECTS.map((project) => ({ ...project, memberIds: [] })),
+    clients: DEMO_CLIENTS.map((client) => ({ ...client })),
+    taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),
+    priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
+    settings: { ...DEMO_SETTINGS },
+    tasks: [],
+    activity: [],
+    notifications: [],
+  };
+}
+
+/**
+ * Builds the demo data with dates relative to `now`, so the demo always looks current. The
+ * notifications come from the same rules the API uses; anything older than two days starts read,
+ * except each person's two newest.
+ */
+export function createSeedData(now: Date = new Date()): PortalData {
+  const nowMs = now.getTime();
+  const today = startOfDay(now);
+  const tasks: Task[] = [];
+  const activity: TaskActivity[] = [];
+  const notifications: Notification[] = [];
+  const tasksByKey = new Map<string, Task>();
+
+  const entryCounts = new Map<string, number>();
+  /** Records an entry for `task` (as it is right now) and the notifications it causes. */
+  const log = (
+    task: Task,
+    type: ActivityType,
+    actorId: string,
+    at: string,
+    extra: Partial<TaskActivity> = {},
+  ): TaskActivity => {
+    const count = (entryCounts.get(task.id) ?? 0) + 1;
+    entryCounts.set(task.id, count);
+    const entry: TaskActivity = {
+      id: `${task.id}-${count}`,
+      taskId: task.id,
+      type,
+      actorId,
+      at,
+      text: null,
+      assigneeId: null,
+      previousAssigneeId: null,
+      questionId: null,
+      relatedTaskId: null,
+      changedFields: null,
+      ...extra,
+    };
+    activity.push(entry);
+    const history = activity.filter((item) => item.taskId === task.id);
+    for (const draft of notificationsFor(entry, task, history, DEMO_USERS)) {
+      notifications.push({
+        id: `n-${entry.id}-${draft.userId}`,
+        ...draft,
+        subject: 'task',
+        subjectId: task.id,
+        subjectTitle: task.title,
+        actorId,
+        at,
+        readAt: Date.parse(at) < nowMs - 2 * DAY ? at : null,
+      });
+    }
+    return entry;
+  };
+
+  // Oldest first, so task numbers go up over time.
+  const specs = [...SEED_TASKS].sort((a, b) => b.daysAgo - a.daysAgo);
+  const tasksPerDay = new Map<number, number>();
+  for (const spec of specs) tasksPerDay.set(spec.daysAgo, (tasksPerDay.get(spec.daysAgo) ?? 0) + 1);
+  const placedPerDay = new Map<number, number>();
+
+  specs.forEach((spec, index) => {
+    const id = `IST-${1001 + index}`;
+    const position = placedPerDay.get(spec.daysAgo) ?? 0;
+    placedPerDay.set(spec.daysAgo, position + 1);
+    let clock =
+      spec.daysAgo === 0
+        ? // Earlier today, spaced out and ending shortly before now.
+          nowMs - ((tasksPerDay.get(0) ?? 1) - position) * 47 * MINUTE
+        : // During working hours on that day, in order: 9:xx, 11:xx, 13:xx…
+          today.getTime() -
+          spec.daysAgo * DAY +
+          (9 + 2 * position) * HOUR +
+          ((index * 17) % 60) * MINUTE;
+    /** Moves the clock forward, never past "a minute ago". */
+    const later = (hours: number): string => {
+      clock = Math.min(clock + hours * HOUR, nowMs - MINUTE);
+      return new Date(clock).toISOString();
+    };
+
+    const original = spec.followUpOf ? tasksByKey.get(spec.followUpOf) : undefined;
+    if (spec.followUpOf && original?.status !== 'done') {
+      throw new Error(`Seed task "${spec.title}" must follow up an older, done task.`);
+    }
+
+    const createdAt = later(0);
+    const task: Task = {
+      id,
+      title: spec.title,
+      description: spec.description,
+      type: spec.type,
+      priority: spec.priority,
+      projectId: spec.project,
+      dueDate: spec.dueIn === null ? null : toDateKey(addDays(today, spec.dueIn)),
+      dueTime: spec.dueTime ?? null,
+      location: spec.location ?? null,
+      status: 'pending-approval',
+      createdById: spec.by,
+      assigneeId: null,
+      rejectionReason: null,
+      followUpOf: original ? { id: original.id, title: original.title, deleted: false } : null,
+      estimateMinutes: null,
+      workedMinutes: 0,
+      workStartedAt: null,
+      request: null,
+      createdAt,
+      updatedAt: createdAt,
+    };
+    const timer = TIMERS[spec.title] ?? {};
+    /** The engineer, or the Tech Support member going on a trip. */
+    const assignee = (): string => {
+      if (!task.assigneeId) throw new Error(`Seed task "${spec.title}" has no assignee yet.`);
+      return task.assigneeId;
+    };
+
+    log(task, 'created', spec.by, createdAt);
+    if (original) log(original, 'follow-up', spec.by, createdAt, { relatedTaskId: id });
+
+    for (const step of spec.steps ?? []) {
+      switch (step.kind) {
+        case 'approve': {
+          const at = later(step.hours);
+          task.status = 'assigned';
+          task.assigneeId = step.to;
+          task.estimateMinutes = (timer.estimateHours ?? 4) * 60;
+          task.updatedAt = at;
+          log(task, 'approved', ISLAM, at, { assigneeId: step.to });
+          break;
+        }
+        case 'reject': {
+          const at = later(step.hours);
+          task.status = 'rejected';
+          task.rejectionReason = step.reason;
+          task.updatedAt = at;
+          log(task, 'rejected', ISLAM, at, { text: step.reason });
+          break;
+        }
+        case 'reassign': {
+          const at = later(step.hours);
+          const previousAssigneeId = task.assigneeId;
+          task.status = 'assigned';
+          task.assigneeId = step.to;
+          task.workStartedAt = null;
+          task.updatedAt = at;
+          log(task, 'reassigned', ISLAM, at, { assigneeId: step.to, previousAssigneeId });
+          break;
+        }
+        case 'confirm': {
+          const at = later(step.hours);
+          task.status = 'in-progress';
+          task.workStartedAt = at;
+          task.updatedAt = at;
+          log(task, 'confirmed', assignee(), at);
+          break;
+        }
+        case 'complete': {
+          const at = later(step.hours);
+          task.status = 'done';
+          task.workedMinutes = timer.worked ?? task.estimateMinutes ?? 0;
+          task.workStartedAt = null;
+          task.updatedAt = at;
+          log(task, 'completed', assignee(), at, { text: step.note ?? null });
+          break;
+        }
+        case 'comment':
+          log(task, 'comment', step.by, later(step.hours), { text: step.text });
+          break;
+        case 'question': {
+          const question = log(task, 'question', assignee(), later(step.hours), {
+            text: step.text,
+          });
+          if (step.answer) {
+            log(task, 'answer', step.answer.by, later(step.answer.hours), {
+              text: step.answer.text,
+              questionId: question.id,
+            });
+          }
+          break;
+        }
+      }
+    }
+
+    // Confirmed tasks: the one each engineer works on now stays In Progress with its countdown
+    // running; the others are On Hold. Only an Admin puts tasks on hold or back in progress.
+    if (task.status === 'in-progress') {
+      task.workedMinutes = timer.worked ?? 0;
+      task.workStartedAt = null;
+      if (timer.runningFor) {
+        const restartedAt = nowMs - timer.runningFor * MINUTE;
+        if (restartedAt > clock) {
+          if ((timer.worked ?? 0) > timer.runningFor) {
+            // Worked on before this run too, so it was on hold in between.
+            task.status = 'on-hold';
+            log(task, 'paused', ISLAM, iso((clock + restartedAt) / 2));
+          }
+          task.status = 'in-progress';
+          task.workStartedAt = iso(restartedAt);
+          log(task, 'resumed', ISLAM, task.workStartedAt);
+          clock = restartedAt;
+        } else {
+          task.workStartedAt = iso(restartedAt);
+        }
+      } else {
+        const hold = HOLDS[spec.title] ?? {};
+        if (hold.request) {
+          const at = later(1);
+          task.request = { type: 'hold', byId: assignee(), at, reason: hold.request };
+          log(task, 'hold-requested', assignee(), at, { text: hold.request });
+          task.request = null;
+          task.status = 'on-hold';
+          log(task, 'hold-approved', ISLAM, later(1));
+        } else {
+          task.status = 'on-hold';
+          log(task, 'paused', ISLAM, later(3), { text: hold.note ?? null });
+        }
+      }
+      task.updatedAt = new Date(clock).toISOString();
+
+      const open = OPEN_REQUESTS[spec.title];
+      if (open) {
+        const at = iso(nowMs - open.minutesAgo * MINUTE);
+        const reason = open.reason ?? null;
+        task.request = { type: open.type, byId: assignee(), at, reason };
+        task.updatedAt = at;
+        log(task, open.type === 'hold' ? 'hold-requested' : 'resume-requested', assignee(), at, {
+          text: reason,
+        });
+      }
+    }
+
+    tasks.push(task);
+    if (spec.key) tasksByKey.set(spec.key, task);
+  });
+
+  // Everyone starts with something new on the bell: their two newest notifications stay unread.
+  for (const user of DEMO_USERS) {
+    const newest = notifications
+      .filter((notification) => notification.userId === user.id)
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 2);
+    for (const notification of newest) notification.readAt = null;
+  }
+
+  return {
+    users: DEMO_USERS.map((user) => ({ ...user })),
+    products: DEMO_PRODUCTS.map((product) => ({ ...product })),
+    projects: DEMO_PROJECTS.map((project) => ({ ...project, memberIds: [...project.memberIds] })),
+    clients: DEMO_CLIENTS.map((client) => ({ ...client })),
+    taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),
+    priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
+    settings: { ...DEMO_SETTINGS },
+    tasks,
+    activity,
+    notifications,
+  };
+}
+
+function iso(ms: number): string {
+  return new Date(ms).toISOString();
+}

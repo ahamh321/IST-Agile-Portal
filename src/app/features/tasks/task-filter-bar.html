@@ -1,0 +1,254 @@
+<!-- Each option sets [selected] itself: the options are rendered after the <select>, so binding
+     the <select>'s value directly would be lost when the page opens with filters already set. -->
+<div class="card p-4">
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="min-w-0 flex-1">
+      <label for="filter-search" class="field-label">{{ t('filters.search') }}</label>
+      <input
+        #search
+        id="filter-search"
+        type="search"
+        dir="auto"
+        class="field-input"
+        [placeholder]="t('filters.searchPlaceholder')"
+        [value]="filters().search"
+        (input)="set('search', search.value)"
+      />
+    </div>
+
+    <!-- Sorting. On phones it takes a row of its own, under the search box and Filters. -->
+    <div class="order-last flex w-full items-end gap-2 md:order-none md:w-auto">
+      <div class="min-w-0 flex-1 md:w-44 md:flex-none">
+        <label for="sort-column" class="field-label">{{ t('sort.label') }}</label>
+        <select
+          #sortColumn
+          id="sort-column"
+          class="field-input"
+          (change)="sortBy(sortColumn.value)"
+        >
+          @for (option of sortOptions(); track option.column) {
+            <option [value]="option.column" [selected]="state.sort().column === option.column">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+      <button
+        id="sort-order"
+        type="button"
+        class="btn-secondary shrink-0"
+        [title]="t('sort.reverse')"
+        (click)="state.reverseSort()"
+      >
+        <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path
+            fill-rule="evenodd"
+            d="M2.24 6.8a.75.75 0 0 0 1.06-.04l1.95-2.1v8.59a.75.75 0 0 0 1.5 0V4.66l1.95 2.1a.75.75 0 1 0 1.1-1.02l-3.25-3.5a.75.75 0 0 0-1.1 0L2.2 5.74a.75.75 0 0 0 .04 1.06Zm8 6.4a.75.75 0 0 0-.04 1.06l3.25 3.5a.75.75 0 0 0 1.1 0l3.25-3.5a.75.75 0 1 0-1.1-1.02l-1.95 2.1V6.75a.75.75 0 0 0-1.5 0v8.59l-1.95-2.1a.75.75 0 0 0-1.06-.04Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        {{ orderLabel() }}
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="btn-secondary lg:hidden"
+      aria-controls="filter-panel"
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M2.628 1.601C5.028 1.206 7.49 1 10 1s4.973.206 7.372.601a.75.75 0 0 1 .628.74v2.288a2.25 2.25 0 0 1-.659 1.59l-4.682 4.683a2.25 2.25 0 0 0-.659 1.59v3.037c0 .684-.31 1.33-.844 1.757l-1.937 1.55A.75.75 0 0 1 8 18.25v-5.757a2.25 2.25 0 0 0-.659-1.591L2.659 6.22A2.25 2.25 0 0 1 2 4.629V2.34a.75.75 0 0 1 .628-.74Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      {{ toggleLabel() }}
+    </button>
+  </div>
+
+  <div
+    id="filter-panel"
+    class="mt-3 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3 xl:grid-cols-5"
+    [class]="expanded() ? 'grid grid-cols-1' : 'hidden'"
+  >
+    <div>
+      <label for="filter-status" class="field-label">{{ t('filters.status') }}</label>
+      <select #status id="filter-status" class="field-input" (change)="set('status', status.value)">
+        <option value="" [selected]="filters().status === ''">
+          {{ t('filters.allStatuses') }}
+        </option>
+        @for (value of statuses; track value) {
+          <option [value]="value" [selected]="filters().status === value">
+            {{ i18n.status(value) }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="filter-priority" class="field-label">{{ t('filters.priority') }}</label>
+      <select
+        #priority
+        id="filter-priority"
+        class="field-input"
+        (change)="set('priority', priority.value)"
+      >
+        <option value="" [selected]="filters().priority === ''">
+          {{ t('filters.allPriorities') }}
+        </option>
+        @for (item of store.priorities(); track item.id) {
+          <option [value]="item.id" [selected]="filters().priority === item.id">
+            {{ store.labelName(item) }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="filter-type" class="field-label">{{ t('filters.type') }}</label>
+      <select #type id="filter-type" class="field-input" (change)="set('type', type.value)">
+        <option value="" [selected]="filters().type === ''">{{ t('filters.allTypes') }}</option>
+        @for (item of store.taskTypes(); track item.id) {
+          <option [value]="item.id" [selected]="filters().type === item.id">
+            {{ store.labelName(item) }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="filter-product" class="field-label">{{ t('filters.product') }}</label>
+      <select
+        #product
+        id="filter-product"
+        class="field-input"
+        (change)="set('productId', product.value)"
+      >
+        <option value="" [selected]="filters().productId === ''">
+          {{ t('filters.allProducts') }}
+        </option>
+        @for (item of products(); track item.id) {
+          <option [value]="item.id" [selected]="filters().productId === item.id">
+            {{ item.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="filter-client" class="field-label">{{ t('filters.client') }}</label>
+      <select
+        #client
+        id="filter-client"
+        class="field-input"
+        (change)="set('clientId', client.value)"
+      >
+        <option value="" [selected]="filters().clientId === ''">
+          {{ t('filters.allClients') }}
+        </option>
+        @for (item of clients(); track item.id) {
+          <option [value]="item.id" [selected]="filters().clientId === item.id">
+            {{ item.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="filter-project" class="field-label">{{ t('filters.project') }}</label>
+      <select
+        #project
+        id="filter-project"
+        class="field-input"
+        (change)="set('projectId', project.value)"
+      >
+        <option value="" [selected]="filters().projectId === ''">
+          {{ t('filters.allProjects') }}
+        </option>
+        @for (item of projects(); track item.id) {
+          <option [value]="item.id" [selected]="filters().projectId === item.id">
+            {{ item.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Everyone sees their projects' tasks too, so both people filters are useful to all. -->
+    <div>
+      <label for="filter-engineer" class="field-label">{{ t('filters.engineer') }}</label>
+      <select
+        #engineer
+        id="filter-engineer"
+        class="field-input"
+        (change)="set('assigneeId', engineer.value)"
+      >
+        <option value="" [selected]="filters().assigneeId === ''">
+          {{ t('filters.allEngineers') }}
+        </option>
+        @for (item of engineers(); track item.id) {
+          <option [value]="item.id" [selected]="filters().assigneeId === item.id">
+            {{ item.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="filter-creator" class="field-label">{{ t('filters.createdBy') }}</label>
+      <select
+        #creator
+        id="filter-creator"
+        class="field-input"
+        (change)="set('createdById', creator.value)"
+      >
+        <option value="" [selected]="filters().createdById === ''">
+          {{ t('filters.anyone') }}
+        </option>
+        @for (item of creators(); track item.id) {
+          <option [value]="item.id" [selected]="filters().createdById === item.id">
+            {{ item.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="filter-from" class="field-label">{{ t('filters.createdFrom') }}</label>
+      <input
+        #from
+        id="filter-from"
+        type="date"
+        class="field-input"
+        [value]="filters().createdFrom"
+        (change)="set('createdFrom', from.value)"
+      />
+    </div>
+
+    <div>
+      <label for="filter-to" class="field-label">{{ t('filters.createdTo') }}</label>
+      <input
+        #to
+        id="filter-to"
+        type="date"
+        class="field-input"
+        [value]="filters().createdTo"
+        (change)="set('createdTo', to.value)"
+      />
+    </div>
+
+    <label class="flex items-center gap-2 self-end py-2 text-sm font-medium text-slate-700">
+      <input
+        #showDone
+        id="filter-show-done"
+        type="checkbox"
+        class="size-4 accent-brand-600"
+        [checked]="filters().showDone === 'yes'"
+        (change)="set('showDone', showDone.checked ? 'yes' : '')"
+      />
+      {{ t('filters.showDone') }}
+    </label>
+  </div>
+</div>

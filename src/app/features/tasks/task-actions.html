@@ -1,0 +1,551 @@
+<div class="actions-row flex flex-wrap items-center gap-2 lg:justify-end">
+  @if (has('edit')) {
+    <a [routerLink]="['/tasks', task().id, 'edit']" class="btn-secondary">{{
+      t('actions.edit')
+    }}</a>
+  }
+  @if (has('delete')) {
+    <button type="button" class="btn-secondary text-rose-700" (click)="openDialog('delete')">
+      {{ t('actions.delete') }}
+    </button>
+  }
+  @if (has('reject')) {
+    <button type="button" class="btn-secondary text-rose-700" (click)="openDialog('reject')">
+      {{ t('actions.reject') }}
+    </button>
+  }
+  @if (has('approve')) {
+    <button type="button" class="btn-primary" (click)="openDialog('approve')">
+      {{ t('actions.approve') }}
+    </button>
+  }
+  @if (has('reassign')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('reassign')">
+      {{ t('actions.reassign') }}
+    </button>
+  }
+  @if (has('ask')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('ask')">
+      {{ t('actions.ask') }}
+    </button>
+  }
+  @if (has('confirm')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="confirm()">
+      @if (saving() && dialog() === null) {
+        {{ t('actions.confirming') }}
+      } @else if (confirmWaits()) {
+        {{ t('actions.confirmOnly') }}
+      } @else {
+        {{ t('actions.confirm') }}
+      }
+    </button>
+  }
+  <!-- Stopping and restarting work: an Admin does it; the engineer asks. -->
+  @if (has('hold')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('hold')">
+      {{ t('actions.hold') }}
+    </button>
+  }
+  @if (has('resume')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="resume()">
+      {{ t('actions.resume') }}
+    </button>
+  }
+  @if (has('approve-request')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="approveRequest()">
+      {{ task().request?.type === 'hold' ? t('actions.approveHold') : t('actions.approveResume') }}
+    </button>
+  }
+  @if (has('decline-request')) {
+    <button
+      type="button"
+      class="btn-secondary text-rose-700"
+      (click)="openDialog('decline-request')"
+    >
+      {{ t('actions.declineRequest') }}
+    </button>
+  }
+  @if (has('request-hold')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('request-hold')">
+      {{ t('actions.requestHold') }}
+    </button>
+  }
+  @if (has('request-resume')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="requestResume()">
+      {{ t('actions.requestResume') }}
+    </button>
+  }
+  @if (has('cancel-request')) {
+    <button type="button" class="btn-secondary" [disabled]="saving()" (click)="cancelRequest()">
+      {{ t('actions.cancelRequest') }}
+    </button>
+  }
+  @if (has('complete')) {
+    <button type="button" class="btn-primary" (click)="openDialog('complete')">
+      {{ t('actions.complete') }}
+    </button>
+  }
+  @if (has('follow-up')) {
+    <a routerLink="/tasks/new" [queryParams]="{ followUp: task().id }" class="btn-primary">
+      {{ t('actions.followUp') }}
+    </a>
+  }
+</div>
+@if (error() && dialog() === null) {
+  <p class="actions-note mt-2 text-sm text-rose-600 lg:text-end" role="alert">{{ error() }}</p>
+}
+@if (note()) {
+  <p class="actions-note mt-2 text-xs text-slate-500 lg:text-end">{{ note() }}</p>
+}
+
+<!-- Each dialog exists only while its action is allowed. -->
+
+<!-- The engineer select's options: the project's team, then, for the Admin, everyone else. -->
+<ng-template #engineerSelectOptions let-options>
+  @if (options.others.length > 0) {
+    @if (options.team.length > 0) {
+      <optgroup [label]="t('actions.teamEngineers', { project: projectName() })">
+        @for (option of options.team; track option.id) {
+          <option [value]="option.id" [selected]="engineerId() === option.id">
+            {{ option.label }}
+          </option>
+        }
+      </optgroup>
+    }
+    <optgroup [label]="t('actions.otherEngineers')">
+      @for (option of options.others; track option.id) {
+        <option [value]="option.id" [selected]="engineerId() === option.id">
+          {{ option.label }}
+        </option>
+      }
+    </optgroup>
+  } @else {
+    @for (option of options.team; track option.id) {
+      <option [value]="option.id" [selected]="engineerId() === option.id">
+        {{ option.label }}
+      </option>
+    }
+  }
+</ng-template>
+
+@if (has('approve')) {
+  <app-modal
+    [heading]="t('actions.approveDialog.title')"
+    [description]="
+      isTrip() ? t('actions.approveDialog.descriptionTrip') : t('actions.approveDialog.description')
+    "
+    [open]="dialog() === 'approve'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); approve()">
+      <div>
+        <label for="approve-engineer" class="field-label">{{
+          t('actions.approveDialog.engineer')
+        }}</label>
+        <select
+          #approveEngineer
+          id="approve-engineer"
+          class="field-input"
+          (change)="engineerId.set(approveEngineer.value)"
+        >
+          <option value="" disabled [selected]="engineerId() === ''">
+            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}
+          </option>
+          <ng-container
+            *ngTemplateOutlet="engineerSelectOptions; context: { $implicit: engineerOptions() }"
+          />
+        </select>
+        @if (engineerOptions().team.length === 0) {
+          <p class="mt-1.5 text-xs text-amber-700">
+            {{
+              t(isTrip() ? 'actions.noTeamTechSupport' : 'actions.noTeamEngineers', {
+                project: projectName(),
+              })
+            }}
+            @if (engineerOptions().others.length === 0) {
+              <a routerLink="/master-data/projects" class="font-medium underline">{{
+                t('actions.addEngineers')
+              }}</a>
+            }
+          </p>
+        }
+        @if (engineerOptions().others.length > 0) {
+          <p class="mt-1.5 text-xs text-slate-500">{{ t('actions.adminBypass') }}</p>
+        }
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="approve-priority" class="field-label">{{
+            t('actions.approveDialog.priority')
+          }}</label>
+          <select
+            #approvePriority
+            id="approve-priority"
+            class="field-input"
+            (change)="priority.set(approvePriority.value)"
+          >
+            @for (option of priorityOptions(); track option.id) {
+              <option [value]="option.id" [selected]="priority() === option.id">
+                {{ store.labelName(option) }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="approve-due" class="field-label">{{
+            t('actions.approveDialog.dueDate')
+          }}</label>
+          <input
+            #approveDue
+            id="approve-due"
+            type="date"
+            class="field-input"
+            [value]="dueDate()"
+            (change)="dueDate.set(approveDue.value)"
+          />
+        </div>
+        <div>
+          <label for="approve-estimate" class="field-label">{{
+            t('actions.approveDialog.estimate')
+          }}</label>
+          <input
+            #approveEstimate
+            id="approve-estimate"
+            type="number"
+            min="0.5"
+            max="200"
+            step="0.5"
+            inputmode="decimal"
+            class="field-input"
+            [value]="estimateHours()"
+            (input)="estimateHours.set(approveEstimate.value)"
+          />
+        </div>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !engineerId()">
+          {{ saving() ? t('actions.approveDialog.working') : t('actions.approveDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('reject')) {
+  <app-modal
+    [heading]="t('actions.rejectDialog.title')"
+    [description]="t('actions.rejectDialog.description')"
+    [open]="dialog() === 'reject'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); reject()">
+      <div>
+        <label for="reject-reason" class="field-label">{{
+          t('actions.rejectDialog.reason')
+        }}</label>
+        <textarea
+          #rejectReason
+          id="reject-reason"
+          rows="4"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.rejectDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(rejectReason.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="saving() || !text().trim()">
+          {{ saving() ? t('actions.rejectDialog.working') : t('actions.rejectDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('reassign')) {
+  <app-modal
+    [heading]="t('actions.reassignDialog.title')"
+    [description]="t('actions.reassignDialog.description')"
+    [open]="dialog() === 'reassign'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); reassign()">
+      <div>
+        <label for="reassign-engineer" class="field-label">{{
+          t('actions.reassignDialog.engineer')
+        }}</label>
+        <select
+          #reassignEngineer
+          id="reassign-engineer"
+          class="field-input"
+          (change)="engineerId.set(reassignEngineer.value)"
+        >
+          <option value="" disabled [selected]="engineerId() === ''">
+            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}
+          </option>
+          <ng-container
+            *ngTemplateOutlet="engineerSelectOptions; context: { $implicit: reassignOptions() }"
+          />
+        </select>
+        @if (reassignOptions().team.length === 0) {
+          <p class="mt-1.5 text-xs text-amber-700">
+            {{ t('actions.noOtherTeamEngineers', { project: projectName() }) }}
+            @if (reassignOptions().others.length === 0) {
+              <a routerLink="/master-data/projects" class="font-medium underline">{{
+                t('actions.addEngineers')
+              }}</a>
+            }
+          </p>
+        }
+        @if (reassignOptions().others.length > 0) {
+          <p class="mt-1.5 text-xs text-slate-500">{{ t('actions.adminBypass') }}</p>
+        }
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !engineerId()">
+          {{ saving() ? t('actions.reassignDialog.working') : t('actions.reassignDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('ask')) {
+  <app-modal
+    [heading]="t('actions.askDialog.title')"
+    [description]="t('actions.askDialog.description')"
+    [open]="dialog() === 'ask'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); ask()">
+      <div>
+        <label for="ask-question" class="field-label">{{ t('actions.askDialog.question') }}</label>
+        <textarea
+          #askQuestion
+          id="ask-question"
+          rows="4"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.askDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(askQuestion.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !text().trim()">
+          {{ saving() ? t('actions.askDialog.working') : t('actions.askDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('complete')) {
+  <app-modal
+    [heading]="t('actions.completeDialog.title')"
+    [description]="t('actions.completeDialog.description')"
+    [open]="dialog() === 'complete'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); complete()">
+      <div>
+        <label for="complete-note" class="field-label"
+          >{{ t('actions.completeDialog.note') }}
+          <span class="font-normal text-slate-400">{{ t('common.optional') }}</span></label
+        >
+        <textarea
+          #completeNote
+          id="complete-note"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.completeDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(completeNote.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? t('actions.completeDialog.working') : t('actions.completeDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('delete')) {
+  <app-modal
+    [heading]="t('actions.deleteDialog.title', { id: task().id })"
+    [description]="t('actions.deleteDialog.description')"
+    [open]="dialog() === 'delete'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); deleteTask()">
+      <p class="rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800" dir="auto">
+        {{ task().title }}
+      </p>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="saving()">
+          {{ saving() ? t('actions.deleteDialog.working') : t('actions.deleteDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('hold')) {
+  <app-modal
+    [heading]="t('actions.holdDialog.title')"
+    [description]="t('actions.holdDialog.description')"
+    [open]="dialog() === 'hold'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); hold()">
+      <div>
+        <label for="hold-note" class="field-label"
+          >{{ t('actions.holdDialog.note') }}
+          <span class="font-normal text-slate-400">{{ t('common.optional') }}</span></label
+        >
+        <textarea
+          #holdNote
+          id="hold-note"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.holdDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(holdNote.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? t('actions.holdDialog.working') : t('actions.holdDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('request-hold')) {
+  <app-modal
+    [heading]="t('actions.requestHoldDialog.title')"
+    [description]="t('actions.requestHoldDialog.description')"
+    [open]="dialog() === 'request-hold'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); requestHold()">
+      <div>
+        <label for="request-hold-reason" class="field-label">{{
+          t('actions.requestHoldDialog.reason')
+        }}</label>
+        <textarea
+          #requestHoldReason
+          id="request-hold-reason"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.requestHoldDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(requestHoldReason.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !text().trim()">
+          {{
+            saving()
+              ? t('actions.requestHoldDialog.working')
+              : t('actions.requestHoldDialog.submit')
+          }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('decline-request')) {
+  <app-modal
+    [heading]="t('actions.declineDialog.title')"
+    [description]="t('actions.declineDialog.description')"
+    [open]="dialog() === 'decline-request'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); declineRequest()">
+      <div>
+        <label for="decline-reason" class="field-label"
+          >{{ t('actions.declineDialog.reason') }}
+          <span class="font-normal text-slate-400">{{ t('common.optional') }}</span></label
+        >
+        <textarea
+          #declineReason
+          id="decline-reason"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.declineDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(declineReason.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="saving()">
+          {{ saving() ? t('actions.declineDialog.working') : t('actions.declineDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

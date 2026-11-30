@@ -1,0 +1,61 @@
+<div>
+  <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ t('tasks.title') }}</h1>
+  <p class="mt-1 text-sm text-slate-600">{{ intro() }}</p>
+</div>
+
+<div class="mt-6 border-b border-slate-200">
+  <nav class="-mb-px flex gap-6 overflow-x-auto" [attr.aria-label]="t('tasks.queuesLabel')">
+    @for (tab of tabs(); track tab.id) {
+      <button
+        type="button"
+        class="flex items-center gap-2 border-b-2 px-1 pb-3 text-sm font-medium whitespace-nowrap transition-colors"
+        [class]="
+          state.queue() === tab.id
+            ? 'border-brand-600 text-brand-700'
+            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+        "
+        [attr.aria-current]="state.queue() === tab.id ? 'page' : null"
+        (click)="state.queue.set(tab.id)"
+      >
+        {{ tab.label }}
+        <span
+          class="rounded-full px-2 py-0.5 text-xs font-medium"
+          [class]="
+            state.queue() === tab.id ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-600'
+          "
+          >{{ tab.count }}</span
+        >
+      </button>
+    }
+  </nav>
+</div>
+
+<app-task-filter-bar class="mt-5 block" />
+
+<div class="mt-5 flex items-center justify-between gap-4 text-sm text-slate-500">
+  <p>{{ showing() }}</p>
+  @if (state.activeFilterCount() > 0) {
+    <button
+      type="button"
+      class="font-medium text-brand-700 hover:underline"
+      (click)="state.clearFilters()"
+    >
+      {{ t('tasks.clearFilters') }}
+    </button>
+  }
+</div>
+
+@if (visibleTasks().length > 0) {
+  <app-task-table class="mt-3 block" [tasks]="visibleTasks()" />
+} @else {
+  <div class="card mt-3 px-6 py-16 text-center">
+    <p class="text-sm font-medium text-slate-900">{{ emptyMessage() }}</p>
+    @if (state.activeFilterCount() > 0) {
+      <button type="button" class="btn-secondary mt-4" (click)="state.clearFilters()">
+        {{ t('tasks.clearFilters') }}
+      </button>
+    } @else if (state.queue() === 'my-requests' && canCreate()) {
+      <a routerLink="/tasks/new" class="btn-primary mt-4">{{ t('tasks.createTask') }}</a>
+    }
+  </div>
+}

@@ -1,0 +1,223 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <p class="max-w-2xl text-sm text-slate-600">{{ t('masterData.people.intro') }}</p>
+  <button type="button" class="btn-primary" (click)="startAdding()">
+    <span aria-hidden="true">+</span> {{ t('masterData.people.add') }}
+  </button>
+</div>
+
+@if (message()) {
+  <p class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
+    {{ message() }}
+  </p>
+}
+
+<ul class="card mt-4 divide-y divide-slate-100">
+  @for (row of rows(); track row.user.id) {
+    <li
+      class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5"
+      [class.bg-slate-50]="!row.user.active"
+    >
+      <div class="flex min-w-0 flex-1 basis-56 items-center gap-3">
+        <app-avatar [name]="row.user.name" />
+        <div class="min-w-0">
+          <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="truncate text-sm font-medium text-slate-900" dir="auto">{{
+              row.user.name
+            }}</span>
+            @if (row.self) {
+              <span
+                class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700"
+                >{{ t('masterData.you') }}</span
+              >
+            }
+            @if (!row.user.active) {
+              <span
+                class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700"
+                >{{ t('masterData.inactive') }}</span
+              >
+            }
+          </p>
+          <p class="truncate text-xs text-slate-500">
+            <bdi>{{ row.user.email }}</bdi>
+          </p>
+          @if (row.user.active && row.projects; as projects) {
+            @if (projects.length > 0) {
+              <p class="truncate text-xs text-slate-500">
+                {{ t('masterData.people.projects') }}:
+                <span class="text-slate-700">{{ projectNames(projects) }}</span>
+              </p>
+            } @else {
+              <p class="text-xs font-medium text-amber-700">
+                {{ t('masterData.people.noProjects') }}
+              </p>
+            }
+          }
+        </div>
+      </div>
+      <app-role-badge [role]="row.user.role" />
+      <span class="text-xs text-slate-500 tabular-nums sm:w-24">{{
+        i18n.plural('masterData.taskCount', row.tasks)
+      }}</span>
+      @if (row.locked) {
+        <span class="text-xs text-slate-500 sm:w-40">{{ row.locked }}</span>
+      } @else {
+        <button
+          type="button"
+          class="btn-secondary px-3 py-1.5 text-xs"
+          [attr.aria-label]="t('masterData.editNamed', { name: row.user.name })"
+          (click)="startEditing(row)"
+        >
+          {{ t('masterData.edit') }}
+        </button>
+      }
+    </li>
+  }
+</ul>
+
+@if (dialogOpen()) {
+  <app-modal
+    [heading]="editing() ? t('masterData.people.editTitle') : t('masterData.people.addTitle')"
+    [description]="editing() ? '' : t('masterData.people.addDescription')"
+    [(open)]="dialogOpen"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); save()">
+      <div>
+        <label for="person-name" class="field-label">{{ t('masterData.people.name') }}</label>
+        <input
+          #personName
+          id="person-name"
+          dir="auto"
+          autocomplete="off"
+          maxlength="80"
+          class="field-input"
+          [value]="name()"
+          (input)="name.set(personName.value)"
+        />
+      </div>
+      <div>
+        <label for="person-email" class="field-label">{{ t('masterData.people.email') }}</label>
+        <input
+          #personEmail
+          id="person-email"
+          type="email"
+          dir="ltr"
+          autocomplete="off"
+          class="field-input rtl:text-right"
+          [value]="email()"
+          (input)="email.set(personEmail.value)"
+        />
+      </div>
+      @if (editing(); as row) {
+        @if (fixedRole()) {
+          <div>
+            <p class="field-label">{{ t('masterData.people.role') }}</p>
+            <p class="text-sm text-slate-700">{{ i18n.role(row.user.role) }}</p>
+          </div>
+        }
+      }
+      @if (!fixedRole()) {
+        <div>
+          <label for="person-role" class="field-label">{{ t('masterData.people.role') }}</label>
+          <select
+            #personRole
+            id="person-role"
+            class="field-input"
+            [disabled]="roleLocked()"
+            (change)="setRole(personRole.value)"
+          >
+            @for (option of roles(); track option) {
+              <option [value]="option" [selected]="role() === option">
+                {{ i18n.role(option) }}
+              </option>
+            }
+          </select>
+          @if (roleLocked()) {
+            <p class="mt-1.5 text-xs text-slate-500">{{ t('masterData.people.roleLocked') }}</p>
+          }
+        </div>
+      }
+      @if (editing(); as row) {
+        @if (row.projects; as projects) {
+          <div>
+            <p class="field-label">{{ t('masterData.people.projects') }}</p>
+            <p class="text-sm text-slate-700">
+              {{ projects.length > 0 ? projectNames(projects) : t('masterData.people.noProjects') }}
+            </p>
+            <p class="mt-1.5 text-xs text-slate-500">{{ t('masterData.people.projectsHint') }}</p>
+          </div>
+        }
+      }
+      @if (editing()) {
+        <label class="flex items-start gap-3">
+          <input
+            #personActive
+            id="person-active"
+            type="checkbox"
+            class="mt-0.5 size-4 shrink-0 accent-brand-600"
+            [checked]="active()"
+            [disabled]="activeLocked()"
+            (change)="active.set(personActive.checked)"
+          />
+          <span>
+            <span class="block text-sm font-medium text-slate-900">{{
+              t('masterData.people.active')
+            }}</span>
+            <span class="block text-xs text-slate-500">{{ activeHint() }}</span>
+          </span>
+        </label>
+      }
+      @if (error()) {
+        <p class="text-sm text-rose-600" role="alert">{{ error() }}</p>
+      }
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        @if (editing()) {
+          <button
+            type="button"
+            class="btn-ghost text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+            [disabled]="deleteBlocked() !== ''"
+            (click)="askToDelete()"
+          >
+            {{ t('masterData.delete') }}
+          </button>
+        }
+        <div class="ms-auto flex gap-3">
+          <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">
+            {{ t('common.cancel') }}
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              {{ t('masterData.saving') }}
+            } @else if (editing()) {
+              {{ t('masterData.save') }}
+            } @else {
+              {{ t('masterData.people.add') }}
+            }
+          </button>
+        </div>
+      </div>
+      @if (deleteBlocked()) {
+        <p class="text-xs text-slate-500">{{ deleteBlocked() }}</p>
+      }
+    </form>
+  </app-modal>
+}
+
+@if (deleteOpen()) {
+  <app-modal
+    [heading]="t('masterData.deleteDialog.title', { name: editing()?.user?.name ?? '' })"
+    [description]="t('masterData.deleteDialog.description')"
+    [(open)]="deleteOpen"
+  >
+    @if (error()) {
+      <p class="mb-4 text-sm text-rose-600" role="alert">{{ error() }}</p>
+    }
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn-secondary" (click)="deleteOpen.set(false)">
+        {{ t('common.cancel') }}
+      </button>
+      <button type="button" class="btn-danger" [disabled]="saving()" (click)="confirmDelete()">
+        {{ saving() ? t('masterData.deleteDialog.working') : t('masterData.deleteDialog.confirm') }}
+      </button>
+    </div>
+  </app-modal>
+}

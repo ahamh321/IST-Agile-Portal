@@ -1,0 +1,210 @@
+<!-- Phones: one card per task; one tap opens it -->
+<ul class="space-y-3 md:hidden">
+  @for (task of tasks(); track task.id) {
+    <li>
+      <a
+        [routerLink]="['/tasks', task.id]"
+        class="card block p-4 transition-colors hover:border-brand-300 hover:bg-slate-50"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <span class="font-mono text-xs text-slate-500">{{ task.id }}</span>
+          <app-status-badge [status]="task.status" />
+        </div>
+        <p class="mt-2 font-medium text-slate-900">
+          <span dir="auto">{{ task.title }}</span>
+        </p>
+        <p class="mt-0.5 text-xs text-slate-500">{{ store.projectName(task.projectId) }}</p>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <app-priority-badge [priority]="task.priority" />
+          <app-type-badge [type]="task.type" />
+          @if (task.followUpOf) {
+            <span
+              class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+              >{{ t('common.followUp') }}</span
+            >
+          }
+          @if (hasOpenQuestion(task)) {
+            <span
+              class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+              >{{ t('common.question') }}</span
+            >
+          }
+          @if (task.request; as request) {
+            <span
+              class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+              >{{
+                request.type === 'hold' ? t('common.holdRequested') : t('common.resumeRequested')
+              }}</span
+            >
+          }
+        </div>
+        <div
+          class="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs"
+        >
+          @if (task.assigneeId) {
+            <span class="flex min-w-0 items-center gap-1.5 text-slate-700">
+              <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+              <span class="truncate">{{ store.userName(task.assigneeId) }}</span>
+            </span>
+          } @else {
+            <span class="text-slate-400">{{ t('common.notAssigned') }}</span>
+          }
+          <span
+            class="shrink-0"
+            [class]="overdue(task) ? 'font-medium text-rose-600' : 'text-slate-500'"
+          >
+            {{ dueLabel(task) }}
+            @if (overdue(task)) {
+              · {{ t('common.overdue') }}
+            }
+          </span>
+        </div>
+      </a>
+    </li>
+  }
+</ul>
+
+<!-- Tablets and up: a sortable table; double-click (or Enter) opens a task -->
+<div class="card hidden overflow-hidden md:block">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase">
+        <tr>
+          <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('id')">
+            <button type="button" class="sort-button" (click)="state.toggleSort('id')">
+              {{ t('table.id') }} <span aria-hidden="true">{{ sortIndicator('id') }}</span>
+            </button>
+          </th>
+          <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('title')">
+            <button type="button" class="sort-button" (click)="state.toggleSort('title')">
+              {{ t('table.task') }} <span aria-hidden="true">{{ sortIndicator('title') }}</span>
+            </button>
+          </th>
+          <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('type')">
+            <button type="button" class="sort-button" (click)="state.toggleSort('type')">
+              {{ t('table.type') }} <span aria-hidden="true">{{ sortIndicator('type') }}</span>
+            </button>
+          </th>
+          <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('priority')">
+            <button type="button" class="sort-button" (click)="state.toggleSort('priority')">
+              {{ t('table.priority') }}
+              <span aria-hidden="true">{{ sortIndicator('priority') }}</span>
+            </button>
+          </th>
+          <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('status')">
+            <button type="button" class="sort-button" (click)="state.toggleSort('status')">
+              {{ t('table.status') }} <span aria-hidden="true">{{ sortIndicator('status') }}</span>
+            </button>
+          </th>
+          <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('assignee')">
+            <button type="button" class="sort-button" (click)="state.toggleSort('assignee')">
+              {{ t('table.engineer') }}
+              <span aria-hidden="true">{{ sortIndicator('assignee') }}</span>
+            </button>
+          </th>
+          <th
+            scope="col"
+            class="hidden px-4 py-3 text-start xl:table-cell"
+            [attr.aria-sort]="ariaSort('createdBy')"
+          >
+            <button type="button" class="sort-button" (click)="state.toggleSort('createdBy')">
+              {{ t('table.createdBy') }}
+              <span aria-hidden="true">{{ sortIndicator('createdBy') }}</span>
+            </button>
+          </th>
+          <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('dueDate')">
+            <button type="button" class="sort-button" (click)="state.toggleSort('dueDate')">
+              {{ t('table.due') }} <span aria-hidden="true">{{ sortIndicator('dueDate') }}</span>
+            </button>
+          </th>
+          <th
+            scope="col"
+            class="hidden px-4 py-3 text-start lg:table-cell"
+            [attr.aria-sort]="ariaSort('createdAt')"
+          >
+            <button type="button" class="sort-button" (click)="state.toggleSort('createdAt')">
+              {{ t('table.created') }}
+              <span aria-hidden="true">{{ sortIndicator('createdAt') }}</span>
+            </button>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 bg-white">
+        @for (task of tasks(); track task.id) {
+          <tr
+            tabindex="0"
+            class="cursor-pointer align-top transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
+            [class]="selectedId() === task.id ? 'bg-brand-50' : 'hover:bg-slate-50'"
+            [title]="t('table.openHint')"
+            (click)="selectedId.set(task.id)"
+            (dblclick)="open(task)"
+            (keydown.enter)="open(task)"
+          >
+            <td class="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-500">
+              {{ task.id }}
+            </td>
+            <td class="min-w-64 px-4 py-3">
+              <span class="font-medium text-slate-900" dir="auto">{{ task.title }}</span>
+              @if (task.followUpOf) {
+                <span
+                  class="ms-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 align-middle text-xs font-medium text-slate-700"
+                  >{{ t('common.followUp') }}</span
+                >
+              }
+              @if (hasOpenQuestion(task)) {
+                <span
+                  class="ms-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-800"
+                  >{{ t('common.question') }}</span
+                >
+              }
+              @if (task.request; as request) {
+                <span
+                  class="ms-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-800"
+                  >{{
+                    request.type === 'hold'
+                      ? t('common.holdRequested')
+                      : t('common.resumeRequested')
+                  }}</span
+                >
+              }
+              <p class="mt-0.5 text-xs text-slate-500">{{ store.projectName(task.projectId) }}</p>
+            </td>
+            <td class="px-4 py-3"><app-type-badge [type]="task.type" /></td>
+            <td class="px-4 py-3"><app-priority-badge [priority]="task.priority" /></td>
+            <td class="px-4 py-3"><app-status-badge [status]="task.status" /></td>
+            <td class="px-4 py-3">
+              @if (task.assigneeId) {
+                <span class="flex items-center gap-2 whitespace-nowrap">
+                  <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+                  {{ store.userName(task.assigneeId) }}
+                </span>
+              } @else {
+                <span class="text-slate-400">{{ t('common.notAssigned') }}</span>
+              }
+            </td>
+            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-700 xl:table-cell">
+              {{ store.userName(task.createdById) }}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              @if (task.dueDate) {
+                <span [class]="overdue(task) ? 'font-medium text-rose-600' : 'text-slate-700'">{{
+                  task.dueDate | localDate
+                }}</span>
+                @if (overdue(task)) {
+                  <span class="block text-xs font-medium text-rose-600">{{
+                    t('common.overdue')
+                  }}</span>
+                }
+              } @else {
+                <span class="text-slate-400">—</span>
+              }
+            </td>
+            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-500 lg:table-cell">
+              {{ task.createdAt | localDate }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,252 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ t('projects.title') }}</h1>
+    <p class="mt-1 max-w-3xl text-sm text-slate-600">{{ t('projects.intro') }}</p>
+  </div>
+  <a routerLink="/master-data/projects" class="btn-secondary">{{
+    t('dashboard.projects.manage')
+  }}</a>
+</div>
+
+<!-- Each option sets [selected] itself (see task-filter-bar.html). -->
+<div class="card mt-6 flex flex-wrap items-end gap-3 p-4">
+  <div class="min-w-0 flex-1 basis-48">
+    <label for="projects-search" class="field-label">{{ t('filters.search') }}</label>
+    <input
+      #searchBox
+      id="projects-search"
+      type="search"
+      dir="auto"
+      autocomplete="off"
+      class="field-input"
+      [placeholder]="t('projects.searchPlaceholder')"
+      [value]="search()"
+      (input)="search.set(searchBox.value)"
+    />
+  </div>
+  <div class="min-w-0 flex-1 basis-40">
+    <label for="projects-product" class="field-label">{{ t('filters.product') }}</label>
+    <select
+      #productSelect
+      id="projects-product"
+      class="field-input"
+      (change)="productFilter.set(productSelect.value)"
+    >
+      <option value="" [selected]="productFilter() === ''">{{ t('filters.allProducts') }}</option>
+      @for (product of products(); track product.id) {
+        <option [value]="product.id" [selected]="productFilter() === product.id">
+          {{ product.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="min-w-0 flex-1 basis-40">
+    <label for="projects-client" class="field-label">{{ t('filters.client') }}</label>
+    <select
+      #clientSelect
+      id="projects-client"
+      class="field-input"
+      (change)="clientFilter.set(clientSelect.value)"
+    >
+      <option value="" [selected]="clientFilter() === ''">{{ t('filters.allClients') }}</option>
+      @for (client of clients(); track client.id) {
+        <option [value]="client.id" [selected]="clientFilter() === client.id">
+          {{ client.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="min-w-0 flex-1 basis-40">
+    <label for="projects-member" class="field-label">{{ t('projects.member') }}</label>
+    <select
+      #memberSelect
+      id="projects-member"
+      class="field-input"
+      (change)="memberFilter.set(memberSelect.value)"
+    >
+      <option value="" [selected]="memberFilter() === ''">{{ t('projects.anyMember') }}</option>
+      @for (person of members(); track person.id) {
+        <option [value]="person.id" [selected]="memberFilter() === person.id">
+          {{ person.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <label class="flex cursor-pointer items-center gap-2 py-2 text-sm text-slate-700">
+    <input
+      #openOnlyBox
+      type="checkbox"
+      class="size-4 shrink-0 accent-brand-600"
+      [checked]="openOnly()"
+      (change)="openOnly.set(openOnlyBox.checked)"
+    />
+    {{ t('projects.openOnly') }}
+  </label>
+  <p class="flex items-center gap-3 py-2 text-xs text-slate-500" role="status">
+    {{ showing() }}
+    @if (filtered()) {
+      <button
+        type="button"
+        class="font-medium text-brand-700 hover:underline"
+        (click)="clearFilters()"
+      >
+        {{ t('tasks.clearFilters') }}
+      </button>
+    }
+  </p>
+</div>
+
+@if (visible().length === 0) {
+  <div class="card mt-4 px-6 py-12 text-center text-sm text-slate-500">
+    {{ filtered() ? t('masterData.projects.noMatches') : t('masterData.projects.empty') }}
+  </div>
+} @else {
+  <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    @for (card of visible(); track card.project.id) {
+      <article class="card flex flex-col p-5" [attr.aria-label]="card.project.name">
+        <div class="flex-1">
+          <header class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="truncate font-semibold text-slate-900" dir="auto">{{
+                  card.project.name
+                }}</span>
+                @if (!card.project.active) {
+                  <span
+                    class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700"
+                    >{{ t('masterData.archived') }}</span
+                  >
+                }
+              </h2>
+              <p class="mt-0.5 text-xs text-slate-500">
+                {{ card.product }}
+                @if (card.client) {
+                  · {{ card.client }}
+                }
+              </p>
+            </div>
+            <span
+              class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums"
+              [class]="
+                card.working.length > 0
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-slate-100 text-slate-600'
+              "
+              >{{
+                i18n.plural('dashboard.projects.count', card.working.length + card.waiting.length)
+              }}</span
+            >
+          </header>
+
+          <dl class="mt-3 space-y-1 text-xs">
+            <div class="flex gap-2">
+              <dt class="w-24 shrink-0 text-slate-500">{{ i18n.role('tech-support') }}</dt>
+              <dd class="min-w-0 text-slate-700">
+                {{ card.team.techSupport.length > 0 ? names(card.team.techSupport) : '—' }}
+              </dd>
+            </div>
+            <div class="flex gap-2">
+              <dt class="w-24 shrink-0 text-slate-500">{{ t('masterData.projects.engineers') }}</dt>
+              <dd class="min-w-0">
+                @if (card.team.engineers.length > 0) {
+                  <span class="text-slate-700">{{ names(card.team.engineers) }}</span>
+                } @else {
+                  <span class="font-medium text-amber-700">{{
+                    t('masterData.projects.noEngineers')
+                  }}</span>
+                }
+              </dd>
+            </div>
+          </dl>
+
+          <h3 class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            {{ t('tracking.workingOn') }}
+          </h3>
+          @if (card.working.length === 0) {
+            <p class="mt-1.5 text-sm text-slate-500">{{ t('projects.nobodyWorking') }}</p>
+          } @else {
+            <ul class="mt-1 divide-y divide-slate-100">
+              @for (task of card.working; track task.id) {
+                <li class="py-2.5">
+                  <a [routerLink]="['/tasks', task.id]" class="group block">
+                    <span class="block font-mono text-xs text-slate-500">{{ task.id }}</span>
+                    <span
+                      class="mt-0.5 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-brand-700"
+                      ><span dir="auto">{{ task.title }}</span></span
+                    >
+                  </a>
+                  <p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600">
+                    <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+                    {{ store.userName(task.assigneeId) }}
+                  </p>
+                  <div class="mt-2"><app-task-timer [task]="task" /></div>
+                </li>
+              }
+            </ul>
+          }
+
+          <h3 class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            {{ t('projects.otherOpen') }}
+            @if (card.waiting.length > 0) {
+              <span class="tabular-nums">· {{ card.waiting.length }}</span>
+            }
+          </h3>
+          @if (card.waiting.length === 0) {
+            <p class="mt-1.5 text-sm text-slate-500">{{ t('projects.noOtherOpen') }}</p>
+          } @else {
+            <ul class="mt-1 divide-y divide-slate-100">
+              @for (task of card.waiting.slice(0, listed); track task.id) {
+                <li class="flex items-center justify-between gap-3 py-2">
+                  <a [routerLink]="['/tasks', task.id]" class="min-w-0 hover:text-brand-700">
+                    <span class="block truncate text-sm">
+                      <span class="font-mono text-xs text-slate-500">{{ task.id }}</span>
+                      <span class="ms-2 font-medium text-slate-900" dir="auto">{{
+                        task.title
+                      }}</span>
+                    </span>
+                    @if (task.assigneeId) {
+                      <span class="block truncate text-xs text-slate-500">{{
+                        store.userName(task.assigneeId)
+                      }}</span>
+                    }
+                  </a>
+                  <app-status-badge class="shrink-0" [status]="task.status" />
+                </li>
+              }
+            </ul>
+            @if (card.waiting.length > listed) {
+              <button
+                type="button"
+                class="mt-1 text-xs font-medium text-brand-700 hover:underline"
+                (click)="openTasks(card.project.id, false)"
+              >
+                {{ i18n.plural('projects.more', card.waiting.length - listed) }}
+              </button>
+            }
+          }
+        </div>
+
+        <footer
+          class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"
+        >
+          @if (card.total > 0) {
+            <button
+              type="button"
+              class="text-sm font-medium text-brand-700 hover:underline"
+              (click)="openTasks(card.project.id, true)"
+            >
+              {{ i18n.plural('projects.allTasks', card.total) }}
+            </button>
+          } @else {
+            <span class="text-sm text-slate-500">{{ t('projects.noTasks') }}</span>
+          }
+          @if (card.done > 0) {
+            <span class="text-xs text-slate-500">{{
+              i18n.plural('projects.doneCount', card.done)
+            }}</span>
+          }
+        </footer>
+      </article>
+    }
+  </div>
+}

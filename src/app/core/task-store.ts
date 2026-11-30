@@ -1,0 +1,553 @@
+import { Service, computed, inject, signal } from '@angular/core';
+import {
+  ApprovalInput,
+  LabelInput,
+  NamedItemInput,
+  NewLabelInput,
+  NewNamedItemInput,
+  NewProjectInput,
+  NewTaskInput,
+  NewUserInput,
+  PortalApi,
+  PortalData,
+  ProjectInput,
+  TaskChange,
+  TaskInput,
+  UserInput,
+} from './data/portal-api';
+import { I18n } from './i18n/i18n';
+import {
+  Client,
+  Label,
+  PortalSettings,
+  Priority,
+  Product,
+  Project,
+  Task,
+  TaskActivity,
+  TaskDoneBy,
+  TaskType,
+  User,
+} from './models';
+import { Session } from './session';
+import { canAssign, isActive, isOnTeam, openQuestions } from './task-workflow';
+import { DEFAULT_ESTIMATE_MINUTES } from './time-tracking';
+
+/** A project's team, split by role, each list by name. */
+export interface ProjectTeamMembers {
+  techSupport: User[];
+  engineers: User[];
+}
+
+/**
+ * Who a task can go to (see canAssign): its project's team (plus a trip's creator), and others
+ * only the Admin may pick. Each list by name.
+ */
+export interface AssigneeChoices {
+  /** Who does tasks of its type: engineers, or Tech Support for trips. */
+  doneBy: TaskDoneBy;
+  team: User[];
+  others: User[];
+}
+
+/** What `assigneeChoices` needs about the task: its type, its project, and who created it. */
+export type AssignmentTask = Pick<Task, 'type' | 'projectId'> & { createdById: string | null };
+
+const EMPTY_ACTIVITY: readonly TaskActivity[] = [];
+
+/**
+ * Everything the signed-in user may see, as signals, so every screen updates as soon as
+ * something changes. Every change goes through PortalApi; the store applies what it returns.
+ * Reload (`load()`) whenever the signed-in user changes: each user sees different tasks.
+ */
+@Service()
+export class TaskStore {
+  private readonly api = inject(PortalApi);
+  private readonly session = inject(Session);
+  private readonly i18n = inject(I18n);
+  private readonly state = signal<PortalData>({
+    users: [],
+    products: [],
+    projects: [],
+    clients: [],
+    taskTypes: [],
+    priorities: [],
+    settings: { defaultEstimateMinutes: DEFAULT_ESTIMATE_MINUTES, defaultPriorityId: '' },
+    tasks: [],
+    activity: [],
+    notifications: [],
+  });
+
+  // Master data. The full lists include deactivated and archived entries (their names stay on
+  // tasks): use them for names and filters, and the active ones for choices on new tasks.
+
+  readonly currentUser = this.session.currentUser;
+  readonly users = computed(() => this.state().users);
+  readonly activeUsers = computed(() => this.users().filter((user) => user.active));
+  /** The engineers tasks can be given to (active ones). Filters use every engineer. */
+  readonly engineers = computed(() =>
+    this.activeUsers().filter((user) => user.role === 'engineer'),
+  );
+  /** IST's products: Forwarding, Shipping, Fleet… */
+  readonly products = computed(() => this.state().products);
+  readonly activeProducts = computed(() => this.products().filter((product) => product.active));
+  /** Each project is a product at one company; `clientId` links it to its main client. */
+  readonly projects = computed(() => this.state().projects);
+  readonly activeProjects = computed(() => this.projects().filter((project) => project.active));
+  /** Main clients. */
+  readonly clients = computed(() => this.state().clients);
+  readonly activeClients = computed(() => this.clients().filter((client) => client.active));
+  readonly taskTypes = computed(() => this.state().taskTypes);
+  readonly activeTaskTypes = computed(() => this.taskTypes().filter((type) => type.active));
+  /** Most urgent first. */
+  readonly priorities = computed(() =>
+    [...this.state().priorities].sort((a, b) => b.level - a.level),
+  );
+  readonly activePriorities = computed(() =>
+    this.priorities().filter((priority) => priority.active),
+  );
+  /** Priority id → level, for sorting tasks by priority. */
+  readonly priorityLevels = computed<ReadonlyMap<string, number>>(
+    () => new Map(this.priorities().map((priority) => [priority.id, priority.level])),
+  );
+  readonly settings = computed(() => this.state().settings);
+
+  readonly tasks = computed(() => this.state().tasks);
+  readonly activity = computed(() => this.state().activity);
+  /** The signed-in user's notifications, newest first. */
+  readonly notifications = computed(() => this.state().notifications);
+  readonly unreadCount = computed(
+    () => this.notifications().filter((notification) => !notification.readAt).length,
+  );
+
+  private readonly usersById = computed(() => byId(this.users()));
+  private readonly productsById = computed(() => byId(this.products()));
+  /** Every project by id (task filters look up a task's product and main client here). */
+  readonly projectsById = computed<ReadonlyMap<string, Project>>(() => byId(this.projects()));
+  private readonly clientsById = computed(() => byId(this.clients()));
+  private readonly typesById = computed(() => byId(this.taskTypes()));
+  private readonly prioritiesById = computed(() => byId(this.priorities()));
+  private readonly tasksById = computed(() => byId(this.tasks()));
+
+  /** Each task's activity, oldest first. */
+  private readonly activityByTask = computed(() => {
+    const byTask = new Map<string, TaskActivity[]>();
+    const sorted = [...this.activity()].sort((a, b) => a.at.localeCompare(b.at));
+    for (const entry of sorted) {
+      const list = byTask.get(entry.taskId);
+      if (list) list.push(entry);
+      else byTask.set(entry.taskId, [entry]);
+    }
+    return byTask;
+  });
+
+  /** When each task's latest activity happened, for sorting by "Last activity". */
+  readonly lastActivityAt = computed<ReadonlyMap<string, string>>(() => {
+    const latest = new Map<string, string>();
+    for (const [taskId, entries] of this.activityByTask()) {
+      latest.set(taskId, entries[entries.length - 1].at);
+    }
+    return latest;
+  });
+
+  /** Ids of tasks with at least one unanswered question. */
+  readonly openQuestionTaskIds = computed<ReadonlySet<string>>(() => {
+    const ids = new Set<string>();
+    for (const [taskId, entries] of this.activityByTask()) {
+      if (openQuestions(entries).length > 0) ids.add(taskId);
+    }
+    return ids;
+  });
+
+  /** Ids of the projects whose team the signed-in user is on. */
+  readonly myProjectIds = computed<ReadonlySet<string>>(() => {
+    const me = this.currentUser();
+    if (!me) return new Set();
+    return new Set(
+      this.projects()
+        .filter((project) => isOnTeam(project, me))
+        .map((project) => project.id),
+    );
+  });
+
+  /** How many active tasks (assigned, in progress or on hold) each person has. */
+  readonly activeTaskCounts = computed<ReadonlyMap<string, number>>(() => {
+    const counts = new Map<string, number>();
+    for (const task of this.tasks()) {
+      if (task.assigneeId && isActive(task)) {
+        counts.set(task.assigneeId, (counts.get(task.assigneeId) ?? 0) + 1);
+      }
+    }
+    return counts;
+  });
+
+  task(id: string): Task | undefined {
+    return this.tasksById().get(id);
+  }
+
+  activityFor(taskId: string): readonly TaskActivity[] {
+    return this.activityByTask().get(taskId) ?? EMPTY_ACTIVITY;
+  }
+
+  /** The follow-up tasks created for `taskId` that the user can see. */
+  followUpsOf(taskId: string): Task[] {
+    return this.tasks().filter((task) => task.followUpOf?.id === taskId);
+  }
+
+  user(id: string | null): User | undefined {
+    return id ? this.usersById().get(id) : undefined;
+  }
+
+  userName(id: string | null): string {
+    return this.user(id)?.name ?? '—';
+  }
+
+  project(id: string | null): Project | undefined {
+    return id ? this.projectsById().get(id) : undefined;
+  }
+
+  projectName(id: string): string {
+    return this.projectsById().get(id)?.name ?? '—';
+  }
+
+  productName(id: string | null): string {
+    return (id && this.productsById().get(id)?.name) || '—';
+  }
+
+  clientName(id: string | null): string {
+    return (id && this.clientsById().get(id)?.name) || '—';
+  }
+
+  /** The main client of a project, if its company has one. */
+  projectClient(projectId: string | null): Client | undefined {
+    const clientId = this.project(projectId)?.clientId;
+    return clientId ? this.clientsById().get(clientId) : undefined;
+  }
+
+  /** Who is on a project's team, Tech Support and engineers apart, by name. */
+  projectTeam(projectId: string | null): ProjectTeamMembers {
+    const members = (this.project(projectId)?.memberIds ?? [])
+      .map((id) => this.usersById().get(id))
+      .filter((user) => user !== undefined)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return {
+      techSupport: members.filter((user) => user.role === 'tech-support'),
+      engineers: members.filter((user) => user.role === 'engineer'),
+    };
+  }
+
+  /** The projects whose team `userId` is on, by name. */
+  projectsOf(userId: string): Project[] {
+    return this.projects()
+      .filter((project) => project.memberIds.includes(userId))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Who does the tasks of a type: engineers, or Tech Support (trips). */
+  doneBy(typeId: string): TaskDoneBy {
+    return this.taskType(typeId)?.doneBy ?? 'engineer';
+  }
+
+  /**
+   * Who the signed-in user can give `task` to (see canAssign): the active people with the role
+   * its type is done by (engineers, or Tech Support for trips) on its project's team, plus a
+   * trip's creator; and for the Admin, who can bypass the team, everyone else with that role.
+   */
+  assigneeChoices(task: AssignmentTask): AssigneeChoices {
+    const doneBy = this.doneBy(task.type);
+    const project = this.project(task.projectId);
+    const me = this.currentUser();
+    const context = { doneBy, project, createdById: task.createdById };
+    const allowed = this.activeUsers()
+      .filter((person) => me && canAssign(person, context, { role: me.role }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    // The Admin's choices beyond the team are kept apart; a trip's creator counts as the team.
+    const ownTeam = (person: User) => isOnTeam(project, person) || person.id === task.createdById;
+    return {
+      doneBy,
+      team: allowed.filter(ownTeam),
+      others: allowed.filter((person) => !ownTeam(person)),
+    };
+  }
+
+  taskType(id: string): TaskType | undefined {
+    return this.typesById().get(id);
+  }
+
+  priority(id: string): Priority | undefined {
+    return this.prioritiesById().get(id);
+  }
+
+  /** A task type's or priority's name in the current language. */
+  labelName(label: Label | undefined): string {
+    if (!label) return '—';
+    return this.i18n.lang() === 'ar' && label.nameAr ? label.nameAr : label.name;
+  }
+
+  typeName(id: string): string {
+    return this.labelName(this.taskType(id));
+  }
+
+  priorityName(id: string): string {
+    return this.labelName(this.priority(id));
+  }
+
+  async load(): Promise<void> {
+    const data = await this.api.loadAll();
+    this.state.set(data);
+    // The header shows the signed-in user's name, which an Admin may have changed.
+    const me = data.users.find((user) => user.id === this.session.currentUser()?.id);
+    if (me) this.session.refresh(me);
+  }
+
+  /** Checks the email and password, signs the user in and loads what they may see. */
+  async signIn(email: string, password: string): Promise<User> {
+    const user = await this.api.signIn(email, password);
+    this.session.signIn(user);
+    await this.load();
+    return user;
+  }
+
+  /** Marks notifications as read right away on screen, then tells the API. */
+  async markRead(ids: readonly string[] | 'all'): Promise<void> {
+    const readAt = new Date().toISOString();
+    this.state.update((data) => ({
+      ...data,
+      notifications: data.notifications.map((notification) =>
+        !notification.readAt && (ids === 'all' || ids.includes(notification.id))
+          ? { ...notification, readAt }
+          : notification,
+      ),
+    }));
+    await this.api.markNotificationsRead(ids);
+  }
+
+  async resetDemoData(): Promise<void> {
+    this.state.set(await this.api.resetDemoData());
+  }
+
+  // Master data, Admin only (see PortalApi for the rules).
+
+  async createUser(input: NewUserInput): Promise<User> {
+    const user = await this.api.createUser(input);
+    this.patch({ users: [...this.users(), user] });
+    return user;
+  }
+
+  async updateUser(userId: string, input: UserInput): Promise<User> {
+    const user = await this.api.updateUser(userId, input);
+    this.patch({ users: replace(this.users(), user) });
+    this.session.refresh(user);
+    return user;
+  }
+
+  async deleteUser(userId: string): Promise<void> {
+    await this.api.deleteUser(userId);
+    this.patch({ users: remove(this.users(), userId) });
+  }
+
+  async createProduct(input: NewNamedItemInput): Promise<Product> {
+    const product = await this.api.createProduct(input);
+    this.patch({ products: [...this.products(), product] });
+    return product;
+  }
+
+  async updateProduct(productId: string, input: NamedItemInput): Promise<Product> {
+    const product = await this.api.updateProduct(productId, input);
+    this.patch({ products: replace(this.products(), product) });
+    return product;
+  }
+
+  async deleteProduct(productId: string): Promise<void> {
+    await this.api.deleteProduct(productId);
+    this.patch({ products: remove(this.products(), productId) });
+  }
+
+  async createProject(input: NewProjectInput): Promise<Project> {
+    const project = await this.api.createProject(input);
+    this.patch({ projects: [...this.projects(), project] });
+    return project;
+  }
+
+  async updateProject(projectId: string, input: ProjectInput): Promise<Project> {
+    const project = await this.api.updateProject(projectId, input);
+    this.patch({ projects: replace(this.projects(), project) });
+    return project;
+  }
+
+  async deleteProject(projectId: string): Promise<void> {
+    await this.api.deleteProject(projectId);
+    this.patch({ projects: remove(this.projects(), projectId) });
+  }
+
+  async createClient(input: NewNamedItemInput): Promise<Client> {
+    const client = await this.api.createClient(input);
+    this.patch({ clients: [...this.clients(), client] });
+    return client;
+  }
+
+  async updateClient(clientId: string, input: NamedItemInput): Promise<Client> {
+    const client = await this.api.updateClient(clientId, input);
+    this.patch({ clients: replace(this.clients(), client) });
+    return client;
+  }
+
+  async deleteClient(clientId: string): Promise<void> {
+    await this.api.deleteClient(clientId);
+    this.patch({ clients: remove(this.clients(), clientId) });
+  }
+
+  async createTaskType(input: NewLabelInput): Promise<TaskType> {
+    const type = await this.api.createTaskType(input);
+    this.patch({ taskTypes: [...this.taskTypes(), type] });
+    return type;
+  }
+
+  async updateTaskType(typeId: string, input: LabelInput): Promise<TaskType> {
+    const type = await this.api.updateTaskType(typeId, input);
+    this.patch({ taskTypes: replace(this.taskTypes(), type) });
+    return type;
+  }
+
+  async deleteTaskType(typeId: string): Promise<void> {
+    await this.api.deleteTaskType(typeId);
+    this.patch({ taskTypes: remove(this.taskTypes(), typeId) });
+  }
+
+  async createPriority(input: NewLabelInput): Promise<Priority> {
+    const priority = await this.api.createPriority(input);
+    this.patch({ priorities: [...this.priorities(), priority] });
+    return priority;
+  }
+
+  async updatePriority(priorityId: string, input: LabelInput): Promise<Priority> {
+    const priority = await this.api.updatePriority(priorityId, input);
+    this.patch({ priorities: replace(this.priorities(), priority) });
+    return priority;
+  }
+
+  async deletePriority(priorityId: string): Promise<void> {
+    await this.api.deletePriority(priorityId);
+    this.patch({ priorities: remove(this.priorities(), priorityId) });
+  }
+
+  /** `ids`: every priority, most urgent first. */
+  async reorderPriorities(ids: readonly string[]): Promise<void> {
+    this.patch({ priorities: await this.api.reorderPriorities(ids) });
+  }
+
+  async updateSettings(input: PortalSettings): Promise<PortalSettings> {
+    const settings = await this.api.updateSettings(input);
+    this.patch({ settings });
+    return settings;
+  }
+
+  // Tasks
+
+  createTask(input: NewTaskInput): Promise<Task> {
+    return this.apply(this.api.createTask(input));
+  }
+
+  updateTask(taskId: string, input: TaskInput): Promise<Task> {
+    return this.apply(this.api.updateTask(taskId, input));
+  }
+
+  /** Deleting can touch other tasks (follow-ups get marked), so reload afterwards. */
+  async deleteTask(taskId: string): Promise<void> {
+    await this.api.deleteTask(taskId);
+    await this.load();
+  }
+
+  approve(taskId: string, input: ApprovalInput): Promise<Task> {
+    return this.apply(this.api.approve(taskId, input));
+  }
+
+  reject(taskId: string, reason: string): Promise<Task> {
+    return this.apply(this.api.reject(taskId, reason));
+  }
+
+  confirm(taskId: string): Promise<Task> {
+    return this.apply(this.api.confirm(taskId));
+  }
+
+  hold(taskId: string, note: string | null): Promise<Task> {
+    return this.apply(this.api.hold(taskId, note));
+  }
+
+  resume(taskId: string): Promise<Task> {
+    return this.apply(this.api.resume(taskId));
+  }
+
+  requestHold(taskId: string, reason: string): Promise<Task> {
+    return this.apply(this.api.requestHold(taskId, reason));
+  }
+
+  requestResume(taskId: string): Promise<Task> {
+    return this.apply(this.api.requestResume(taskId));
+  }
+
+  cancelRequest(taskId: string): Promise<Task> {
+    return this.apply(this.api.cancelRequest(taskId));
+  }
+
+  approveRequest(taskId: string): Promise<Task> {
+    return this.apply(this.api.approveRequest(taskId));
+  }
+
+  declineRequest(taskId: string, reason: string | null): Promise<Task> {
+    return this.apply(this.api.declineRequest(taskId, reason));
+  }
+
+  complete(taskId: string, note: string | null): Promise<Task> {
+    return this.apply(this.api.complete(taskId, note));
+  }
+
+  reassign(taskId: string, assigneeId: string): Promise<Task> {
+    return this.apply(this.api.reassign(taskId, assigneeId));
+  }
+
+  comment(taskId: string, text: string): Promise<Task> {
+    return this.apply(this.api.comment(taskId, text));
+  }
+
+  ask(taskId: string, question: string): Promise<Task> {
+    return this.apply(this.api.ask(taskId, question));
+  }
+
+  answer(taskId: string, questionId: string, text: string): Promise<Task> {
+    return this.apply(this.api.answer(taskId, questionId, text));
+  }
+
+  private patch(changes: Partial<PortalData>): void {
+    this.state.update((data) => ({ ...data, ...changes }));
+  }
+
+  /** Puts the changed task (new or updated) and any other task the command touched in place. */
+  private async apply(request: Promise<TaskChange>): Promise<Task> {
+    const { task, added, others } = await request;
+    const changed = new Map([...others, task].map((item) => [item.id, item]));
+    this.state.update((data) => {
+      const tasks = data.tasks.map((existing) => changed.get(existing.id) ?? existing);
+      if (!data.tasks.some((existing) => existing.id === task.id)) tasks.push(task);
+      return {
+        ...data,
+        tasks,
+        activity: added.length > 0 ? [...data.activity, ...added] : data.activity,
+      };
+    });
+    return task;
+  }
+}
+
+function byId<T extends { id: string }>(list: readonly T[]): Map<string, T> {
+  return new Map(list.map((item) => [item.id, item]));
+}
+
+/** `list` with the item that has `item`'s id swapped for `item`. */
+function replace<T extends { id: string }>(list: readonly T[], item: T): T[] {
+  return list.map((existing) => (existing.id === item.id ? item : existing));
+}
+
+function remove<T extends { id: string }>(list: readonly T[], id: string): T[] {
+  return list.filter((existing) => existing.id !== id);
+}
