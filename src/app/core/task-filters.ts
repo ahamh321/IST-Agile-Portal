@@ -63,7 +63,9 @@ export function applyFilters(
       (filters.status === '' || task.status === filters.status) &&
       (filters.priority === '' || task.priority === filters.priority) &&
       (filters.type === '' || task.type === filters.type) &&
-      (filters.productId === '' || projects.get(task.projectId)?.productId === filters.productId) &&
+      (filters.productId === '' ||
+        projects.get(task.projectId)?.productId === filters.productId ||
+        (projects.get(task.projectId)?.systemIds.includes(filters.productId) ?? false)) &&
       (filters.clientId === '' || projects.get(task.projectId)?.clientId === filters.clientId) &&
       (filters.projectId === '' || task.projectId === filters.projectId) &&
       (filters.assigneeId === '' || task.assigneeId === filters.assigneeId) &&

@@ -1,4 +1,4 @@
-import { Service, computed, inject, linkedSignal, untracked } from '@angular/core';
+import { Service, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { Session } from '../../core/session';
 import {
   DEFAULT_SORT,
@@ -12,9 +12,11 @@ import {
   countActiveFilters,
 } from '../../core/task-filters';
 
+export type TaskViewMode = 'list' | 'board' | 'calendar';
+
 /**
- * The tasks list's tab, filters and sort. Kept outside the page so they survive opening a task
- * and coming back. Switching user resets all three (each role has its own tabs).
+ * The tasks list's tab, filters, sort, and view mode. Kept outside the page so they survive
+ * opening a task and coming back. Switching user resets queue/filters/sort.
  */
 @Service()
 export class TaskListState {
@@ -24,6 +26,8 @@ export class TaskListState {
     const user = this.session.currentUser();
     return user ? `${user.id}:${user.role}` : '';
   });
+
+  readonly viewMode = signal<TaskViewMode>('list');
 
   readonly queue = linkedSignal<QueueId>(() => {
     this.viewer();

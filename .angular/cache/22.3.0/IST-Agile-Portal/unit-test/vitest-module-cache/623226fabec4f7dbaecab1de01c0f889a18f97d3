@@ -1,0 +1,1888 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-CFWGKCDO.js", {"importedNames":["NotificationBell"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-ZOPS6ONA.js");
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-COBMA2IR.js", {"importedNames":["BrandMark","LanguageSwitch","ThemeSwitch","homeUrl"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-XAT6LWDV.js", {"importedNames":["Modal"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-SZRU3UKT.js", {"importedNames":["TaskListState"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-UVFLIB3Y.js", {"importedNames":["Avatar"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["DEMO_MODE","Session","TaskStore","loadFreshDemoData","provideDemoData","providePublishedBuild","signInAndLoad"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js", {"importedNames":["ROLES"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js");
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js");
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_11__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_12__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js", {"importedNames":["canCreateTasks","canManage"]});
+const __vite_ssr_import_13__ = await __vite_ssr_import__("/chunk-XM33MVBP.js");
+const __vite_ssr_import_14__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js");
+const __vite_ssr_import_15__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+const __vite_ssr_import_16__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject","signal","viewChild"]});
+const __vite_ssr_import_17__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["Router","RouterLink","RouterLinkActive","RouterOutlet"]});
+const __vite_ssr_import_18__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// src/app/layout/shell.spec.ts
+
+// src/app/layout/shell.ts
+
+
+
+var _c0 = ["menu"];
+var _forTrack0 = ($index, $item) => $item.url;
+var _forTrack1 = ($index, $item) => $item.role;
+var _forTrack2 = ($index, $item) => $item.id;
+function Shell_Conditional_1_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r2 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div", 29);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Conditional_1_Template_div_click_0_listener() {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r2);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.mobileNavOpen.set(false));
+		});
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "rect", 32)(2, "rect", 33)(3, "rect", 34)(4, "rect", 35);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "rect", 36)(2, "path", 37);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_3_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "circle", 38)(2, "path", 39);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_4_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "path", 40);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "rect", 41)(2, "rect", 42)(3, "rect", 43);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "path", 44)(2, "rect", 45)(3, "path", 46);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "path", 47);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Case_8_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelement(1, "path", 48)(2, "circle", 49);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	}
+}
+function Shell_For_11_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r4 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "a", 30);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_For_11_Template_a_click_0_listener() {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r4);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.mobileNavOpen.set(false));
+		});
+		__vite_ssr_import_18__.ɵɵconditionalCreate(1, Shell_For_11_Case_1_Template, 5, 0, "svg", 31)(2, Shell_For_11_Case_2_Template, 3, 0, "svg", 31)(3, Shell_For_11_Case_3_Template, 3, 0, "svg", 31)(4, Shell_For_11_Case_4_Template, 2, 0, "svg", 31)(5, Shell_For_11_Case_5_Template, 4, 0, "svg", 31)(6, Shell_For_11_Case_6_Template, 4, 0, "svg", 31)(7, Shell_For_11_Case_7_Template, 2, 0, "svg", 31)(8, Shell_For_11_Case_8_Template, 3, 0, "svg", 31);
+		__vite_ssr_import_18__.ɵɵelementStart(9, "span");
+		__vite_ssr_import_18__.ɵɵtext(10);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		let tmp_12_0;
+		const link_r5 = ctx.$implicit;
+		__vite_ssr_import_18__.ɵɵproperty("routerLink", link_r5.url);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional((tmp_12_0 = link_r5.icon) === "dashboard" ? 1 : tmp_12_0 === "calendar" ? 2 : tmp_12_0 === "tracking" ? 3 : tmp_12_0 === "projects" ? 4 : tmp_12_0 === "tasks" ? 5 : tmp_12_0 === "sops" ? 6 : tmp_12_0 === "requirements" ? 7 : tmp_12_0 === "settings" ? 8 : -1);
+		__vite_ssr_import_18__.ɵɵadvance(9);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(link_r5.label);
+	}
+}
+function Shell_Conditional_33_Conditional_0_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "a", 50)(1, "span", 60);
+		__vite_ssr_import_18__.ɵɵtext(2, "+");
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(3, "span", 61);
+		__vite_ssr_import_18__.ɵɵtext(4);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		__vite_ssr_import_18__.ɵɵattribute("aria-label", ctx_r2.t("nav.newTask"));
+		__vite_ssr_import_18__.ɵɵadvance(4);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(ctx_r2.t("nav.newTask"));
+	}
+}
+function Shell_Conditional_33_Conditional_12_Conditional_1_For_7_For_3_Conditional_4_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "span", 74);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(6);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate(ctx_r2.t("menu.current"));
+	}
+}
+function Shell_Conditional_33_Conditional_12_Conditional_1_For_7_For_3_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r9 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "button", 71);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Conditional_33_Conditional_12_Conditional_1_For_7_For_3_Template_button_click_0_listener() {
+			const candidate_r10 = __vite_ssr_import_18__.ɵɵrestoreView(_r9).$implicit;
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(5);
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.switchTo(candidate_r10));
+		});
+		__vite_ssr_import_18__.ɵɵelement(1, "app-avatar", 72);
+		__vite_ssr_import_18__.ɵɵelementStart(2, "span", 73);
+		__vite_ssr_import_18__.ɵɵtext(3);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(4, Shell_Conditional_33_Conditional_12_Conditional_1_For_7_For_3_Conditional_4_Template, 2, 1, "span", 74);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const candidate_r10 = ctx.$implicit;
+		const current_r11 = __vite_ssr_import_18__.ɵɵnextContext(4);
+		__vite_ssr_import_18__.ɵɵclassMap(candidate_r10.id === current_r11.id ? "bg-brand-50 dark:bg-sky-500/10" : "");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("name", candidate_r10.name);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(candidate_r10.name);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(candidate_r10.id === current_r11.id ? 4 : -1);
+	}
+}
+function Shell_Conditional_33_Conditional_12_Conditional_1_For_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "p", 69);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(2, Shell_Conditional_33_Conditional_12_Conditional_1_For_7_For_3_Template, 5, 5, "button", 70, _forTrack2);
+	};
+	if (rf & 2) {
+		const group_r12 = ctx.$implicit;
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", group_r12.label, " ");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵrepeater(group_r12.users);
+	}
+}
+function Shell_Conditional_33_Conditional_12_Conditional_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div", 62)(1, "p", 66);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(3, "p", 67);
+		__vite_ssr_import_18__.ɵɵtext(4);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelementStart(5, "div", 68);
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(6, Shell_Conditional_33_Conditional_12_Conditional_1_For_7_Template, 4, 1, null, null, _forTrack1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(3);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r2.t("menu.switchUser"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r2.t("menu.switchUserHint"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵrepeater(ctx_r2.userGroups());
+	}
+}
+function Shell_Conditional_33_Conditional_12_Conditional_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div", 62)(1, "p", 75);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(3, "p", 76);
+		__vite_ssr_import_18__.ɵɵtext(4);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const current_r11 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", current_r11.name, " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r2.i18n.role(current_r11.role), " ");
+	}
+}
+function Shell_Conditional_33_Conditional_12_Conditional_4_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r13 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "button", 65);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Conditional_33_Conditional_12_Conditional_4_Template_button_click_0_listener() {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r13);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(3);
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.askToReset());
+		});
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(3);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r2.t("menu.resetDemoData"), " ");
+	}
+}
+function Shell_Conditional_33_Conditional_12_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r8 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div", 59);
+		__vite_ssr_import_18__.ɵɵconditionalCreate(1, Shell_Conditional_33_Conditional_12_Conditional_1_Template, 8, 2)(2, Shell_Conditional_33_Conditional_12_Conditional_2_Template, 5, 2, "div", 62);
+		__vite_ssr_import_18__.ɵɵelementStart(3, "div", 63);
+		__vite_ssr_import_18__.ɵɵconditionalCreate(4, Shell_Conditional_33_Conditional_12_Conditional_4_Template, 2, 1, "button", 64);
+		__vite_ssr_import_18__.ɵɵelementStart(5, "button", 65);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Conditional_33_Conditional_12_Template_button_click_5_listener() {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r8);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(2);
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.signOut());
+		});
+		__vite_ssr_import_18__.ɵɵtext(6);
+		__vite_ssr_import_18__.ɵɵelementEnd()()();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(ctx_r2.demo ? 1 : 2);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵclassMap(ctx_r2.demo ? "border-t border-slate-100 dark:border-slate-800" : "");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(ctx_r2.demo ? 4 : -1);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r2.t("menu.signOut"), " ");
+	}
+}
+function Shell_Conditional_33_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r7 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(0, Shell_Conditional_33_Conditional_0_Template, 5, 2, "a", 50);
+		__vite_ssr_import_18__.ɵɵelementStart(1, "div", 51, 1)(3, "button", 52);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Conditional_33_Template_button_click_3_listener() {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r7);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.menuOpen.set(!ctx_r2.menuOpen()));
+		});
+		__vite_ssr_import_18__.ɵɵelement(4, "app-avatar", 53);
+		__vite_ssr_import_18__.ɵɵelementStart(5, "span", 54)(6, "span", 55);
+		__vite_ssr_import_18__.ɵɵtext(7);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(8, "span", 56);
+		__vite_ssr_import_18__.ɵɵtext(9);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵnamespaceSVG();
+		__vite_ssr_import_18__.ɵɵelementStart(10, "svg", 57);
+		__vite_ssr_import_18__.ɵɵelement(11, "path", 58);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(12, Shell_Conditional_33_Conditional_12_Template, 7, 5, "div", 59);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const current_r11 = ctx;
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵconditional(ctx_r2.canCreate() ? 0 : -1);
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵattribute("aria-expanded", ctx_r2.menuOpen());
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("name", current_r11.name);
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(current_r11.name);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(ctx_r2.i18n.role(current_r11.role));
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵconditional(ctx_r2.menuOpen() ? 12 : -1);
+	}
+}
+function Shell_Conditional_36_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r14 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+		__vite_ssr_import_18__.ɵɵelementStart(0, "app-modal", 77);
+		__vite_ssr_import_18__.ɵɵtwoWayListener("openChange", function Shell_Conditional_36_Template_app_modal_openChange_0_listener($event) {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r14);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+			__vite_ssr_import_18__.ɵɵtwoWayBindingSet(ctx_r2.resetOpen, $event) || (ctx_r2.resetOpen = $event);
+			return __vite_ssr_import_18__.ɵɵresetView($event);
+		});
+		__vite_ssr_import_18__.ɵɵelementStart(1, "p", 78);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(3, "div", 79)(4, "button", 80);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Conditional_36_Template_button_click_4_listener() {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r14);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.resetOpen.set(false));
+		});
+		__vite_ssr_import_18__.ɵɵtext(5);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(6, "button", 81);
+		__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Conditional_36_Template_button_click_6_listener() {
+			__vite_ssr_import_18__.ɵɵrestoreView(_r14);
+			const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+			return __vite_ssr_import_18__.ɵɵresetView(ctx_r2.resetDemoData());
+		});
+		__vite_ssr_import_18__.ɵɵtext(7);
+		__vite_ssr_import_18__.ɵɵelementEnd()()();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵproperty("heading", ctx_r2.t("reset.title"))("description", ctx_r2.t("reset.description"));
+		__vite_ssr_import_18__.ɵɵtwoWayProperty("open", ctx_r2.resetOpen);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(ctx_r2.t("reset.warning"));
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r2.t("common.cancel"), " ");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("disabled", ctx_r2.resetting());
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r2.resetting() ? ctx_r2.t("reset.working") : ctx_r2.t("reset.confirm"), " ");
+	}
+}
+var Shell = class _Shell {
+	router = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_17__.Router));
+	session = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_6__.Session));
+	store = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_6__.TaskStore));
+	listState = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_4__.TaskListState));
+	menu = (0,__vite_ssr_import_16__.viewChild)("menu", ...ngDevMode ? [{ debugName: "menu" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** The local copy: "Switch user" and "Reset demo data" in the user menu. */
+	demo = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_6__.DEMO_MODE));
+	i18n = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_10__.I18n));
+	t = this.i18n.t;
+	user = this.session.currentUser;
+	/** The main pages for the signed-in role (Managers and the Admin get the same ones). */
+	navLinks = (0,__vite_ssr_import_16__.computed)(() => {
+		const user = this.user();
+		const managing = user !== null && (0,__vite_ssr_import_12__.canManage)(user);
+		return [
+			...managing ? [{
+				url: "/admin",
+				label: this.t("nav.dashboard"),
+				icon: "dashboard"
+			}] : [],
+			{
+				url: "/calendar",
+				label: this.t("nav.calendar"),
+				icon: "calendar"
+			},
+			...managing || user?.role === "engineer" ? [{
+				url: "/tracking",
+				label: this.t("nav.tracking"),
+				icon: "tracking"
+			}] : [],
+			...managing ? [{
+				url: "/projects",
+				label: this.t("nav.projects"),
+				icon: "projects"
+			}] : [],
+			{
+				url: "/tasks",
+				label: this.t("nav.tasks"),
+				icon: "tasks"
+			},
+			{
+				url: "/sops",
+				label: this.t("nav.sops"),
+				icon: "sops"
+			},
+			{
+				url: "/requirements",
+				label: this.t("nav.requirements"),
+				icon: "requirements"
+			},
+			...managing ? [{
+				url: "/master-data",
+				label: this.t("nav.masterData"),
+				icon: "settings"
+			}] : []
+		];
+	}, ...ngDevMode ? [{ debugName: "navLinks" }] : 
+	/* istanbul ignore next */
+	[]);
+	home = (0,__vite_ssr_import_16__.computed)(() => {
+		const user = this.user();
+		return user ? (0,__vite_ssr_import_2__.homeUrl)(user.role) : "/tasks";
+	}, ...ngDevMode ? [{ debugName: "home" }] : 
+	/* istanbul ignore next */
+	[]);
+	canCreate = (0,__vite_ssr_import_16__.computed)(() => {
+		const user = this.user();
+		return user !== null && (0,__vite_ssr_import_12__.canCreateTasks)(user);
+	}, ...ngDevMode ? [{ debugName: "canCreate" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** Deactivated people can't sign in, so they aren't offered here either. */
+	userGroups = (0,__vite_ssr_import_16__.computed)(() => __vite_ssr_import_7__.ROLES.map((role) => ({
+		role,
+		label: this.i18n.role(role),
+		users: this.store.activeUsers().filter((user) => user.role === role)
+	})), ...ngDevMode ? [{ debugName: "userGroups" }] : 
+	/* istanbul ignore next */
+	[]);
+	menuOpen = (0,__vite_ssr_import_16__.signal)(false, ...ngDevMode ? [{ debugName: "menuOpen" }] : 
+	/* istanbul ignore next */
+	[]);
+	mobileNavOpen = (0,__vite_ssr_import_16__.signal)(false, ...ngDevMode ? [{ debugName: "mobileNavOpen" }] : 
+	/* istanbul ignore next */
+	[]);
+	resetOpen = (0,__vite_ssr_import_16__.signal)(false, ...ngDevMode ? [{ debugName: "resetOpen" }] : 
+	/* istanbul ignore next */
+	[]);
+	resetting = (0,__vite_ssr_import_16__.signal)(false, ...ngDevMode ? [{ debugName: "resetting" }] : 
+	/* istanbul ignore next */
+	[]);
+	closeOverlays() {
+		this.menuOpen.set(false);
+		this.mobileNavOpen.set(false);
+	}
+	closeMenuOnOutsideClick(event) {
+		const menu = this.menu()?.nativeElement;
+		if (this.menuOpen() && menu && !menu.contains(event.target)) this.menuOpen.set(false);
+	}
+	onGlobalSearch(value) {
+		this.listState.setFilter("search", value);
+		if (!this.router.url.startsWith("/tasks")) {
+			void this.router.navigateByUrl("/tasks");
+		}
+	}
+	/** Testing shortcut: switch account without a password. Goes away with real login. */
+	async switchTo(user) {
+		this.menuOpen.set(false);
+		this.mobileNavOpen.set(false);
+		this.session.signIn(user);
+		await this.router.navigateByUrl((0,__vite_ssr_import_2__.homeUrl)(user.role));
+		await this.store.load();
+	}
+	askToReset() {
+		this.menuOpen.set(false);
+		this.resetOpen.set(true);
+	}
+	async resetDemoData() {
+		this.resetting.set(true);
+		try {
+			await this.store.resetDemoData();
+			this.resetOpen.set(false);
+			await this.router.navigateByUrl(this.home());
+		} finally {
+			this.resetting.set(false);
+		}
+	}
+	async signOut() {
+		this.menuOpen.set(false);
+		this.mobileNavOpen.set(false);
+		this.session.signOut();
+		await this.router.navigateByUrl("/login");
+		await this.store.load();
+	}
+	static ɵfac = function Shell_Factory(__ngFactoryType__) {
+		return new (__ngFactoryType__ || _Shell)();
+	};
+	static ɵcmp = /* @__PURE__ */ __vite_ssr_import_18__.ɵɵdefineComponent({
+		type: _Shell,
+		selectors: [["app-shell"]],
+		viewQuery: function Shell_Query(rf, ctx) {
+			if (rf & 1) {
+				__vite_ssr_import_18__.ɵɵviewQuerySignal(ctx.menu, _c0, 5);
+			};
+			if (rf & 2) {
+				__vite_ssr_import_18__.ɵɵqueryAdvance();
+			}
+		},
+		hostBindings: function Shell_HostBindings(rf, ctx) {
+			if (rf & 1) {
+				__vite_ssr_import_18__.ɵɵlistener("click", function Shell_click_HostBindingHandler($event) {
+					return ctx.closeMenuOnOutsideClick($event);
+				}, __vite_ssr_import_18__.ɵɵresolveDocument)("keydown.escape", function Shell_keydown_escape_HostBindingHandler() {
+					return ctx.closeOverlays();
+				}, __vite_ssr_import_18__.ɵɵresolveDocument);
+			}
+		},
+		decls: 37,
+		vars: 17,
+		consts: [
+			["globalSearch", ""],
+			["menu", ""],
+			[
+				1,
+				"flex",
+				"min-h-dvh"
+			],
+			[
+				"aria-hidden",
+				"true",
+				1,
+				"fixed",
+				"inset-0",
+				"z-40",
+				"bg-slate-950/60",
+				"backdrop-blur-xs",
+				"lg:hidden"
+			],
+			[
+				1,
+				"fixed",
+				"inset-y-0",
+				"start-0",
+				"z-50",
+				"flex",
+				"w-64",
+				"shrink-0",
+				"flex-col",
+				"border-e",
+				"border-slate-200",
+				"bg-white",
+				"transition-transform",
+				"duration-200",
+				"lg:sticky",
+				"lg:top-0",
+				"lg:z-20",
+				"lg:h-dvh",
+				"lg:translate-x-0",
+				"dark:border-slate-800/80",
+				"dark:bg-[#111622]"
+			],
+			[
+				1,
+				"flex",
+				"h-16",
+				"items-center",
+				"justify-between",
+				"border-b",
+				"border-slate-200/80",
+				"px-4",
+				"dark:border-slate-800/80"
+			],
+			[
+				1,
+				"flex",
+				"min-w-0",
+				"items-center",
+				3,
+				"click",
+				"routerLink"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"btn-ghost",
+				"p-1.5",
+				"lg:hidden",
+				3,
+				"click"
+			],
+			[
+				"viewBox",
+				"0 0 24 24",
+				"fill",
+				"none",
+				"stroke",
+				"currentColor",
+				"stroke-width",
+				"1.75",
+				"aria-hidden",
+				"true",
+				1,
+				"size-5"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"M6 18 18 6M6 6l12 12"
+			],
+			[
+				1,
+				"flex-1",
+				"space-y-1",
+				"overflow-y-auto",
+				"px-3",
+				"py-4"
+			],
+			[
+				"routerLinkActive",
+				"bg-brand-50 text-brand-700 dark:bg-sky-500/12 dark:text-sky-300",
+				1,
+				"flex",
+				"items-center",
+				"gap-3",
+				"rounded-lg",
+				"px-3",
+				"py-2.5",
+				"text-sm",
+				"font-medium",
+				"whitespace-nowrap",
+				"text-slate-600",
+				"transition-colors",
+				"hover:bg-slate-100",
+				"hover:text-slate-900",
+				"dark:text-slate-400",
+				"dark:hover:bg-slate-800/60",
+				"dark:hover:text-slate-100",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"space-y-1",
+				"border-t",
+				"border-slate-200/80",
+				"p-3",
+				"dark:border-slate-800/80"
+			],
+			[3, "fullWidth"],
+			[
+				1,
+				"px-3",
+				"pt-2",
+				"text-[11px]",
+				"text-slate-400",
+				"dark:text-slate-500"
+			],
+			[
+				1,
+				"flex",
+				"min-w-0",
+				"flex-1",
+				"flex-col"
+			],
+			[
+				1,
+				"sticky",
+				"top-0",
+				"z-30",
+				"border-b",
+				"border-slate-200/80",
+				"bg-white/85",
+				"backdrop-blur-md",
+				"dark:border-slate-800/80",
+				"dark:bg-[#0b0f17]/85"
+			],
+			[
+				1,
+				"mx-auto",
+				"flex",
+				"h-16",
+				"max-w-7xl",
+				"items-center",
+				"gap-3",
+				"px-4",
+				"sm:px-6"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"btn-ghost",
+				"p-2",
+				"lg:hidden",
+				3,
+				"click"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+			],
+			[
+				1,
+				"flex",
+				"shrink-0",
+				"items-center",
+				"lg:hidden",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"relative",
+				"hidden",
+				"max-w-md",
+				"flex-1",
+				"sm:block"
+			],
+			[
+				"viewBox",
+				"0 0 20 20",
+				"fill",
+				"currentColor",
+				"aria-hidden",
+				"true",
+				1,
+				"pointer-events-none",
+				"absolute",
+				"top-1/2",
+				"start-3",
+				"size-4",
+				"-translate-y-1/2",
+				"text-slate-400",
+				"dark:text-slate-500"
+			],
+			[
+				"fill-rule",
+				"evenodd",
+				"d",
+				"M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z",
+				"clip-rule",
+				"evenodd"
+			],
+			[
+				"id",
+				"global-search",
+				"type",
+				"search",
+				"dir",
+				"auto",
+				1,
+				"w-full",
+				"rounded-lg",
+				"border",
+				"border-slate-200/90",
+				"bg-slate-50/80",
+				"py-1.5",
+				"ps-9",
+				"pe-3",
+				"text-sm",
+				"text-slate-900",
+				"transition-colors",
+				"placeholder:text-slate-400",
+				"focus:border-brand-500",
+				"focus:bg-white",
+				"focus:ring-2",
+				"focus:ring-brand-500/20",
+				"focus:outline-none",
+				"dark:border-slate-800",
+				"dark:bg-[#111622]",
+				"dark:text-slate-100",
+				"dark:placeholder:text-slate-500",
+				"dark:focus:border-sky-400",
+				"dark:focus:bg-[#161d2b]",
+				"dark:focus:ring-sky-400/20",
+				3,
+				"input",
+				"keydown.enter",
+				"placeholder",
+				"value"
+			],
+			[
+				1,
+				"ms-auto",
+				"flex",
+				"shrink-0",
+				"items-center",
+				"gap-1.5",
+				"sm:gap-2.5"
+			],
+			[
+				1,
+				"lg:hidden",
+				3,
+				"compact"
+			],
+			[
+				1,
+				"mx-auto",
+				"w-full",
+				"max-w-7xl",
+				"flex-1",
+				"px-4",
+				"py-6",
+				"sm:px-6",
+				"lg:py-8"
+			],
+			[
+				3,
+				"heading",
+				"description",
+				"open"
+			],
+			[
+				"aria-hidden",
+				"true",
+				1,
+				"fixed",
+				"inset-0",
+				"z-40",
+				"bg-slate-950/60",
+				"backdrop-blur-xs",
+				"lg:hidden",
+				3,
+				"click"
+			],
+			[
+				"routerLinkActive",
+				"bg-brand-50 text-brand-700 dark:bg-sky-500/12 dark:text-sky-300",
+				1,
+				"flex",
+				"items-center",
+				"gap-3",
+				"rounded-lg",
+				"px-3",
+				"py-2.5",
+				"text-sm",
+				"font-medium",
+				"whitespace-nowrap",
+				"text-slate-600",
+				"transition-colors",
+				"hover:bg-slate-100",
+				"hover:text-slate-900",
+				"dark:text-slate-400",
+				"dark:hover:bg-slate-800/60",
+				"dark:hover:text-slate-100",
+				3,
+				"click",
+				"routerLink"
+			],
+			[
+				"viewBox",
+				"0 0 24 24",
+				"fill",
+				"none",
+				"stroke",
+				"currentColor",
+				"stroke-width",
+				"1.75",
+				"aria-hidden",
+				"true",
+				1,
+				"size-4",
+				"shrink-0"
+			],
+			[
+				"x",
+				"3",
+				"y",
+				"3",
+				"width",
+				"7",
+				"height",
+				"9",
+				"rx",
+				"1.5"
+			],
+			[
+				"x",
+				"14",
+				"y",
+				"3",
+				"width",
+				"7",
+				"height",
+				"5",
+				"rx",
+				"1.5"
+			],
+			[
+				"x",
+				"14",
+				"y",
+				"12",
+				"width",
+				"7",
+				"height",
+				"9",
+				"rx",
+				"1.5"
+			],
+			[
+				"x",
+				"3",
+				"y",
+				"16",
+				"width",
+				"7",
+				"height",
+				"5",
+				"rx",
+				"1.5"
+			],
+			[
+				"x",
+				"3",
+				"y",
+				"4",
+				"width",
+				"18",
+				"height",
+				"17",
+				"rx",
+				"2"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"d",
+				"M8 2v4M16 2v4M3 9h18"
+			],
+			[
+				"cx",
+				"12",
+				"cy",
+				"12",
+				"r",
+				"9"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"M12 7v5l3 2"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+			],
+			[
+				"x",
+				"3",
+				"y",
+				"4",
+				"width",
+				"5",
+				"height",
+				"16",
+				"rx",
+				"1"
+			],
+			[
+				"x",
+				"10",
+				"y",
+				"4",
+				"width",
+				"5",
+				"height",
+				"11",
+				"rx",
+				"1"
+			],
+			[
+				"x",
+				"17",
+				"y",
+				"4",
+				"width",
+				"4",
+				"height",
+				"14",
+				"rx",
+				"1"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"
+			],
+			[
+				"x",
+				"9",
+				"y",
+				"3",
+				"width",
+				"6",
+				"height",
+				"4",
+				"rx",
+				"1"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"m9 14 2 2 4-4"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"M4 6h16M4 12h16M4 18h10"
+			],
+			[
+				"stroke-linecap",
+				"round",
+				"stroke-linejoin",
+				"round",
+				"d",
+				"M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065Z"
+			],
+			[
+				"cx",
+				"12",
+				"cy",
+				"12",
+				"r",
+				"3"
+			],
+			[
+				"routerLink",
+				"/tasks/new",
+				1,
+				"btn-primary",
+				"px-3",
+				"py-2"
+			],
+			[1, "relative"],
+			[
+				"type",
+				"button",
+				"aria-haspopup",
+				"menu",
+				1,
+				"flex",
+				"items-center",
+				"gap-2",
+				"rounded-full",
+				"border",
+				"border-transparent",
+				"py-1",
+				"ps-1",
+				"pe-2",
+				"transition-colors",
+				"hover:border-slate-200",
+				"hover:bg-slate-100",
+				"dark:hover:border-slate-800",
+				"dark:hover:bg-[#161d2b]",
+				3,
+				"click"
+			],
+			[3, "name"],
+			[
+				1,
+				"hidden",
+				"text-start",
+				"leading-tight",
+				"md:block"
+			],
+			[
+				1,
+				"block",
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"block",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				"viewBox",
+				"0 0 20 20",
+				"fill",
+				"currentColor",
+				"aria-hidden",
+				"true",
+				1,
+				"size-4",
+				"text-slate-400",
+				"dark:text-slate-500"
+			],
+			[
+				"fill-rule",
+				"evenodd",
+				"d",
+				"M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z",
+				"clip-rule",
+				"evenodd"
+			],
+			[
+				"role",
+				"menu",
+				1,
+				"absolute",
+				"end-0",
+				"z-40",
+				"mt-2",
+				"w-72",
+				"max-w-[calc(100vw-2rem)]",
+				"overflow-hidden",
+				"rounded-xl",
+				"border",
+				"border-slate-200",
+				"bg-white",
+				"shadow-xl",
+				"dark:border-slate-800",
+				"dark:bg-[#111622]"
+			],
+			["aria-hidden", "true"],
+			[
+				1,
+				"hidden",
+				"sm:inline"
+			],
+			[
+				1,
+				"border-b",
+				"border-slate-100",
+				"px-4",
+				"py-3",
+				"dark:border-slate-800"
+			],
+			[1, "py-1"],
+			[
+				"type",
+				"button",
+				"role",
+				"menuitem",
+				1,
+				"w-full",
+				"px-4",
+				"py-2",
+				"text-start",
+				"text-sm",
+				"text-slate-700",
+				"transition-colors",
+				"hover:bg-slate-50",
+				"dark:text-slate-300",
+				"dark:hover:bg-[#161d2b]"
+			],
+			[
+				"type",
+				"button",
+				"role",
+				"menuitem",
+				1,
+				"w-full",
+				"px-4",
+				"py-2",
+				"text-start",
+				"text-sm",
+				"text-slate-700",
+				"transition-colors",
+				"hover:bg-slate-50",
+				"dark:text-slate-300",
+				"dark:hover:bg-[#161d2b]",
+				3,
+				"click"
+			],
+			[
+				1,
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"max-h-80",
+				"overflow-y-auto",
+				"py-1"
+			],
+			[
+				1,
+				"px-4",
+				"pt-2",
+				"pb-1",
+				"text-xs",
+				"font-medium",
+				"text-slate-400",
+				"dark:text-slate-500"
+			],
+			[
+				"type",
+				"button",
+				"role",
+				"menuitem",
+				1,
+				"flex",
+				"w-full",
+				"items-center",
+				"gap-3",
+				"px-4",
+				"py-2",
+				"text-start",
+				"text-sm",
+				"text-slate-700",
+				"transition-colors",
+				"hover:bg-slate-50",
+				"dark:text-slate-300",
+				"dark:hover:bg-[#161d2b]",
+				3,
+				"class"
+			],
+			[
+				"type",
+				"button",
+				"role",
+				"menuitem",
+				1,
+				"flex",
+				"w-full",
+				"items-center",
+				"gap-3",
+				"px-4",
+				"py-2",
+				"text-start",
+				"text-sm",
+				"text-slate-700",
+				"transition-colors",
+				"hover:bg-slate-50",
+				"dark:text-slate-300",
+				"dark:hover:bg-[#161d2b]",
+				3,
+				"click"
+			],
+			[
+				"size",
+				"sm",
+				3,
+				"name"
+			],
+			[
+				1,
+				"flex-1",
+				"truncate"
+			],
+			[
+				1,
+				"text-xs",
+				"font-medium",
+				"text-brand-700",
+				"dark:text-sky-400"
+			],
+			[
+				1,
+				"truncate",
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"truncate",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				3,
+				"openChange",
+				"heading",
+				"description",
+				"open"
+			],
+			[
+				1,
+				"text-sm",
+				"text-slate-600",
+				"dark:text-slate-300"
+			],
+			[
+				1,
+				"mt-6",
+				"flex",
+				"justify-end",
+				"gap-3"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"btn-secondary",
+				3,
+				"click"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"btn-danger",
+				3,
+				"click",
+				"disabled"
+			]
+		],
+		template: function Shell_Template(rf, ctx) {
+			if (rf & 1) {
+				const _r1 = __vite_ssr_import_18__.ɵɵgetCurrentView();
+				__vite_ssr_import_18__.ɵɵelementStart(0, "div", 2);
+				__vite_ssr_import_18__.ɵɵconditionalCreate(1, Shell_Conditional_1_Template, 1, 0, "div", 3);
+				__vite_ssr_import_18__.ɵɵelementStart(2, "aside", 4)(3, "div", 5)(4, "a", 6);
+				__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Template_a_click_4_listener() {
+					return ctx.mobileNavOpen.set(false);
+				});
+				__vite_ssr_import_18__.ɵɵelement(5, "app-brand-mark");
+				__vite_ssr_import_18__.ɵɵelementEnd();
+				__vite_ssr_import_18__.ɵɵelementStart(6, "button", 7);
+				__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Template_button_click_6_listener() {
+					return ctx.mobileNavOpen.set(false);
+				});
+				__vite_ssr_import_18__.ɵɵnamespaceSVG();
+				__vite_ssr_import_18__.ɵɵelementStart(7, "svg", 8);
+				__vite_ssr_import_18__.ɵɵelement(8, "path", 9);
+				__vite_ssr_import_18__.ɵɵelementEnd()()();
+				__vite_ssr_import_18__.ɵɵnamespaceHTML();
+				__vite_ssr_import_18__.ɵɵelementStart(9, "nav", 10);
+				__vite_ssr_import_18__.ɵɵrepeaterCreate(10, Shell_For_11_Template, 11, 3, "a", 11, _forTrack0);
+				__vite_ssr_import_18__.ɵɵelementEnd();
+				__vite_ssr_import_18__.ɵɵelementStart(12, "div", 12);
+				__vite_ssr_import_18__.ɵɵelement(13, "app-theme-switch")(14, "app-language-switch", 13);
+				__vite_ssr_import_18__.ɵɵelementStart(15, "p", 14);
+				__vite_ssr_import_18__.ɵɵtext(16);
+				__vite_ssr_import_18__.ɵɵelementEnd()()();
+				__vite_ssr_import_18__.ɵɵelementStart(17, "div", 15)(18, "header", 16)(19, "div", 17)(20, "button", 18);
+				__vite_ssr_import_18__.ɵɵlistener("click", function Shell_Template_button_click_20_listener() {
+					return ctx.mobileNavOpen.set(true);
+				});
+				__vite_ssr_import_18__.ɵɵnamespaceSVG();
+				__vite_ssr_import_18__.ɵɵelementStart(21, "svg", 8);
+				__vite_ssr_import_18__.ɵɵelement(22, "path", 19);
+				__vite_ssr_import_18__.ɵɵelementEnd()();
+				__vite_ssr_import_18__.ɵɵnamespaceHTML();
+				__vite_ssr_import_18__.ɵɵelementStart(23, "a", 20);
+				__vite_ssr_import_18__.ɵɵelement(24, "app-brand-mark");
+				__vite_ssr_import_18__.ɵɵelementEnd();
+				__vite_ssr_import_18__.ɵɵelementStart(25, "div", 21);
+				__vite_ssr_import_18__.ɵɵnamespaceSVG();
+				__vite_ssr_import_18__.ɵɵelementStart(26, "svg", 22);
+				__vite_ssr_import_18__.ɵɵelement(27, "path", 23);
+				__vite_ssr_import_18__.ɵɵelementEnd();
+				__vite_ssr_import_18__.ɵɵnamespaceHTML();
+				__vite_ssr_import_18__.ɵɵelementStart(28, "input", 24, 0);
+				__vite_ssr_import_18__.ɵɵlistener("input", function Shell_Template_input_input_28_listener() {
+					__vite_ssr_import_18__.ɵɵrestoreView(_r1);
+					const globalSearch_r6 = __vite_ssr_import_18__.ɵɵreference(29);
+					return __vite_ssr_import_18__.ɵɵresetView(ctx.onGlobalSearch(globalSearch_r6.value));
+				})("keydown.enter", function Shell_Template_input_keydown_enter_28_listener() {
+					__vite_ssr_import_18__.ɵɵrestoreView(_r1);
+					const globalSearch_r6 = __vite_ssr_import_18__.ɵɵreference(29);
+					return __vite_ssr_import_18__.ɵɵresetView(ctx.onGlobalSearch(globalSearch_r6.value));
+				});
+				__vite_ssr_import_18__.ɵɵelementEnd()();
+				__vite_ssr_import_18__.ɵɵelementStart(30, "div", 25);
+				__vite_ssr_import_18__.ɵɵelement(31, "app-theme-switch", 26)(32, "app-notification-bell");
+				__vite_ssr_import_18__.ɵɵconditionalCreate(33, Shell_Conditional_33_Template, 13, 6);
+				__vite_ssr_import_18__.ɵɵelementEnd()()();
+				__vite_ssr_import_18__.ɵɵelementStart(34, "main", 27);
+				__vite_ssr_import_18__.ɵɵelement(35, "router-outlet");
+				__vite_ssr_import_18__.ɵɵelementEnd()()();
+				__vite_ssr_import_18__.ɵɵconditionalCreate(36, Shell_Conditional_36_Template, 8, 7, "app-modal", 28);
+			};
+			if (rf & 2) {
+				let tmp_16_0;
+				__vite_ssr_import_18__.ɵɵadvance();
+				__vite_ssr_import_18__.ɵɵconditional(ctx.mobileNavOpen() ? 1 : -1);
+				__vite_ssr_import_18__.ɵɵadvance();
+				__vite_ssr_import_18__.ɵɵclassMap(ctx.mobileNavOpen() ? "translate-x-0" : "-translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0");
+				__vite_ssr_import_18__.ɵɵadvance(2);
+				__vite_ssr_import_18__.ɵɵproperty("routerLink", ctx.home());
+				__vite_ssr_import_18__.ɵɵattribute("aria-label", ctx.t("app.home"));
+				__vite_ssr_import_18__.ɵɵadvance(2);
+				__vite_ssr_import_18__.ɵɵattribute("aria-label", ctx.t("common.cancel"));
+				__vite_ssr_import_18__.ɵɵadvance(3);
+				__vite_ssr_import_18__.ɵɵattribute("aria-label", ctx.t("nav.main"));
+				__vite_ssr_import_18__.ɵɵadvance();
+				__vite_ssr_import_18__.ɵɵrepeater(ctx.navLinks());
+				__vite_ssr_import_18__.ɵɵadvance(4);
+				__vite_ssr_import_18__.ɵɵproperty("fullWidth", true);
+				__vite_ssr_import_18__.ɵɵadvance(2);
+				__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx.demo ? ctx.t("app.prototype") : ctx.t("app.prototypePublished"), " ");
+				__vite_ssr_import_18__.ɵɵadvance(4);
+				__vite_ssr_import_18__.ɵɵattribute("aria-label", ctx.t("nav.openMenu"));
+				__vite_ssr_import_18__.ɵɵadvance(3);
+				__vite_ssr_import_18__.ɵɵproperty("routerLink", ctx.home());
+				__vite_ssr_import_18__.ɵɵattribute("aria-label", ctx.t("app.home"));
+				__vite_ssr_import_18__.ɵɵadvance(5);
+				__vite_ssr_import_18__.ɵɵproperty("placeholder", ctx.t("nav.searchPlaceholder"))("value", ctx.listState.filters().search);
+				__vite_ssr_import_18__.ɵɵadvance(3);
+				__vite_ssr_import_18__.ɵɵproperty("compact", true);
+				__vite_ssr_import_18__.ɵɵadvance(2);
+				__vite_ssr_import_18__.ɵɵconditional((tmp_16_0 = ctx.user()) ? 33 : -1, tmp_16_0);
+				__vite_ssr_import_18__.ɵɵadvance(3);
+				__vite_ssr_import_18__.ɵɵconditional(ctx.demo ? 36 : -1);
+			}
+		},
+		dependencies: [
+			__vite_ssr_import_17__.RouterOutlet,
+			__vite_ssr_import_17__.RouterLink,
+			__vite_ssr_import_17__.RouterLinkActive,
+			__vite_ssr_import_5__.Avatar,
+			__vite_ssr_import_2__.BrandMark,
+			__vite_ssr_import_2__.LanguageSwitch,
+			__vite_ssr_import_3__.Modal,
+			__vite_ssr_import_0__.NotificationBell,
+			__vite_ssr_import_2__.ThemeSwitch
+		],
+		encapsulation: 2
+	});
+};
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_18__.ɵsetClassMetadata(Shell, [{
+		type: __vite_ssr_import_16__.Component,
+		args: [{
+			selector: "app-shell",
+			imports: [
+				__vite_ssr_import_17__.RouterOutlet,
+				__vite_ssr_import_17__.RouterLink,
+				__vite_ssr_import_17__.RouterLinkActive,
+				__vite_ssr_import_5__.Avatar,
+				__vite_ssr_import_2__.BrandMark,
+				__vite_ssr_import_2__.LanguageSwitch,
+				__vite_ssr_import_3__.Modal,
+				__vite_ssr_import_0__.NotificationBell,
+				__vite_ssr_import_2__.ThemeSwitch
+			],
+			host: {
+				"(document:click)": "closeMenuOnOutsideClick($event)",
+				"(document:keydown.escape)": "closeOverlays()"
+			},
+			template: `<div class="flex min-h-dvh">
+  @if (mobileNavOpen()) {
+    <div
+      class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+      aria-hidden="true"
+      (click)="mobileNavOpen.set(false)"
+    ></div>
+  }
+
+  <!-- Left Navigation Rail -->
+  <aside
+    class="fixed inset-y-0 start-0 z-50 flex w-64 shrink-0 flex-col border-e border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-dvh lg:translate-x-0 dark:border-slate-800/80 dark:bg-[#111622]"
+    [class]="mobileNavOpen() ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0'"
+  >
+    <div class="flex h-16 items-center justify-between border-b border-slate-200/80 px-4 dark:border-slate-800/80">
+      <a
+        class="flex min-w-0 items-center"
+        [routerLink]="home()"
+        [attr.aria-label]="t('app.home')"
+        (click)="mobileNavOpen.set(false)"
+      >
+        <app-brand-mark />
+      </a>
+      <button
+        type="button"
+        class="btn-ghost p-1.5 lg:hidden"
+        [attr.aria-label]="t('common.cancel')"
+        (click)="mobileNavOpen.set(false)"
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" [attr.aria-label]="t('nav.main')">
+      @for (link of navLinks(); track link.url) {
+        <a
+          [routerLink]="link.url"
+          routerLinkActive="bg-brand-50 text-brand-700 dark:bg-sky-500/12 dark:text-sky-300"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
+          (click)="mobileNavOpen.set(false)"
+        >
+          @switch (link.icon) {
+            @case ('dashboard') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+              </svg>
+            }
+            @case ('calendar') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="2" />
+                <path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18" />
+              </svg>
+            }
+            @case ('tracking') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+              </svg>
+            }
+            @case ('projects') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+              </svg>
+            }
+            @case ('tasks') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <rect x="3" y="4" width="5" height="16" rx="1" />
+                <rect x="10" y="4" width="5" height="11" rx="1" />
+                <rect x="17" y="4" width="4" height="14" rx="1" />
+              </svg>
+            }
+            @case ('sops') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="m9 14 2 2 4-4" />
+              </svg>
+            }
+            @case ('requirements') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+              </svg>
+            }
+            @case ('settings') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            }
+          }
+          <span>{{ link.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="space-y-1 border-t border-slate-200/80 p-3 dark:border-slate-800/80">
+      <app-theme-switch />
+      <app-language-switch [fullWidth]="true" />
+      <p class="px-3 pt-2 text-[11px] text-slate-400 dark:text-slate-500">
+        {{ demo ? t('app.prototype') : t('app.prototypePublished') }}
+      </p>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Column -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header
+      class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0b0f17]/85"
+    >
+      <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <button
+          type="button"
+          class="btn-ghost p-2 lg:hidden"
+          [attr.aria-label]="t('nav.openMenu')"
+          (click)="mobileNavOpen.set(true)"
+        >
+          <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+
+        <a
+          class="flex shrink-0 items-center lg:hidden"
+          [routerLink]="home()"
+          [attr.aria-label]="t('app.home')"
+        >
+          <app-brand-mark />
+        </a>
+
+        <!-- Global Quick Search -->
+        <div class="relative hidden max-w-md flex-1 sm:block">
+          <svg
+            class="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <input
+            #globalSearch
+            id="global-search"
+            type="search"
+            dir="auto"
+            class="w-full rounded-lg border border-slate-200/90 bg-slate-50/80 py-1.5 ps-9 pe-3 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 focus:outline-none dark:border-slate-800 dark:bg-[#111622] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-[#161d2b] dark:focus:ring-sky-400/20"
+            [placeholder]="t('nav.searchPlaceholder')"
+            [value]="listState.filters().search"
+            (input)="onGlobalSearch(globalSearch.value)"
+            (keydown.enter)="onGlobalSearch(globalSearch.value)"
+          />
+        </div>
+
+        <div class="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <app-theme-switch [compact]="true" class="lg:hidden" />
+          <app-notification-bell />
+
+          @if (user(); as current) {
+            @if (canCreate()) {
+              <a
+                routerLink="/tasks/new"
+                class="btn-primary px-3 py-2"
+                [attr.aria-label]="t('nav.newTask')"
+              >
+                <span aria-hidden="true">+</span>
+                <span class="hidden sm:inline">{{ t('nav.newTask') }}</span>
+              </a>
+            }
+
+            <div class="relative" #menu>
+              <button
+                type="button"
+                class="flex items-center gap-2 rounded-full border border-transparent py-1 ps-1 pe-2 transition-colors hover:border-slate-200 hover:bg-slate-100 dark:hover:border-slate-800 dark:hover:bg-[#161d2b]"
+                aria-haspopup="menu"
+                [attr.aria-expanded]="menuOpen()"
+                (click)="menuOpen.set(!menuOpen())"
+              >
+                <app-avatar [name]="current.name" />
+                <span class="hidden text-start leading-tight md:block">
+                  <span class="block text-sm font-medium text-slate-900 dark:text-slate-100">{{
+                    current.name
+                  }}</span>
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">{{
+                    i18n.role(current.role)
+                  }}</span>
+                </span>
+                <svg
+                  class="size-4 text-slate-400 dark:text-slate-500"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+
+              @if (menuOpen()) {
+                <div
+                  role="menu"
+                  class="absolute end-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-[#111622]"
+                >
+                  @if (demo) {
+                    <!-- Testing shortcuts, only in the local copy (see DEMO_MODE) -->
+                    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <p class="text-sm font-medium text-slate-900 dark:text-slate-100">
+                        {{ t('menu.switchUser') }}
+                      </p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">
+                        {{ t('menu.switchUserHint') }}
+                      </p>
+                    </div>
+                    <div class="max-h-80 overflow-y-auto py-1">
+                      @for (group of userGroups(); track group.role) {
+                        <p class="px-4 pt-2 pb-1 text-xs font-medium text-slate-400 dark:text-slate-500">
+                          {{ group.label }}
+                        </p>
+                        @for (candidate of group.users; track candidate.id) {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="flex w-full items-center gap-3 px-4 py-2 text-start text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#161d2b]"
+                            [class]="
+                              candidate.id === current.id
+                                ? 'bg-brand-50 dark:bg-sky-500/10'
+                                : ''
+                            "
+                            (click)="switchTo(candidate)"
+                          >
+                            <app-avatar [name]="candidate.name" size="sm" />
+                            <span class="flex-1 truncate">{{ candidate.name }}</span>
+                            @if (candidate.id === current.id) {
+                              <span
+                                class="text-xs font-medium text-brand-700 dark:text-sky-400"
+                                >{{ t('menu.current') }}</span
+                              >
+                            }
+                          </button>
+                        }
+                      }
+                    </div>
+                  } @else {
+                    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                        {{ current.name }}
+                      </p>
+                      <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {{ i18n.role(current.role) }}
+                      </p>
+                    </div>
+                  }
+                  <div
+                    class="py-1"
+                    [class]="demo ? 'border-t border-slate-100 dark:border-slate-800' : ''"
+                  >
+                    @if (demo) {
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="w-full px-4 py-2 text-start text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#161d2b]"
+                        (click)="askToReset()"
+                      >
+                        {{ t('menu.resetDemoData') }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="w-full px-4 py-2 text-start text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#161d2b]"
+                      (click)="signOut()"
+                    >
+                      {{ t('menu.signOut') }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+@if (demo) {
+  <app-modal
+    [heading]="t('reset.title')"
+    [description]="t('reset.description')"
+    [(open)]="resetOpen"
+  >
+    <p class="text-sm text-slate-600 dark:text-slate-300">{{ t('reset.warning') }}</p>
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" class="btn-secondary" (click)="resetOpen.set(false)">
+        {{ t('common.cancel') }}
+      </button>
+      <button type="button" class="btn-danger" [disabled]="resetting()" (click)="resetDemoData()">
+        {{ resetting() ? t('reset.working') : t('reset.confirm') }}
+      </button>
+    </div>
+  </app-modal>
+}
+`
+		}]
+	}], null, { menu: [{
+		type: __vite_ssr_import_18__.ViewChild,
+		args: ["menu", { isSignal: true }]
+	}] });
+})();
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_18__.ɵsetClassDebugInfo(Shell, {
+		className: "Shell",
+		filePath: "src/app/layout/shell.ts",
+		lineNumber: 52
+	});
+})();
+// src/app/layout/shell.spec.ts
+describe("Shell", () => {
+	async function renderWithMenu(providers) {
+		__vite_ssr_import_15__.TestBed.configureTestingModule({
+			imports: [Shell],
+			providers
+		});
+		await (0,__vite_ssr_import_6__.loadFreshDemoData)();
+		await (0,__vite_ssr_import_6__.signInAndLoad)("u-islam");
+		const fixture = __vite_ssr_import_15__.TestBed.createComponent(Shell);
+		await fixture.whenStable();
+		const root = fixture.nativeElement;
+		const menuButton = root.querySelector("button[aria-haspopup=\"menu\"]");
+		if (!menuButton) throw new Error("No user menu");
+		menuButton.click();
+		await fixture.whenStable();
+		return root;
+	}
+	it("has the testing shortcuts in the local copy", async () => {
+		const root = await renderWithMenu((0,__vite_ssr_import_6__.provideDemoData)());
+		const text = root.textContent ?? "";
+		expect(text).toContain("Prototype · demo data");
+		expect(text).toContain("Switch user");
+		expect(text).toContain("Blal Eid");
+		expect(text).toContain("Reset demo data");
+		expect(text).toContain("Sign out");
+	});
+	it("leaves them out of the published site", async () => {
+		const root = await renderWithMenu((0,__vite_ssr_import_6__.providePublishedBuild)());
+		const text = root.textContent ?? "";
+		expect(text).not.toContain("demo data");
+		expect(text).not.toContain("Switch user");
+		expect(text).not.toContain("Blal Eid");
+		expect(text).not.toContain("Reset demo data");
+		expect(text).toContain("Islam Tarek");
+		expect(text).toContain("Sign out");
+	});
+	it("displays the official INFO SYS TECH logo with object-contain and SVG fallback", async () => {
+		const root = await renderWithMenu((0,__vite_ssr_import_6__.provideDemoData)());
+		const imgs = [...root.querySelectorAll("app-brand-mark img")];
+		expect(imgs.length).toBeGreaterThan(0);
+		for (const img of imgs) {
+			expect(img.getAttribute("src")).toBe("/assets/aistudio/Gemini_Generated_Image_iel5ptiel5ptiel5_fb53bd18.jfif");
+			expect(img.className).toContain("object-contain");
+		};
+		imgs[0].dispatchEvent(new Event("error"));
+		await Promise.resolve();
+		const firstMark = root.querySelector("app-brand-mark img");
+		expect(firstMark?.getAttribute("alt")).toContain("INFO SYS TECH");
+	});
+});
+//# debugId=9734fdb1-d301-5654-9135-16852ec9f5e8
+//# sourceMappingURL=spec-app-layout-shell.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvbGF5b3V0L3NoZWxsLnNwZWMudHMiLHsidXJscyI6IjUiLCJpZHMiOiI2In0sWyI3IiwiOCIsIjkiLCIxMCIsIjExIiwiMTIiLCIxMyIsIjE0IiwiMTUiLCIxNiIsIjE3IiwiMTgiLCIxOSIsIjIwIiwiMjEiLCIyMiIsIjIzIiwiMjQiXSxbXSxbIjciLCI4IiwiOSIsIjEwIiwiMTEiLCIxMiIsIjEzIiwiMTQiLCIxNSIsIjE2IiwiMTciLCIxOCIsIjE5IiwiMjAiLCIyMSIsIjIyIiwiMjMiLCIyNCJdLHt9LCIvY2h1bmstQ0ZXR0tDRE8uanMiLCIvY2h1bmstWk9QUzZPTkEuanMiLCIvY2h1bmstQ09CTUEySVIuanMiLCIvY2h1bmstWEFUNkxXRFYuanMiLCIvY2h1bmstU1pSVTNVS1QuanMiLCIvY2h1bmstVVZGTElCM1kuanMiLCIvY2h1bmstNkI1RE9aT1cuanMiLCIvY2h1bmstUkxVT0ZXUUsuanMiLCIvY2h1bmstTDVaQUVBV1EuanMiLCIvY2h1bmstU1ZNWEU1UjcuanMiLCIvY2h1bmstTFlYQ0xGVVQuanMiLCIvY2h1bmstTUJUU1M1S1ouanMiLCIvY2h1bmstSjJSVVFMREEuanMiLCIvY2h1bmstWE0zM01WQlAuanMiLCIvY2h1bmstUlNUV1NOT1IuanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvdGVzdGluZy5tanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvY29yZS5tanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL3JvdXRlci9mZXNtMjAyMi9yb3V0ZXIubWpzIl0=
+//# vitestSourceMap={"version":3,"mappings":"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","names":["\\u0275\\u0275elementStart","\\u0275\\u0275listener","\\u0275\\u0275restoreView","\\u0275\\u0275nextContext","\\u0275\\u0275resetView","\\u0275\\u0275elementEnd","\\u0275\\u0275element","\\u0275\\u0275conditionalCreate","\\u0275\\u0275text","\\u0275\\u0275property","\\u0275\\u0275advance","\\u0275\\u0275conditional","\\u0275\\u0275textInterpolate","\\u0275\\u0275classMap","\\u0275\\u0275repeaterCreate","\\u0275\\u0275textInterpolate1","\\u0275\\u0275repeater","\\u0275\\u0275twoWayListener","\\u0275\\u0275twoWayBindingSet","\\u0275\\u0275twoWayProperty","\\u0275\\u0275resolveDocument","\\u0275\\u0275reference"],"ignoreList":[],"sources":["shell.spec.ts","shell.ts","shell.html"],"sourcesContent":["import { EnvironmentProviders, Provider } from \"@angular/core\";\nimport { TestBed } from \"@angular/core/testing\";\nimport {\n  loadFreshDemoData,\n  provideDemoData,\n  providePublishedBuild,\n  signInAndLoad,\n} from \"../testing/demo-data\";\nimport { Shell } from \"./shell\";\n\ndescribe(\"Shell\", () => {\n  /** The header as Islam Tarek, with the user menu open. */\n  async function renderWithMenu(\n    providers: (Provider | EnvironmentProviders)[],\n  ) {\n    TestBed.configureTestingModule({ imports: [Shell], providers });\n    await loadFreshDemoData();\n    await signInAndLoad(\"u-islam\");\n    const fixture = TestBed.createComponent(Shell);\n    await fixture.whenStable();\n    const root = fixture.nativeElement as HTMLElement;\n    const menuButton = root.querySelector<HTMLButtonElement>(\n      'button[aria-haspopup=\"menu\"]',\n    );\n    if (!menuButton) throw new Error(\"No user menu\");\n    menuButton.click();\n    await fixture.whenStable();\n    return root;\n  }\n\n  it(\"has the testing shortcuts in the local copy\", async () => {\n    const root = await renderWithMenu(provideDemoData());\n    const text = root.textContent ?? \"\";\n    expect(text).toContain(\"Prototype · demo data\");\n    expect(text).toContain(\"Switch user\");\n    expect(text).toContain(\"Blal Eid\"); // an account to switch to\n    expect(text).toContain(\"Reset demo data\");\n    expect(text).toContain(\"Sign out\");\n  });\n\n  it(\"leaves them out of the published site\", async () => {\n    const root = await renderWithMenu(providePublishedBuild());\n    const text = root.textContent ?? \"\";\n    expect(text).not.toContain(\"demo data\");\n    expect(text).not.toContain(\"Switch user\");\n    expect(text).not.toContain(\"Blal Eid\");\n    expect(text).not.toContain(\"Reset demo data\");\n    expect(text).toContain(\"Islam Tarek\"); // who is signed in\n    expect(text).toContain(\"Sign out\");\n  });\n\n  it(\"displays the official INFO SYS TECH logo with object-contain and SVG fallback\", async () => {\n    const root = await renderWithMenu(provideDemoData());\n    const imgs = [\n      ...root.querySelectorAll<HTMLImageElement>(\"app-brand-mark img\"),\n    ];\n    expect(imgs.length).toBeGreaterThan(0);\n    for (const img of imgs) {\n      expect(img.getAttribute(\"src\")).toBe(\n        \"/assets/aistudio/Gemini_Generated_Image_iel5ptiel5ptiel5_fb53bd18.jfif\",\n      );\n      expect(img.className).toContain(\"object-contain\");\n    }\n\n    // Trigger image error to verify fallback asset\n    imgs[0].dispatchEvent(new Event(\"error\"));\n    await Promise.resolve();\n    const firstMark = root.querySelector(\"app-brand-mark img\");\n    expect(firstMark?.getAttribute(\"alt\")).toContain(\"INFO SYS TECH\");\n  });\n});\n","import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';\nimport { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';\nimport { homeUrl } from '../core/auth-guards';\nimport { DEMO_MODE } from '../core/demo-mode';\nimport { I18n } from '../core/i18n/i18n';\nimport { User } from '../core/models';\nimport { Session } from '../core/session';\nimport { ROLES } from '../core/task-meta';\nimport { TaskStore } from '../core/task-store';\nimport { canCreateTasks, canManage } from '../core/task-workflow';\nimport { TaskListState } from '../features/tasks/task-list-state';\nimport { Avatar } from '../shared/avatar';\nimport { BrandMark } from '../shared/brand-mark';\nimport { LanguageSwitch } from '../shared/language-switch';\nimport { Modal } from '../shared/modal';\nimport { ThemeSwitch } from '../shared/theme-switch';\nimport { NotificationBell } from './notification-bell';\n\ntype NavIcon =\n  | 'dashboard'\n  | 'calendar'\n  | 'tracking'\n  | 'projects'\n  | 'tasks'\n  | 'sops'\n  | 'requirements'\n  | 'settings';\n\n/**\n * The signed-in workspace shell: minimal left navigation rail + top bar with global search,\n * notifications, instant Light/Dark theme switch, language switch, and user menu.\n */\n@Component({\n  selector: 'app-shell',\n  imports: [\n    RouterOutlet,\n    RouterLink,\n    RouterLinkActive,\n    Avatar,\n    BrandMark,\n    LanguageSwitch,\n    Modal,\n    NotificationBell,\n    ThemeSwitch,\n  ],\n  templateUrl: './shell.html',\n  host: {\n    '(document:click)': 'closeMenuOnOutsideClick($event)',\n    '(document:keydown.escape)': 'closeOverlays()',\n  },\n})\nexport class Shell {\n  private readonly router = inject(Router);\n  private readonly session = inject(Session);\n  private readonly store = inject(TaskStore);\n  protected readonly listState = inject(TaskListState);\n  private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');\n  /** The local copy: \"Switch user\" and \"Reset demo data\" in the user menu. */\n  protected readonly demo = inject(DEMO_MODE);\n  protected readonly i18n = inject(I18n);\n  protected readonly t = this.i18n.t;\n\n  protected readonly user = this.session.currentUser;\n  /** The main pages for the signed-in role (Managers and the Admin get the same ones). */\n  protected readonly navLinks = computed<{ url: string; label: string; icon: NavIcon }[]>(() => {\n    const user = this.user();\n    const managing = user !== null && canManage(user);\n    return [\n      ...(managing ? [{ url: '/admin', label: this.t('nav.dashboard'), icon: 'dashboard' as const }] : []),\n      { url: '/calendar', label: this.t('nav.calendar'), icon: 'calendar' as const },\n      ...(managing || user?.role === 'engineer'\n        ? [{ url: '/tracking', label: this.t('nav.tracking'), icon: 'tracking' as const }]\n        : []),\n      ...(managing ? [{ url: '/projects', label: this.t('nav.projects'), icon: 'projects' as const }] : []),\n      { url: '/tasks', label: this.t('nav.tasks'), icon: 'tasks' as const },\n      { url: '/sops', label: this.t('nav.sops'), icon: 'sops' as const },\n      { url: '/requirements', label: this.t('nav.requirements'), icon: 'requirements' as const },\n      ...(managing ? [{ url: '/master-data', label: this.t('nav.masterData'), icon: 'settings' as const }] : []),\n    ];\n  });\n\n  protected readonly home = computed(() => {\n    const user = this.user();\n    return user ? homeUrl(user.role) : '/tasks';\n  });\n\n  protected readonly canCreate = computed(() => {\n    const user = this.user();\n    return user !== null && canCreateTasks(user);\n  });\n\n  /** Deactivated people can't sign in, so they aren't offered here either. */\n  protected readonly userGroups = computed(() =>\n    ROLES.map((role) => ({\n      role,\n      label: this.i18n.role(role),\n      users: this.store.activeUsers().filter((user) => user.role === role),\n    })),\n  );\n\n  protected readonly menuOpen = signal(false);\n  protected readonly mobileNavOpen = signal(false);\n  protected readonly resetOpen = signal(false);\n  protected readonly resetting = signal(false);\n\n  protected closeOverlays(): void {\n    this.menuOpen.set(false);\n    this.mobileNavOpen.set(false);\n  }\n\n  protected closeMenuOnOutsideClick(event: Event): void {\n    const menu = this.menu()?.nativeElement;\n    if (this.menuOpen() && menu && !menu.contains(event.target as Node)) this.menuOpen.set(false);\n  }\n\n  protected onGlobalSearch(value: string): void {\n    this.listState.setFilter('search', value);\n    if (!this.router.url.startsWith('/tasks')) {\n      void this.router.navigateByUrl('/tasks');\n    }\n  }\n\n  /** Testing shortcut: switch account without a password. Goes away with real login. */\n  protected async switchTo(user: User): Promise<void> {\n    this.menuOpen.set(false);\n    this.mobileNavOpen.set(false);\n    this.session.signIn(user);\n    await this.router.navigateByUrl(homeUrl(user.role));\n    await this.store.load();\n  }\n\n  protected askToReset(): void {\n    this.menuOpen.set(false);\n    this.resetOpen.set(true);\n  }\n\n  protected async resetDemoData(): Promise<void> {\n    this.resetting.set(true);\n    try {\n      await this.store.resetDemoData();\n      this.resetOpen.set(false);\n      await this.router.navigateByUrl(this.home());\n    } finally {\n      this.resetting.set(false);\n    }\n  }\n\n  protected async signOut(): Promise<void> {\n    this.menuOpen.set(false);\n    this.mobileNavOpen.set(false);\n    this.session.signOut();\n    await this.router.navigateByUrl('/login');\n    await this.store.load();\n  }\n}\n","<div class=\"flex min-h-dvh\">\n  @if (mobileNavOpen()) {\n    <div\n      class=\"fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden\"\n      aria-hidden=\"true\"\n      (click)=\"mobileNavOpen.set(false)\"\n    ></div>\n  }\n\n  <!-- Left Navigation Rail -->\n  <aside\n    class=\"fixed inset-y-0 start-0 z-50 flex w-64 shrink-0 flex-col border-e border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-dvh lg:translate-x-0 dark:border-slate-800/80 dark:bg-[#111622]\"\n    [class]=\"mobileNavOpen() ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0'\"\n  >\n    <div class=\"flex h-16 items-center justify-between border-b border-slate-200/80 px-4 dark:border-slate-800/80\">\n      <a\n        class=\"flex min-w-0 items-center\"\n        [routerLink]=\"home()\"\n        [attr.aria-label]=\"t('app.home')\"\n        (click)=\"mobileNavOpen.set(false)\"\n      >\n        <app-brand-mark />\n      </a>\n      <button\n        type=\"button\"\n        class=\"btn-ghost p-1.5 lg:hidden\"\n        [attr.aria-label]=\"t('common.cancel')\"\n        (click)=\"mobileNavOpen.set(false)\"\n      >\n        <svg class=\"size-5\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n          <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 18 18 6M6 6l12 12\" />\n        </svg>\n      </button>\n    </div>\n\n    <nav class=\"flex-1 space-y-1 overflow-y-auto px-3 py-4\" [attr.aria-label]=\"t('nav.main')\">\n      @for (link of navLinks(); track link.url) {\n        <a\n          [routerLink]=\"link.url\"\n          routerLinkActive=\"bg-brand-50 text-brand-700 dark:bg-sky-500/12 dark:text-sky-300\"\n          class=\"flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100\"\n          (click)=\"mobileNavOpen.set(false)\"\n        >\n          @switch (link.icon) {\n            @case ('dashboard') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1.5\" />\n                <rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" />\n                <rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1.5\" />\n                <rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1.5\" />\n              </svg>\n            }\n            @case ('calendar') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\" />\n                <path stroke-linecap=\"round\" d=\"M8 2v4M16 2v4M3 9h18\" />\n              </svg>\n            }\n            @case ('tracking') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <circle cx=\"12\" cy=\"12\" r=\"9\" />\n                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 7v5l3 2\" />\n              </svg>\n            }\n            @case ('projects') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z\" />\n              </svg>\n            }\n            @case ('tasks') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <rect x=\"3\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\" />\n                <rect x=\"10\" y=\"4\" width=\"5\" height=\"11\" rx=\"1\" />\n                <rect x=\"17\" y=\"4\" width=\"4\" height=\"14\" rx=\"1\" />\n              </svg>\n            }\n            @case ('sops') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\" />\n                <rect x=\"9\" y=\"3\" width=\"6\" height=\"4\" rx=\"1\" />\n                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m9 14 2 2 4-4\" />\n              </svg>\n            }\n            @case ('requirements') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 6h16M4 12h16M4 18h10\" />\n              </svg>\n            }\n            @case ('settings') {\n              <svg class=\"size-4 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065Z\" />\n                <circle cx=\"12\" cy=\"12\" r=\"3\" />\n              </svg>\n            }\n          }\n          <span>{{ link.label }}</span>\n        </a>\n      }\n    </nav>\n\n    <div class=\"space-y-1 border-t border-slate-200/80 p-3 dark:border-slate-800/80\">\n      <app-theme-switch />\n      <app-language-switch [fullWidth]=\"true\" />\n      <p class=\"px-3 pt-2 text-[11px] text-slate-400 dark:text-slate-500\">\n        {{ demo ? t('app.prototype') : t('app.prototypePublished') }}\n      </p>\n    </div>\n  </aside>\n\n  <!-- Main Workspace Column -->\n  <div class=\"flex min-w-0 flex-1 flex-col\">\n    <header\n      class=\"sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0b0f17]/85\"\n    >\n      <div class=\"mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6\">\n        <button\n          type=\"button\"\n          class=\"btn-ghost p-2 lg:hidden\"\n          [attr.aria-label]=\"t('nav.openMenu')\"\n          (click)=\"mobileNavOpen.set(true)\"\n        >\n          <svg class=\"size-5\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\">\n            <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5\" />\n          </svg>\n        </button>\n\n        <a\n          class=\"flex shrink-0 items-center lg:hidden\"\n          [routerLink]=\"home()\"\n          [attr.aria-label]=\"t('app.home')\"\n        >\n          <app-brand-mark />\n        </a>\n\n        <!-- Global Quick Search -->\n        <div class=\"relative hidden max-w-md flex-1 sm:block\">\n          <svg\n            class=\"pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500\"\n            viewBox=\"0 0 20 20\"\n            fill=\"currentColor\"\n            aria-hidden=\"true\"\n          >\n            <path\n              fill-rule=\"evenodd\"\n              d=\"M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z\"\n              clip-rule=\"evenodd\"\n            />\n          </svg>\n          <input\n            #globalSearch\n            id=\"global-search\"\n            type=\"search\"\n            dir=\"auto\"\n            class=\"w-full rounded-lg border border-slate-200/90 bg-slate-50/80 py-1.5 ps-9 pe-3 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 focus:outline-none dark:border-slate-800 dark:bg-[#111622] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-[#161d2b] dark:focus:ring-sky-400/20\"\n            [placeholder]=\"t('nav.searchPlaceholder')\"\n            [value]=\"listState.filters().search\"\n            (input)=\"onGlobalSearch(globalSearch.value)\"\n            (keydown.enter)=\"onGlobalSearch(globalSearch.value)\"\n          />\n        </div>\n\n        <div class=\"ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5\">\n          <app-theme-switch [compact]=\"true\" class=\"lg:hidden\" />\n          <app-notification-bell />\n\n          @if (user(); as current) {\n            @if (canCreate()) {\n              <a\n                routerLink=\"/tasks/new\"\n                class=\"btn-primary px-3 py-2\"\n                [attr.aria-label]=\"t('nav.newTask')\"\n              >\n                <span aria-hidden=\"true\">+</span>\n                <span class=\"hidden sm:inline\">{{ t('nav.newTask') }}</span>\n              </a>\n            }\n\n            <div class=\"relative\" #menu>\n              <button\n                type=\"button\"\n                class=\"flex items-center gap-2 rounded-full border border-transparent py-1 ps-1 pe-2 transition-colors hover:border-slate-200 hover:bg-slate-100 dark:hover:border-slate-800 dark:hover:bg-[#161d2b]\"\n                aria-haspopup=\"menu\"\n                [attr.aria-expanded]=\"menuOpen()\"\n                (click)=\"menuOpen.set(!menuOpen())\"\n              >\n                <app-avatar [name]=\"current.name\" />\n                <span class=\"hidden text-start leading-tight md:block\">\n                  <span class=\"block text-sm font-medium text-slate-900 dark:text-slate-100\">{{\n                    current.name\n                  }}</span>\n                  <span class=\"block text-xs text-slate-500 dark:text-slate-400\">{{\n                    i18n.role(current.role)\n                  }}</span>\n                </span>\n                <svg\n                  class=\"size-4 text-slate-400 dark:text-slate-500\"\n                  viewBox=\"0 0 20 20\"\n                  fill=\"currentColor\"\n                  aria-hidden=\"true\"\n                >\n                  <path\n                    fill-rule=\"evenodd\"\n                    d=\"M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z\"\n                    clip-rule=\"evenodd\"\n                  />\n                </svg>\n              </button>\n\n              @if (menuOpen()) {\n                <div\n                  role=\"menu\"\n                  class=\"absolute end-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-[#111622]\"\n                >\n                  @if (demo) {\n                    <!-- Testing shortcuts, only in the local copy (see DEMO_MODE) -->\n                    <div class=\"border-b border-slate-100 px-4 py-3 dark:border-slate-800\">\n                      <p class=\"text-sm font-medium text-slate-900 dark:text-slate-100\">\n                        {{ t('menu.switchUser') }}\n                      </p>\n                      <p class=\"text-xs text-slate-500 dark:text-slate-400\">\n                        {{ t('menu.switchUserHint') }}\n                      </p>\n                    </div>\n                    <div class=\"max-h-80 overflow-y-auto py-1\">\n                      @for (group of userGroups(); track group.role) {\n                        <p class=\"px-4 pt-2 pb-1 text-xs font-medium text-slate-400 dark:text-slate-500\">\n                          {{ group.label }}\n                        </p>\n                        @for (candidate of group.users; track candidate.id) {\n                          <button\n                            type=\"button\"\n                            role=\"menuitem\"\n                            class=\"flex w-full items-center gap-3 px-4 py-2 text-start text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#161d2b]\"\n                            [class]=\"\n                              candidate.id === current.id\n                                ? 'bg-brand-50 dark:bg-sky-500/10'\n                                : ''\n                            \"\n                            (click)=\"switchTo(candidate)\"\n                          >\n                            <app-avatar [name]=\"candidate.name\" size=\"sm\" />\n                            <span class=\"flex-1 truncate\">{{ candidate.name }}</span>\n                            @if (candidate.id === current.id) {\n                              <span\n                                class=\"text-xs font-medium text-brand-700 dark:text-sky-400\"\n                                >{{ t('menu.current') }}</span\n                              >\n                            }\n                          </button>\n                        }\n                      }\n                    </div>\n                  } @else {\n                    <div class=\"border-b border-slate-100 px-4 py-3 dark:border-slate-800\">\n                      <p class=\"truncate text-sm font-medium text-slate-900 dark:text-slate-100\">\n                        {{ current.name }}\n                      </p>\n                      <p class=\"truncate text-xs text-slate-500 dark:text-slate-400\">\n                        {{ i18n.role(current.role) }}\n                      </p>\n                    </div>\n                  }\n                  <div\n                    class=\"py-1\"\n                    [class]=\"demo ? 'border-t border-slate-100 dark:border-slate-800' : ''\"\n                  >\n                    @if (demo) {\n                      <button\n                        type=\"button\"\n                        role=\"menuitem\"\n                        class=\"w-full px-4 py-2 text-start text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#161d2b]\"\n                        (click)=\"askToReset()\"\n                      >\n                        {{ t('menu.resetDemoData') }}\n                      </button>\n                    }\n                    <button\n                      type=\"button\"\n                      role=\"menuitem\"\n                      class=\"w-full px-4 py-2 text-start text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#161d2b]\"\n                      (click)=\"signOut()\"\n                    >\n                      {{ t('menu.signOut') }}\n                    </button>\n                  </div>\n                </div>\n              }\n            </div>\n          }\n        </div>\n      </div>\n    </header>\n\n    <main class=\"mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8\">\n      <router-outlet />\n    </main>\n  </div>\n</div>\n\n@if (demo) {\n  <app-modal\n    [heading]=\"t('reset.title')\"\n    [description]=\"t('reset.description')\"\n    [(open)]=\"resetOpen\"\n  >\n    <p class=\"text-sm text-slate-600 dark:text-slate-300\">{{ t('reset.warning') }}</p>\n    <div class=\"mt-6 flex justify-end gap-3\">\n      <button type=\"button\" class=\"btn-secondary\" (click)=\"resetOpen.set(false)\">\n        {{ t('common.cancel') }}\n      </button>\n      <button type=\"button\" class=\"btn-danger\" [disabled]=\"resetting()\" (click)=\"resetDemoData()\">\n        {{ resetting() ? t('reset.working') : t('reset.confirm') }}\n      </button>\n    </div>\n  </app-modal>\n}\n"],"file":"/src/app/layout/shell.spec.ts"}

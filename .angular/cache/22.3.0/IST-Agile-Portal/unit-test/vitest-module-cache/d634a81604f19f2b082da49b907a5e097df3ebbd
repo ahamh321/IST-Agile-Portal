@@ -1,0 +1,283 @@
+__vite_ssr_exportName__("Clock", () => { try { return Clock } catch {} });
+__vite_ssr_exportName__("TaskTimer", () => { try { return TaskTimer } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js", {"importedNames":["isTimerRunning","percentUsed","remainingMinutes","workedMinutes"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["DestroyRef","Service","inject","signal"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject","input"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+
+// src/app/core/clock.ts
+
+
+var Clock = class _Clock {
+  tick = (0,__vite_ssr_import_2__.signal)(
+    Date.now(),
+    ...ngDevMode ? [{ debugName: "tick" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** Milliseconds since 1970, like Date.now(). */
+  now = this.tick.asReadonly();
+  timer = setInterval(() => this.tick.set(Date.now()), 3e4);
+  stop = (0,__vite_ssr_import_2__.inject)((0,__vite_ssr_import_2__.DestroyRef)).onDestroy(() => clearInterval(this.timer));
+  static \u0275fac = function Clock_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _Clock)();
+  };
+  static \u0275prov = /* @__PURE__ */ __vite_ssr_import_3__.\u0275\u0275defineService({ token: _Clock, factory: _Clock.\u0275fac });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_3__.\u0275setClassMetadata(Clock, [{
+    type: __vite_ssr_import_2__.Service
+  }], null, null);
+})();
+
+// src/app/shared/task-timer.ts
+
+
+var _c0 = (a0) => ({ time: a0 });
+function TaskTimer_Conditional_0_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(0, "span", 7);
+    __vite_ssr_import_5__.\u0275\u0275text(1);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+  };
+  if (rf & 2) {
+    __vite_ssr_import_5__.\u0275\u0275nextContext();
+    const remaining_r1 = __vite_ssr_import_5__.\u0275\u0275readContextLet(0);
+    const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext();
+    __vite_ssr_import_5__.\u0275\u0275classMap(remaining_r1 < 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-700 dark:text-slate-200");
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    __vite_ssr_import_5__.\u0275\u0275textInterpolate1(" ", remaining_r1 < 0 ? ctx_r1.t("timer.over", __vite_ssr_import_5__.\u0275\u0275pureFunction1(3, _c0, ctx_r1.i18n.duration(remaining_r1))) : ctx_r1.t("timer.left", __vite_ssr_import_5__.\u0275\u0275pureFunction1(5, _c0, ctx_r1.i18n.duration(remaining_r1))), " ");
+  }
+}
+function TaskTimer_Conditional_0_Conditional_10_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(0, "p", 11);
+    __vite_ssr_import_5__.\u0275\u0275text(1);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext(3);
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    __vite_ssr_import_5__.\u0275\u0275textInterpolate(ctx_r1.t("timer.notStarted"));
+  }
+}
+function TaskTimer_Conditional_0_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(0, "dl", 8)(1, "div")(2, "dt", 9);
+    __vite_ssr_import_5__.\u0275\u0275text(3);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(4, "dd", 10);
+    __vite_ssr_import_5__.\u0275\u0275text(5);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd()();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(6, "div")(7, "dt", 9);
+    __vite_ssr_import_5__.\u0275\u0275text(8);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(9, "dd", 10);
+    __vite_ssr_import_5__.\u0275\u0275text(10);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd()()();
+    __vite_ssr_import_5__.\u0275\u0275conditionalCreate(11, TaskTimer_Conditional_0_Conditional_10_Conditional_11_Template, 2, 1, "p", 11);
+  };
+  if (rf & 2) {
+    __vite_ssr_import_5__.\u0275\u0275nextContext();
+    const running_r3 = __vite_ssr_import_5__.\u0275\u0275readContextLet(1);
+    const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext();
+    __vite_ssr_import_5__.\u0275\u0275advance(3);
+    __vite_ssr_import_5__.\u0275\u0275textInterpolate(ctx_r1.t("timer.estimate"));
+    __vite_ssr_import_5__.\u0275\u0275advance(2);
+    __vite_ssr_import_5__.\u0275\u0275textInterpolate1(" ", ctx_r1.i18n.duration(ctx_r1.task().estimateMinutes ?? 0), " ");
+    __vite_ssr_import_5__.\u0275\u0275advance(3);
+    __vite_ssr_import_5__.\u0275\u0275textInterpolate(ctx_r1.t("timer.worked"));
+    __vite_ssr_import_5__.\u0275\u0275advance(2);
+    __vite_ssr_import_5__.\u0275\u0275textInterpolate1(" ", ctx_r1.i18n.duration(ctx_r1.worked()), " ");
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    __vite_ssr_import_5__.\u0275\u0275conditional(!running_r3 && ctx_r1.worked() === 0 && ctx_r1.task().status === "assigned" ? 11 : -1);
+  }
+}
+function TaskTimer_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_5__.\u0275\u0275declareLet(0)(1);
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(2, "div", 0)(3, "div", 1)(4, "span", 2);
+    __vite_ssr_import_5__.\u0275\u0275domElement(5, "span", 3);
+    __vite_ssr_import_5__.\u0275\u0275text(6);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+    __vite_ssr_import_5__.\u0275\u0275conditionalCreate(7, TaskTimer_Conditional_0_Conditional_7_Template, 2, 7, "span", 4);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(8, "div", 5);
+    __vite_ssr_import_5__.\u0275\u0275domElement(9, "div", 6);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+    __vite_ssr_import_5__.\u0275\u0275conditionalCreate(10, TaskTimer_Conditional_0_Conditional_10_Template, 12, 5);
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext();
+    const remaining_r4 = __vite_ssr_import_5__.\u0275\u0275storeLet(ctx_r1.left());
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    const running_r5 = __vite_ssr_import_5__.\u0275\u0275storeLet(ctx_r1.isRunning());
+    __vite_ssr_import_5__.\u0275\u0275advance(3);
+    __vite_ssr_import_5__.\u0275\u0275classMap(running_r5 ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20 ring-inset dark:bg-emerald-500/12 dark:text-emerald-300 dark:ring-emerald-400/25" : "bg-slate-100 text-slate-600 ring-1 ring-slate-500/15 ring-inset dark:bg-slate-800/80 dark:text-slate-300 dark:ring-slate-600/40");
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    __vite_ssr_import_5__.\u0275\u0275classMap(running_r5 ? "bg-emerald-600 dark:bg-emerald-400" : "bg-slate-400 dark:bg-slate-500");
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    __vite_ssr_import_5__.\u0275\u0275textInterpolate1(" ", running_r5 ? ctx_r1.t("timer.running") : ctx_r1.t("timer.paused"), " ");
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    __vite_ssr_import_5__.\u0275\u0275conditional(remaining_r4 !== null ? 7 : -1);
+    __vite_ssr_import_5__.\u0275\u0275advance(2);
+    __vite_ssr_import_5__.\u0275\u0275classMap(remaining_r4 !== null && remaining_r4 < 0 ? "bg-rose-500 dark:bg-rose-400" : "bg-brand-600 dark:bg-sky-400");
+    __vite_ssr_import_5__.\u0275\u0275styleProp("width", ctx_r1.percent(), "%");
+    __vite_ssr_import_5__.\u0275\u0275advance();
+    __vite_ssr_import_5__.\u0275\u0275conditional(ctx_r1.detailed() ? 10 : -1);
+  }
+}
+var TaskTimer = class _TaskTimer {
+  task = __vite_ssr_import_4__.input.required(
+    ...ngDevMode ? [{ debugName: "task" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  detailed = (0,__vite_ssr_import_4__.input)(
+    false,
+    ...ngDevMode ? [{ debugName: "detailed" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  clock = (0,__vite_ssr_import_4__.inject)(Clock);
+  i18n = (0,__vite_ssr_import_4__.inject)((0,__vite_ssr_import_1__.I18n));
+  t = this.i18n.t;
+  isRunning = (0,__vite_ssr_import_4__.computed)(
+    () => (0,__vite_ssr_import_0__.isTimerRunning)(this.task()),
+    ...ngDevMode ? [{ debugName: "isRunning" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  worked = (0,__vite_ssr_import_4__.computed)(
+    () => (0,__vite_ssr_import_0__.workedMinutes)(this.task(), this.clock.now()),
+    ...ngDevMode ? [{ debugName: "worked" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  left = (0,__vite_ssr_import_4__.computed)(
+    () => (0,__vite_ssr_import_0__.remainingMinutes)(this.task(), this.clock.now()),
+    ...ngDevMode ? [{ debugName: "left" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  percent = (0,__vite_ssr_import_4__.computed)(
+    () => (0,__vite_ssr_import_0__.percentUsed)(this.task(), this.clock.now()),
+    ...ngDevMode ? [{ debugName: "percent" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  static \u0275fac = function TaskTimer_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _TaskTimer)();
+  };
+  static \u0275cmp = /* @__PURE__ */ __vite_ssr_import_5__.\u0275\u0275defineComponent({ type: _TaskTimer, selectors: [["app-task-timer"]], inputs: { task: [1, "task"], detailed: [1, "detailed"] }, decls: 1, vars: 1, consts: [[1, "space-y-2"], [1, "flex", "flex-wrap", "items-center", "justify-between", "gap-2", "text-xs"], [1, "inline-flex", "items-center", "gap-1.5", "rounded-full", "px-2", "py-0.5", "font-medium"], ["aria-hidden", "true", 1, "size-1.5", "rounded-full"], [1, "font-mono", "font-medium", "tabular-nums", 3, "class"], [1, "h-1.5", "w-full", "overflow-hidden", "rounded-full", "bg-slate-100", "dark:bg-slate-800"], [1, "h-full", "rounded-full", "transition-all"], [1, "font-mono", "font-medium", "tabular-nums"], [1, "grid", "grid-cols-2", "gap-2", "pt-1", "text-xs"], [1, "text-slate-500", "dark:text-slate-400"], [1, "font-mono", "font-medium", "text-slate-900", "tabular-nums", "dark:text-slate-100"], [1, "text-xs", "text-slate-500", "dark:text-slate-400"]], template: function TaskTimer_Template(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_5__.\u0275\u0275conditionalCreate(0, TaskTimer_Conditional_0_Template, 11, 13, "div", 0);
+    };
+    if (rf & 2) {
+      __vite_ssr_import_5__.\u0275\u0275conditional(ctx.task().estimateMinutes !== null ? 0 : -1);
+    }
+  }, encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_5__.\u0275setClassMetadata(TaskTimer, [{
+    type: __vite_ssr_import_4__.Component,
+    args: [{
+      selector: "app-task-timer",
+      template: `
+    @if (task().estimateMinutes !== null) {
+      @let remaining = left();
+      @let running = isRunning();
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium"
+            [class]="
+              running
+                ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20 ring-inset dark:bg-emerald-500/12 dark:text-emerald-300 dark:ring-emerald-400/25'
+                : 'bg-slate-100 text-slate-600 ring-1 ring-slate-500/15 ring-inset dark:bg-slate-800/80 dark:text-slate-300 dark:ring-slate-600/40'
+            "
+          >
+            <span
+              class="size-1.5 rounded-full"
+              [class]="running ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-slate-400 dark:bg-slate-500'"
+              aria-hidden="true"
+            ></span>
+            {{ running ? t('timer.running') : t('timer.paused') }}
+          </span>
+          @if (remaining !== null) {
+            <span
+              class="font-mono font-medium tabular-nums"
+              [class]="
+                remaining < 0
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-slate-700 dark:text-slate-200'
+              "
+            >
+              {{
+                remaining < 0
+                  ? t('timer.over', { time: i18n.duration(remaining) })
+                  : t('timer.left', { time: i18n.duration(remaining) })
+              }}
+            </span>
+          }
+        </div>
+
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div
+            class="h-full rounded-full transition-all"
+            [class]="
+              remaining !== null && remaining < 0
+                ? 'bg-rose-500 dark:bg-rose-400'
+                : 'bg-brand-600 dark:bg-sky-400'
+            "
+            [style.width.%]="percent()"
+          ></div>
+        </div>
+
+        @if (detailed()) {
+          <dl class="grid grid-cols-2 gap-2 pt-1 text-xs">
+            <div>
+              <dt class="text-slate-500 dark:text-slate-400">{{ t('timer.estimate') }}</dt>
+              <dd class="font-mono font-medium text-slate-900 tabular-nums dark:text-slate-100">
+                {{ i18n.duration(task().estimateMinutes ?? 0) }}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-slate-500 dark:text-slate-400">{{ t('timer.worked') }}</dt>
+              <dd class="font-mono font-medium text-slate-900 tabular-nums dark:text-slate-100">
+                {{ i18n.duration(worked()) }}
+              </dd>
+            </div>
+          </dl>
+          @if (!running && worked() === 0 && task().status === 'assigned') {
+            <p class="text-xs text-slate-500 dark:text-slate-400">{{ t('timer.notStarted') }}</p>
+          }
+        }
+      </div>
+    }
+  `
+    }]
+  }], null, { task: [{ type: __vite_ssr_import_5__.Input, args: [{ isSignal: true, alias: "task", required: true }] }], detailed: [{ type: __vite_ssr_import_5__.Input, args: [{ isSignal: true, alias: "detailed", required: false }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_5__.\u0275setClassDebugInfo(TaskTimer, { className: "TaskTimer", filePath: "src/app/shared/task-timer.ts", lineNumber: 88 });
+})();
+
+
+//# debugId=9d215ded-1302-5a2d-b657-bff3e2b388ba
+//# sourceMappingURL=chunk-XLP3PL2U.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLVhMUDNQTDJVLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5Il0sW10sWyI3IiwiOCIsIjkiXSx7fSwiL2NodW5rLVNWTVhFNVI3LmpzIiwiL2NodW5rLUxZWENMRlVULmpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb3JlL2Zlc20yMDIyL2NvcmUubWpzIl0=
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;;AAAA;;ACAA;;;;;;;;ADIM,IAAO,QAAP,MAAO,OAAK;EACC,OAAO;AAAA,IAAO,KAAK,IAAG;;;;;;;EAE9B,MAAM,KAAK,KAAK,WAAU;EAElB,QAAQ,YAAY,MAAM,KAAK,KAAK,IAAI,KAAK,IAAG,CAAE,GAAG,GAAM;EAC3D,OAAO,oCAAO,iCAAU,EAAE,UAAU,MAAM,cAAc,KAAK,KAAK,CAAC;;qCANzE,QAAK;EAAA;+FAAL,QAAK,SAAL,OAAK;;;kGAAL,OAAK;UADjB;;;;;;;;;;ACgCW;AAQE;AAKF;;;;;;AAXE;AAMA;AAAA;;;;;AAqCF;AAAsD;AAA2B;;;;AAA3B;AAAA;;;;;AAfxD,kEAAgD,UACzC;AAC4C;AAAyB;AACxE;AACE;AACF,sDAAK;AAEP,gEAAK;AAC4C;AAAuB;AACtE;AACE;AACF,sDAAK,EACD;AAER;;;;;;AAZmD;AAAA;AAE7C;AAAA;AAI6C;AAAA;AAE7C;AAAA;AAIN;AAAA;;;;;AAhEJ,oDAAwB;AAExB,mEAAuB,aACkD;AASnE;AAKA;AACF;AACA;AAgBF;AAEA;AACE;AASF;AAEA;AAmBF;;;;yBApEA,2CAAiB,aAAM;AACvB;uBAAA,2CAAe,kBAAW;AAKpB;AAAA;AAQE;AAAA;AAGF;AAAA;AAEF;AAAA;AAqBE;AAAA;AAKA;AAIJ;AAAA;;;AAuBF,IAAO,YAAP,MAAO,WAAS;EACX,OAAO,4BAAM;;;;;;EACb,WAAW;AAAA,IAAM;;;;;;EAET,QAAQA,iCAAO,KAAK;EAClB,OAAOA,oCAAO,2BAAI;EAClB,IAAI,KAAK,KAAK;EAEd,YAAY;AAAA,IAAS,MAAM,yCAAe,KAAK,KAAI,CAAE;;;;;;EACrD,SAAS;AAAA,IAAS,MAAM,wCAAc,KAAK,KAAI,GAAI,KAAK,MAAM,IAAG,CAAE;;;;;;EACnE,OAAO;AAAA,IAAS,MAAM,2CAAiB,KAAK,KAAI,GAAI,KAAK,MAAM,IAAG,CAAE;;;;;;EACpE,UAAU;AAAA,IAAS,MAAM,sCAAY,KAAK,KAAI,GAAI,KAAK,MAAM,IAAG,CAAE;;;;;;;qCAX1E,YAAS;EAAA;+FAAT,YAAS;AAAA;AAzElB;;;AAAA;;;;;kGAyES,WAAS;UA5ErB;WAAU;MACT,UAAU;MACV,UAAU;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;KAyEX;;;;mGACY,WAAS;AAAA","names":["inject"],"ignoreList":[],"sources":["src/app/core/clock.ts","src/app/shared/task-timer.ts"],"sourcesContent":["import { DestroyRef, Service, inject, signal } from '@angular/core';\r\n\r\n/** \"Now\" as a signal, refreshed every 30 seconds, so countdowns keep moving on screen. */\r\n@Service()\r\nexport class Clock {\r\n  private readonly tick = signal(Date.now());\r\n  /** Milliseconds since 1970, like Date.now(). */\r\n  readonly now = this.tick.asReadonly();\r\n\r\n  private readonly timer = setInterval(() => this.tick.set(Date.now()), 30_000);\r\n  private readonly stop = inject(DestroyRef).onDestroy(() => clearInterval(this.timer));\r\n}\r\n","import { Component, computed, inject, input } from '@angular/core';\nimport { Clock } from '../core/clock';\nimport { I18n } from '../core/i18n/i18n';\nimport { Task } from '../core/models';\nimport {\n  isTimerRunning,\n  percentUsed,\n  remainingMinutes,\n  workedMinutes,\n} from '../core/time-tracking';\n\n@Component({\n  selector: 'app-task-timer',\n  template: `\n    @if (task().estimateMinutes !== null) {\n      @let remaining = left();\n      @let running = isRunning();\n      <div class=\"space-y-2\">\n        <div class=\"flex flex-wrap items-center justify-between gap-2 text-xs\">\n          <span\n            class=\"inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium\"\n            [class]=\"\n              running\n                ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20 ring-inset dark:bg-emerald-500/12 dark:text-emerald-300 dark:ring-emerald-400/25'\n                : 'bg-slate-100 text-slate-600 ring-1 ring-slate-500/15 ring-inset dark:bg-slate-800/80 dark:text-slate-300 dark:ring-slate-600/40'\n            \"\n          >\n            <span\n              class=\"size-1.5 rounded-full\"\n              [class]=\"running ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-slate-400 dark:bg-slate-500'\"\n              aria-hidden=\"true\"\n            ></span>\n            {{ running ? t('timer.running') : t('timer.paused') }}\n          </span>\n          @if (remaining !== null) {\n            <span\n              class=\"font-mono font-medium tabular-nums\"\n              [class]=\"\n                remaining < 0\n                  ? 'text-rose-600 dark:text-rose-400'\n                  : 'text-slate-700 dark:text-slate-200'\n              \"\n            >\n              {{\n                remaining < 0\n                  ? t('timer.over', { time: i18n.duration(remaining) })\n                  : t('timer.left', { time: i18n.duration(remaining) })\n              }}\n            </span>\n          }\n        </div>\n\n        <div class=\"h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800\">\n          <div\n            class=\"h-full rounded-full transition-all\"\n            [class]=\"\n              remaining !== null && remaining < 0\n                ? 'bg-rose-500 dark:bg-rose-400'\n                : 'bg-brand-600 dark:bg-sky-400'\n            \"\n            [style.width.%]=\"percent()\"\n          ></div>\n        </div>\n\n        @if (detailed()) {\n          <dl class=\"grid grid-cols-2 gap-2 pt-1 text-xs\">\n            <div>\n              <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('timer.estimate') }}</dt>\n              <dd class=\"font-mono font-medium text-slate-900 tabular-nums dark:text-slate-100\">\n                {{ i18n.duration(task().estimateMinutes ?? 0) }}\n              </dd>\n            </div>\n            <div>\n              <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('timer.worked') }}</dt>\n              <dd class=\"font-mono font-medium text-slate-900 tabular-nums dark:text-slate-100\">\n                {{ i18n.duration(worked()) }}\n              </dd>\n            </div>\n          </dl>\n          @if (!running && worked() === 0 && task().status === 'assigned') {\n            <p class=\"text-xs text-slate-500 dark:text-slate-400\">{{ t('timer.notStarted') }}</p>\n          }\n        }\n      </div>\n    }\n  `,\n})\nexport class TaskTimer {\n  readonly task = input.required<Task>();\n  readonly detailed = input(false);\n\n  private readonly clock = inject(Clock);\n  protected readonly i18n = inject(I18n);\n  protected readonly t = this.i18n.t;\n\n  protected readonly isRunning = computed(() => isTimerRunning(this.task()));\n  protected readonly worked = computed(() => workedMinutes(this.task(), this.clock.now()));\n  protected readonly left = computed(() => remainingMinutes(this.task(), this.clock.now()));\n  protected readonly percent = computed(() => percentUsed(this.task(), this.clock.now()));\n}\n"],"file":"/chunk-XLP3PL2U.js"}

@@ -72,7 +72,9 @@ export class NamedListSection {
       .map((item) => ({
         item,
         projects: projects.filter((project) =>
-          product ? project.productId === item.id : project.clientId === item.id,
+          product
+            ? project.productId === item.id || project.systemIds.includes(item.id)
+            : project.clientId === item.id,
         ),
       }));
   });

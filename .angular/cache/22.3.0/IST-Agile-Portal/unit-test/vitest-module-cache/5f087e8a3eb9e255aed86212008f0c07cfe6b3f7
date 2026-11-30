@@ -1,0 +1,264 @@
+__vite_ssr_exportName__("XLSX_MIME_TYPE", () => { try { return XLSX_MIME_TYPE } catch {} });
+__vite_ssr_exportName__("buildXlsx", () => { try { return buildXlsx } catch {} });
+__vite_ssr_exportName__("excelDate", () => { try { return excelDate } catch {} });
+__vite_ssr_exportName__("timeOfDay", () => { try { return timeOfDay } catch {} });
+__vite_ssr_exportName__("columnName", () => { try { return columnName } catch {} });
+__vite_ssr_exportName__("crc32", () => { try { return crc32 } catch {} });
+// src/app/core/export/xlsx.ts
+var XLSX_MIME_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+var MAX_CELL_TEXT = 32767;
+var MIN_WIDTH = 6;
+var MAX_WIDTH = 60;
+var HEADER_STYLE = 1;
+var COLUMN_STYLES = {
+  text: 0,
+  number: 0,
+  decimal: 2,
+  date: 3,
+  dateTime: 4,
+  time: 5
+};
+function buildXlsx(sheets, options = {}) {
+  if (sheets.length === 0) throw new Error("A workbook needs at least one sheet.");
+  const created = options.created ?? /* @__PURE__ */ new Date();
+  const names = sheetNames(sheets);
+  const files = [
+    ["[Content_Types].xml", contentTypes(sheets.length)],
+    ["_rels/.rels", ROOT_RELS],
+    ["docProps/core.xml", coreProperties(options, created)],
+    ["xl/workbook.xml", workbook(sheets, names)],
+    ["xl/_rels/workbook.xml.rels", workbookRels(sheets.length)],
+    ["xl/styles.xml", STYLES_XML],
+    ...sheets.map((sheet, index) => [
+      `xl/worksheets/sheet${index + 1}.xml`,
+      worksheet(sheet, index === 0, options.rightToLeft ?? false)
+    ])
+  ];
+  const encoder = new TextEncoder();
+  return zip(
+    files.map(([path, xml]) => ({ path, data: encoder.encode(xml) })),
+    created
+  );
+}
+function excelDate(date) {
+  const local = Date.UTC(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    date.getHours(),
+    date.getMinutes(),
+    date.getSeconds()
+  );
+  return local / 864e5 + 25569;
+}
+function timeOfDay(value) {
+  const [hours = 0, minutes = 0] = value.split(":").map(Number);
+  return (hours * 60 + minutes) / 1440;
+}
+function columnName(index) {
+  let name = "";
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
+    name = String.fromCharCode(65 + (n - 1) % 26) + name;
+  };
+  return name;
+}
+var XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+var MAIN_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+var DOC_RELS_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+var PACKAGE_RELS_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
+var ROOT_RELS = XML_DECLARATION + `<Relationships xmlns="${PACKAGE_RELS_NS}"><Relationship Id="rId1" Type="${DOC_RELS_NS}/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
+var STYLES_XML = XML_DECLARATION + `<styleSheet xmlns="${MAIN_NS}"><numFmts count="3"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="yyyy-mm-dd hh:mm"/><numFmt numFmtId="166" formatCode="hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function contentTypes(sheetCount) {
+  const type = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+  const sheets = Array.from(
+    { length: sheetCount },
+    (_, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="${type}.worksheet+xml"/>`
+  );
+  return XML_DECLARATION + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/>` + sheets.join("") + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+}
+function coreProperties(options, created) {
+  const when = created.toISOString().replace(/\.\d+Z$/, "Z");
+  return XML_DECLARATION + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' + (options.title ? `<dc:title>${escapeXml(options.title)}</dc:title>` : "") + (options.author ? `<dc:creator>${escapeXml(options.author)}</dc:creator>` : "") + `<dcterms:created xsi:type="dcterms:W3CDTF">${when}</dcterms:created></cp:coreProperties>`;
+}
+function workbook(sheets, names) {
+  const entries = names.map(
+    (name, index) => `<sheet name="${escapeXml(name)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`
+  );
+  const filters = sheets.map((sheet, index) => {
+    const end = lastCell(sheet);
+    const range = `'${names[index].replace(/'/g, "''")}'!$A$1:$${end.column}$${end.row}`;
+    return `<definedName name="_xlnm._FilterDatabase" localSheetId="${index}" hidden="1">${escapeXml(range)}</definedName>`;
+  });
+  return XML_DECLARATION + `<workbook xmlns="${MAIN_NS}" xmlns:r="${DOC_RELS_NS}"><bookViews><workbookView/></bookViews><sheets>${entries.join("")}</sheets><definedNames>${filters.join("")}</definedNames></workbook>`;
+}
+function workbookRels(sheetCount) {
+  const sheets = Array.from(
+    { length: sheetCount },
+    (_, index) => `<Relationship Id="rId${index + 1}" Type="${DOC_RELS_NS}/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`
+  );
+  return XML_DECLARATION + `<Relationships xmlns="${PACKAGE_RELS_NS}">` + sheets.join("") + `<Relationship Id="rId${sheetCount + 1}" Type="${DOC_RELS_NS}/styles" Target="styles.xml"/></Relationships>`;
+}
+function worksheet(sheet, first, rightToLeft) {
+  const end = lastCell(sheet);
+  const range = `A1:${end.column}${end.row}`;
+  const view = `<sheetView workbookViewId="0"${first ? ' tabSelected="1"' : ""}${rightToLeft ? ' rightToLeft="1"' : ""}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView>`;
+  const widths = sheet.columns.map((column, index) => {
+    const width = column.width ?? fitWidth(column, index, sheet.rows);
+    return `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`;
+  });
+  const header = row(
+    1,
+    sheet.columns.map((column) => column.header),
+    () => HEADER_STYLE
+  );
+  const body = sheet.rows.map(
+    (cells, index) => row(index + 2, cells, (column) => COLUMN_STYLES[sheet.columns[column]?.format ?? "text"])
+  );
+  return XML_DECLARATION + `<worksheet xmlns="${MAIN_NS}" xmlns:r="${DOC_RELS_NS}"><dimension ref="${range}"/><sheetViews>${view}</sheetViews><sheetFormatPr defaultRowHeight="15"/>` + (widths.length > 0 ? `<cols>${widths.join("")}</cols>` : "") + `<sheetData>${header}${body.join("")}</sheetData><autoFilter ref="${range}"/></worksheet>`;
+}
+function lastCell(sheet) {
+  return { column: columnName(Math.max(1, sheet.columns.length) - 1), row: sheet.rows.length + 1 };
+}
+function row(number, cells, style) {
+  const xml = cells.map(
+    (value, column) => cell(`${columnName(column)}${number}`, value, style(column))
+  );
+  return `<row r="${number}">${xml.join("")}</row>`;
+}
+function cell(ref, value, style) {
+  const styled = style > 0 ? ` s="${style}"` : "";
+  if (value === null || value === "") return "";
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? "" : `<c r="${ref}"${styled}><v>${excelDate(value)}</v></c>`;
+  };
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? `<c r="${ref}"${styled}><v>${value}</v></c>` : "";
+  };
+  return `<c r="${ref}"${styled} t="inlineStr"><is><t xml:space="preserve">${cellText(value)}</t></is></c>`;
+}
+function fitWidth(column, index, rows) {
+  let widest = column.header.length + 3;
+  for (const cells of rows) widest = Math.max(widest, shownLength(cells[index] ?? null, column));
+  return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, widest + 2));
+}
+function shownLength(value, column) {
+  if (value === null) return 0;
+  switch (column.format) {
+    case "date":
+      return 10;
+    case "dateTime":
+      return 16;
+    case "time":
+      return 5;
+    case "decimal":
+      return typeof value === "number" ? value.toFixed(2).length : String(value).length;
+    default:
+      return value instanceof Date ? 16 : String(value).length;
+  }
+}
+function sheetNames(sheets) {
+  const used = /* @__PURE__ */ new Set();
+  return sheets.map((sheet, index) => {
+    let base = sheet.name.replace(/[:\\/?*[\]]/g, " ").replace(/^'+|'+$/g, "").trim().slice(0, 31);
+    if (!base || base.toLowerCase() === "history") base = `${base || "Sheet"} ${index + 1}`;
+    let name = base;
+    for (let copy = 2; used.has(name.toLowerCase()); copy++) {
+      const suffix = ` (${copy})`;
+      name = base.slice(0, 31 - suffix.length) + suffix;
+    };
+    used.add(name.toLowerCase());
+    return name;
+  });
+}
+var INVALID_XML_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g;
+function escapeXml(text) {
+  return text.replace(INVALID_XML_CHARACTERS, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function cellText(text) {
+  return escapeXml(text.slice(0, MAX_CELL_TEXT)).replace(/_(x[0-9a-fA-F]{4}_)/g, "_x005F_$1");
+}
+function zip(files, modified) {
+  const time = modified.getHours() << 11 | modified.getMinutes() << 5 | modified.getSeconds() >> 1;
+  const date = Math.max(1980, modified.getFullYear()) - 1980 << 9 | modified.getMonth() + 1 << 5 | modified.getDate();
+  const encoder = new TextEncoder();
+  const parts = [];
+  const directory = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = encoder.encode(file.path);
+    const size = file.data.length;
+    const fields = [
+      [2, 20],
+      [2, 0],
+      [2, 0],
+      [2, time],
+      [2, date],
+      [4, crc32(file.data)],
+      [4, size],
+      [4, size],
+      [2, name.length],
+      [2, 0]
+    ];
+    const header = record([[4, 67324752], ...fields], name);
+    directory.push(
+      record(
+        [[4, 33639248], [2, 20], ...fields, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]],
+        name
+      )
+    );
+    parts.push(header, file.data);
+    offset += header.length + size;
+  };
+  const directorySize = directory.reduce((sum, entry) => sum + entry.length, 0);
+  const end = record([
+    [4, 101010256],
+    [2, 0],
+    [2, 0],
+    [2, files.length],
+    [2, files.length],
+    [4, directorySize],
+    [4, offset],
+    [2, 0]
+  ]);
+  return concat([...parts, ...directory, end]);
+}
+function record(fields, tail = new Uint8Array(0)) {
+  const size = fields.reduce((sum, [bytes]) => sum + bytes, 0);
+  const out = new Uint8Array(size + tail.length);
+  const view = new DataView(out.buffer);
+  let at = 0;
+  for (const [bytes, value] of fields) {
+    if (bytes === 2) view.setUint16(at, value, true);
+    else view.setUint32(at, value, true);
+    at += bytes;
+  };
+  out.set(tail, at);
+  return out;
+}
+function concat(parts) {
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  };
+  return out;
+}
+var crcTable;
+function crc32(data) {
+  crcTable ??= Uint32Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let bit = 0; bit < 8; bit++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+    return c >>> 0;
+  });
+  let crc = 4294967295;
+  for (const byte of data) crc = crcTable[(crc ^ byte) & 255] ^ crc >>> 8;
+  return (crc ^ 4294967295) >>> 0;
+}
+
+
+//# debugId=1a9f3c25-e434-5ae5-9c8a-60de907eec40
+//# sourceMappingURL=chunk-EPKQQKRU.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLUVQS1FRS1JVLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFtdLFtdLFtdLHt9XQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;;;;;AAwCO,IAAM,iBAAiB;AAG9B,IAAM,gBAAgB;AACtB,IAAM,YAAY;AAClB,IAAM,YAAY;AAGlB,IAAM,eAAe;AACrB,IAAM,gBAA8C;AAAA,EAClD,MAAM;AAAA,EACN,QAAQ;AAAA,EACR,SAAS;AAAA,EACT,MAAM;AAAA,EACN,UAAU;AAAA,EACV,MAAM;AACR;AAGO,SAAS,UACd,QACA,UAA2B,CAAC,GACH;AACzB,MAAI,OAAO,WAAW,EAAG,OAAM,IAAI,MAAM,sCAAsC;AAC/E,QAAM,UAAU,QAAQ,WAAW,oBAAI,KAAK;AAC5C,QAAM,QAAQ,WAAW,MAAM;AAC/B,QAAM,QAAuC;AAAA,IAC3C,CAAC,uBAAuB,aAAa,OAAO,MAAM,CAAC;AAAA,IACnD,CAAC,eAAe,SAAS;AAAA,IACzB,CAAC,qBAAqB,eAAe,SAAS,OAAO,CAAC;AAAA,IACtD,CAAC,mBAAmB,SAAS,QAAQ,KAAK,CAAC;AAAA,IAC3C,CAAC,8BAA8B,aAAa,OAAO,MAAM,CAAC;AAAA,IAC1D,CAAC,iBAAiB,UAAU;AAAA,IAC5B,GAAG,OAAO,IAAI,CAAC,OAAO,UAA4B;AAAA,MAChD,sBAAsB,QAAQ,CAAC;AAAA,MAC/B,UAAU,OAAO,UAAU,GAAG,QAAQ,eAAe,KAAK;AAAA,IAC5D,CAAC;AAAA,EACH;AACA,QAAM,UAAU,IAAI,YAAY;AAChC,SAAO;AAAA,IACL,MAAM,IAAI,CAAC,CAAC,MAAM,GAAG,OAAO,EAAE,MAAM,MAAM,QAAQ,OAAO,GAAG,EAAE,EAAE;AAAA,IAChE;AAAA,EACF;AACF;AAGO,SAAS,UAAU,MAAoB;AAC5C,QAAM,QAAQ,KAAK;AAAA,IACjB,KAAK,YAAY;AAAA,IACjB,KAAK,SAAS;AAAA,IACd,KAAK,QAAQ;AAAA,IACb,KAAK,SAAS;AAAA,IACd,KAAK,WAAW;AAAA,IAChB,KAAK,WAAW;AAAA,EAClB;AACA,SAAO,QAAQ,QAAa;AAC9B;AAGO,SAAS,UAAU,OAAuB;AAC/C,QAAM,CAAC,QAAQ,GAAG,UAAU,CAAC,IAAI,MAAM,MAAM,GAAG,EAAE,IAAI,MAAM;AAC5D,UAAQ,QAAQ,KAAK,WAAW;AAClC;AAGO,SAAS,WAAW,OAAuB;AAChD,MAAI,OAAO;AACX,WAAS,IAAI,QAAQ,GAAG,IAAI,GAAG,IAAI,KAAK,OAAO,IAAI,KAAK,EAAE,GAAG;AAC3D,WAAO,OAAO,aAAa,MAAO,IAAI,KAAK,EAAG,IAAI;AAAA,EACpD;AACA,SAAO;AACT;AAIA,IAAM,kBAAkB;AACxB,IAAM,UAAU;AAChB,IAAM,cAAc;AACpB,IAAM,kBAAkB;AAExB,IAAM,YACJ,kBACA,yBAAyB,eAAe,mCACP,WAAW;AAQ9C,IAAM,aACJ,kBACA,sBAAsB,OAAO;AA4B/B,SAAS,aAAa,YAA4B;AAChD,QAAM,OAAO;AACb,QAAM,SAAS,MAAM;AAAA,IACnB,EAAE,QAAQ,WAAW;AAAA,IACrB,CAAC,GAAG,UACF,2CAA2C,QAAQ,CAAC,sBAAsB,IAAI;AAAA,EAClF;AACA,SACE,kBACA,4RAGsD,IAAI,sEACN,IAAI,mBACxD,OAAO,KAAK,EAAE,IACd;AAGJ;AAEA,SAAS,eAAe,SAA0B,SAAuB;AAEvE,QAAM,OAAO,QAAQ,YAAY,EAAE,QAAQ,WAAW,GAAG;AACzD,SACE,kBACA,wPACC,QAAQ,QAAQ,aAAa,UAAU,QAAQ,KAAK,CAAC,gBAAgB,OACrE,QAAQ,SAAS,eAAe,UAAU,QAAQ,MAAM,CAAC,kBAAkB,MAC5E,8CAA8C,IAAI;AAGtD;AAEA,SAAS,SAAS,QAA0B,OAAkC;AAC5E,QAAM,UAAU,MAAM;AAAA,IACpB,CAAC,MAAM,UACL,gBAAgB,UAAU,IAAI,CAAC,cAAc,QAAQ,CAAC,cAAc,QAAQ,CAAC;AAAA,EACjF;AAEA,QAAM,UAAU,OAAO,IAAI,CAAC,OAAO,UAAU;AAC3C,UAAM,MAAM,SAAS,KAAK;AAC1B,UAAM,QAAQ,IAAI,MAAM,KAAK,EAAE,QAAQ,MAAM,IAAI,CAAC,WAAW,IAAI,MAAM,IAAI,IAAI,GAAG;AAClF,WAAO,2DAA2D,KAAK,gBAAgB,UAAU,KAAK,CAAC;AAAA,EACzG,CAAC;AACD,SACE,kBACA,oBAAoB,OAAO,cAAc,WAAW,mDAEzC,QAAQ,KAAK,EAAE,CAAC,0BACV,QAAQ,KAAK,EAAE,CAAC;AAGrC;AAEA,SAAS,aAAa,YAA4B;AAChD,QAAM,SAAS,MAAM;AAAA,IACnB,EAAE,QAAQ,WAAW;AAAA,IACrB,CAAC,GAAG,UACF,wBAAwB,QAAQ,CAAC,WAAW,WAAW,uCAAuC,QAAQ,CAAC;AAAA,EAC3G;AACA,SACE,kBACA,yBAAyB,eAAe,OACxC,OAAO,KAAK,EAAE,IACd,wBAAwB,aAAa,CAAC,WAAW,WAAW;AAGhE;AAMA,SAAS,UAAU,OAAc,OAAgB,aAA8B;AAC7E,QAAM,MAAM,SAAS,KAAK;AAC1B,QAAM,QAAQ,MAAM,IAAI,MAAM,GAAG,IAAI,GAAG;AACxC,QAAM,OACJ,gCAAgC,QAAQ,qBAAqB,EAAE,GAAG,cAAc,qBAAqB,EAAE;AAIzG,QAAM,SAAS,MAAM,QAAQ,IAAI,CAAC,QAAQ,UAAU;AAClD,UAAM,QAAQ,OAAO,SAAS,SAAS,QAAQ,OAAO,MAAM,IAAI;AAChE,WAAO,aAAa,QAAQ,CAAC,UAAU,QAAQ,CAAC,YAAY,KAAK;AAAA,EACnE,CAAC;AACD,QAAM,SAAS;AAAA,IACb;AAAA,IACA,MAAM,QAAQ,IAAI,CAAC,WAAW,OAAO,MAAM;AAAA,IAC3C,MAAM;AAAA,EACR;AACA,QAAM,OAAO,MAAM,KAAK;AAAA,IAAI,CAAC,OAAO,UAClC,IAAI,QAAQ,GAAG,OAAO,CAAC,WAAW,cAAc,MAAM,QAAQ,MAAM,GAAG,UAAU,MAAM,CAAC;AAAA,EAC1F;AACA,SACE,kBACA,qBAAqB,OAAO,cAAc,WAAW,qBAClC,KAAK,kBACT,IAAI,yDAElB,OAAO,SAAS,IAAI,SAAS,OAAO,KAAK,EAAE,CAAC,YAAY,MACzD,cAAc,MAAM,GAAG,KAAK,KAAK,EAAE,CAAC,gCAChB,KAAK;AAG7B;AAGA,SAAS,SAAS,OAA+C;AAC/D,SAAO,EAAE,QAAQ,WAAW,KAAK,IAAI,GAAG,MAAM,QAAQ,MAAM,IAAI,CAAC,GAAG,KAAK,MAAM,KAAK,SAAS,EAAE;AACjG;AAEA,SAAS,IAAI,QAAgB,OAA6B,OAAmC;AAC3F,QAAM,MAAM,MAAM;AAAA,IAAI,CAAC,OAAO,WAC5B,KAAK,GAAG,WAAW,MAAM,CAAC,GAAG,MAAM,IAAI,OAAO,MAAM,MAAM,CAAC;AAAA,EAC7D;AACA,SAAO,WAAW,MAAM,KAAK,IAAI,KAAK,EAAE,CAAC;AAC3C;AAGA,SAAS,KAAK,KAAa,OAAkB,OAAuB;AAClE,QAAM,SAAS,QAAQ,IAAI,OAAO,KAAK,MAAM;AAC7C,MAAI,UAAU,QAAQ,UAAU,GAAI,QAAO;AAC3C,MAAI,iBAAiB,MAAM;AACzB,WAAO,OAAO,MAAM,MAAM,QAAQ,CAAC,IAC/B,KACA,SAAS,GAAG,IAAI,MAAM,OAAO,UAAU,KAAK,CAAC;AAAA,EACnD;AACA,MAAI,OAAO,UAAU,UAAU;AAC7B,WAAO,OAAO,SAAS,KAAK,IAAI,SAAS,GAAG,IAAI,MAAM,OAAO,KAAK,aAAa;AAAA,EACjF;AACA,SAAO,SAAS,GAAG,IAAI,MAAM,8CAA8C,SAAS,KAAK,CAAC;AAC5F;AAMA,SAAS,SAAS,QAAqB,OAAe,MAA6B;AACjF,MAAI,SAAS,OAAO,OAAO,SAAS;AACpC,aAAW,SAAS,KAAM,UAAS,KAAK,IAAI,QAAQ,YAAY,MAAM,KAAK,KAAK,MAAM,MAAM,CAAC;AAC7F,SAAO,KAAK,IAAI,WAAW,KAAK,IAAI,WAAW,SAAS,CAAC,CAAC;AAC5D;AAEA,SAAS,YAAY,OAAkB,QAA6B;AAClE,MAAI,UAAU,KAAM,QAAO;AAC3B,UAAQ,OAAO,QAAQ;AAAA,IACrB,KAAK;AACH,aAAO;AAAA,IACT,KAAK;AACH,aAAO;AAAA,IACT,KAAK;AACH,aAAO;AAAA,IACT,KAAK;AACH,aAAO,OAAO,UAAU,WAAW,MAAM,QAAQ,CAAC,EAAE,SAAS,OAAO,KAAK,EAAE;AAAA,IAC7E;AACE,aAAO,iBAAiB,OAAO,KAAK,OAAO,KAAK,EAAE;AAAA,EACtD;AACF;AAMA,SAAS,WAAW,QAAoC;AACtD,QAAM,OAAO,oBAAI,IAAY;AAC7B,SAAO,OAAO,IAAI,CAAC,OAAO,UAAU;AAClC,QAAI,OAAO,MAAM,KACd,QAAQ,gBAAgB,GAAG,EAC3B,QAAQ,YAAY,EAAE,EACtB,KAAK,EACL,MAAM,GAAG,EAAE;AACd,QAAI,CAAC,QAAQ,KAAK,YAAY,MAAM,UAAW,QAAO,GAAG,QAAQ,OAAO,IAAI,QAAQ,CAAC;AACrF,QAAI,OAAO;AACX,aAAS,OAAO,GAAG,KAAK,IAAI,KAAK,YAAY,CAAC,GAAG,QAAQ;AACvD,YAAM,SAAS,KAAK,IAAI;AACxB,aAAO,KAAK,MAAM,GAAG,KAAK,OAAO,MAAM,IAAI;AAAA,IAC7C;AACA,SAAK,IAAI,KAAK,YAAY,CAAC;AAC3B,WAAO;AAAA,EACT,CAAC;AACH;AAGA,IAAM,yBAAyB;AAE/B,SAAS,UAAU,MAAsB;AACvC,SAAO,KACJ,QAAQ,wBAAwB,EAAE,EAClC,QAAQ,MAAM,OAAO,EACrB,QAAQ,MAAM,MAAM,EACpB,QAAQ,MAAM,MAAM,EACpB,QAAQ,MAAM,QAAQ;AAC3B;AAGA,SAAS,SAAS,MAAsB;AACtC,SAAO,UAAU,KAAK,MAAM,GAAG,aAAa,CAAC,EAAE,QAAQ,wBAAwB,WAAW;AAC5F;AASA,SAAS,IAAI,OAA2B,UAAyC;AAC/E,QAAM,OACH,SAAS,SAAS,KAAK,KAAO,SAAS,WAAW,KAAK,IAAM,SAAS,WAAW,KAAK;AACzF,QAAM,OACF,KAAK,IAAI,MAAM,SAAS,YAAY,CAAC,IAAI,QAAS,IAClD,SAAS,SAAS,IAAI,KAAM,IAC9B,SAAS,QAAQ;AACnB,QAAM,UAAU,IAAI,YAAY;AAChC,QAAM,QAAsB,CAAC;AAC7B,QAAM,YAA0B,CAAC;AACjC,MAAI,SAAS;AACb,aAAW,QAAQ,OAAO;AACxB,UAAM,OAAO,QAAQ,OAAO,KAAK,IAAI;AACrC,UAAM,OAAO,KAAK,KAAK;AAEvB,UAAM,SAAkB;AAAA,MACtB,CAAC,GAAG,EAAE;AAAA,MACN,CAAC,GAAG,CAAC;AAAA,MACL,CAAC,GAAG,CAAC;AAAA,MACL,CAAC,GAAG,IAAI;AAAA,MACR,CAAC,GAAG,IAAI;AAAA,MACR,CAAC,GAAG,MAAM,KAAK,IAAI,CAAC;AAAA,MACpB,CAAC,GAAG,IAAI;AAAA,MACR,CAAC,GAAG,IAAI;AAAA,MACR,CAAC,GAAG,KAAK,MAAM;AAAA,MACf,CAAC,GAAG,CAAC;AAAA,IACP;AACA,UAAM,SAAS,OAAO,CAAC,CAAC,GAAG,QAAU,GAAG,GAAG,MAAM,GAAG,IAAI;AAExD,cAAU;AAAA,MACR;AAAA,QACE,CAAC,CAAC,GAAG,QAAU,GAAG,CAAC,GAAG,EAAE,GAAG,GAAG,QAAQ,CAAC,GAAG,CAAC,GAAG,CAAC,GAAG,CAAC,GAAG,CAAC,GAAG,CAAC,GAAG,CAAC,GAAG,CAAC,GAAG,CAAC,GAAG,MAAM,CAAC;AAAA,QACjF;AAAA,MACF;AAAA,IACF;AACA,UAAM,KAAK,QAAQ,KAAK,IAAI;AAC5B,cAAU,OAAO,SAAS;AAAA,EAC5B;AACA,QAAM,gBAAgB,UAAU,OAAO,CAAC,KAAK,UAAU,MAAM,MAAM,QAAQ,CAAC;AAC5E,QAAM,MAAM,OAAO;AAAA,IACjB,CAAC,GAAG,SAAU;AAAA,IACd,CAAC,GAAG,CAAC;AAAA,IACL,CAAC,GAAG,CAAC;AAAA,IACL,CAAC,GAAG,MAAM,MAAM;AAAA,IAChB,CAAC,GAAG,MAAM,MAAM;AAAA,IAChB,CAAC,GAAG,aAAa;AAAA,IACjB,CAAC,GAAG,MAAM;AAAA,IACV,CAAC,GAAG,CAAC;AAAA,EACP,CAAC;AACD,SAAO,OAAO,CAAC,GAAG,OAAO,GAAG,WAAW,GAAG,CAAC;AAC7C;AAKA,SAAS,OAAO,QAA0B,OAAmB,IAAI,WAAW,CAAC,GAAe;AAC1F,QAAM,OAAO,OAAO,OAAO,CAAC,KAAK,CAAC,KAAK,MAAM,MAAM,OAAO,CAAC;AAC3D,QAAM,MAAM,IAAI,WAAW,OAAO,KAAK,MAAM;AAC7C,QAAM,OAAO,IAAI,SAAS,IAAI,MAAM;AACpC,MAAI,KAAK;AACT,aAAW,CAAC,OAAO,KAAK,KAAK,QAAQ;AACnC,QAAI,UAAU,EAAG,MAAK,UAAU,IAAI,OAAO,IAAI;AAAA,QAC1C,MAAK,UAAU,IAAI,OAAO,IAAI;AACnC,UAAM;AAAA,EACR;AACA,MAAI,IAAI,MAAM,EAAE;AAChB,SAAO;AACT;AAEA,SAAS,OAAO,OAAuD;AACrE,QAAM,MAAM,IAAI,WAAW,MAAM,OAAO,CAAC,KAAK,SAAS,MAAM,KAAK,QAAQ,CAAC,CAAC;AAC5E,MAAI,KAAK;AACT,aAAW,QAAQ,OAAO;AACxB,QAAI,IAAI,MAAM,EAAE;AAChB,UAAM,KAAK;AAAA,EACb;AACA,SAAO;AACT;AAEA,IAAI;AAGG,SAAS,MAAM,MAA0B;AAC9C,eAAa,YAAY,KAAK,EAAE,QAAQ,IAAI,GAAG,CAAC,GAAG,MAAM;AACvD,QAAI,IAAI;AACR,aAAS,MAAM,GAAG,MAAM,GAAG,MAAO,KAAI,IAAI,IAAI,aAAc,MAAM,IAAK,MAAM;AAC7E,WAAO,MAAM;AAAA,EACf,CAAC;AACD,MAAI,MAAM;AACV,aAAW,QAAQ,KAAM,OAAM,UAAU,MAAM,QAAQ,GAAI,IAAK,QAAQ;AACxE,UAAQ,MAAM,gBAAgB;AAChC","names":[],"ignoreList":[],"sources":["src/app/core/export/xlsx.ts"],"sourcesContent":["/**\r\n * A small .xlsx (Excel) writer, enough for the data export: sheets of rows with a bold, frozen\r\n * header row, a filter on every column, widths that fit the content, and real numbers and dates,\r\n * so Excel can sort, filter and pivot them. No library: an .xlsx file is a zip of XML files\r\n * (Office Open XML), here stored without compression, which every spreadsheet app reads.\r\n */\r\n\r\n/** What a cell holds. A Date is written as an Excel date, in local time. */\r\nexport type CellValue = string | number | Date | null;\r\n\r\n/**\r\n * How a column shows its values: 'decimal' with two decimals, 'date' as 2026-11-09, 'dateTime'\r\n * as 2026-11-09 14:30 and 'time' as 14:30 (a fraction of a day, see timeOfDay()).\r\n */\r\nexport type ColumnFormat = 'text' | 'number' | 'decimal' | 'date' | 'dateTime' | 'time';\r\n\r\nexport interface SheetColumn {\r\n  header: string;\r\n  format?: ColumnFormat;\r\n  /** In characters. By default the column fits its content, up to MAX_WIDTH. */\r\n  width?: number;\r\n}\r\n\r\nexport interface Sheet {\r\n  /** Up to 31 characters; characters Excel doesn't allow in sheet names are replaced. */\r\n  name: string;\r\n  columns: readonly SheetColumn[];\r\n  rows: readonly (readonly CellValue[])[];\r\n}\r\n\r\nexport interface WorkbookOptions {\r\n  /** Arabic: every sheet runs right to left. */\r\n  rightToLeft?: boolean;\r\n  /** The file's Title and Author properties. */\r\n  title?: string;\r\n  author?: string;\r\n  /** When it was made: the file's Created property. */\r\n  created?: Date;\r\n}\r\n\r\nexport const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';\r\n\r\n/** Excel's limit for the text in one cell. */\r\nconst MAX_CELL_TEXT = 32_767;\r\nconst MIN_WIDTH = 6;\r\nconst MAX_WIDTH = 60;\r\n\r\n/** Cell styles: indexes into cellXfs in STYLES_XML. */\r\nconst HEADER_STYLE = 1;\r\nconst COLUMN_STYLES: Record<ColumnFormat, number> = {\r\n  text: 0,\r\n  number: 0,\r\n  decimal: 2,\r\n  date: 3,\r\n  dateTime: 4,\r\n  time: 5,\r\n};\r\n\r\n/** The workbook's bytes, ready to save as an .xlsx file. */\r\nexport function buildXlsx(\r\n  sheets: readonly Sheet[],\r\n  options: WorkbookOptions = {},\r\n): Uint8Array<ArrayBuffer> {\r\n  if (sheets.length === 0) throw new Error('A workbook needs at least one sheet.');\r\n  const created = options.created ?? new Date();\r\n  const names = sheetNames(sheets);\r\n  const files: [path: string, xml: string][] = [\r\n    ['[Content_Types].xml', contentTypes(sheets.length)],\r\n    ['_rels/.rels', ROOT_RELS],\r\n    ['docProps/core.xml', coreProperties(options, created)],\r\n    ['xl/workbook.xml', workbook(sheets, names)],\r\n    ['xl/_rels/workbook.xml.rels', workbookRels(sheets.length)],\r\n    ['xl/styles.xml', STYLES_XML],\r\n    ...sheets.map((sheet, index): [string, string] => [\r\n      `xl/worksheets/sheet${index + 1}.xml`,\r\n      worksheet(sheet, index === 0, options.rightToLeft ?? false),\r\n    ]),\r\n  ];\r\n  const encoder = new TextEncoder();\r\n  return zip(\r\n    files.map(([path, xml]) => ({ path, data: encoder.encode(xml) })),\r\n    created,\r\n  );\r\n}\r\n\r\n/** A date and time as Excel stores it: days since 1899-12-30, in local time. */\r\nexport function excelDate(date: Date): number {\r\n  const local = Date.UTC(\r\n    date.getFullYear(),\r\n    date.getMonth(),\r\n    date.getDate(),\r\n    date.getHours(),\r\n    date.getMinutes(),\r\n    date.getSeconds(),\r\n  );\r\n  return local / 86_400_000 + 25_569;\r\n}\r\n\r\n/** A time of day ('HH:mm') as Excel stores it: a fraction of a day. */\r\nexport function timeOfDay(value: string): number {\r\n  const [hours = 0, minutes = 0] = value.split(':').map(Number);\r\n  return (hours * 60 + minutes) / 1440;\r\n}\r\n\r\n/** 0 → A, 25 → Z, 26 → AA. */\r\nexport function columnName(index: number): string {\r\n  let name = '';\r\n  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {\r\n    name = String.fromCharCode(65 + ((n - 1) % 26)) + name;\r\n  }\r\n  return name;\r\n}\r\n\r\n// The XML parts.\r\n\r\nconst XML_DECLARATION = '<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\\n';\r\nconst MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';\r\nconst DOC_RELS_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';\r\nconst PACKAGE_RELS_NS = 'http://schemas.openxmlformats.org/package/2006/relationships';\r\n\r\nconst ROOT_RELS =\r\n  XML_DECLARATION +\r\n  `<Relationships xmlns=\"${PACKAGE_RELS_NS}\">` +\r\n  `<Relationship Id=\"rId1\" Type=\"${DOC_RELS_NS}/officeDocument\" Target=\"xl/workbook.xml\"/>` +\r\n  '<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>' +\r\n  '</Relationships>';\r\n\r\n/**\r\n * 0: plain. 1: the header row (bold, shaded). 2: two decimals. 3: date. 4: date and time.\r\n * 5: time. Dates are written year first, so they read the same in every language.\r\n */\r\nconst STYLES_XML =\r\n  XML_DECLARATION +\r\n  `<styleSheet xmlns=\"${MAIN_NS}\">` +\r\n  '<numFmts count=\"3\">' +\r\n  '<numFmt numFmtId=\"164\" formatCode=\"yyyy-mm-dd\"/>' +\r\n  '<numFmt numFmtId=\"165\" formatCode=\"yyyy-mm-dd hh:mm\"/>' +\r\n  '<numFmt numFmtId=\"166\" formatCode=\"hh:mm\"/>' +\r\n  '</numFmts>' +\r\n  '<fonts count=\"2\">' +\r\n  '<font><sz val=\"11\"/><name val=\"Calibri\"/><family val=\"2\"/></font>' +\r\n  '<font><b/><sz val=\"11\"/><name val=\"Calibri\"/><family val=\"2\"/></font>' +\r\n  '</fonts>' +\r\n  '<fills count=\"3\">' +\r\n  '<fill><patternFill patternType=\"none\"/></fill>' +\r\n  '<fill><patternFill patternType=\"gray125\"/></fill>' +\r\n  '<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFE2E8F0\"/><bgColor indexed=\"64\"/></patternFill></fill>' +\r\n  '</fills>' +\r\n  '<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +\r\n  '<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>' +\r\n  '<cellXfs count=\"6\">' +\r\n  '<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>' +\r\n  '<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\"/>' +\r\n  '<xf numFmtId=\"2\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>' +\r\n  '<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>' +\r\n  '<xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>' +\r\n  '<xf numFmtId=\"166\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>' +\r\n  '</cellXfs>' +\r\n  '<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>' +\r\n  '</styleSheet>';\r\n\r\nfunction contentTypes(sheetCount: number): string {\r\n  const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml';\r\n  const sheets = Array.from(\r\n    { length: sheetCount },\r\n    (_, index) =>\r\n      `<Override PartName=\"/xl/worksheets/sheet${index + 1}.xml\" ContentType=\"${type}.worksheet+xml\"/>`,\r\n  );\r\n  return (\r\n    XML_DECLARATION +\r\n    '<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">' +\r\n    '<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>' +\r\n    '<Default Extension=\"xml\" ContentType=\"application/xml\"/>' +\r\n    `<Override PartName=\"/xl/workbook.xml\" ContentType=\"${type}.sheet.main+xml\"/>` +\r\n    `<Override PartName=\"/xl/styles.xml\" ContentType=\"${type}.styles+xml\"/>` +\r\n    sheets.join('') +\r\n    '<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/>' +\r\n    '</Types>'\r\n  );\r\n}\r\n\r\nfunction coreProperties(options: WorkbookOptions, created: Date): string {\r\n  // W3CDTF, without the milliseconds.\r\n  const when = created.toISOString().replace(/\\.\\d+Z$/, 'Z');\r\n  return (\r\n    XML_DECLARATION +\r\n    '<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">' +\r\n    (options.title ? `<dc:title>${escapeXml(options.title)}</dc:title>` : '') +\r\n    (options.author ? `<dc:creator>${escapeXml(options.author)}</dc:creator>` : '') +\r\n    `<dcterms:created xsi:type=\"dcterms:W3CDTF\">${when}</dcterms:created>` +\r\n    '</cp:coreProperties>'\r\n  );\r\n}\r\n\r\nfunction workbook(sheets: readonly Sheet[], names: readonly string[]): string {\r\n  const entries = names.map(\r\n    (name, index) =>\r\n      `<sheet name=\"${escapeXml(name)}\" sheetId=\"${index + 1}\" r:id=\"rId${index + 1}\"/>`,\r\n  );\r\n  // Excel keeps each sheet's filter range under this hidden name.\r\n  const filters = sheets.map((sheet, index) => {\r\n    const end = lastCell(sheet);\r\n    const range = `'${names[index].replace(/'/g, \"''\")}'!$A$1:$${end.column}$${end.row}`;\r\n    return `<definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"${index}\" hidden=\"1\">${escapeXml(range)}</definedName>`;\r\n  });\r\n  return (\r\n    XML_DECLARATION +\r\n    `<workbook xmlns=\"${MAIN_NS}\" xmlns:r=\"${DOC_RELS_NS}\">` +\r\n    '<bookViews><workbookView/></bookViews>' +\r\n    `<sheets>${entries.join('')}</sheets>` +\r\n    `<definedNames>${filters.join('')}</definedNames>` +\r\n    '</workbook>'\r\n  );\r\n}\r\n\r\nfunction workbookRels(sheetCount: number): string {\r\n  const sheets = Array.from(\r\n    { length: sheetCount },\r\n    (_, index) =>\r\n      `<Relationship Id=\"rId${index + 1}\" Type=\"${DOC_RELS_NS}/worksheet\" Target=\"worksheets/sheet${index + 1}.xml\"/>`,\r\n  );\r\n  return (\r\n    XML_DECLARATION +\r\n    `<Relationships xmlns=\"${PACKAGE_RELS_NS}\">` +\r\n    sheets.join('') +\r\n    `<Relationship Id=\"rId${sheetCount + 1}\" Type=\"${DOC_RELS_NS}/styles\" Target=\"styles.xml\"/>` +\r\n    '</Relationships>'\r\n  );\r\n}\r\n\r\n/**\r\n * One sheet: the header row (frozen, with filters), then the rows. Excel needs the elements in\r\n * the schema's order.\r\n */\r\nfunction worksheet(sheet: Sheet, first: boolean, rightToLeft: boolean): string {\r\n  const end = lastCell(sheet);\r\n  const range = `A1:${end.column}${end.row}`;\r\n  const view =\r\n    `<sheetView workbookViewId=\"0\"${first ? ' tabSelected=\"1\"' : ''}${rightToLeft ? ' rightToLeft=\"1\"' : ''}>` +\r\n    '<pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/>' +\r\n    '<selection pane=\"bottomLeft\" activeCell=\"A2\" sqref=\"A2\"/>' +\r\n    '</sheetView>';\r\n  const widths = sheet.columns.map((column, index) => {\r\n    const width = column.width ?? fitWidth(column, index, sheet.rows);\r\n    return `<col min=\"${index + 1}\" max=\"${index + 1}\" width=\"${width}\" customWidth=\"1\"/>`;\r\n  });\r\n  const header = row(\r\n    1,\r\n    sheet.columns.map((column) => column.header),\r\n    () => HEADER_STYLE,\r\n  );\r\n  const body = sheet.rows.map((cells, index) =>\r\n    row(index + 2, cells, (column) => COLUMN_STYLES[sheet.columns[column]?.format ?? 'text']),\r\n  );\r\n  return (\r\n    XML_DECLARATION +\r\n    `<worksheet xmlns=\"${MAIN_NS}\" xmlns:r=\"${DOC_RELS_NS}\">` +\r\n    `<dimension ref=\"${range}\"/>` +\r\n    `<sheetViews>${view}</sheetViews>` +\r\n    '<sheetFormatPr defaultRowHeight=\"15\"/>' +\r\n    (widths.length > 0 ? `<cols>${widths.join('')}</cols>` : '') +\r\n    `<sheetData>${header}${body.join('')}</sheetData>` +\r\n    `<autoFilter ref=\"${range}\"/>` +\r\n    '</worksheet>'\r\n  );\r\n}\r\n\r\n/** The bottom-right cell of the header and the rows: where the sheet's filter ends. */\r\nfunction lastCell(sheet: Sheet): { column: string; row: number } {\r\n  return { column: columnName(Math.max(1, sheet.columns.length) - 1), row: sheet.rows.length + 1 };\r\n}\r\n\r\nfunction row(number: number, cells: readonly CellValue[], style: (column: number) => number) {\r\n  const xml = cells.map((value, column) =>\r\n    cell(`${columnName(column)}${number}`, value, style(column)),\r\n  );\r\n  return `<row r=\"${number}\">${xml.join('')}</row>`;\r\n}\r\n\r\n/** Empty cells are left out. Text goes inline, so no shared strings table is needed. */\r\nfunction cell(ref: string, value: CellValue, style: number): string {\r\n  const styled = style > 0 ? ` s=\"${style}\"` : '';\r\n  if (value === null || value === '') return '';\r\n  if (value instanceof Date) {\r\n    return Number.isNaN(value.getTime())\r\n      ? ''\r\n      : `<c r=\"${ref}\"${styled}><v>${excelDate(value)}</v></c>`;\r\n  }\r\n  if (typeof value === 'number') {\r\n    return Number.isFinite(value) ? `<c r=\"${ref}\"${styled}><v>${value}</v></c>` : '';\r\n  }\r\n  return `<c r=\"${ref}\"${styled} t=\"inlineStr\"><is><t xml:space=\"preserve\">${cellText(value)}</t></is></c>`;\r\n}\r\n\r\n/**\r\n * Fits the longest value, and the header with room for its filter button. Widths count digits,\r\n * and letters are often wider, so there's a little to spare.\r\n */\r\nfunction fitWidth(column: SheetColumn, index: number, rows: Sheet['rows']): number {\r\n  let widest = column.header.length + 3;\r\n  for (const cells of rows) widest = Math.max(widest, shownLength(cells[index] ?? null, column));\r\n  return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, widest + 2));\r\n}\r\n\r\nfunction shownLength(value: CellValue, column: SheetColumn): number {\r\n  if (value === null) return 0;\r\n  switch (column.format) {\r\n    case 'date':\r\n      return 10;\r\n    case 'dateTime':\r\n      return 16;\r\n    case 'time':\r\n      return 5;\r\n    case 'decimal':\r\n      return typeof value === 'number' ? value.toFixed(2).length : String(value).length;\r\n    default:\r\n      return value instanceof Date ? 16 : String(value).length;\r\n  }\r\n}\r\n\r\n/**\r\n * Excel's rules for sheet names: up to 31 characters, none of : \\ / ? * [ ], no ' at either\r\n * end, unique ignoring case, and not \"History\" (it's reserved).\r\n */\r\nfunction sheetNames(sheets: readonly Sheet[]): string[] {\r\n  const used = new Set<string>();\r\n  return sheets.map((sheet, index) => {\r\n    let base = sheet.name\r\n      .replace(/[:\\\\/?*[\\]]/g, ' ')\r\n      .replace(/^'+|'+$/g, '')\r\n      .trim()\r\n      .slice(0, 31);\r\n    if (!base || base.toLowerCase() === 'history') base = `${base || 'Sheet'} ${index + 1}`;\r\n    let name = base;\r\n    for (let copy = 2; used.has(name.toLowerCase()); copy++) {\r\n      const suffix = ` (${copy})`;\r\n      name = base.slice(0, 31 - suffix.length) + suffix;\r\n    }\r\n    used.add(name.toLowerCase());\r\n    return name;\r\n  });\r\n}\r\n\r\n/** Characters XML 1.0 doesn't allow (control characters other than tab and line breaks). */\r\nconst INVALID_XML_CHARACTERS = /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F￾￿]/g;\r\n\r\nfunction escapeXml(text: string): string {\r\n  return text\r\n    .replace(INVALID_XML_CHARACTERS, '')\r\n    .replace(/&/g, '&amp;')\r\n    .replace(/</g, '&lt;')\r\n    .replace(/>/g, '&gt;')\r\n    .replace(/\"/g, '&quot;');\r\n}\r\n\r\n/** Excel reads _xHHHH_ in cell text as an escaped character, so a literal one is escaped too. */\r\nfunction cellText(text: string): string {\r\n  return escapeXml(text.slice(0, MAX_CELL_TEXT)).replace(/_(x[0-9a-fA-F]{4}_)/g, '_x005F_$1');\r\n}\r\n\r\n// The zip container: each file stored as is, with its CRC-32.\r\n\r\ninterface ZipFile {\r\n  path: string;\r\n  data: Uint8Array;\r\n}\r\n\r\nfunction zip(files: readonly ZipFile[], modified: Date): Uint8Array<ArrayBuffer> {\r\n  const time =\r\n    (modified.getHours() << 11) | (modified.getMinutes() << 5) | (modified.getSeconds() >> 1);\r\n  const date =\r\n    ((Math.max(1980, modified.getFullYear()) - 1980) << 9) |\r\n    ((modified.getMonth() + 1) << 5) |\r\n    modified.getDate();\r\n  const encoder = new TextEncoder();\r\n  const parts: Uint8Array[] = [];\r\n  const directory: Uint8Array[] = [];\r\n  let offset = 0;\r\n  for (const file of files) {\r\n    const name = encoder.encode(file.path);\r\n    const size = file.data.length;\r\n    // Version 2.0, no flags, stored (no compression), the time, the CRC, the sizes, no extra field.\r\n    const fields: Field[] = [\r\n      [2, 20],\r\n      [2, 0],\r\n      [2, 0],\r\n      [2, time],\r\n      [2, date],\r\n      [4, crc32(file.data)],\r\n      [4, size],\r\n      [4, size],\r\n      [2, name.length],\r\n      [2, 0],\r\n    ];\r\n    const header = record([[4, 0x04034b50], ...fields], name);\r\n    // The central directory repeats it, with where the file starts.\r\n    directory.push(\r\n      record(\r\n        [[4, 0x02014b50], [2, 20], ...fields, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]],\r\n        name,\r\n      ),\r\n    );\r\n    parts.push(header, file.data);\r\n    offset += header.length + size;\r\n  }\r\n  const directorySize = directory.reduce((sum, entry) => sum + entry.length, 0);\r\n  const end = record([\r\n    [4, 0x06054b50],\r\n    [2, 0],\r\n    [2, 0],\r\n    [2, files.length],\r\n    [2, files.length],\r\n    [4, directorySize],\r\n    [4, offset],\r\n    [2, 0],\r\n  ]);\r\n  return concat([...parts, ...directory, end]);\r\n}\r\n\r\n/** A little-endian field of 2 or 4 bytes. */\r\ntype Field = readonly [size: 2 | 4, value: number];\r\n\r\nfunction record(fields: readonly Field[], tail: Uint8Array = new Uint8Array(0)): Uint8Array {\r\n  const size = fields.reduce((sum, [bytes]) => sum + bytes, 0);\r\n  const out = new Uint8Array(size + tail.length);\r\n  const view = new DataView(out.buffer);\r\n  let at = 0;\r\n  for (const [bytes, value] of fields) {\r\n    if (bytes === 2) view.setUint16(at, value, true);\r\n    else view.setUint32(at, value, true);\r\n    at += bytes;\r\n  }\r\n  out.set(tail, at);\r\n  return out;\r\n}\r\n\r\nfunction concat(parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {\r\n  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));\r\n  let at = 0;\r\n  for (const part of parts) {\r\n    out.set(part, at);\r\n    at += part.length;\r\n  }\r\n  return out;\r\n}\r\n\r\nlet crcTable: Uint32Array | undefined;\r\n\r\n/** The CRC-32 checksum zip files use. */\r\nexport function crc32(data: Uint8Array): number {\r\n  crcTable ??= Uint32Array.from({ length: 256 }, (_, n) => {\r\n    let c = n;\r\n    for (let bit = 0; bit < 8; bit++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;\r\n    return c >>> 0;\r\n  });\r\n  let crc = 0xffffffff;\r\n  for (const byte of data) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);\r\n  return (crc ^ 0xffffffff) >>> 0;\r\n}\r\n"],"file":"/chunk-EPKQQKRU.js"}

@@ -1,0 +1,66 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js", {"importedNames":["isTimerRunning","percentUsed","remainingMinutes","workedMinutes"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js", {"importedNames":["__spreadValues"]});
+
+
+// src/app/core/time-tracking.spec.ts
+var MINUTE = 6e4;
+var now = Date.parse("2026-01-05T12:00:00.000Z");
+function task(overrides) {
+	return (0,__vite_ssr_import_1__.__spreadValues)({
+		id: "IST-1001",
+		title: "Task",
+		description: "",
+		type: "bug",
+		priority: "medium",
+		projectId: "p-1",
+		dueDate: null,
+		dueTime: null,
+		location: null,
+		status: "in-progress",
+		createdById: "ts-1",
+		assigneeId: "en-1",
+		rejectionReason: null,
+		followUpOf: null,
+		estimateMinutes: 240,
+		workedMinutes: 0,
+		workStartedAt: null,
+		request: null,
+		createdAt: "2026-01-05T09:00:00.000Z",
+		updatedAt: "2026-01-05T09:00:00.000Z"
+	}, overrides);
+}
+describe("time tracking", () => {
+	it("adds the current run to the time already worked", () => {
+		const paused = task({ workedMinutes: 90 });
+		expect((0,__vite_ssr_import_0__.isTimerRunning)(paused)).toBe(false);
+		expect((0,__vite_ssr_import_0__.workedMinutes)(paused, now)).toBe(90);
+		const running = task({
+			workedMinutes: 90,
+			workStartedAt: new Date(now - 30 * MINUTE).toISOString()
+		});
+		expect((0,__vite_ssr_import_0__.isTimerRunning)(running)).toBe(true);
+		expect((0,__vite_ssr_import_0__.workedMinutes)(running, now)).toBe(120);
+	});
+	it("counts down from the estimate and goes negative once it is over", () => {
+		expect((0,__vite_ssr_import_0__.remainingMinutes)(task({ workedMinutes: 60 }), now)).toBe(180);
+		expect((0,__vite_ssr_import_0__.remainingMinutes)(task({ workedMinutes: 300 }), now)).toBe(-60);
+		expect((0,__vite_ssr_import_0__.remainingMinutes)(task({ estimateMinutes: null }), now)).toBeNull();
+	});
+	it("reports how much of the estimate is used, capped at 100%", () => {
+		expect((0,__vite_ssr_import_0__.percentUsed)(task({ workedMinutes: 60 }), now)).toBe(25);
+		expect((0,__vite_ssr_import_0__.percentUsed)(task({ workedMinutes: 480 }), now)).toBe(100);
+		expect((0,__vite_ssr_import_0__.percentUsed)(task({ estimateMinutes: null }), now)).toBe(0);
+	});
+	it("never counts a run that starts in the future (a clock skew)", () => {
+		const skewed = task({
+			workedMinutes: 10,
+			workStartedAt: new Date(now + 5 * MINUTE).toISOString()
+		});
+		expect((0,__vite_ssr_import_0__.workedMinutes)(skewed, now)).toBe(10);
+	});
+});
+//# debugId=90b41507-008b-57e6-96c8-6001bd9befd2
+//# sourceMappingURL=spec-app-core-time-tracking.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvY29yZS90aW1lLXRyYWNraW5nLnNwZWMudHMiLHsidXJscyI6IjUiLCJpZHMiOiI2In0sWyI3IiwiOCJdLFtdLFsiNyIsIjgiXSx7fSwiL2NodW5rLVNWTVhFNVI3LmpzIiwiL2NodW5rLVJTVFdTTk9SLmpzIl0=
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;;;AAGA,IAAM,SAAS;AACf,IAAM,MAAM,KAAK,MAAM,0BAA0B;AAEjD,SAAS,KAAK,WAAgC;CAC5C,OAAO;EACL,IAAI;EACJ,OAAO;EACP,aAAa;EACb,MAAM;EACN,UAAU;EACV,WAAW;EACX,SAAS;EACT,SAAS;EACT,UAAU;EACV,QAAQ;EACR,aAAa;EACb,YAAY;EACZ,iBAAiB;EACjB,YAAY;EACZ,iBAAiB;EACjB,eAAe;EACf,eAAe;EACf,SAAS;EACT,WAAW;EACX,WAAW;CAAA,GACR;AAEP;AAEA,SAAS,uBAAuB;CAC9B,GAAG,yDAAyD;EAC1D,MAAM,SAAS,KAAK,EAAE,eAAe,GAAG,CAAC;EACzC,OAAO,yCAAe,MAAM,CAAC,EAAE,KAAK,KAAK;EACzC,OAAO,wCAAc,QAAQ,GAAG,CAAC,EAAE,KAAK,EAAE;EAE1C,MAAM,UAAU,KAAK;GACnB,eAAe;GACf,eAAe,IAAI,KAAK,MAAM,KAAK,MAAM,EAAE,YAAY;EACzD,CAAC;EACD,OAAO,yCAAe,OAAO,CAAC,EAAE,KAAK,IAAI;EACzC,OAAO,wCAAc,SAAS,GAAG,CAAC,EAAE,KAAK,GAAG;CAC9C,CAAC;CAED,GAAG,yEAAyE;EAC1E,OAAO,2CAAiB,KAAK,EAAE,eAAe,GAAG,CAAC,GAAG,GAAG,CAAC,EAAE,KAAK,GAAG;EACnE,OAAO,2CAAiB,KAAK,EAAE,eAAe,IAAI,CAAC,GAAG,GAAG,CAAC,EAAE,KAAK,GAAG;EACpE,OAAO,2CAAiB,KAAK,EAAE,iBAAiB,KAAK,CAAC,GAAG,GAAG,CAAC,EAAE,SAAS;CAC1E,CAAC;CAED,GAAG,kEAAkE;EACnE,OAAO,sCAAY,KAAK,EAAE,eAAe,GAAG,CAAC,GAAG,GAAG,CAAC,EAAE,KAAK,EAAE;EAC7D,OAAO,sCAAY,KAAK,EAAE,eAAe,IAAI,CAAC,GAAG,GAAG,CAAC,EAAE,KAAK,GAAG;EAC/D,OAAO,sCAAY,KAAK,EAAE,iBAAiB,KAAK,CAAC,GAAG,GAAG,CAAC,EAAE,KAAK,CAAC;CAClE,CAAC;CAED,GAAG,qEAAqE;EACtE,MAAM,SAAS,KAAK;GAClB,eAAe;GACf,eAAe,IAAI,KAAK,MAAM,IAAI,MAAM,EAAE,YAAY;EACxD,CAAC;EACD,OAAO,wCAAc,QAAQ,GAAG,CAAC,EAAE,KAAK,EAAE;CAC5C,CAAC;AACH,CAAC","names":[],"ignoreList":[],"sources":["time-tracking.spec.ts"],"sourcesContent":["import { Task } from './models';\r\nimport { isTimerRunning, percentUsed, remainingMinutes, workedMinutes } from './time-tracking';\r\n\r\nconst MINUTE = 60_000;\r\nconst now = Date.parse('2026-01-05T12:00:00.000Z');\r\n\r\nfunction task(overrides: Partial<Task>): Task {\r\n  return {\r\n    id: 'IST-1001',\r\n    title: 'Task',\r\n    description: '',\r\n    type: 'bug',\r\n    priority: 'medium',\r\n    projectId: 'p-1',\r\n    dueDate: null,\r\n    dueTime: null,\r\n    location: null,\r\n    status: 'in-progress',\r\n    createdById: 'ts-1',\r\n    assigneeId: 'en-1',\r\n    rejectionReason: null,\r\n    followUpOf: null,\r\n    estimateMinutes: 240,\r\n    workedMinutes: 0,\r\n    workStartedAt: null,\r\n    request: null,\r\n    createdAt: '2026-01-05T09:00:00.000Z',\r\n    updatedAt: '2026-01-05T09:00:00.000Z',\r\n    ...overrides,\r\n  };\r\n}\r\n\r\ndescribe('time tracking', () => {\r\n  it('adds the current run to the time already worked', () => {\r\n    const paused = task({ workedMinutes: 90 });\r\n    expect(isTimerRunning(paused)).toBe(false);\r\n    expect(workedMinutes(paused, now)).toBe(90);\r\n\r\n    const running = task({\r\n      workedMinutes: 90,\r\n      workStartedAt: new Date(now - 30 * MINUTE).toISOString(),\r\n    });\r\n    expect(isTimerRunning(running)).toBe(true);\r\n    expect(workedMinutes(running, now)).toBe(120);\r\n  });\r\n\r\n  it('counts down from the estimate and goes negative once it is over', () => {\r\n    expect(remainingMinutes(task({ workedMinutes: 60 }), now)).toBe(180);\r\n    expect(remainingMinutes(task({ workedMinutes: 300 }), now)).toBe(-60);\r\n    expect(remainingMinutes(task({ estimateMinutes: null }), now)).toBeNull();\r\n  });\r\n\r\n  it('reports how much of the estimate is used, capped at 100%', () => {\r\n    expect(percentUsed(task({ workedMinutes: 60 }), now)).toBe(25);\r\n    expect(percentUsed(task({ workedMinutes: 480 }), now)).toBe(100);\r\n    expect(percentUsed(task({ estimateMinutes: null }), now)).toBe(0);\r\n  });\r\n\r\n  it('never counts a run that starts in the future (a clock skew)', () => {\r\n    const skewed = task({\r\n      workedMinutes: 10,\r\n      workStartedAt: new Date(now + 5 * MINUTE).toISOString(),\r\n    });\r\n    expect(workedMinutes(skewed, now)).toBe(10);\r\n  });\r\n});\r\n"],"file":"/src/app/core/time-tracking.spec.ts"}

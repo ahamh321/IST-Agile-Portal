@@ -1,7 +1,9 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import {
   ApprovalInput,
+  DelayInput,
   LabelInput,
+  MeetingInput,
   NamedItemInput,
   NewLabelInput,
   NewNamedItemInput,
@@ -11,18 +13,26 @@ import {
   PortalApi,
   PortalData,
   ProjectInput,
+  RequirementImportItem,
+  RequirementInput,
+  SopInput,
   TaskChange,
   TaskInput,
+  TrackerTaskStatus,
   UserInput,
 } from './data/portal-api';
 import { I18n } from './i18n/i18n';
 import {
   Client,
   Label,
+  Meeting,
   PortalSettings,
   Priority,
   Product,
   Project,
+  ProjectDelay,
+  Requirement,
+  Sop,
   Task,
   TaskActivity,
   TaskDoneBy,
@@ -73,9 +83,14 @@ export class TaskStore {
     taskTypes: [],
     priorities: [],
     settings: { defaultEstimateMinutes: DEFAULT_ESTIMATE_MINUTES, defaultPriorityId: '' },
+    phases: [],
     tasks: [],
     activity: [],
     notifications: [],
+    sops: [],
+    meetings: [],
+    requirements: [],
+    delays: [],
   });
 
   // Master data. The full lists include deactivated and archived entries (their names stay on
@@ -111,6 +126,7 @@ export class TaskStore {
     () => new Map(this.priorities().map((priority) => [priority.id, priority.level])),
   );
   readonly settings = computed(() => this.state().settings);
+  readonly phases = computed(() => this.state().phases);
 
   readonly tasks = computed(() => this.state().tasks);
   readonly activity = computed(() => this.state().activity);
@@ -119,6 +135,10 @@ export class TaskStore {
   readonly unreadCount = computed(
     () => this.notifications().filter((notification) => !notification.readAt).length,
   );
+  readonly sops = computed(() => this.state().sops);
+  readonly meetings = computed(() => this.state().meetings);
+  readonly requirements = computed(() => this.state().requirements);
+  readonly delays = computed(() => this.state().delays);
 
   private readonly usersById = computed(() => byId(this.users()));
   private readonly productsById = computed(() => byId(this.products()));
@@ -212,6 +232,33 @@ export class TaskStore {
 
   productName(id: string | null): string {
     return (id && this.productsById().get(id)?.name) || '—';
+  }
+
+  /** All systems/products linked to a project (supports multi-system projects). */
+  projectSystems(project: Project | undefined): Product[] {
+    if (!project) return [];
+    const ids = project.systemIds.length > 0
+      ? project.systemIds
+      : project.productId
+        ? [project.productId]
+        : [];
+    return ids
+      .map((id) => this.productsById().get(id))
+      .filter((item): item is Product => item !== undefined);
+  }
+
+  projectDelays(projectId: string): ProjectDelay[] {
+    return this.delays().filter((item) => item.projectId === projectId);
+  }
+
+  activeProjectDelays(projectId: string): ProjectDelay[] {
+    return this.delays().filter(
+      (item) => item.projectId === projectId && item.actualResolutionDate === null,
+    );
+  }
+
+  projectRequirements(projectId: string): Requirement[] {
+    return this.requirements().filter((item) => item.projectId === projectId);
   }
 
   clientName(id: string | null): string {
@@ -377,7 +424,13 @@ export class TaskStore {
 
   async deleteProject(projectId: string): Promise<void> {
     await this.api.deleteProject(projectId);
-    this.patch({ projects: remove(this.projects(), projectId) });
+    await this.load();
+  }
+
+  async addProjectPhase(name: string): Promise<string[]> {
+    const phases = await this.api.addProjectPhase(name);
+    this.patch({ phases });
+    return phases;
   }
 
   async createClient(input: NewNamedItemInput): Promise<Client> {
@@ -516,6 +569,113 @@ export class TaskStore {
 
   answer(taskId: string, questionId: string, text: string): Promise<Task> {
     return this.apply(this.api.answer(taskId, questionId, text));
+  }
+
+  setTrackerTaskStatus(taskId: string, status: TrackerTaskStatus): Promise<Task> {
+    return this.apply(this.api.setTrackerTaskStatus(taskId, status));
+  }
+
+  // SOP & Approvals (Req 2)
+
+  async createSop(input: SopInput): Promise<Sop> {
+    const sop = await this.api.createSop(input);
+    this.patch({ sops: [sop, ...this.sops()] });
+    return sop;
+  }
+
+  async updateSop(sopId: string, input: SopInput): Promise<Sop> {
+    const sop = await this.api.updateSop(sopId, input);
+    this.patch({ sops: replace(this.sops(), sop) });
+    return sop;
+  }
+
+  async submitSop(sopId: string): Promise<Sop> {
+    const sop = await this.api.submitSop(sopId);
+    this.patch({ sops: replace(this.sops(), sop) });
+    return sop;
+  }
+
+  async approveSop(sopId: string): Promise<Sop> {
+    const sop = await this.api.approveSop(sopId);
+    this.patch({ sops: replace(this.sops(), sop) });
+    return sop;
+  }
+
+  async rejectSop(sopId: string, reason: string): Promise<Sop> {
+    const sop = await this.api.rejectSop(sopId, reason);
+    this.patch({ sops: replace(this.sops(), sop) });
+    return sop;
+  }
+
+  async deleteSop(sopId: string): Promise<void> {
+    await this.api.deleteSop(sopId);
+    this.patch({ sops: remove(this.sops(), sopId) });
+  }
+
+  // Meetings (Req 3)
+
+  async createMeeting(input: MeetingInput): Promise<Meeting> {
+    const meeting = await this.api.createMeeting(input);
+    this.patch({ meetings: [...this.meetings(), meeting] });
+    return meeting;
+  }
+
+  async updateMeeting(meetingId: string, input: MeetingInput): Promise<Meeting> {
+    const meeting = await this.api.updateMeeting(meetingId, input);
+    this.patch({ meetings: replace(this.meetings(), meeting) });
+    return meeting;
+  }
+
+  async deleteMeeting(meetingId: string): Promise<void> {
+    await this.api.deleteMeeting(meetingId);
+    this.patch({ meetings: remove(this.meetings(), meetingId) });
+  }
+
+  // Requirements (Req 7)
+
+  async createRequirement(input: RequirementInput): Promise<Requirement> {
+    const requirement = await this.api.createRequirement(input);
+    this.patch({ requirements: [requirement, ...this.requirements()] });
+    return requirement;
+  }
+
+  async importRequirements(
+    projectId: string,
+    items: readonly RequirementImportItem[],
+  ): Promise<Requirement[]> {
+    const created = await this.api.importRequirements(projectId, items);
+    this.patch({ requirements: [...created, ...this.requirements()] });
+    return created;
+  }
+
+  async updateRequirement(requirementId: string, input: RequirementInput): Promise<Requirement> {
+    const requirement = await this.api.updateRequirement(requirementId, input);
+    this.patch({ requirements: replace(this.requirements(), requirement) });
+    return requirement;
+  }
+
+  async deleteRequirement(requirementId: string): Promise<void> {
+    await this.api.deleteRequirement(requirementId);
+    this.patch({ requirements: remove(this.requirements(), requirementId) });
+  }
+
+  // Project Delays (Req 8)
+
+  async createDelay(input: DelayInput): Promise<ProjectDelay> {
+    const delayRecord = await this.api.createDelay(input);
+    this.patch({ delays: [delayRecord, ...this.delays()] });
+    return delayRecord;
+  }
+
+  async updateDelay(delayId: string, input: DelayInput): Promise<ProjectDelay> {
+    const delayRecord = await this.api.updateDelay(delayId, input);
+    this.patch({ delays: replace(this.delays(), delayRecord) });
+    return delayRecord;
+  }
+
+  async deleteDelay(delayId: string): Promise<void> {
+    await this.api.deleteDelay(delayId);
+    this.patch({ delays: remove(this.delays(), delayId) });
   }
 
   private patch(changes: Partial<PortalData>): void {

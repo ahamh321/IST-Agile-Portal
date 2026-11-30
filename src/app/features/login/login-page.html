@@ -1,17 +1,24 @@
-<div class="relative min-h-dvh px-4 pt-20 pb-12">
-  <div class="absolute end-4 top-4">
+<div class="relative min-h-dvh px-4 pt-16 pb-12">
+  <div class="absolute end-4 top-4 flex items-center gap-1.5">
+    <app-theme-switch [compact]="true" />
     <app-language-switch />
   </div>
 
   <div class="mx-auto w-full max-w-5xl">
     <div class="text-center">
-      <span
-        class="mx-auto grid size-12 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white"
-        lang="en"
-        >IST</span
+      <div class="flex justify-center py-1">
+        <a
+          routerLink="/"
+          [attr.aria-label]="t('app.home')"
+          class="inline-flex rounded-2xl p-1 transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <app-brand-mark size="lg" />
+        </a>
+      </div>
+      <h1 class="sr-only">{{ t('app.name') }}</h1>
+      <p
+        class="mx-auto mt-3 max-w-xl text-sm text-slate-600 dark:text-slate-400"
       >
-      <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">{{ t('app.name') }}</h1>
-      <p class="mx-auto mt-2 max-w-xl text-sm text-slate-600">
         {{ demo ? t('login.intro') : t('login.introPublished') }}
       </p>
     </div>
@@ -22,10 +29,19 @@
       [class]="demo ? 'lg:grid-cols-5' : 'mx-auto max-w-md'"
     >
       <section class="card p-6" [class]="demo ? 'lg:col-span-2' : ''">
-        <h2 class="text-lg font-semibold text-slate-900">{{ t('login.title') }}</h2>
-        <form class="mt-5 space-y-4" (submit)="$event.preventDefault(); signIn()">
+        <h2
+          class="font-display text-lg font-semibold text-slate-900 dark:text-slate-100"
+        >
+          {{ t('login.title') }}
+        </h2>
+        <form
+          class="mt-5 space-y-4"
+          (submit)="$event.preventDefault(); signIn()"
+        >
           <div>
-            <label for="login-email" class="field-label">{{ t('login.email') }}</label>
+            <label for="login-email" class="field-label"
+              >{{ t('login.email') }}</label
+            >
             <input
               #emailInput
               id="login-email"
@@ -38,7 +54,9 @@
             />
           </div>
           <div>
-            <label for="login-password" class="field-label">{{ t('login.password') }}</label>
+            <label for="login-password" class="field-label"
+              >{{ t('login.password') }}</label
+            >
             <div class="relative">
               <input
                 #passwordInput
@@ -52,63 +70,79 @@
               />
               <button
                 type="button"
-                class="absolute inset-y-0 end-0 px-3 text-xs font-medium text-slate-500 hover:text-slate-800"
+                class="absolute inset-y-0 end-0 px-3 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                 (click)="showPassword.set(!showPassword())"
               >
-                {{ showPassword() ? t('login.hidePassword') : t('login.showPassword') }}
+                {{ showPassword() ? t('login.hidePassword') :
+                t('login.showPassword') }}
               </button>
             </div>
           </div>
           @if (error()) {
-            <p class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">
-              {{ error() }}
-            </p>
+          <p
+            class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
+            role="alert"
+          >
+            {{ error() }}
+          </p>
           }
-          <button type="submit" class="btn-primary w-full" [disabled]="saving()">
+          <button
+            type="submit"
+            class="btn-primary w-full"
+            [disabled]="saving()"
+          >
             {{ saving() ? t('login.working') : t('login.submit') }}
           </button>
         </form>
       </section>
 
       @if (demo) {
-        <section class="lg:col-span-3">
-          <h2 class="text-sm font-semibold text-slate-900">{{ t('login.demoAccounts') }}</h2>
-          <p class="mt-1 text-sm text-slate-600">{{ t('login.demoHint') }}</p>
-          <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            @for (group of groups(); track group.role) {
-              <div class="card p-4">
-                <app-role-badge [role]="group.role" />
-                <p class="mt-2 text-xs text-slate-500">{{ group.description }}</p>
-                <ul class="mt-3 space-y-1.5">
-                  @for (user of group.users; track user.id) {
-                    <li>
-                      <button
-                        type="button"
-                        class="flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-start transition-colors hover:border-brand-300 hover:bg-brand-50"
-                        [class]="
+      <section class="lg:col-span-3">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {{ t('login.demoAccounts') }}
+        </h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          {{ t('login.demoHint') }}
+        </p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (group of groups(); track group.role) {
+          <div class="card p-4">
+            <app-role-badge [role]="group.role" />
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              {{ group.description }}
+            </p>
+            <ul class="mt-3 space-y-1.5">
+              @for (user of group.users; track user.id) {
+              <li>
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-start transition-colors hover:border-brand-300 hover:bg-brand-50 dark:hover:border-sky-500/40 dark:hover:bg-sky-500/10"
+                  [class]="
                           email() === user.email
-                            ? 'border-brand-400 bg-brand-50'
-                            : 'border-slate-200'
+                            ? 'border-brand-400 bg-brand-50 dark:border-sky-400/50 dark:bg-sky-500/12'
+                            : 'border-slate-200 dark:border-slate-800'
                         "
-                        (click)="pick(user)"
-                      >
-                        <app-avatar [name]="user.name" size="sm" />
-                        <span class="min-w-0 flex-1">
-                          <span class="block truncate text-sm font-medium text-slate-900">{{
-                            user.name
-                          }}</span>
-                          <span class="block truncate text-xs text-slate-500"
-                            ><bdi>{{ user.email }}</bdi></span
-                          >
-                        </span>
-                      </button>
-                    </li>
-                  }
-                </ul>
-              </div>
-            }
+                  (click)="pick(user)"
+                >
+                  <app-avatar [name]="user.name" size="sm" />
+                  <span class="min-w-0 flex-1">
+                    <span
+                      class="block truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+                      >{{ user.name }}</span
+                    >
+                    <span
+                      class="block truncate text-xs text-slate-500 dark:text-slate-400"
+                      ><bdi>{{ user.email }}</bdi></span
+                    >
+                  </span>
+                </button>
+              </li>
+              }
+            </ul>
           </div>
-        </section>
+          }
+        </div>
+      </section>
       }
     </div>
   </div>

@@ -1,0 +1,207 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js", {"importedNames":["createSeedData"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js");
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js", {"importedNames":["isOverdue","openQuestions"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-XM33MVBP.js", {"importedNames":["toDateKey"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js");
+
+
+
+
+
+
+// src/app/core/data/seed-data.spec.ts
+describe("createSeedData", () => {
+	const now = new Date(2026, 10, 8, 8, 30);
+	const data = (0,__vite_ssr_import_0__.createSeedData)(now);
+	it("numbers the tasks in creation order", () => {
+		const ids = data.tasks.map((task) => task.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		const created = data.tasks.map((task) => task.createdAt);
+		expect([...created].sort()).toEqual(created);
+	});
+	it("has no dates in the future, and activity in order", () => {
+		for (const task of data.tasks) {
+			const times = data.activity.filter((entry) => entry.taskId === task.id).map((entry) => new Date(entry.at).getTime());
+			expect(times[0]).toBe(new Date(task.createdAt).getTime());
+			expect([...times].sort((a, b) => a - b)).toEqual(times);
+			expect(Math.max(...times)).toBeLessThanOrEqual(now.getTime());
+		}
+	});
+	it("keeps each status consistent with who has the task", () => {
+		for (const task of data.tasks) {
+			const assignee = data.users.find((user) => user.id === task.assigneeId);
+			const doneBy = data.taskTypes.find((type) => type.id === task.type)?.doneBy;
+			if (task.status === "pending-approval") expect(task.assigneeId).toBeNull();
+			if ([
+				"assigned",
+				"in-progress",
+				"done"
+			].includes(task.status)) {
+				expect(assignee?.role).toBe(doneBy);
+			};
+			if (task.status === "rejected") expect(task.rejectionReason).toBeTruthy();
+		}
+	});
+	it("only refers to users, products, projects and main clients that exist", () => {
+		const userIds = new Set(data.users.map((user) => user.id));
+		for (const task of data.tasks) {
+			expect(userIds.has(task.createdById)).toBe(true);
+			expect(data.projects.some((project) => project.id === task.projectId)).toBe(true);
+		};
+		for (const entry of data.activity) expect(userIds.has(entry.actorId)).toBe(true);
+		for (const project of data.projects) {
+			expect(data.products.some((product) => product.id === project.productId)).toBe(true);
+			if (project.clientId) {
+				expect(data.clients.some((client) => client.id === project.clientId)).toBe(true);
+			}
+		}
+	});
+	it("names a main client’s projects after the product and the company", () => {
+		const linked = data.projects.filter((project) => project.clientId);
+		expect(linked.length).toBeGreaterThan(0);
+		for (const project of linked) {
+			const product = data.products.find((item) => item.id === project.productId)?.name ?? "";
+			const client = data.clients.find((item) => item.id === project.clientId)?.name ?? "";
+			expect(project.name).toBe(`${product}${client}`.replace(/\s+/g, ""));
+		};
+		for (const client of data.clients) {
+			expect(data.projects.filter((project) => project.clientId === client.id).length).toBeGreaterThan(1);
+		}
+	});
+	it("gives every project a team that includes the engineers of its tasks", () => {
+		const roleOf = (id) => data.users.find((user) => user.id === id)?.role;
+		for (const project of data.projects) {
+			const roles = project.memberIds.map(roleOf);
+			expect(roles.every((role) => role === "tech-support" || role === "engineer")).toBe(true);
+			expect(roles).toContain("tech-support");
+			expect(roles).toContain("engineer");
+		};
+		for (const task of data.tasks.filter((item) => item.assigneeId)) {
+			const project = data.projects.find((item) => item.id === task.projectId);
+			expect(project?.memberIds).toContain(task.assigneeId);
+		};
+		expect(data.projects.some((project) => !project.memberIds.includes("u-marawan"))).toBe(true);
+	});
+	it("has one Admin account to fall back on, and Islam Tarek as a Manager", () => {
+		expect(data.users.filter((user) => user.role === "admin").map((user) => user.name)).toEqual(["Admin"]);
+		expect(data.users.find((user) => user.id === "u-islam")?.role).toBe("manager");
+	});
+	it("links each follow-up to a Done task that records it", () => {
+		const followUps = data.tasks.filter((task) => task.followUpOf);
+		expect(followUps).toHaveLength(1);
+		for (const followUp of followUps) {
+			const original = data.tasks.find((task) => task.id === followUp.followUpOf?.id);
+			expect(original?.status).toBe("done");
+			expect(data.activity.some((entry) => entry.taskId === original?.id && entry.type === "follow-up" && entry.relatedTaskId === followUp.id)).toBe(true);
+		}
+	});
+	it("covers every status and leaves some questions open", () => {
+		const count = (status) => data.tasks.filter((task) => task.status === status).length;
+		expect(data.tasks).toHaveLength(37);
+		expect([
+			count("pending-approval"),
+			count("assigned"),
+			count("in-progress"),
+			count("on-hold"),
+			count("done"),
+			count("rejected")
+		]).toEqual([
+			9,
+			10,
+			3,
+			4,
+			7,
+			4
+		]);
+		const withOpenQuestions = data.tasks.filter((task) => (0,__vite_ssr_import_3__.openQuestions)(data.activity.filter((entry) => entry.taskId === task.id)).length > 0);
+		expect(withOpenQuestions).toHaveLength(3);
+	});
+	it("times every task that reached its assignee, with one task in progress per engineer", () => {
+		for (const task of data.tasks) {
+			const reachedAssignee = [
+				"assigned",
+				"in-progress",
+				"on-hold",
+				"done"
+			].includes(task.status);
+			expect(task.estimateMinutes !== null).toBe(reachedAssignee);
+			expect(task.workStartedAt !== null).toBe(task.status === "in-progress");
+			if (task.workStartedAt) {
+				expect(Date.parse(task.workStartedAt)).toBeLessThanOrEqual(now.getTime());
+			};
+			if (task.status === "assigned") expect(task.workedMinutes).toBe(0);
+		};
+		const inProgress = data.tasks.filter((task) => task.status === "in-progress");
+		const engineers = inProgress.map((task) => task.assigneeId);
+		expect(new Set(engineers).size).toBe(engineers.length);
+		expect(engineers).toHaveLength(data.users.filter((user) => user.role === "engineer").length);
+	});
+	it("has open requests to put on hold and to resume, on started tasks", () => {
+		const requested = data.tasks.filter((task) => task.request);
+		expect(requested.map((task) => task.request?.type).sort()).toEqual(["hold", "resume"]);
+		for (const task of requested) {
+			expect(task.request?.byId).toBe(task.assigneeId);
+			expect(task.status).toBe(task.request?.type === "hold" ? "in-progress" : "on-hold");
+		}
+	});
+	it("has trips: Tech Support’s tasks, on a day and at a time, in several states", () => {
+		const tripTypes = data.taskTypes.filter((type) => type.doneBy === "tech-support");
+		expect(tripTypes.map((type) => type.id)).toEqual(["trip"]);
+		const trips = data.tasks.filter((task) => task.type === "trip");
+		expect(trips).toHaveLength(8);
+		const statuses = new Set(trips.map((task) => task.status));
+		for (const status of [
+			"pending-approval",
+			"assigned",
+			"done",
+			"rejected"
+		]) {
+			expect(statuses.has(status)).toBe(true);
+		};
+		for (const trip of trips) {
+			expect(trip.dueDate).toBeTruthy();
+			expect(trip.dueTime).toMatch(/^\d{2}:\d{2}$/);
+			expect(data.users.find((user) => user.id === trip.createdById)?.role).toBe("tech-support");
+		};
+		expect(trips.some((trip) => trip.location)).toBe(true);
+		for (const task of data.tasks.filter((item) => item.type !== "trip")) {
+			expect(task.dueTime).toBeNull();
+			expect(task.location).toBeNull();
+		};
+		expect(trips.filter((trip) => (0,__vite_ssr_import_3__.isOverdue)(trip, (0,__vite_ssr_import_4__.toDateKey)(now)))).toHaveLength(1);
+	});
+	it("uses only task types and priorities from the master data", () => {
+		const types = new Set(data.taskTypes.map((type) => type.id));
+		const priorities = new Set(data.priorities.map((priority) => priority.id));
+		for (const task of data.tasks) {
+			expect(types.has(task.type)).toBe(true);
+			expect(priorities.has(task.priority)).toBe(true);
+		};
+		expect(priorities.has(data.settings.defaultPriorityId)).toBe(true);
+		const levels = data.priorities.map((priority) => priority.level);
+		expect(new Set(levels).size).toBe(levels.length);
+	});
+	it("creates notifications for real people, with the recent ones still unread", () => {
+		const userIds = new Set(data.users.map((user) => user.id));
+		const subjects = new Set(data.tasks.map((task) => `task:${task.id}`));
+		expect(data.notifications.length).toBeGreaterThan(0);
+		for (const notification of data.notifications) {
+			expect(userIds.has(notification.userId)).toBe(true);
+			expect(userIds.has(notification.actorId)).toBe(true);
+			expect(notification.userId).not.toBe(notification.actorId);
+			expect(subjects.has(`${notification.subject}:${notification.subjectId}`)).toBe(true);
+		};
+		expect(data.notifications.some((notification) => notification.readAt === null)).toBe(true);
+		expect(data.notifications.some((notification) => notification.readAt !== null)).toBe(true);
+		for (const user of data.users) {
+			const unread = data.notifications.filter((notification) => notification.userId === user.id && notification.readAt === null);
+			expect(unread.length).toBeGreaterThanOrEqual(2);
+		}
+	});
+});
+//# debugId=09de886b-fa8a-5de2-9e85-ae572955b773
+//# sourceMappingURL=spec-app-core-data-seed-data.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvY29yZS9kYXRhL3NlZWQtZGF0YS5zcGVjLnRzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiLCIxMSIsIjEyIl0sW10sWyI3IiwiOCIsIjkiLCIxMCIsIjExIiwiMTIiXSx7fSwiL2NodW5rLUw1WkFFQVdRLmpzIiwiL2NodW5rLVNWTVhFNVI3LmpzIiwiL2NodW5rLU1CVFNTNUtaLmpzIiwiL2NodW5rLUoyUlVRTERBLmpzIiwiL2NodW5rLVhNMzNNVkJQLmpzIiwiL2NodW5rLVJTVFdTTk9SLmpzIl0=
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;;;;;;;;;;;AAIA,SAAS,wBAAwB;CAC/B,MAAM,MAAM,IAAI,KAAK,MAAM,IAAI,GAAG,GAAG,EAAE;CACvC,MAAM,OAAO,yCAAe,GAAG;CAE/B,GAAG,6CAA6C;EAC9C,MAAM,MAAM,KAAK,MAAM,KAAK,SAAS,KAAK,EAAE;EAC5C,OAAO,IAAI,IAAI,GAAG,EAAE,IAAI,EAAE,KAAK,IAAI,MAAM;EACzC,MAAM,UAAU,KAAK,MAAM,KAAK,SAAS,KAAK,SAAS;EACvD,OAAO,CAAC,GAAG,OAAO,EAAE,KAAK,CAAC,EAAE,QAAQ,OAAO;CAC7C,CAAC;CAED,GAAG,2DAA2D;EAC5D,WAAW,QAAQ,KAAK,OAAO;GAC7B,MAAM,QAAQ,KAAK,SAChB,QAAQ,UAAU,MAAM,WAAW,KAAK,EAAE,EAC1C,KAAK,UAAU,IAAI,KAAK,MAAM,EAAE,EAAE,QAAQ,CAAC;GAC9C,OAAO,MAAM,EAAE,EAAE,KAAK,IAAI,KAAK,KAAK,SAAS,EAAE,QAAQ,CAAC;GACxD,OAAO,CAAC,GAAG,KAAK,EAAE,MAAM,GAAG,MAAM,IAAI,CAAC,CAAC,EAAE,QAAQ,KAAK;GACtD,OAAO,KAAK,IAAI,GAAG,KAAK,CAAC,EAAE,oBAAoB,IAAI,QAAQ,CAAC;EAC9D;CACF,CAAC;CAED,GAAG,4DAA4D;EAC7D,WAAW,QAAQ,KAAK,OAAO;GAC7B,MAAM,WAAW,KAAK,MAAM,MAAM,SAAS,KAAK,OAAO,KAAK,UAAU;GACtE,MAAM,SAAS,KAAK,UAAU,MAAM,SAAS,KAAK,OAAO,KAAK,IAAI,GAAG;GACrE,IAAI,KAAK,WAAW,oBAAoB,OAAO,KAAK,UAAU,EAAE,SAAS;GAEzE,IAAI;IAAC;IAAY;IAAe;GAAM,EAAE,SAAS,KAAK,MAAM,GAAG;IAC7D,OAAO,UAAU,IAAI,EAAE,KAAK,MAAM;GACpC;GACA,IAAI,KAAK,WAAW,YAAY,OAAO,KAAK,eAAe,EAAE,WAAW;EAC1E;CACF,CAAC;CAED,GAAG,8EAA8E;EAC/E,MAAM,UAAU,IAAI,IAAI,KAAK,MAAM,KAAK,SAAS,KAAK,EAAE,CAAC;EACzD,WAAW,QAAQ,KAAK,OAAO;GAC7B,OAAO,QAAQ,IAAI,KAAK,WAAW,CAAC,EAAE,KAAK,IAAI;GAC/C,OAAO,KAAK,SAAS,MAAM,YAAY,QAAQ,OAAO,KAAK,SAAS,CAAC,EAAE,KAAK,IAAI;EAClF;EACA,WAAW,SAAS,KAAK,UAAU,OAAO,QAAQ,IAAI,MAAM,OAAO,CAAC,EAAE,KAAK,IAAI;EAC/E,WAAW,WAAW,KAAK,UAAU;GACnC,OAAO,KAAK,SAAS,MAAM,YAAY,QAAQ,OAAO,QAAQ,SAAS,CAAC,EAAE,KAAK,IAAI;GACnF,IAAI,QAAQ,UAAU;IACpB,OAAO,KAAK,QAAQ,MAAM,WAAW,OAAO,OAAO,QAAQ,QAAQ,CAAC,EAAE,KAAK,IAAI;GACjF;EACF;CACF,CAAC;CAED,GAAG,0EAA0E;EAC3E,MAAM,SAAS,KAAK,SAAS,QAAQ,YAAY,QAAQ,QAAQ;EACjE,OAAO,OAAO,MAAM,EAAE,gBAAgB,CAAC;EACvC,WAAW,WAAW,QAAQ;GAC5B,MAAM,UAAU,KAAK,SAAS,MAAM,SAAS,KAAK,OAAO,QAAQ,SAAS,GAAG,QAAQ;GACrF,MAAM,SAAS,KAAK,QAAQ,MAAM,SAAS,KAAK,OAAO,QAAQ,QAAQ,GAAG,QAAQ;GAClF,OAAO,QAAQ,IAAI,EAAE,KAAK,GAAG,UAAU,SAAS,QAAQ,QAAQ,EAAE,CAAC;EACrE;EAEA,WAAW,UAAU,KAAK,SAAS;GACjC,OACE,KAAK,SAAS,QAAQ,YAAY,QAAQ,aAAa,OAAO,EAAE,EAAE,MACpE,EAAE,gBAAgB,CAAC;EACrB;CACF,CAAC;CAED,GAAG,6EAA6E;EAC9E,MAAM,UAAU,OAAe,KAAK,MAAM,MAAM,SAAS,KAAK,OAAO,EAAE,GAAG;EAC1E,WAAW,WAAW,KAAK,UAAU;GACnC,MAAM,QAAQ,QAAQ,UAAU,IAAI,MAAM;GAC1C,OAAO,MAAM,OAAO,SAAS,SAAS,kBAAkB,SAAS,UAAU,CAAC,EAAE,KAAK,IAAI;GACvF,OAAO,KAAK,EAAE,UAAU,cAAc;GACtC,OAAO,KAAK,EAAE,UAAU,UAAU;EACpC;EACA,WAAW,QAAQ,KAAK,MAAM,QAAQ,SAAS,KAAK,UAAU,GAAG;GAC/D,MAAM,UAAU,KAAK,SAAS,MAAM,SAAS,KAAK,OAAO,KAAK,SAAS;GACvE,OAAO,SAAS,SAAS,EAAE,UAAU,KAAK,UAAU;EACtD;EAEA,OAAO,KAAK,SAAS,MAAM,YAAY,CAAC,QAAQ,UAAU,SAAS,WAAW,CAAC,CAAC,EAAE,KAAK,IAAI;CAC7F,CAAC;CAED,GAAG,6EAA6E;EAC9E,OAAO,KAAK,MAAM,QAAQ,SAAS,KAAK,SAAS,OAAO,EAAE,KAAK,SAAS,KAAK,IAAI,CAAC,EAAE,QAAQ,CAC1F,OACF,CAAC;EACD,OAAO,KAAK,MAAM,MAAM,SAAS,KAAK,OAAO,SAAS,GAAG,IAAI,EAAE,KAAK,SAAS;CAC/E,CAAC;CAED,GAAG,6DAA6D;EAC9D,MAAM,YAAY,KAAK,MAAM,QAAQ,SAAS,KAAK,UAAU;EAC7D,OAAO,SAAS,EAAE,aAAa,CAAC;EAChC,WAAW,YAAY,WAAW;GAChC,MAAM,WAAW,KAAK,MAAM,MAAM,SAAS,KAAK,OAAO,SAAS,YAAY,EAAE;GAC9E,OAAO,UAAU,MAAM,EAAE,KAAK,MAAM;GACpC,OACE,KAAK,SAAS,MACX,UACC,MAAM,WAAW,UAAU,MAC3B,MAAM,SAAS,eACf,MAAM,kBAAkB,SAAS,EACrC,CACF,EAAE,KAAK,IAAI;EACb;CACF,CAAC;CAED,GAAG,4DAA4D;EAC7D,MAAM,SAAS,WAAmB,KAAK,MAAM,QAAQ,SAAS,KAAK,WAAW,MAAM,EAAE;EACtF,OAAO,KAAK,KAAK,EAAE,aAAa,EAAE;EAClC,OAAO;GACL,MAAM,kBAAkB;GACxB,MAAM,UAAU;GAChB,MAAM,aAAa;GACnB,MAAM,SAAS;GACf,MAAM,MAAM;GACZ,MAAM,UAAU;EAClB,CAAC,EAAE,QAAQ;GAAC;GAAG;GAAI;GAAG;GAAG;GAAG;EAAC,CAAC;EAC9B,MAAM,oBAAoB,KAAK,MAAM,QAClC,SAAS,wCAAc,KAAK,SAAS,QAAQ,UAAU,MAAM,WAAW,KAAK,EAAE,CAAC,EAAE,SAAS,CAC9F;EACA,OAAO,iBAAiB,EAAE,aAAa,CAAC;CAC1C,CAAC;CAED,GAAG,4FAA4F;EAC7F,WAAW,QAAQ,KAAK,OAAO;GAC7B,MAAM,kBAAkB;IAAC;IAAY;IAAe;IAAW;GAAM,EAAE,SAAS,KAAK,MAAM;GAC3F,OAAO,KAAK,oBAAoB,IAAI,EAAE,KAAK,eAAe;GAE1D,OAAO,KAAK,kBAAkB,IAAI,EAAE,KAAK,KAAK,WAAW,aAAa;GACtE,IAAI,KAAK,eAAe;IACtB,OAAO,KAAK,MAAM,KAAK,aAAa,CAAC,EAAE,oBAAoB,IAAI,QAAQ,CAAC;GAC1E;GACA,IAAI,KAAK,WAAW,YAAY,OAAO,KAAK,aAAa,EAAE,KAAK,CAAC;EACnE;EACA,MAAM,aAAa,KAAK,MAAM,QAAQ,SAAS,KAAK,WAAW,aAAa;EAC5E,MAAM,YAAY,WAAW,KAAK,SAAS,KAAK,UAAU;EAC1D,OAAO,IAAI,IAAI,SAAS,EAAE,IAAI,EAAE,KAAK,UAAU,MAAM;EACrD,OAAO,SAAS,EAAE,aAAa,KAAK,MAAM,QAAQ,SAAS,KAAK,SAAS,UAAU,EAAE,MAAM;CAC7F,CAAC;CAED,GAAG,0EAA0E;EAC3E,MAAM,YAAY,KAAK,MAAM,QAAQ,SAAS,KAAK,OAAO;EAC1D,OAAO,UAAU,KAAK,SAAS,KAAK,SAAS,IAAI,EAAE,KAAK,CAAC,EAAE,QAAQ,CAAC,QAAQ,QAAQ,CAAC;EACrF,WAAW,QAAQ,WAAW;GAC5B,OAAO,KAAK,SAAS,IAAI,EAAE,KAAK,KAAK,UAAU;GAC/C,OAAO,KAAK,MAAM,EAAE,KAAK,KAAK,SAAS,SAAS,SAAS,gBAAgB,SAAS;EACpF;CACF,CAAC;CAED,GAAG,oFAAoF;EACrF,MAAM,YAAY,KAAK,UAAU,QAAQ,SAAS,KAAK,WAAW,cAAc;EAChF,OAAO,UAAU,KAAK,SAAS,KAAK,EAAE,CAAC,EAAE,QAAQ,CAAC,MAAM,CAAC;EACzD,MAAM,QAAQ,KAAK,MAAM,QAAQ,SAAS,KAAK,SAAS,MAAM;EAC9D,OAAO,KAAK,EAAE,aAAa,CAAC;EAC5B,MAAM,WAAW,IAAI,IAAI,MAAM,KAAK,SAAS,KAAK,MAAM,CAAC;EACzD,WAAW,UAAU;GAAC;GAAoB;GAAY;GAAQ;EAAU,GAAY;GAClF,OAAO,SAAS,IAAI,MAAM,CAAC,EAAE,KAAK,IAAI;EACxC;EACA,WAAW,QAAQ,OAAO;GACxB,OAAO,KAAK,OAAO,EAAE,WAAW;GAChC,OAAO,KAAK,OAAO,EAAE,QAAQ,eAAe;GAC5C,OAAO,KAAK,MAAM,MAAM,SAAS,KAAK,OAAO,KAAK,WAAW,GAAG,IAAI,EAAE,KAAK,cAAc;EAC3F;EACA,OAAO,MAAM,MAAM,SAAS,KAAK,QAAQ,CAAC,EAAE,KAAK,IAAI;EAErD,WAAW,QAAQ,KAAK,MAAM,QAAQ,SAAS,KAAK,SAAS,MAAM,GAAG;GACpE,OAAO,KAAK,OAAO,EAAE,SAAS;GAC9B,OAAO,KAAK,QAAQ,EAAE,SAAS;EACjC;EAEA,OAAO,MAAM,QAAQ,SAAS,oCAAU,MAAM,oCAAU,GAAG,CAAC,CAAC,CAAC,EAAE,aAAa,CAAC;CAChF,CAAC;CAED,GAAG,kEAAkE;EACnE,MAAM,QAAQ,IAAI,IAAI,KAAK,UAAU,KAAK,SAAS,KAAK,EAAE,CAAC;EAC3D,MAAM,aAAa,IAAI,IAAI,KAAK,WAAW,KAAK,aAAa,SAAS,EAAE,CAAC;EACzE,WAAW,QAAQ,KAAK,OAAO;GAC7B,OAAO,MAAM,IAAI,KAAK,IAAI,CAAC,EAAE,KAAK,IAAI;GACtC,OAAO,WAAW,IAAI,KAAK,QAAQ,CAAC,EAAE,KAAK,IAAI;EACjD;EACA,OAAO,WAAW,IAAI,KAAK,SAAS,iBAAiB,CAAC,EAAE,KAAK,IAAI;EACjE,MAAM,SAAS,KAAK,WAAW,KAAK,aAAa,SAAS,KAAK;EAC/D,OAAO,IAAI,IAAI,MAAM,EAAE,IAAI,EAAE,KAAK,OAAO,MAAM;CACjD,CAAC;CAED,GAAG,kFAAkF;EACnF,MAAM,UAAU,IAAI,IAAI,KAAK,MAAM,KAAK,SAAS,KAAK,EAAE,CAAC;EACzD,MAAM,WAAW,IAAI,IAAI,KAAK,MAAM,KAAK,SAAS,QAAQ,KAAK,IAAI,CAAC;EACpE,OAAO,KAAK,cAAc,MAAM,EAAE,gBAAgB,CAAC;EACnD,WAAW,gBAAgB,KAAK,eAAe;GAC7C,OAAO,QAAQ,IAAI,aAAa,MAAM,CAAC,EAAE,KAAK,IAAI;GAClD,OAAO,QAAQ,IAAI,aAAa,OAAO,CAAC,EAAE,KAAK,IAAI;GACnD,OAAO,aAAa,MAAM,EAAE,IAAI,KAAK,aAAa,OAAO;GACzD,OAAO,SAAS,IAAI,GAAG,aAAa,QAAO,GAAI,aAAa,WAAW,CAAC,EAAE,KAAK,IAAI;EACrF;EACA,OAAO,KAAK,cAAc,MAAM,iBAAiB,aAAa,WAAW,IAAI,CAAC,EAAE,KAAK,IAAI;EACzF,OAAO,KAAK,cAAc,MAAM,iBAAiB,aAAa,WAAW,IAAI,CAAC,EAAE,KAAK,IAAI;EAEzF,WAAW,QAAQ,KAAK,OAAO;GAC7B,MAAM,SAAS,KAAK,cAAc,QAC/B,iBAAiB,aAAa,WAAW,KAAK,MAAM,aAAa,WAAW,IAC/E;GACA,OAAO,OAAO,MAAM,EAAE,uBAAuB,CAAC;EAChD;CACF,CAAC;AACH,CAAC","names":[],"ignoreList":[],"sources":["seed-data.spec.ts"],"sourcesContent":["import { toDateKey } from '../dates';\r\nimport { isOverdue, openQuestions } from '../task-workflow';\r\nimport { createSeedData } from './seed-data';\r\n\r\ndescribe('createSeedData', () => {\r\n  const now = new Date(2026, 10, 8, 8, 30); // early morning, so \"today\" tasks are close to now\r\n  const data = createSeedData(now);\r\n\r\n  it('numbers the tasks in creation order', () => {\r\n    const ids = data.tasks.map((task) => task.id);\r\n    expect(new Set(ids).size).toBe(ids.length);\r\n    const created = data.tasks.map((task) => task.createdAt);\r\n    expect([...created].sort()).toEqual(created);\r\n  });\r\n\r\n  it('has no dates in the future, and activity in order', () => {\r\n    for (const task of data.tasks) {\r\n      const times = data.activity\r\n        .filter((entry) => entry.taskId === task.id)\r\n        .map((entry) => new Date(entry.at).getTime());\r\n      expect(times[0]).toBe(new Date(task.createdAt).getTime());\r\n      expect([...times].sort((a, b) => a - b)).toEqual(times);\r\n      expect(Math.max(...times)).toBeLessThanOrEqual(now.getTime());\r\n    }\r\n  });\r\n\r\n  it('keeps each status consistent with who has the task', () => {\r\n    for (const task of data.tasks) {\r\n      const assignee = data.users.find((user) => user.id === task.assigneeId);\r\n      const doneBy = data.taskTypes.find((type) => type.id === task.type)?.doneBy;\r\n      if (task.status === 'pending-approval') expect(task.assigneeId).toBeNull();\r\n      // An engineer, or Tech Support for a trip.\r\n      if (['assigned', 'in-progress', 'done'].includes(task.status)) {\r\n        expect(assignee?.role).toBe(doneBy);\r\n      }\r\n      if (task.status === 'rejected') expect(task.rejectionReason).toBeTruthy();\r\n    }\r\n  });\r\n\r\n  it('only refers to users, products, projects and main clients that exist', () => {\r\n    const userIds = new Set(data.users.map((user) => user.id));\r\n    for (const task of data.tasks) {\r\n      expect(userIds.has(task.createdById)).toBe(true);\r\n      expect(data.projects.some((project) => project.id === task.projectId)).toBe(true);\r\n    }\r\n    for (const entry of data.activity) expect(userIds.has(entry.actorId)).toBe(true);\r\n    for (const project of data.projects) {\r\n      expect(data.products.some((product) => product.id === project.productId)).toBe(true);\r\n      if (project.clientId) {\r\n        expect(data.clients.some((client) => client.id === project.clientId)).toBe(true);\r\n      }\r\n    }\r\n  });\r\n\r\n  it('names a main client’s projects after the product and the company', () => {\r\n    const linked = data.projects.filter((project) => project.clientId);\r\n    expect(linked.length).toBeGreaterThan(0);\r\n    for (const project of linked) {\r\n      const product = data.products.find((item) => item.id === project.productId)?.name ?? '';\r\n      const client = data.clients.find((item) => item.id === project.clientId)?.name ?? '';\r\n      expect(project.name).toBe(`${product}${client}`.replace(/\\s+/g, ''));\r\n    }\r\n    // Every main client links more than one project: a single project needs none.\r\n    for (const client of data.clients) {\r\n      expect(\r\n        data.projects.filter((project) => project.clientId === client.id).length,\r\n      ).toBeGreaterThan(1);\r\n    }\r\n  });\r\n\r\n  it('gives every project a team that includes the engineers of its tasks', () => {\r\n    const roleOf = (id: string) => data.users.find((user) => user.id === id)?.role;\r\n    for (const project of data.projects) {\r\n      const roles = project.memberIds.map(roleOf);\r\n      expect(roles.every((role) => role === 'tech-support' || role === 'engineer')).toBe(true);\r\n      expect(roles).toContain('tech-support');\r\n      expect(roles).toContain('engineer');\r\n    }\r\n    for (const task of data.tasks.filter((item) => item.assigneeId)) {\r\n      const project = data.projects.find((item) => item.id === task.projectId);\r\n      expect(project?.memberIds).toContain(task.assigneeId);\r\n    }\r\n    // Not everyone is on every team, so the restriction shows in the demo.\r\n    expect(data.projects.some((project) => !project.memberIds.includes('u-marawan'))).toBe(true);\r\n  });\r\n\r\n  it('has one Admin account to fall back on, and Islam Tarek as a Manager', () => {\r\n    expect(data.users.filter((user) => user.role === 'admin').map((user) => user.name)).toEqual([\r\n      'Admin',\r\n    ]);\r\n    expect(data.users.find((user) => user.id === 'u-islam')?.role).toBe('manager');\r\n  });\r\n\r\n  it('links each follow-up to a Done task that records it', () => {\r\n    const followUps = data.tasks.filter((task) => task.followUpOf);\r\n    expect(followUps).toHaveLength(1);\r\n    for (const followUp of followUps) {\r\n      const original = data.tasks.find((task) => task.id === followUp.followUpOf?.id);\r\n      expect(original?.status).toBe('done');\r\n      expect(\r\n        data.activity.some(\r\n          (entry) =>\r\n            entry.taskId === original?.id &&\r\n            entry.type === 'follow-up' &&\r\n            entry.relatedTaskId === followUp.id,\r\n        ),\r\n      ).toBe(true);\r\n    }\r\n  });\r\n\r\n  it('covers every status and leaves some questions open', () => {\r\n    const count = (status: string) => data.tasks.filter((task) => task.status === status).length;\r\n    expect(data.tasks).toHaveLength(37);\r\n    expect([\r\n      count('pending-approval'),\r\n      count('assigned'),\r\n      count('in-progress'),\r\n      count('on-hold'),\r\n      count('done'),\r\n      count('rejected'),\r\n    ]).toEqual([9, 10, 3, 4, 7, 4]);\r\n    const withOpenQuestions = data.tasks.filter(\r\n      (task) => openQuestions(data.activity.filter((entry) => entry.taskId === task.id)).length > 0,\r\n    );\r\n    expect(withOpenQuestions).toHaveLength(3);\r\n  });\r\n\r\n  it('times every task that reached its assignee, with one task in progress per engineer', () => {\r\n    for (const task of data.tasks) {\r\n      const reachedAssignee = ['assigned', 'in-progress', 'on-hold', 'done'].includes(task.status);\r\n      expect(task.estimateMinutes !== null).toBe(reachedAssignee);\r\n      // The countdown runs exactly while a task is in progress.\r\n      expect(task.workStartedAt !== null).toBe(task.status === 'in-progress');\r\n      if (task.workStartedAt) {\r\n        expect(Date.parse(task.workStartedAt)).toBeLessThanOrEqual(now.getTime());\r\n      }\r\n      if (task.status === 'assigned') expect(task.workedMinutes).toBe(0);\r\n    }\r\n    const inProgress = data.tasks.filter((task) => task.status === 'in-progress');\r\n    const engineers = inProgress.map((task) => task.assigneeId);\r\n    expect(new Set(engineers).size).toBe(engineers.length);\r\n    expect(engineers).toHaveLength(data.users.filter((user) => user.role === 'engineer').length);\r\n  });\r\n\r\n  it('has open requests to put on hold and to resume, on started tasks', () => {\r\n    const requested = data.tasks.filter((task) => task.request);\r\n    expect(requested.map((task) => task.request?.type).sort()).toEqual(['hold', 'resume']);\r\n    for (const task of requested) {\r\n      expect(task.request?.byId).toBe(task.assigneeId);\r\n      expect(task.status).toBe(task.request?.type === 'hold' ? 'in-progress' : 'on-hold');\r\n    }\r\n  });\r\n\r\n  it('has trips: Tech Support’s tasks, on a day and at a time, in several states', () => {\r\n    const tripTypes = data.taskTypes.filter((type) => type.doneBy === 'tech-support');\r\n    expect(tripTypes.map((type) => type.id)).toEqual(['trip']); // the only one, for now\r\n    const trips = data.tasks.filter((task) => task.type === 'trip');\r\n    expect(trips).toHaveLength(8);\r\n    const statuses = new Set(trips.map((task) => task.status));\r\n    for (const status of ['pending-approval', 'assigned', 'done', 'rejected'] as const) {\r\n      expect(statuses.has(status)).toBe(true);\r\n    }\r\n    for (const trip of trips) {\r\n      expect(trip.dueDate).toBeTruthy();\r\n      expect(trip.dueTime).toMatch(/^\\d{2}:\\d{2}$/);\r\n      expect(data.users.find((user) => user.id === trip.createdById)?.role).toBe('tech-support');\r\n    }\r\n    expect(trips.some((trip) => trip.location)).toBe(true);\r\n    // Engineers' tasks have neither a time nor a place.\r\n    for (const task of data.tasks.filter((item) => item.type !== 'trip')) {\r\n      expect(task.dueTime).toBeNull();\r\n      expect(task.location).toBeNull();\r\n    }\r\n    // One trip's day has passed while it's still to do.\r\n    expect(trips.filter((trip) => isOverdue(trip, toDateKey(now)))).toHaveLength(1);\r\n  });\r\n\r\n  it('uses only task types and priorities from the master data', () => {\r\n    const types = new Set(data.taskTypes.map((type) => type.id));\r\n    const priorities = new Set(data.priorities.map((priority) => priority.id));\r\n    for (const task of data.tasks) {\r\n      expect(types.has(task.type)).toBe(true);\r\n      expect(priorities.has(task.priority)).toBe(true);\r\n    }\r\n    expect(priorities.has(data.settings.defaultPriorityId)).toBe(true);\r\n    const levels = data.priorities.map((priority) => priority.level);\r\n    expect(new Set(levels).size).toBe(levels.length);\r\n  });\r\n\r\n  it('creates notifications for real people, with the recent ones still unread', () => {\r\n    const userIds = new Set(data.users.map((user) => user.id));\r\n    const subjects = new Set(data.tasks.map((task) => `task:${task.id}`));\r\n    expect(data.notifications.length).toBeGreaterThan(0);\r\n    for (const notification of data.notifications) {\r\n      expect(userIds.has(notification.userId)).toBe(true);\r\n      expect(userIds.has(notification.actorId)).toBe(true);\r\n      expect(notification.userId).not.toBe(notification.actorId);\r\n      expect(subjects.has(`${notification.subject}:${notification.subjectId}`)).toBe(true);\r\n    }\r\n    expect(data.notifications.some((notification) => notification.readAt === null)).toBe(true);\r\n    expect(data.notifications.some((notification) => notification.readAt !== null)).toBe(true);\r\n    // Everyone has something new on the bell in the demo.\r\n    for (const user of data.users) {\r\n      const unread = data.notifications.filter(\r\n        (notification) => notification.userId === user.id && notification.readAt === null,\r\n      );\r\n      expect(unread.length).toBeGreaterThanOrEqual(2);\r\n    }\r\n  });\r\n});\r\n"],"file":"/src/app/core/data/seed-data.spec.ts"}

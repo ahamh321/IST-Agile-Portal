@@ -1,0 +1,87 @@
+__vite_ssr_exportName__("Avatar", () => { try { return Avatar } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","input"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+// src/app/shared/avatar.ts
+
+
+var COLORS = [
+  "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
+  "bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300",
+  "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
+  "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300",
+  "bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300",
+  "bg-teal-100 text-teal-800 dark:bg-teal-500/20 dark:text-teal-300"
+];
+var Avatar = class _Avatar {
+  name = __vite_ssr_import_0__.input.required(
+    ...ngDevMode ? [{ debugName: "name" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  size = (0,__vite_ssr_import_0__.input)(
+    "md",
+    ...ngDevMode ? [{ debugName: "size" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  initials = (0,__vite_ssr_import_0__.computed)(
+    () => this.name().split(/\s+/).filter((part) => part.length > 0).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join(""),
+    ...ngDevMode ? [{ debugName: "initials" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  classes = (0,__vite_ssr_import_0__.computed)(
+    () => {
+      const size = { sm: "size-6 text-[10px]", md: "size-8 text-xs", lg: "size-10 text-sm" }[this.size()];
+      const color = COLORS[hash(this.name()) % COLORS.length];
+      return `inline-grid shrink-0 place-items-center rounded-full font-semibold ring-1 ring-inset ring-black/5 dark:ring-white/10 ${size} ${color}`;
+    },
+    ...ngDevMode ? [{ debugName: "classes" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  static \u0275fac = function Avatar_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _Avatar)();
+  };
+  static \u0275cmp = /* @__PURE__ */ __vite_ssr_import_1__.\u0275\u0275defineComponent({ type: _Avatar, selectors: [["app-avatar"]], inputs: { name: [1, "name"], size: [1, "size"] }, decls: 2, vars: 3, consts: [["aria-hidden", "true"]], template: function Avatar_Template(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_1__.\u0275\u0275domElementStart(0, "span", 0);
+      __vite_ssr_import_1__.\u0275\u0275text(1);
+      __vite_ssr_import_1__.\u0275\u0275domElementEnd();
+    };
+    if (rf & 2) {
+      __vite_ssr_import_1__.\u0275\u0275classMap(ctx.classes());
+      __vite_ssr_import_1__.\u0275\u0275advance();
+      __vite_ssr_import_1__.\u0275\u0275textInterpolate(ctx.initials());
+    }
+  }, encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_1__.\u0275setClassMetadata(Avatar, [{
+    type: __vite_ssr_import_0__.Component,
+    args: [{
+      selector: "app-avatar",
+      template: `<span [class]="classes()" aria-hidden="true">{{ initials() }}</span>`
+    }]
+  }], null, { name: [{ type: __vite_ssr_import_1__.Input, args: [{ isSignal: true, alias: "name", required: true }] }], size: [{ type: __vite_ssr_import_1__.Input, args: [{ isSignal: true, alias: "size", required: false }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_1__.\u0275setClassDebugInfo(Avatar, { className: "Avatar", filePath: "src/app/shared/avatar.ts", lineNumber: 18 });
+})();
+function hash(value) {
+  let result = 0;
+  for (const char of value)
+    result = result * 31 + char.charCodeAt(0) >>> 0;
+  return result;
+}
+
+
+//# debugId=36ab301c-3271-5404-a56f-2b9e9d685caf
+//# sourceMappingURL=chunk-UVFLIB3Y.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLVVWRkxJQjNZLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyJdLFtdLFsiNyJdLHt9LCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvY29yZS5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;AAAA;;;;;AAGA,IAAM,SAAS;EACb;EACA;EACA;EACA;EACA;EACA;;AAQI,IAAO,SAAP,MAAO,QAAM;EACR,OAAO,4BAAM;;;;;;EACb,OAAO;AAAA,IAA0B;;;;;;EAEvB,WAAW;AAAA,IAAS,MACrC,KAAK,KAAI,EACN,MAAM,KAAK,EACX,OAAO,CAAC,SAAS,KAAK,SAAS,CAAC,EAChC,MAAM,GAAG,CAAC,EACV,IAAI,CAAC,SAAS,KAAK,OAAO,CAAC,EAAE,YAAW,CAAE,EAC1C,KAAK,EAAE;;;;;;EAGO,UAAU;AAAA,IAAS,MAAK;AACzC,YAAM,OAAO,EAAE,IAAI,sBAAsB,IAAI,kBAAkB,IAAI,kBAAiB,EAClF,KAAK,KAAI,CAAE;AAEb,YAAM,QAAQ,OAAO,KAAK,KAAK,KAAI,CAAE,IAAI,OAAO,MAAM;AACtD,aAAO,wHAAwH,IAAI,IAAI,KAAK;IAC9I;;;;;;;qCAnBW,SAAM;EAAA;+FAAN,SAAM;AAAA;AAFN;AAA6C;AAAgB;;;AAAvD;AAAuC;AAAA;;;;;kGAE7C,QAAM;UAJlB;WAAU;MACT,UAAU;MACV,UAAU;KACX;;;;mGACY,QAAM;AAAA;AAsBnB,SAAS,KAAK,OAAsB;AAClC,MAAI,SAAS;AACb,aAAW,QAAQ;AAAO,aAAU,SAAS,KAAK,KAAK,WAAW,CAAC,MAAO;AAC1E,SAAO;AACT","names":[],"ignoreList":[],"sources":["src/app/shared/avatar.ts"],"sourcesContent":["import { Component, computed, input } from '@angular/core';\n\n// Written out in full so Tailwind generates them.\nconst COLORS = [\n  'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300',\n  'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300',\n  'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',\n  'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300',\n  'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300',\n  'bg-teal-100 text-teal-800 dark:bg-teal-500/20 dark:text-teal-300',\n];\n\n/** Initials in a colored circle; the color is stable per name. */\n@Component({\n  selector: 'app-avatar',\n  template: `<span [class]=\"classes()\" aria-hidden=\"true\">{{ initials() }}</span>`,\n})\nexport class Avatar {\n  readonly name = input.required<string>();\n  readonly size = input<'sm' | 'md' | 'lg'>('md');\n\n  protected readonly initials = computed(() =>\n    this.name()\n      .split(/\\s+/)\n      .filter((part) => part.length > 0)\n      .slice(0, 2)\n      .map((part) => part.charAt(0).toUpperCase())\n      .join(''),\n  );\n\n  protected readonly classes = computed(() => {\n    const size = { sm: 'size-6 text-[10px]', md: 'size-8 text-xs', lg: 'size-10 text-sm' }[\n      this.size()\n    ];\n    const color = COLORS[hash(this.name()) % COLORS.length];\n    return `inline-grid shrink-0 place-items-center rounded-full font-semibold ring-1 ring-inset ring-black/5 dark:ring-white/10 ${size} ${color}`;\n  });\n}\n\nfunction hash(value: string): number {\n  let result = 0;\n  for (const char of value) result = (result * 31 + char.charCodeAt(0)) >>> 0;\n  return result;\n}\n"],"file":"/chunk-UVFLIB3Y.js"}

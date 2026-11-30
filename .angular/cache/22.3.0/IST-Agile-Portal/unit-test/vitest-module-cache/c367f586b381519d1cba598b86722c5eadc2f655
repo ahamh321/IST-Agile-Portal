@@ -1,0 +1,32 @@
+__vite_ssr_exportName__("LocalDatePipe", () => { try { return LocalDatePipe } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Pipe","inject"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+// src/app/shared/local-date-pipe.ts
+
+
+var LocalDatePipe = class _LocalDatePipe {
+  i18n = (0,__vite_ssr_import_1__.inject)((0,__vite_ssr_import_0__.I18n));
+  transform(value, format = "date") {
+    return value ? this.i18n.date(value, format) : "";
+  }
+  static \u0275fac = function LocalDatePipe_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _LocalDatePipe)();
+  };
+  static \u0275pipe = /* @__PURE__ */ __vite_ssr_import_2__.\u0275\u0275definePipe({ name: "localDate", type: _LocalDatePipe, pure: false });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_2__.\u0275setClassMetadata(LocalDatePipe, [{
+    type: __vite_ssr_import_1__.Pipe,
+    args: [{ name: "localDate", pure: false }]
+  }], null, null);
+})();
+
+
+//# debugId=d579e48d-b4c0-53df-9084-653f2b6d053c
+//# sourceMappingURL=chunk-G4LG5NOQ.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLUc0TEc1Tk9RLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiXSxbXSxbIjciLCI4Il0se30sIi9jaHVuay1MWVhDTEZVVC5qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi9jb3JlLm1qcyJd
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;AAAA;;;;;;;AASM,IAAO,gBAAP,MAAO,eAAsC;EAChC,OAAO,oCAAO,2BAAI;EAEnC,UAAU,OAAkC,SAAqB,QAAe;AAC9E,WAAO,QAAQ,KAAK,KAAK,KAAK,OAAO,MAAM,IAAI;EACjD;;qCALW,gBAAa;EAAA;8GAAb,gBAAa;;;kGAAb,eAAa;UADzB;WAAK,EAAE,MAAM,aAAa,MAAM,MAAK,CAAE","names":[],"ignoreList":[],"sources":["src/app/shared/local-date-pipe.ts"],"sourcesContent":["import { Pipe, PipeTransform, inject } from '@angular/core';\r\nimport { DateFormat, I18n } from '../core/i18n/i18n';\r\n\r\n/**\r\n * A date ('yyyy-mm-dd') or timestamp in the current language: \"Nov 8, 2026\" / «8 نوفمبر 2026».\r\n * Use this instead of Angular's DatePipe, which only knows English. Impure so it follows\r\n * language switches.\r\n */\r\n@Pipe({ name: 'localDate', pure: false })\r\nexport class LocalDatePipe implements PipeTransform {\r\n  private readonly i18n = inject(I18n);\r\n\r\n  transform(value: string | null | undefined, format: DateFormat = 'date'): string {\r\n    return value ? this.i18n.date(value, format) : '';\r\n  }\r\n}\r\n"],"file":"/chunk-G4LG5NOQ.js"}

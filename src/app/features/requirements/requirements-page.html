@@ -1,0 +1,559 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1
+      class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+    >
+      {{ t('requirements.title') }}
+    </h1>
+    <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+      {{ t('requirements.intro') }}
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="btn-secondary" (click)="downloadTemplate()">
+      {{ t('requirements.downloadTemplate') }}
+    </button>
+    @if (canEdit() && selectedProjectId()) {
+    <label class="btn-secondary cursor-pointer">
+      <input
+        #excelInput
+        type="file"
+        accept=".xlsx,.xls"
+        class="sr-only"
+        (change)="onExcelSelected(excelInput)"
+      />
+      {{ t('requirements.uploadExcel') }}
+    </label>
+    <button type="button" class="btn-primary" (click)="startAddRequirement()">
+      <span aria-hidden="true">+</span> {{ t('requirements.addRequirement') }}
+    </button>
+    }
+  </div>
+</div>
+
+@if (message()) {
+<p
+  class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/12 dark:text-emerald-200"
+  role="status"
+>
+  {{ message() }}
+</p>
+} @if (error()) {
+<p
+  class="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
+  role="alert"
+>
+  {{ error() }}
+</p>
+}
+
+<!-- Filters -->
+<div class="card mt-6 flex flex-wrap items-end gap-3 p-4">
+  <div class="min-w-0 flex-1 basis-52">
+    <label for="req-project" class="field-label"
+      >{{ t('requirements.project') }}</label
+    >
+    <select
+      #projSelect
+      id="req-project"
+      class="field-input"
+      (change)="selectedProjectId.set(projSelect.value)"
+    >
+      @for (proj of projects(); track proj.id) {
+      <option [value]="proj.id" [selected]="selectedProjectId() === proj.id">
+        {{ proj.name }}
+      </option>
+      }
+    </select>
+  </div>
+  <div class="min-w-0 flex-1 basis-56">
+    <label for="req-search" class="field-label"
+      >{{ t('filters.search') }}</label
+    >
+    <input
+      #searchBox
+      id="req-search"
+      type="search"
+      dir="auto"
+      class="field-input"
+      [placeholder]="t('requirements.searchPlaceholder')"
+      [value]="search()"
+      (input)="search.set(searchBox.value)"
+    />
+  </div>
+  <div class="min-w-0 flex-1 basis-40">
+    <label for="req-status" class="field-label"
+      >{{ t('requirements.status') }}</label
+    >
+    <select
+      #statusSelect
+      id="req-status"
+      class="field-input"
+      (change)="setStatusFilter(statusSelect.value)"
+    >
+      <option value="" [selected]="statusFilter() === ''">
+        {{ t('requirements.allStatuses') }}
+      </option>
+      <option value="draft" [selected]="statusFilter() === 'draft'">
+        {{ t('requirements.statuses.draft') }}
+      </option>
+      <option value="approved" [selected]="statusFilter() === 'approved'">
+        {{ t('requirements.statuses.approved') }}
+      </option>
+      <option value="in-progress" [selected]="statusFilter() === 'in-progress'">
+        {{ t('requirements.statuses.in-progress') }}
+      </option>
+      <option value="completed" [selected]="statusFilter() === 'completed'">
+        {{ t('requirements.statuses.completed') }}
+      </option>
+    </select>
+  </div>
+</div>
+
+<!-- Requirements Table -->
+@if (visibleRequirements().length === 0) {
+<div
+  class="card mt-4 px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400"
+>
+  {{ t('requirements.empty') }}
+</div>
+} @else {
+<div class="card mt-4 overflow-x-auto">
+  <table class="min-w-full text-sm">
+    <thead
+      class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:bg-[#161d2b] dark:text-slate-400"
+    >
+      <tr>
+        <th scope="col" class="px-4 py-3 text-start">
+          {{ t('requirements.code') }}
+        </th>
+        <th scope="col" class="px-4 py-3 text-start">
+          {{ t('requirements.reqTitle') }}
+        </th>
+        <th scope="col" class="px-4 py-3 text-start">
+          {{ t('requirements.module') }}
+        </th>
+        <th scope="col" class="px-4 py-3 text-start">
+          {{ t('requirements.priority') }}
+        </th>
+        <th scope="col" class="px-4 py-3 text-start">
+          {{ t('requirements.status') }}
+        </th>
+        <th scope="col" class="px-4 py-3 text-start">
+          {{ t('requirements.source') }}
+        </th>
+        @if (canEdit()) {
+        <th scope="col" class="px-4 py-3 text-end"></th>
+        }
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+      @for (req of visibleRequirements(); track req.id) {
+      <tr class="hover:bg-slate-50/70 dark:hover:bg-[#161d2b]/50">
+        <td
+          class="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-600 dark:text-slate-300"
+        >
+          {{ req.code }}
+        </td>
+        <td class="px-4 py-3">
+          <p class="font-medium text-slate-900 dark:text-slate-100" dir="auto">
+            {{ req.title }}
+          </p>
+          @if (req.description) {
+          <p
+            class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+            dir="auto"
+          >
+            {{ req.description }}
+          </p>
+          }
+        </td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+          {{ req.module || '—' }}
+        </td>
+        <td
+          class="px-4 py-3 text-xs font-medium text-slate-700 dark:text-slate-300"
+        >
+          {{ req.priority }}
+        </td>
+        <td class="px-4 py-3">
+          <span
+            class="rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap"
+            [class]="statusBadgeClass(req.status)"
+          >
+            {{ reqStatusLabel(req.status) }}
+          </span>
+        </td>
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+          {{ reqSourceLabel(req.source) }}
+        </td>
+        @if (canEdit()) {
+        <td class="px-4 py-3 text-end whitespace-nowrap">
+          <button
+            type="button"
+            class="btn-ghost px-2 py-1 text-xs"
+            (click)="startEditRequirement(req)"
+          >
+            {{ t('actions.edit') }}
+          </button>
+          <button
+            type="button"
+            class="btn-ghost px-2 py-1 text-xs text-rose-600 dark:text-rose-400"
+            (click)="deleteRequirement(req.id)"
+          >
+            {{ t('actions.delete') }}
+          </button>
+        </td>
+        }
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+}
+
+<!-- Preview & Edit Imported Requirements Modal -->
+@if (previewOpen()) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+  role="dialog"
+  aria-modal="true"
+>
+  <div
+    class="card flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden p-6 shadow-2xl"
+  >
+    <div
+      class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800"
+    >
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          {{ t('requirements.previewTitle') }}
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          {{ t('requirements.previewIntro') }}
+        </p>
+        <p
+          class="mt-2 flex flex-wrap gap-3 text-xs font-medium text-slate-700 dark:text-slate-300"
+        >
+          <span
+            >{{ t('requirements.sheetName') }}: {{ previewSheetName() }}</span
+          >
+          <span
+            >{{ t('requirements.totalRows', { total: previewStats().total,
+            valid: previewStats().valid, duplicates: previewStats().duplicates,
+            }) }}</span
+          >
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn-ghost px-2 py-1"
+        (click)="previewOpen.set(false)"
+      >
+        {{ t('common.cancel') }}
+      </button>
+    </div>
+
+    <div class="mt-4 flex-1 overflow-auto">
+      <table class="min-w-full text-xs">
+        <thead
+          class="sticky top-0 bg-slate-50 text-slate-500 uppercase dark:bg-[#161d2b] dark:text-slate-400"
+        >
+          <tr>
+            <th class="px-2 py-2 text-center">
+              {{ t('requirements.includeRow') }}
+            </th>
+            <th class="px-2 py-2 text-start">{{ t('requirements.code') }}</th>
+            <th class="px-2 py-2 text-start">
+              {{ t('requirements.reqTitle') }}
+            </th>
+            <th class="px-2 py-2 text-start">
+              {{ t('requirements.description') }}
+            </th>
+            <th class="px-2 py-2 text-start">{{ t('requirements.module') }}</th>
+            <th class="px-2 py-2 text-start">
+              {{ t('requirements.priority') }}
+            </th>
+            <th class="px-2 py-2 text-start">{{ t('requirements.status') }}</th>
+            <th class="px-2 py-2 text-end"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          @for (row of previewRows(); track row.rowNumber; let idx = $index) {
+          @let blocked = row.missingTitle || row.duplicateInFile ||
+          row.duplicateExisting;
+          <tr [class]="blocked ? 'bg-rose-50/60 dark:bg-rose-500/10' : ''">
+            <td class="px-2 py-2 text-center">
+              <input
+                #incBox
+                type="checkbox"
+                class="size-4 accent-brand-600 dark:accent-sky-400"
+                [checked]="row.include"
+                [disabled]="blocked"
+                (change)="togglePreviewInclude(idx, incBox.checked)"
+              />
+            </td>
+            <td class="px-2 py-2">
+              <input
+                #cIn
+                type="text"
+                class="field-input mt-0 w-24 py-1 text-xs font-mono"
+                [value]="row.code"
+                (input)="updatePreviewField(idx, 'code', cIn.value)"
+              />
+            </td>
+            <td class="px-2 py-2">
+              <input
+                #tIn
+                type="text"
+                dir="auto"
+                class="field-input mt-0 min-w-44 py-1 text-xs"
+                [value]="row.title"
+                (input)="updatePreviewField(idx, 'title', tIn.value)"
+              />
+              @if (row.missingTitle) {
+              <span
+                class="mt-0.5 block text-[11px] font-medium text-rose-600 dark:text-rose-400"
+              >
+                {{ t('requirements.missingTitle') }}
+              </span>
+              } @else if (row.duplicateExisting) {
+              <span
+                class="mt-0.5 block text-[11px] font-medium text-rose-600 dark:text-rose-400"
+              >
+                {{ t('requirements.duplicateExisting') }}
+              </span>
+              } @else if (row.duplicateInFile) {
+              <span
+                class="mt-0.5 block text-[11px] font-medium text-amber-700 dark:text-amber-300"
+              >
+                {{ t('requirements.duplicateInFile') }}
+              </span>
+              }
+            </td>
+            <td class="px-2 py-2">
+              <input
+                #dIn
+                type="text"
+                dir="auto"
+                class="field-input mt-0 min-w-44 py-1 text-xs"
+                [value]="row.description"
+                (input)="updatePreviewField(idx, 'description', dIn.value)"
+              />
+            </td>
+            <td class="px-2 py-2">
+              <input
+                #mIn
+                type="text"
+                class="field-input mt-0 w-28 py-1 text-xs"
+                [value]="row.module"
+                (input)="updatePreviewField(idx, 'module', mIn.value)"
+              />
+            </td>
+            <td class="px-2 py-2">
+              <input
+                #pIn
+                type="text"
+                class="field-input mt-0 w-24 py-1 text-xs"
+                [value]="row.priority"
+                (input)="updatePreviewField(idx, 'priority', pIn.value)"
+              />
+            </td>
+            <td class="px-2 py-2">
+              <select
+                #stIn
+                class="field-input mt-0 w-28 py-1 text-xs"
+                (change)="updatePreviewStatus(idx, stIn.value)"
+              >
+                <option value="draft" [selected]="row.status === 'draft'">
+                  {{ t('requirements.statuses.draft') }}
+                </option>
+                <option value="approved" [selected]="row.status === 'approved'">
+                  {{ t('requirements.statuses.approved') }}
+                </option>
+                <option
+                  value="in-progress"
+                  [selected]="row.status === 'in-progress'"
+                >
+                  {{ t('requirements.statuses.in-progress') }}
+                </option>
+                <option
+                  value="completed"
+                  [selected]="row.status === 'completed'"
+                >
+                  {{ t('requirements.statuses.completed') }}
+                </option>
+              </select>
+            </td>
+            <td class="px-2 py-2 text-end">
+              <button
+                type="button"
+                class="btn-ghost px-2 py-1 text-xs text-rose-600 dark:text-rose-400"
+                (click)="removePreviewRow(idx)"
+              >
+                {{ t('requirements.removeRow') }}
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (importError()) {
+    <p class="mt-3 text-sm text-rose-600 dark:text-rose-400" role="alert">
+      {{ importError() }}
+    </p>
+    }
+
+    <div
+      class="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"
+    >
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="previewOpen.set(false)"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="importing() || previewStats().valid === 0"
+        (click)="commitImport()"
+      >
+        {{ t('requirements.saveApproved', { count: previewStats().valid }) }}
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Add / Edit Requirement Modal -->
+@if (reqModalOpen()) {
+<app-modal
+  [heading]="editingReq() ? t('requirements.editRequirement') : t('requirements.addRequirement')"
+  [(open)]="reqModalOpen"
+>
+  <form class="space-y-4" (submit)="$event.preventDefault(); saveRequirement()">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label for="req-code-in" class="field-label"
+          >{{ t('requirements.code') }}</label
+        >
+        <input
+          #codeBox
+          id="req-code-in"
+          class="field-input font-mono"
+          placeholder="REQ-001"
+          [value]="formCode()"
+          (input)="formCode.set(codeBox.value)"
+        />
+      </div>
+      <div class="sm:col-span-2">
+        <label for="req-title-in" class="field-label"
+          >{{ t('requirements.reqTitle') }}</label
+        >
+        <input
+          #titleBox
+          id="req-title-in"
+          dir="auto"
+          class="field-input"
+          [value]="formTitle()"
+          (input)="formTitle.set(titleBox.value)"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="req-desc-in" class="field-label"
+        >{{ t('requirements.description') }}</label
+      >
+      <textarea
+        #descBox
+        id="req-desc-in"
+        rows="3"
+        dir="auto"
+        class="field-input"
+        [value]="formDescription()"
+        (input)="formDescription.set(descBox.value)"
+      ></textarea>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label for="req-mod-in" class="field-label"
+          >{{ t('requirements.module') }}</label
+        >
+        <input
+          #modBox
+          id="req-mod-in"
+          dir="auto"
+          class="field-input"
+          [value]="formModule()"
+          (input)="formModule.set(modBox.value)"
+        />
+      </div>
+      <div>
+        <label for="req-prio-in" class="field-label"
+          >{{ t('requirements.priority') }}</label
+        >
+        <input
+          #prioBox
+          id="req-prio-in"
+          class="field-input"
+          [value]="formPriority()"
+          (input)="formPriority.set(prioBox.value)"
+        />
+      </div>
+      <div>
+        <label for="req-stat-in" class="field-label"
+          >{{ t('requirements.status') }}</label
+        >
+        <select
+          #statBox
+          id="req-stat-in"
+          class="field-input"
+          (change)="setFormStatus(statBox.value)"
+        >
+          <option value="draft" [selected]="formStatus() === 'draft'">
+            {{ t('requirements.statuses.draft') }}
+          </option>
+          <option value="approved" [selected]="formStatus() === 'approved'">
+            {{ t('requirements.statuses.approved') }}
+          </option>
+          <option
+            value="in-progress"
+            [selected]="formStatus() === 'in-progress'"
+          >
+            {{ t('requirements.statuses.in-progress') }}
+          </option>
+          <option value="completed" [selected]="formStatus() === 'completed'">
+            {{ t('requirements.statuses.completed') }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    @if (modalError()) {
+    <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">
+      {{ modalError() }}
+    </p>
+    }
+
+    <div class="flex justify-end gap-3 pt-2">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="reqModalOpen.set(false)"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button type="submit" class="btn-primary" [disabled]="savingReq()">
+        {{ savingReq() ? t('masterData.saving') : t('masterData.save') }}
+      </button>
+    </div>
+  </form>
+</app-modal>
+}

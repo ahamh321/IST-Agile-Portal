@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../core/i18n/i18n';
 
 /** Shows the other language's name ("العربية" / "English"); clicking switches to it. */
@@ -7,7 +7,8 @@ import { I18n } from '../core/i18n/i18n';
   template: `
     <button
       type="button"
-      class="btn-ghost px-2.5"
+      class="btn-ghost"
+      [class]="fullWidth() ? 'w-full justify-start px-3' : 'px-2.5'"
       [attr.title]="i18n.t('language.switchLabel')"
       (click)="i18n.toggle()"
     >
@@ -25,13 +26,16 @@ import { I18n } from '../core/i18n/i18n';
         />
       </svg>
       <!-- Phones show only the globe; the name stays readable for screen readers. -->
-      <span class="sr-only sm:not-sr-only" [attr.lang]="otherLang()">{{
-        i18n.t('language.otherName')
-      }}</span>
+      <span
+        [class]="fullWidth() ? '' : 'sr-only sm:not-sr-only'"
+        [attr.lang]="otherLang()"
+        >{{ i18n.t('language.otherName') }}</span
+      >
     </button>
   `,
 })
 export class LanguageSwitch {
+  readonly fullWidth = input(false);
   protected readonly i18n = inject(I18n);
   protected readonly otherLang = computed(() => (this.i18n.lang() === 'ar' ? 'en' : 'ar'));
 }

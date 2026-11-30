@@ -1,0 +1,126 @@
+__vite_ssr_exportName__("MANAGING_ROLES", () => { try { return MANAGING_ROLES } catch {} });
+__vite_ssr_exportName__("TEAM_ROLES", () => { try { return TEAM_ROLES } catch {} });
+__vite_ssr_exportName__("canManage", () => { try { return canManage } catch {} });
+__vite_ssr_exportName__("assignableRoles", () => { try { return assignableRoles } catch {} });
+__vite_ssr_exportName__("WORK_ACTIONS", () => { try { return WORK_ACTIONS } catch {} });
+__vite_ssr_exportName__("isFinal", () => { try { return isFinal } catch {} });
+__vite_ssr_exportName__("isActive", () => { try { return isActive } catch {} });
+__vite_ssr_exportName__("isOnTeam", () => { try { return isOnTeam } catch {} });
+__vite_ssr_exportName__("canSee", () => { try { return canSee } catch {} });
+__vite_ssr_exportName__("canAssign", () => { try { return canAssign } catch {} });
+__vite_ssr_exportName__("canCreateTasks", () => { try { return canCreateTasks } catch {} });
+__vite_ssr_exportName__("canEdit", () => { try { return canEdit } catch {} });
+__vite_ssr_exportName__("canAnswer", () => { try { return canAnswer } catch {} });
+__vite_ssr_exportName__("openQuestions", () => { try { return openQuestions } catch {} });
+__vite_ssr_exportName__("availableActions", () => { try { return availableActions } catch {} });
+__vite_ssr_exportName__("isOverdue", () => { try { return isOverdue } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-XM33MVBP.js", {"importedNames":["todayKey"]});
+
+
+// src/app/core/task-workflow.ts
+var MANAGING_ROLES = ["manager", "admin"];
+var TEAM_ROLES = ["tech-support", "engineer"];
+function canManage(user) {
+  return MANAGING_ROLES.includes(user.role);
+}
+function assignableRoles(actor) {
+  if (actor.role === "admin") return ["tech-support", "manager", "engineer"];
+  return canManage(actor) ? ["tech-support", "engineer"] : [];
+}
+var WORK_ACTIONS = [
+  "confirm",
+  "hold",
+  "resume",
+  "request-hold",
+  "request-resume",
+  "cancel-request",
+  "approve-request",
+  "decline-request"
+];
+function isFinal(task) {
+  return task.status === "done" || task.status === "rejected";
+}
+function isActive(task) {
+  return task.status === "assigned" || isStarted(task);
+}
+function isStarted(task) {
+  return task.status === "in-progress" || task.status === "on-hold";
+}
+function isAssignee(task, user) {
+  return task.assigneeId === user.id;
+}
+function isOnTeam(project, user) {
+  return project?.memberIds.includes(user.id) ?? false;
+}
+function canSee(task, user, project) {
+  switch (user.role) {
+    case "manager":
+    case "admin":
+      return true;
+    case "tech-support":
+      return task.createdById === user.id || task.assigneeId === user.id || isOnTeam(project, user);
+    case "engineer":
+      return task.assigneeId === user.id || isOnTeam(project, user);
+  }
+}
+function canAssign(person, { doneBy, project, createdById }, actor) {
+  if (person.role !== doneBy || !person.active) return false;
+  return actor.role === "admin" || isOnTeam(project, person) || person.id === createdById;
+}
+function canCreateTasks(user) {
+  return user.role === "tech-support" || canManage(user);
+}
+function canEdit(task, user) {
+  if (canManage(user)) return !isFinal(task);
+  return user.role === "tech-support" && task.createdById === user.id && task.status === "pending-approval";
+}
+function canDelete(task, user) {
+  if (canManage(user)) return true;
+  return user.role === "tech-support" && task.createdById === user.id && task.status === "pending-approval";
+}
+function canAnswer(task, user) {
+  return canManage(user) || task.createdById === user.id;
+}
+function openQuestions(activity) {
+  const answered = new Set(
+    activity.filter((entry) => entry.type === "answer").map((entry) => entry.questionId)
+  );
+  return activity.filter((entry) => entry.type === "question" && !answered.has(entry.id));
+}
+function availableActions(task, user, activity, project) {
+  if (!canSee(task, user, project)) return [];
+  const actions = [];
+  const admin = canManage(user);
+  const assignee = isAssignee(task, user);
+  if (canEdit(task, user)) actions.push("edit");
+  if (canDelete(task, user)) actions.push("delete");
+  if (admin && task.status === "pending-approval") actions.push("approve", "reject");
+  if (assignee && task.status === "assigned") actions.push("confirm");
+  if (assignee && task.status === "in-progress") actions.push("complete");
+  if (isStarted(task)) {
+    if (assignee) {
+      if (task.request) actions.push("cancel-request");
+      else actions.push(task.status === "in-progress" ? "request-hold" : "request-resume");
+    };
+    if (admin) {
+      if (task.request) actions.push("approve-request", "decline-request");
+      else actions.push(task.status === "in-progress" ? "hold" : "resume");
+    }
+  };
+  if (admin && isActive(task)) actions.push("reassign");
+  if (assignee && isActive(task)) actions.push("ask");
+  if (canAnswer(task, user) && openQuestions(activity).length > 0) actions.push("answer");
+  if (task.status === "done" && canCreateTasks(user)) actions.push("follow-up");
+  actions.push("comment");
+  return actions;
+}
+function isOverdue(task, today = (0,__vite_ssr_import_0__.todayKey)()) {
+  return task.dueDate !== null && task.dueDate < today && !isFinal(task);
+}
+
+
+//# debugId=a0ad825d-87b0-54db-8a28-7ab6520cf0ba
+//# sourceMappingURL=chunk-J2RUQLDA.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLUoyUlVRTERBLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyJdLFtdLFsiNyJdLHt9LCIvY2h1bmstWE0zM01WQlAuanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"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","names":[],"ignoreList":[],"sources":["src/app/core/task-workflow.ts"],"sourcesContent":["import { todayKey } from './dates';\r\nimport { Project, Role, Task, TaskActivity, TaskDoneBy, User } from './models';\r\n\r\n/** The roles that run the workflow: Managers, and the Admin account to fall back on. */\r\nexport const MANAGING_ROLES: readonly Role[] = ['manager', 'admin'];\r\n\r\n/** The roles a project's team is made of (see Project.memberIds). */\r\nexport const TEAM_ROLES: readonly Role[] = ['tech-support', 'engineer'];\r\n\r\n/** A task's project, as far as these rules need it: who is on its team. */\r\nexport type ProjectTeam = Pick<Project, 'memberIds'> | undefined;\r\n\r\n/**\r\n * Approving, assigning, deciding on requests, master data: whatever this file calls \"an Admin\" is\r\n * a Manager or the Admin. Only managing the Managers is the Admin's alone.\r\n */\r\nexport function canManage(user: Pick<User, 'role'>): boolean {\r\n  return MANAGING_ROLES.includes(user.role);\r\n}\r\n\r\n/**\r\n * The roles `actor` can give people in Master data. Only the Admin adds or changes Managers, and\r\n * nobody can make another Admin: the one Admin account is the one to fall back on.\r\n */\r\nexport function assignableRoles(actor: Pick<User, 'role'>): Role[] {\r\n  if (actor.role === 'admin') return ['tech-support', 'manager', 'engineer'];\r\n  return canManage(actor) ? ['tech-support', 'engineer'] : [];\r\n}\r\n\r\n/**\r\n * The workflow rules, in one place:\r\n *\r\n *   Tech Support creates → Pending Approval\r\n *   Admin approves + assigns someone → Assigned   (or rejects, with a reason → Rejected, final)\r\n *   The assignee confirms they received it → In Progress ⇄ On Hold → marks it done → Done (final)\r\n *\r\n * - Who does it: engineers, or Tech Support for the task types they do (trips, see\r\n *   TaskType.doneBy). \"The assignee\" below is whichever of them has the task.\r\n * - Teams: each project has the Tech Support members and engineers responsible for it.\r\n * - Visibility: Tech Support sees the tasks they created or were given, an engineer the tasks\r\n *   assigned to them, and both see every task of the projects they're on. An Admin sees everything.\r\n * - Assigning: a task can only go to someone on its project's team (Tech Support can also always\r\n *   take a trip they created). The Admin account can bypass the team, for when it's needed.\r\n * - The assignee can't reject, but can ask questions; the task's creator or an Admin answers.\r\n * - An Admin can reassign an active task (the new assignee confirms again) and can create tasks\r\n *   that skip approval.\r\n * - A Done task can get a follow-up task (Tech Support and Admin).\r\n * - Deleting: an Admin can delete any task; Tech Support only their own, while still pending.\r\n * - Time: the countdown (the task's estimate) runs while the task is In Progress. Each person has\r\n *   at most one task In Progress: confirming while busy puts the new task On Hold.\r\n * - On hold: only an Admin puts a task on hold or back in progress. The assignee asks for either,\r\n *   and an Admin approves or declines; putting a task in progress puts the assignee's other one\r\n *   on hold.\r\n *\r\n * The UI shows only the actions returned here, and MockPortalApi refuses everything else.\r\n */\r\nexport type TaskAction =\r\n  | 'edit'\r\n  | 'delete'\r\n  | 'approve'\r\n  | 'reject'\r\n  | 'confirm'\r\n  | 'complete'\r\n  | 'hold' // Admin: put it on hold\r\n  | 'resume' // Admin: put it in progress\r\n  | 'request-hold' // the assignee asks to put it on hold\r\n  | 'request-resume' // the assignee asks to resume it\r\n  | 'cancel-request' // the assignee withdraws their request\r\n  | 'approve-request' // Admin\r\n  | 'decline-request' // Admin\r\n  | 'reassign'\r\n  | 'ask'\r\n  | 'answer'\r\n  | 'follow-up'\r\n  | 'comment';\r\n\r\n/** The actions about stopping and starting work (see the tracking page). */\r\nexport const WORK_ACTIONS: readonly TaskAction[] = [\r\n  'confirm',\r\n  'hold',\r\n  'resume',\r\n  'request-hold',\r\n  'request-resume',\r\n  'cancel-request',\r\n  'approve-request',\r\n  'decline-request',\r\n];\r\n\r\nexport function isFinal(task: Task): boolean {\r\n  return task.status === 'done' || task.status === 'rejected';\r\n}\r\n\r\n/** Assigned to someone and not finished yet. */\r\nexport function isActive(task: Task): boolean {\r\n  return task.status === 'assigned' || isStarted(task);\r\n}\r\n\r\n/** Confirmed by the assignee and not finished: In Progress or On Hold. */\r\nexport function isStarted(task: Task): boolean {\r\n  return task.status === 'in-progress' || task.status === 'on-hold';\r\n}\r\n\r\n/** Whether `user` has the task: the engineer, or the Tech Support member going on a trip. */\r\nexport function isAssignee(task: Task, user: User): boolean {\r\n  return task.assigneeId === user.id;\r\n}\r\n\r\n/** Whether `user` is on the team of `project`. */\r\nexport function isOnTeam(project: ProjectTeam, user: Pick<User, 'id'>): boolean {\r\n  return project?.memberIds.includes(user.id) ?? false;\r\n}\r\n\r\n/**\r\n * Each role sees its own tasks (Tech Support the ones they created or were given, engineers the\r\n * ones assigned to them) and every task of the projects they're on. An Admin sees everything.\r\n * `project` is the task's project.\r\n */\r\nexport function canSee(task: Task, user: User, project: ProjectTeam): boolean {\r\n  switch (user.role) {\r\n    case 'manager':\r\n    case 'admin':\r\n      return true;\r\n    case 'tech-support':\r\n      return task.createdById === user.id || task.assigneeId === user.id || isOnTeam(project, user);\r\n    case 'engineer':\r\n      return task.assigneeId === user.id || isOnTeam(project, user);\r\n  }\r\n}\r\n\r\n/** What `canAssign` needs to know about the task. */\r\nexport interface AssignmentContext {\r\n  /** Who does tasks of its type (TaskType.doneBy). */\r\n  doneBy: TaskDoneBy;\r\n  /** Its project. */\r\n  project: ProjectTeam;\r\n  /** Who created it: Tech Support can always take a trip they created. */\r\n  createdById: string | null;\r\n}\r\n\r\n/**\r\n * Whether `actor` may give the task to `person`: someone active with the role its type is done by\r\n * (an engineer, or Tech Support for trips), on its project's team. Whoever created a trip can also\r\n * always go on it. The Admin account can give it to anyone with that role, to bypass the team when\r\n * needed.\r\n */\r\nexport function canAssign(\r\n  person: User,\r\n  { doneBy, project, createdById }: AssignmentContext,\r\n  actor: Pick<User, 'role'>,\r\n): boolean {\r\n  if (person.role !== doneBy || !person.active) return false;\r\n  return actor.role === 'admin' || isOnTeam(project, person) || person.id === createdById;\r\n}\r\n\r\nexport function canCreateTasks(user: User): boolean {\r\n  return user.role === 'tech-support' || canManage(user);\r\n}\r\n\r\n/** The creator can edit until an Admin acts on the task; an Admin can edit until it's final. */\r\nexport function canEdit(task: Task, user: User): boolean {\r\n  if (canManage(user)) return !isFinal(task);\r\n  return (\r\n    user.role === 'tech-support' &&\r\n    task.createdById === user.id &&\r\n    task.status === 'pending-approval'\r\n  );\r\n}\r\n\r\n/** An Admin can delete any task; Tech Support only their own, while it's still pending. */\r\nexport function canDelete(task: Task, user: User): boolean {\r\n  if (canManage(user)) return true;\r\n  return (\r\n    user.role === 'tech-support' &&\r\n    task.createdById === user.id &&\r\n    task.status === 'pending-approval'\r\n  );\r\n}\r\n\r\n/** Engineers' questions are answered by the task's creator or an Admin. */\r\nexport function canAnswer(task: Task, user: User): boolean {\r\n  return canManage(user) || task.createdById === user.id;\r\n}\r\n\r\n/** Questions on a task that have no answer yet, oldest first. */\r\nexport function openQuestions(activity: readonly TaskActivity[]): TaskActivity[] {\r\n  const answered = new Set(\r\n    activity.filter((entry) => entry.type === 'answer').map((entry) => entry.questionId),\r\n  );\r\n  return activity.filter((entry) => entry.type === 'question' && !answered.has(entry.id));\r\n}\r\n\r\n/**\r\n * What `user` may do with `task` right now. `activity` is the task's own activity, and `project`\r\n * its project. Someone who sees a task only through its project's team can comment on it, and\r\n * Tech Support can follow up a done one; the rest stays with its creator, its engineer and the\r\n * Managers.\r\n */\r\nexport function availableActions(\r\n  task: Task,\r\n  user: User,\r\n  activity: readonly TaskActivity[],\r\n  project: ProjectTeam,\r\n): TaskAction[] {\r\n  if (!canSee(task, user, project)) return [];\r\n  const actions: TaskAction[] = [];\r\n  const admin = canManage(user);\r\n  const assignee = isAssignee(task, user);\r\n\r\n  if (canEdit(task, user)) actions.push('edit');\r\n  if (canDelete(task, user)) actions.push('delete');\r\n  if (admin && task.status === 'pending-approval') actions.push('approve', 'reject');\r\n  if (assignee && task.status === 'assigned') actions.push('confirm');\r\n  if (assignee && task.status === 'in-progress') actions.push('complete');\r\n  if (isStarted(task)) {\r\n    // Engineers don't stop or restart work themselves: they ask, and an Admin decides.\r\n    if (assignee) {\r\n      if (task.request) actions.push('cancel-request');\r\n      else actions.push(task.status === 'in-progress' ? 'request-hold' : 'request-resume');\r\n    }\r\n    if (admin) {\r\n      if (task.request) actions.push('approve-request', 'decline-request');\r\n      else actions.push(task.status === 'in-progress' ? 'hold' : 'resume');\r\n    }\r\n  }\r\n  if (admin && isActive(task)) actions.push('reassign');\r\n  if (assignee && isActive(task)) actions.push('ask');\r\n  if (canAnswer(task, user) && openQuestions(activity).length > 0) actions.push('answer');\r\n  if (task.status === 'done' && canCreateTasks(user)) actions.push('follow-up');\r\n  actions.push('comment');\r\n  return actions;\r\n}\r\n\r\n/** Past its due date and not finished. */\r\nexport function isOverdue(task: Task, today: string = todayKey()): boolean {\r\n  return task.dueDate !== null && task.dueDate < today && !isFinal(task);\r\n}\r\n"],"file":"/chunk-J2RUQLDA.js"}

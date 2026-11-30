@@ -1,0 +1,1858 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-XLP3PL2U.js", {"importedNames":["Clock","TaskTimer"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-SZRU3UKT.js", {"importedNames":["TaskListState"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-43URNYSL.js", {"importedNames":["StatusBadge"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-UVFLIB3Y.js", {"importedNames":["Avatar"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["TaskStore","findButton","loadFreshDemoData","provideDemoData","signInAndLoad"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js", {"importedNames":["taskNumber"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js");
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js", {"importedNames":["remainingMinutes"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js", {"importedNames":["TEAM_ROLES","isFinal"]});
+const __vite_ssr_import_11__ = await __vite_ssr_import__("/chunk-XM33MVBP.js", {"importedNames":["todayKey"]});
+const __vite_ssr_import_12__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js");
+const __vite_ssr_import_13__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+const __vite_ssr_import_14__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["Router"]});
+const __vite_ssr_import_15__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject","signal"]});
+const __vite_ssr_import_16__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["Router","RouterLink"]});
+const __vite_ssr_import_17__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+
+
+
+
+
+
+
+
+
+
+
+// src/app/features/projects/projects-page.spec.ts
+
+
+// src/app/features/projects/projects-page.ts
+
+
+
+var _c0 = (a0) => ["/projects", a0];
+var _c1 = () => ["/requirements"];
+var _c2 = (a0) => ({ project: a0 });
+var _c3 = (a0) => ({ days: a0 });
+var _c4 = (a0) => ["/tasks", a0];
+var _forTrack0 = ($index, $item) => $item.id;
+var _forTrack1 = ($index, $item) => $item.project.id;
+function ProjectsPage_For_22_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "option", 17);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const product_r4 = ctx.$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext();
+		__vite_ssr_import_17__.ɵɵproperty("value", product_r4.id)("selected", ctx_r4.productFilter() === product_r4.id);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", product_r4.name, " ");
+	}
+}
+function ProjectsPage_For_31_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "option", 17);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const client_r7 = ctx.$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext();
+		__vite_ssr_import_17__.ɵɵproperty("value", client_r7.id)("selected", ctx_r4.clientFilter() === client_r7.id);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", client_r7.name, " ");
+	}
+}
+function ProjectsPage_For_40_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "option", 17);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const person_r9 = ctx.$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext();
+		__vite_ssr_import_17__.ɵɵproperty("value", person_r9.id)("selected", ctx_r4.memberFilter() === person_r9.id);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", person_r9.name, " ");
+	}
+}
+function ProjectsPage_Conditional_47_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r11 = __vite_ssr_import_17__.ɵɵgetCurrentView();
+		__vite_ssr_import_17__.ɵɵelementStart(0, "button", 28);
+		__vite_ssr_import_17__.ɵɵlistener("click", function ProjectsPage_Conditional_47_Template_button_click_0_listener() {
+			__vite_ssr_import_17__.ɵɵrestoreView(_r11);
+			const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext();
+			return __vite_ssr_import_17__.ɵɵresetView(ctx_r4.clearFilters());
+		});
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext();
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("tasks.clearFilters"), " ");
+	}
+}
+function ProjectsPage_Conditional_48_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "div", 26);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext();
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.filtered() ? ctx_r4.t("masterData.projects.noMatches") : ctx_r4.t("masterData.projects.empty"), " ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 35);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(3);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(ctx_r4.t("masterData.archived"));
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_10_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span");
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1("(", ctx_r4.i18n.plural("projects.systemCount", card_r12.systems.length), ")");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_11_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" · ", card_r12.client, " ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_17_Conditional_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext(2).$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" (", ctx_r4.t("projects.daysRemaining", __vite_ssr_import_17__.ɵɵpureFunction1(1, _c3, card_r12.daysToGoLive)), ") ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_17_Conditional_3_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(4);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" (", ctx_r4.t("projects.pastGoLive"), ") ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_17_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 60);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵconditionalCreate(2, ProjectsPage_Conditional_49_For_2_Conditional_17_Conditional_2_Template, 1, 3)(3, ProjectsPage_Conditional_49_For_2_Conditional_17_Conditional_3_Template, 1, 1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵclassMap(card_r12.goLiveUrgency === "past" ? "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" : card_r12.goLiveUrgency === "upcoming" ? "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : "bg-slate-100 text-slate-700 dark:bg-[#161d2b] dark:text-slate-300");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate2(" ", ctx_r4.t("projects.goLive"), ": ", card_r12.project.targetGoLiveDate, " ");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.goLiveUrgency === "upcoming" && card_r12.daysToGoLive !== null ? 2 : card_r12.goLiveUrgency === "past" ? 3 : -1);
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_18_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 41);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.i18n.plural("projects.details.activeDelaysCount", card_r12.activeDelays), " ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_29_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 46);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(ctx_r4.names(card_r12.team.engineers));
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_30_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 47);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(3);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(ctx_r4.t("masterData.projects.noEngineers"));
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_33_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "p", 49);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(3);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("projects.nobodyWorking"), " ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_34_For_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "li", 61)(1, "a", 62)(2, "span", 63);
+		__vite_ssr_import_17__.ɵɵtext(3);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(4, "span", 64)(5, "span", 65);
+		__vite_ssr_import_17__.ɵɵtext(6);
+		__vite_ssr_import_17__.ɵɵelementEnd()()();
+		__vite_ssr_import_17__.ɵɵelementStart(7, "p", 66);
+		__vite_ssr_import_17__.ɵɵelement(8, "app-avatar", 67);
+		__vite_ssr_import_17__.ɵɵtext(9);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(10, "div", 68);
+		__vite_ssr_import_17__.ɵɵelement(11, "app-task-timer", 69);
+		__vite_ssr_import_17__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const task_r13 = ctx.$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(4);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵproperty("routerLink", __vite_ssr_import_17__.ɵɵpureFunction1(6, _c4, task_r13.id));
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵtextInterpolate(task_r13.id);
+		__vite_ssr_import_17__.ɵɵadvance(3);
+		__vite_ssr_import_17__.ɵɵtextInterpolate(task_r13.title);
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵproperty("name", ctx_r4.store.userName(task_r13.assigneeId));
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.store.userName(task_r13.assigneeId), " ");
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵproperty("task", task_r13);
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_34_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "ul", 50);
+		__vite_ssr_import_17__.ɵɵrepeaterCreate(1, ProjectsPage_Conditional_49_For_2_Conditional_34_For_2_Template, 12, 8, "li", 61, _forTrack0);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵrepeater(card_r12.working);
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_37_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 51);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1("· ", card_r12.waiting.length);
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_38_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "p", 49);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(3);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("projects.noOtherOpen"), " ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_39_For_2_Conditional_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 76);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const task_r14 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(4);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(ctx_r4.store.userName(task_r14.assigneeId));
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_39_For_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "li", 70)(1, "a", 72)(2, "span", 73)(3, "span", 74);
+		__vite_ssr_import_17__.ɵɵtext(4);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(5, "span", 75);
+		__vite_ssr_import_17__.ɵɵtext(6);
+		__vite_ssr_import_17__.ɵɵelementEnd()();
+		__vite_ssr_import_17__.ɵɵconditionalCreate(7, ProjectsPage_Conditional_49_For_2_Conditional_39_For_2_Conditional_7_Template, 2, 1, "span", 76);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelement(8, "app-status-badge", 77);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const task_r14 = ctx.$implicit;
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵproperty("routerLink", __vite_ssr_import_17__.ɵɵpureFunction1(5, _c4, task_r14.id));
+		__vite_ssr_import_17__.ɵɵadvance(3);
+		__vite_ssr_import_17__.ɵɵtextInterpolate(task_r14.id);
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵtextInterpolate(task_r14.title);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(task_r14.assigneeId ? 7 : -1);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵproperty("status", task_r14.status);
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_39_Conditional_3_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r15 = __vite_ssr_import_17__.ɵɵgetCurrentView();
+		__vite_ssr_import_17__.ɵɵelementStart(0, "button", 78);
+		__vite_ssr_import_17__.ɵɵlistener("click", function ProjectsPage_Conditional_49_For_2_Conditional_39_Conditional_3_Template_button_click_0_listener() {
+			__vite_ssr_import_17__.ɵɵrestoreView(_r15);
+			const card_r12 = __vite_ssr_import_17__.ɵɵnextContext(2).$implicit;
+			const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+			return __vite_ssr_import_17__.ɵɵresetView(ctx_r4.openTasks(card_r12.project.id, false));
+		});
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext(2).$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.i18n.plural("projects.more", card_r12.waiting.length - ctx_r4.listed), " ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_39_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "ul", 50);
+		__vite_ssr_import_17__.ɵɵrepeaterCreate(1, ProjectsPage_Conditional_49_For_2_Conditional_39_For_2_Template, 9, 7, "li", 70, _forTrack0);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵconditionalCreate(3, ProjectsPage_Conditional_49_For_2_Conditional_39_Conditional_3_Template, 2, 1, "button", 71);
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵrepeater(card_r12.waiting.slice(0, ctx_r4.listed));
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.waiting.length > ctx_r4.listed ? 3 : -1);
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_42_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r16 = __vite_ssr_import_17__.ɵɵgetCurrentView();
+		__vite_ssr_import_17__.ɵɵelementStart(0, "button", 79);
+		__vite_ssr_import_17__.ɵɵlistener("click", function ProjectsPage_Conditional_49_For_2_Conditional_42_Template_button_click_0_listener() {
+			__vite_ssr_import_17__.ɵɵrestoreView(_r16);
+			const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+			const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+			return __vite_ssr_import_17__.ɵɵresetView(ctx_r4.openTasks(card_r12.project.id, true));
+		});
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.i18n.plural("projects.allTasks", card_r12.total), " ");
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_43_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 55);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(3);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(ctx_r4.t("projects.noTasks"));
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Conditional_44_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "span", 56);
+		__vite_ssr_import_17__.ɵɵtext(1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r12 = __vite_ssr_import_17__.ɵɵnextContext().$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(ctx_r4.i18n.plural("projects.doneCount", card_r12.done));
+	}
+}
+function ProjectsPage_Conditional_49_For_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "article", 29)(1, "div", 30)(2, "header", 31)(3, "div", 32)(4, "h2", 33)(5, "a", 34);
+		__vite_ssr_import_17__.ɵɵtext(6);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵconditionalCreate(7, ProjectsPage_Conditional_49_For_2_Conditional_7_Template, 2, 1, "span", 35);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(8, "p", 36);
+		__vite_ssr_import_17__.ɵɵtext(9);
+		__vite_ssr_import_17__.ɵɵconditionalCreate(10, ProjectsPage_Conditional_49_For_2_Conditional_10_Template, 2, 1, "span");
+		__vite_ssr_import_17__.ɵɵconditionalCreate(11, ProjectsPage_Conditional_49_For_2_Conditional_11_Template, 1, 1);
+		__vite_ssr_import_17__.ɵɵelementEnd()();
+		__vite_ssr_import_17__.ɵɵelementStart(12, "span", 37);
+		__vite_ssr_import_17__.ɵɵtext(13);
+		__vite_ssr_import_17__.ɵɵelementEnd()();
+		__vite_ssr_import_17__.ɵɵelementStart(14, "div", 38)(15, "span", 39);
+		__vite_ssr_import_17__.ɵɵtext(16);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵconditionalCreate(17, ProjectsPage_Conditional_49_For_2_Conditional_17_Template, 4, 5, "span", 40);
+		__vite_ssr_import_17__.ɵɵconditionalCreate(18, ProjectsPage_Conditional_49_For_2_Conditional_18_Template, 2, 1, "span", 41);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(19, "dl", 42)(20, "div", 43)(21, "dt", 44);
+		__vite_ssr_import_17__.ɵɵtext(22);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(23, "dd", 45);
+		__vite_ssr_import_17__.ɵɵtext(24);
+		__vite_ssr_import_17__.ɵɵelementEnd()();
+		__vite_ssr_import_17__.ɵɵelementStart(25, "div", 43)(26, "dt", 44);
+		__vite_ssr_import_17__.ɵɵtext(27);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(28, "dd", 32);
+		__vite_ssr_import_17__.ɵɵconditionalCreate(29, ProjectsPage_Conditional_49_For_2_Conditional_29_Template, 2, 1, "span", 46)(30, ProjectsPage_Conditional_49_For_2_Conditional_30_Template, 2, 1, "span", 47);
+		__vite_ssr_import_17__.ɵɵelementEnd()()();
+		__vite_ssr_import_17__.ɵɵelementStart(31, "h3", 48);
+		__vite_ssr_import_17__.ɵɵtext(32);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵconditionalCreate(33, ProjectsPage_Conditional_49_For_2_Conditional_33_Template, 2, 1, "p", 49)(34, ProjectsPage_Conditional_49_For_2_Conditional_34_Template, 3, 0, "ul", 50);
+		__vite_ssr_import_17__.ɵɵelementStart(35, "h3", 48);
+		__vite_ssr_import_17__.ɵɵtext(36);
+		__vite_ssr_import_17__.ɵɵconditionalCreate(37, ProjectsPage_Conditional_49_For_2_Conditional_37_Template, 2, 1, "span", 51);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵconditionalCreate(38, ProjectsPage_Conditional_49_For_2_Conditional_38_Template, 2, 1, "p", 49)(39, ProjectsPage_Conditional_49_For_2_Conditional_39_Template, 4, 1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(40, "footer", 52)(41, "div", 53);
+		__vite_ssr_import_17__.ɵɵconditionalCreate(42, ProjectsPage_Conditional_49_For_2_Conditional_42_Template, 2, 1, "button", 54)(43, ProjectsPage_Conditional_49_For_2_Conditional_43_Template, 2, 1, "span", 55);
+		__vite_ssr_import_17__.ɵɵconditionalCreate(44, ProjectsPage_Conditional_49_For_2_Conditional_44_Template, 2, 1, "span", 56);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(45, "div", 57)(46, "a", 58);
+		__vite_ssr_import_17__.ɵɵtext(47);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+		__vite_ssr_import_17__.ɵɵelementStart(48, "a", 59);
+		__vite_ssr_import_17__.ɵɵtext(49);
+		__vite_ssr_import_17__.ɵɵelementEnd()()()();
+	};
+	if (rf & 2) {
+		const card_r12 = ctx.$implicit;
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext(2);
+		__vite_ssr_import_17__.ɵɵattribute("aria-label", card_r12.project.name);
+		__vite_ssr_import_17__.ɵɵadvance(5);
+		__vite_ssr_import_17__.ɵɵproperty("routerLink", __vite_ssr_import_17__.ɵɵpureFunction1(30, _c0, card_r12.project.id));
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(card_r12.project.name);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(!card_r12.project.active ? 7 : -1);
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", card_r12.systemsText, " ");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.systems.length > 0 ? 10 : -1);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.client ? 11 : -1);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵclassMap(card_r12.working.length > 0 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate(ctx_r4.i18n.plural("dashboard.projects.count", card_r12.working.length + card_r12.waiting.length));
+		__vite_ssr_import_17__.ɵɵadvance(3);
+		__vite_ssr_import_17__.ɵɵtextInterpolate2(" ", ctx_r4.t("projects.phase"), ": ", card_r12.project.phase || ctx_r4.t("projects.noPhase"), " ");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.project.targetGoLiveDate ? 17 : -1);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.activeDelays > 0 ? 18 : -1);
+		__vite_ssr_import_17__.ɵɵadvance(4);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.i18n.role("tech-support"), " ");
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", card_r12.team.techSupport.length > 0 ? ctx_r4.names(card_r12.team.techSupport) : "—", " ");
+		__vite_ssr_import_17__.ɵɵadvance(3);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("masterData.projects.engineers"), " ");
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.team.engineers.length > 0 ? 29 : 30);
+		__vite_ssr_import_17__.ɵɵadvance(3);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("tracking.workingOn"), " ");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.working.length === 0 ? 33 : 34);
+		__vite_ssr_import_17__.ɵɵadvance(3);
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("projects.otherOpen"), " ");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.waiting.length > 0 ? 37 : -1);
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.waiting.length === 0 ? 38 : 39);
+		__vite_ssr_import_17__.ɵɵadvance(4);
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.total > 0 ? 42 : 43);
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵconditional(card_r12.done > 0 ? 44 : -1);
+		__vite_ssr_import_17__.ɵɵadvance(2);
+		__vite_ssr_import_17__.ɵɵproperty("routerLink", __vite_ssr_import_17__.ɵɵpureFunction0(32, _c1))("queryParams", __vite_ssr_import_17__.ɵɵpureFunction1(33, _c2, card_r12.project.id));
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("nav.requirements"), " ");
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵproperty("routerLink", __vite_ssr_import_17__.ɵɵpureFunction1(35, _c0, card_r12.project.id));
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx_r4.t("projects.viewDetails"), " ");
+	}
+}
+function ProjectsPage_Conditional_49_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_17__.ɵɵelementStart(0, "div", 27);
+		__vite_ssr_import_17__.ɵɵrepeaterCreate(1, ProjectsPage_Conditional_49_For_2_Template, 50, 37, "article", 29, _forTrack1);
+		__vite_ssr_import_17__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r4 = __vite_ssr_import_17__.ɵɵnextContext();
+		__vite_ssr_import_17__.ɵɵadvance();
+		__vite_ssr_import_17__.ɵɵrepeater(ctx_r4.visible());
+	}
+}
+var LISTED = 5;
+var WAITING_ORDER = {
+	"pending-approval": 0,
+	assigned: 1,
+	"on-hold": 2
+};
+var ProjectsPage = class _ProjectsPage {
+	router = (0,__vite_ssr_import_15__.inject)((0,__vite_ssr_import_16__.Router));
+	listState = (0,__vite_ssr_import_15__.inject)((0,__vite_ssr_import_1__.TaskListState));
+	clock = (0,__vite_ssr_import_15__.inject)((0,__vite_ssr_import_0__.Clock));
+	store = (0,__vite_ssr_import_15__.inject)((0,__vite_ssr_import_4__.TaskStore));
+	i18n = (0,__vite_ssr_import_15__.inject)((0,__vite_ssr_import_8__.I18n));
+	t = this.i18n.t;
+	listed = LISTED;
+	// Filters
+	search = (0,__vite_ssr_import_15__.signal)("", ...ngDevMode ? [{ debugName: "search" }] : 
+	/* istanbul ignore next */
+	[]);
+	productFilter = (0,__vite_ssr_import_15__.signal)("", ...ngDevMode ? [{ debugName: "productFilter" }] : 
+	/* istanbul ignore next */
+	[]);
+	clientFilter = (0,__vite_ssr_import_15__.signal)("", ...ngDevMode ? [{ debugName: "clientFilter" }] : 
+	/* istanbul ignore next */
+	[]);
+	memberFilter = (0,__vite_ssr_import_15__.signal)("", ...ngDevMode ? [{ debugName: "memberFilter" }] : 
+	/* istanbul ignore next */
+	[]);
+	openOnly = (0,__vite_ssr_import_15__.signal)(false, ...ngDevMode ? [{ debugName: "openOnly" }] : 
+	/* istanbul ignore next */
+	[]);
+	products = (0,__vite_ssr_import_15__.computed)(() => byName(this.store.products()), ...ngDevMode ? [{ debugName: "products" }] : 
+	/* istanbul ignore next */
+	[]);
+	clients = (0,__vite_ssr_import_15__.computed)(() => byName(this.store.clients()), ...ngDevMode ? [{ debugName: "clients" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** Everyone who can be on a team, for the team member filter. */
+	members = (0,__vite_ssr_import_15__.computed)(() => byName(this.store.activeUsers().filter((user) => __vite_ssr_import_10__.TEAM_ROLES.includes(user.role))), ...ngDevMode ? [{ debugName: "members" }] : 
+	/* istanbul ignore next */
+	[]);
+	/**
+	* Active projects, and archived ones only while they still have open tasks. Those being worked
+	* on now come first, then the ones with the most open tasks.
+	*/
+	cards = (0,__vite_ssr_import_15__.computed)(() => {
+		const now = this.clock.now();
+		const today = (0,__vite_ssr_import_11__.todayKey)();
+		const leastTimeLeft = (a, b) => ((0,__vite_ssr_import_7__.remainingMinutes)(a, now) ?? 0) - ((0,__vite_ssr_import_7__.remainingMinutes)(b, now) ?? 0);
+		const inOrder = (a, b) => (WAITING_ORDER[a.status] ?? 0) - (WAITING_ORDER[b.status] ?? 0) || (0,__vite_ssr_import_5__.taskNumber)(a.id) - (0,__vite_ssr_import_5__.taskNumber)(b.id);
+		const tasksByProject = /* @__PURE__ */ new Map();
+		for (const task of this.store.tasks()) {
+			const list = tasksByProject.get(task.projectId);
+			if (list) list.push(task);
+			else tasksByProject.set(task.projectId, [task]);
+		};
+		return this.store.projects().map((project) => {
+			const tasks = tasksByProject.get(project.id) ?? [];
+			const open = tasks.filter((task) => !(0,__vite_ssr_import_10__.isFinal)(task));
+			const systems = this.store.projectSystems(project);
+			const goLive = classifyGoLive(project.targetGoLiveDate, today);
+			return {
+				project,
+				systems,
+				systemsText: systems.length > 0 ? systems.map((s) => s.name).join(", ") : this.t("projects.noSystems"),
+				client: project.clientId ? this.store.clientName(project.clientId) : null,
+				team: this.store.projectTeam(project.id),
+				activeDelays: this.store.activeProjectDelays(project.id).length,
+				goLiveUrgency: goLive.urgency,
+				daysToGoLive: goLive.days,
+				working: open.filter((task) => task.status === "in-progress").sort(leastTimeLeft),
+				waiting: open.filter((task) => task.status !== "in-progress").sort(inOrder),
+				done: tasks.filter((task) => task.status === "done").length,
+				total: tasks.length
+			};
+		}).filter((card) => card.project.active || openCount(card) > 0).sort((a, b) => b.working.length - a.working.length || openCount(b) - openCount(a) || a.project.name.localeCompare(b.project.name));
+	}, ...ngDevMode ? [{ debugName: "cards" }] : 
+	/* istanbul ignore next */
+	[]);
+	visible = (0,__vite_ssr_import_15__.computed)(() => {
+		const search = this.search().trim().toLowerCase();
+		const product = this.productFilter();
+		const client = this.clientFilter();
+		const member = this.memberFilter();
+		const openOnly = this.openOnly();
+		return this.cards().filter((card) => (search === "" || card.project.name.toLowerCase().includes(search)) && (product === "" || card.project.productId === product || card.project.systemIds.includes(product)) && (client === "" || card.project.clientId === client) && (member === "" || card.project.memberIds.includes(member)) && (!openOnly || openCount(card) > 0));
+	}, ...ngDevMode ? [{ debugName: "visible" }] : 
+	/* istanbul ignore next */
+	[]);
+	filtered = (0,__vite_ssr_import_15__.computed)(() => this.search().trim() !== "" || this.productFilter() !== "" || this.clientFilter() !== "" || this.memberFilter() !== "" || this.openOnly(), ...ngDevMode ? [{ debugName: "filtered" }] : 
+	/* istanbul ignore next */
+	[]);
+	showing = (0,__vite_ssr_import_15__.computed)(() => this.i18n.plural("masterData.projects.showing", this.cards().length, { shown: this.visible().length }), ...ngDevMode ? [{ debugName: "showing" }] : 
+	/* istanbul ignore next */
+	[]);
+	clearFilters() {
+		this.search.set("");
+		this.productFilter.set("");
+		this.clientFilter.set("");
+		this.memberFilter.set("");
+		this.openOnly.set(false);
+	}
+	/** "Blal Eid and Ahmed Nasser" */
+	names(people) {
+		return this.i18n.list(people.map((person) => person.name));
+	}
+	/** Opens the task list on the project's tasks: the open ones, or all with `withDone`. */
+	openTasks(projectId, withDone) {
+		this.listState.show("all", {
+			projectId,
+			showDone: withDone ? "yes" : ""
+		});
+		void this.router.navigateByUrl("/tasks");
+	}
+	static ɵfac = function ProjectsPage_Factory(__ngFactoryType__) {
+		return new (__ngFactoryType__ || _ProjectsPage)();
+	};
+	static ɵcmp = /* @__PURE__ */ __vite_ssr_import_17__.ɵɵdefineComponent({
+		type: _ProjectsPage,
+		selectors: [["app-projects-page"]],
+		decls: 50,
+		vars: 20,
+		consts: [
+			["searchBox", ""],
+			["productSelect", ""],
+			["clientSelect", ""],
+			["memberSelect", ""],
+			["openOnlyBox", ""],
+			[
+				1,
+				"flex",
+				"flex-wrap",
+				"items-start",
+				"justify-between",
+				"gap-3"
+			],
+			[
+				1,
+				"text-2xl",
+				"font-semibold",
+				"tracking-tight",
+				"text-slate-900",
+				"dark:text-slate-50"
+			],
+			[
+				1,
+				"mt-1",
+				"max-w-3xl",
+				"text-sm",
+				"text-slate-600",
+				"dark:text-slate-400"
+			],
+			[
+				"routerLink",
+				"/master-data/projects",
+				1,
+				"btn-secondary"
+			],
+			[
+				1,
+				"card",
+				"mt-6",
+				"flex",
+				"flex-wrap",
+				"items-end",
+				"gap-3",
+				"p-4"
+			],
+			[
+				1,
+				"min-w-0",
+				"flex-1",
+				"basis-48"
+			],
+			[
+				"for",
+				"projects-search",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"projects-search",
+				"type",
+				"search",
+				"dir",
+				"auto",
+				"autocomplete",
+				"off",
+				1,
+				"field-input",
+				3,
+				"input",
+				"placeholder",
+				"value"
+			],
+			[
+				1,
+				"min-w-0",
+				"flex-1",
+				"basis-40"
+			],
+			[
+				"for",
+				"projects-product",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"projects-product",
+				1,
+				"field-input",
+				3,
+				"change"
+			],
+			[
+				"value",
+				"",
+				3,
+				"selected"
+			],
+			[
+				3,
+				"value",
+				"selected"
+			],
+			[
+				"for",
+				"projects-client",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"projects-client",
+				1,
+				"field-input",
+				3,
+				"change"
+			],
+			[
+				"for",
+				"projects-member",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"projects-member",
+				1,
+				"field-input",
+				3,
+				"change"
+			],
+			[
+				1,
+				"flex",
+				"cursor-pointer",
+				"items-center",
+				"gap-2",
+				"py-2",
+				"text-sm",
+				"text-slate-700",
+				"dark:text-slate-300"
+			],
+			[
+				"type",
+				"checkbox",
+				1,
+				"size-4",
+				"shrink-0",
+				"accent-brand-600",
+				"dark:accent-sky-400",
+				3,
+				"change",
+				"checked"
+			],
+			[
+				"role",
+				"status",
+				1,
+				"flex",
+				"items-center",
+				"gap-3",
+				"py-2",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400"
+			],
+			[
+				1,
+				"card",
+				"mt-4",
+				"px-6",
+				"py-12",
+				"text-center",
+				"text-sm",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-4",
+				"grid",
+				"gap-4",
+				"md:grid-cols-2",
+				"xl:grid-cols-3"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400",
+				3,
+				"click"
+			],
+			[
+				1,
+				"card",
+				"flex",
+				"flex-col",
+				"p-5"
+			],
+			[1, "flex-1"],
+			[
+				1,
+				"flex",
+				"items-start",
+				"justify-between",
+				"gap-3"
+			],
+			[1, "min-w-0"],
+			[
+				1,
+				"flex",
+				"flex-wrap",
+				"items-center",
+				"gap-x-2",
+				"gap-y-1"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"truncate",
+				"font-semibold",
+				"text-slate-900",
+				"hover:text-brand-700",
+				"dark:text-slate-100",
+				"dark:hover:text-sky-300",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"rounded-full",
+				"bg-slate-200",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium",
+				"text-slate-700",
+				"dark:bg-slate-800",
+				"dark:text-slate-300"
+			],
+			[
+				1,
+				"mt-0.5",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"shrink-0",
+				"rounded-full",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium",
+				"tabular-nums"
+			],
+			[
+				1,
+				"mt-3",
+				"flex",
+				"flex-wrap",
+				"items-center",
+				"gap-2",
+				"text-xs"
+			],
+			[
+				1,
+				"rounded-md",
+				"bg-brand-50",
+				"px-2",
+				"py-0.5",
+				"font-medium",
+				"text-brand-700",
+				"dark:bg-sky-500/15",
+				"dark:text-sky-300"
+			],
+			[
+				1,
+				"rounded-md",
+				"px-2",
+				"py-0.5",
+				"font-medium",
+				"tabular-nums",
+				3,
+				"class"
+			],
+			[
+				1,
+				"rounded-md",
+				"bg-rose-50",
+				"px-2",
+				"py-0.5",
+				"font-medium",
+				"text-rose-700",
+				"dark:bg-rose-500/15",
+				"dark:text-rose-300"
+			],
+			[
+				1,
+				"mt-3",
+				"space-y-1",
+				"text-xs"
+			],
+			[
+				1,
+				"flex",
+				"gap-2"
+			],
+			[
+				1,
+				"w-24",
+				"shrink-0",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"min-w-0",
+				"text-slate-700",
+				"dark:text-slate-300"
+			],
+			[
+				1,
+				"text-slate-700",
+				"dark:text-slate-300"
+			],
+			[
+				1,
+				"font-medium",
+				"text-amber-700",
+				"dark:text-amber-300"
+			],
+			[
+				1,
+				"mt-4",
+				"text-xs",
+				"font-semibold",
+				"tracking-wide",
+				"text-slate-500",
+				"uppercase",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-1.5",
+				"text-sm",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-1",
+				"divide-y",
+				"divide-slate-100",
+				"dark:divide-slate-800/80"
+			],
+			[1, "tabular-nums"],
+			[
+				1,
+				"mt-4",
+				"flex",
+				"flex-wrap",
+				"items-center",
+				"justify-between",
+				"gap-2",
+				"border-t",
+				"border-slate-100",
+				"pt-3",
+				"dark:border-slate-800/80"
+			],
+			[
+				1,
+				"flex",
+				"flex-wrap",
+				"items-center",
+				"gap-3"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"text-sm",
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400"
+			],
+			[
+				1,
+				"text-sm",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"flex",
+				"items-center",
+				"gap-3"
+			],
+			[
+				1,
+				"text-xs",
+				"font-medium",
+				"text-slate-600",
+				"hover:text-brand-700",
+				"hover:underline",
+				"dark:text-slate-400",
+				"dark:hover:text-sky-300",
+				3,
+				"routerLink",
+				"queryParams"
+			],
+			[
+				1,
+				"text-xs",
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"rounded-md",
+				"px-2",
+				"py-0.5",
+				"font-medium",
+				"tabular-nums"
+			],
+			[1, "py-2.5"],
+			[
+				1,
+				"group",
+				"block",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"block",
+				"font-mono",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-0.5",
+				"line-clamp-2",
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"group-hover:text-brand-700",
+				"dark:text-slate-100",
+				"dark:group-hover:text-sky-300"
+			],
+			["dir", "auto"],
+			[
+				1,
+				"mt-1.5",
+				"flex",
+				"items-center",
+				"gap-1.5",
+				"text-xs",
+				"text-slate-600",
+				"dark:text-slate-400"
+			],
+			[
+				"size",
+				"sm",
+				3,
+				"name"
+			],
+			[1, "mt-2"],
+			[3, "task"],
+			[
+				1,
+				"flex",
+				"items-center",
+				"justify-between",
+				"gap-3",
+				"py-2"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"mt-1",
+				"text-xs",
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400"
+			],
+			[
+				1,
+				"min-w-0",
+				"hover:text-brand-700",
+				"dark:hover:text-sky-300",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"block",
+				"truncate",
+				"text-sm"
+			],
+			[
+				1,
+				"font-mono",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"ms-2",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"block",
+				"truncate",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"shrink-0",
+				3,
+				"status"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"mt-1",
+				"text-xs",
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400",
+				3,
+				"click"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"text-sm",
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400",
+				3,
+				"click"
+			]
+		],
+		template: function ProjectsPage_Template(rf, ctx) {
+			if (rf & 1) {
+				const _r1 = __vite_ssr_import_17__.ɵɵgetCurrentView();
+				__vite_ssr_import_17__.ɵɵelementStart(0, "div", 5)(1, "div")(2, "h1", 6);
+				__vite_ssr_import_17__.ɵɵtext(3);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵelementStart(4, "p", 7);
+				__vite_ssr_import_17__.ɵɵtext(5);
+				__vite_ssr_import_17__.ɵɵelementEnd()();
+				__vite_ssr_import_17__.ɵɵelementStart(6, "a", 8);
+				__vite_ssr_import_17__.ɵɵtext(7);
+				__vite_ssr_import_17__.ɵɵelementEnd()();
+				__vite_ssr_import_17__.ɵɵelementStart(8, "div", 9)(9, "div", 10)(10, "label", 11);
+				__vite_ssr_import_17__.ɵɵtext(11);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵelementStart(12, "input", 12, 0);
+				__vite_ssr_import_17__.ɵɵlistener("input", function ProjectsPage_Template_input_input_12_listener() {
+					__vite_ssr_import_17__.ɵɵrestoreView(_r1);
+					const searchBox_r2 = __vite_ssr_import_17__.ɵɵreference(13);
+					return __vite_ssr_import_17__.ɵɵresetView(ctx.search.set(searchBox_r2.value));
+				});
+				__vite_ssr_import_17__.ɵɵelementEnd()();
+				__vite_ssr_import_17__.ɵɵelementStart(14, "div", 13)(15, "label", 14);
+				__vite_ssr_import_17__.ɵɵtext(16);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵelementStart(17, "select", 15, 1);
+				__vite_ssr_import_17__.ɵɵlistener("change", function ProjectsPage_Template_select_change_17_listener() {
+					__vite_ssr_import_17__.ɵɵrestoreView(_r1);
+					const productSelect_r3 = __vite_ssr_import_17__.ɵɵreference(18);
+					return __vite_ssr_import_17__.ɵɵresetView(ctx.productFilter.set(productSelect_r3.value));
+				});
+				__vite_ssr_import_17__.ɵɵelementStart(19, "option", 16);
+				__vite_ssr_import_17__.ɵɵtext(20);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵrepeaterCreate(21, ProjectsPage_For_22_Template, 2, 3, "option", 17, _forTrack0);
+				__vite_ssr_import_17__.ɵɵelementEnd()();
+				__vite_ssr_import_17__.ɵɵelementStart(23, "div", 13)(24, "label", 18);
+				__vite_ssr_import_17__.ɵɵtext(25);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵelementStart(26, "select", 19, 2);
+				__vite_ssr_import_17__.ɵɵlistener("change", function ProjectsPage_Template_select_change_26_listener() {
+					__vite_ssr_import_17__.ɵɵrestoreView(_r1);
+					const clientSelect_r6 = __vite_ssr_import_17__.ɵɵreference(27);
+					return __vite_ssr_import_17__.ɵɵresetView(ctx.clientFilter.set(clientSelect_r6.value));
+				});
+				__vite_ssr_import_17__.ɵɵelementStart(28, "option", 16);
+				__vite_ssr_import_17__.ɵɵtext(29);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵrepeaterCreate(30, ProjectsPage_For_31_Template, 2, 3, "option", 17, _forTrack0);
+				__vite_ssr_import_17__.ɵɵelementEnd()();
+				__vite_ssr_import_17__.ɵɵelementStart(32, "div", 13)(33, "label", 20);
+				__vite_ssr_import_17__.ɵɵtext(34);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵelementStart(35, "select", 21, 3);
+				__vite_ssr_import_17__.ɵɵlistener("change", function ProjectsPage_Template_select_change_35_listener() {
+					__vite_ssr_import_17__.ɵɵrestoreView(_r1);
+					const memberSelect_r8 = __vite_ssr_import_17__.ɵɵreference(36);
+					return __vite_ssr_import_17__.ɵɵresetView(ctx.memberFilter.set(memberSelect_r8.value));
+				});
+				__vite_ssr_import_17__.ɵɵelementStart(37, "option", 16);
+				__vite_ssr_import_17__.ɵɵtext(38);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵrepeaterCreate(39, ProjectsPage_For_40_Template, 2, 3, "option", 17, _forTrack0);
+				__vite_ssr_import_17__.ɵɵelementEnd()();
+				__vite_ssr_import_17__.ɵɵelementStart(41, "label", 22)(42, "input", 23, 4);
+				__vite_ssr_import_17__.ɵɵlistener("change", function ProjectsPage_Template_input_change_42_listener() {
+					__vite_ssr_import_17__.ɵɵrestoreView(_r1);
+					const openOnlyBox_r10 = __vite_ssr_import_17__.ɵɵreference(43);
+					return __vite_ssr_import_17__.ɵɵresetView(ctx.openOnly.set(openOnlyBox_r10.checked));
+				});
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵtext(44);
+				__vite_ssr_import_17__.ɵɵelementEnd();
+				__vite_ssr_import_17__.ɵɵelementStart(45, "p", 24);
+				__vite_ssr_import_17__.ɵɵtext(46);
+				__vite_ssr_import_17__.ɵɵconditionalCreate(47, ProjectsPage_Conditional_47_Template, 2, 1, "button", 25);
+				__vite_ssr_import_17__.ɵɵelementEnd()();
+				__vite_ssr_import_17__.ɵɵconditionalCreate(48, ProjectsPage_Conditional_48_Template, 2, 1, "div", 26)(49, ProjectsPage_Conditional_49_Template, 3, 0, "div", 27);
+			};
+			if (rf & 2) {
+				__vite_ssr_import_17__.ɵɵadvance(3);
+				__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx.t("projects.title"), " ");
+				__vite_ssr_import_17__.ɵɵadvance(2);
+				__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx.t("projects.intro"), " ");
+				__vite_ssr_import_17__.ɵɵadvance(2);
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("dashboard.projects.manage"));
+				__vite_ssr_import_17__.ɵɵadvance(4);
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("filters.search"));
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵproperty("placeholder", ctx.t("projects.searchPlaceholder"))("value", ctx.search());
+				__vite_ssr_import_17__.ɵɵadvance(4);
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("filters.product"));
+				__vite_ssr_import_17__.ɵɵadvance(3);
+				__vite_ssr_import_17__.ɵɵproperty("selected", ctx.productFilter() === "");
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("filters.allProducts"));
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵrepeater(ctx.products());
+				__vite_ssr_import_17__.ɵɵadvance(4);
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("filters.client"));
+				__vite_ssr_import_17__.ɵɵadvance(3);
+				__vite_ssr_import_17__.ɵɵproperty("selected", ctx.clientFilter() === "");
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("filters.allClients"));
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵrepeater(ctx.clients());
+				__vite_ssr_import_17__.ɵɵadvance(4);
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("projects.member"));
+				__vite_ssr_import_17__.ɵɵadvance(3);
+				__vite_ssr_import_17__.ɵɵproperty("selected", ctx.memberFilter() === "");
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵtextInterpolate(ctx.t("projects.anyMember"));
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵrepeater(ctx.members());
+				__vite_ssr_import_17__.ɵɵadvance(3);
+				__vite_ssr_import_17__.ɵɵproperty("checked", ctx.openOnly());
+				__vite_ssr_import_17__.ɵɵadvance(2);
+				__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx.t("projects.openOnly"), " ");
+				__vite_ssr_import_17__.ɵɵadvance(2);
+				__vite_ssr_import_17__.ɵɵtextInterpolate1(" ", ctx.showing(), " ");
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵconditional(ctx.filtered() ? 47 : -1);
+				__vite_ssr_import_17__.ɵɵadvance();
+				__vite_ssr_import_17__.ɵɵconditional(ctx.visible().length === 0 ? 48 : 49);
+			}
+		},
+		dependencies: [
+			__vite_ssr_import_16__.RouterLink,
+			__vite_ssr_import_3__.Avatar,
+			__vite_ssr_import_2__.StatusBadge,
+			__vite_ssr_import_0__.TaskTimer
+		],
+		encapsulation: 2
+	});
+};
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_17__.ɵsetClassMetadata(ProjectsPage, [{
+		type: __vite_ssr_import_15__.Component,
+		args: [{
+			selector: "app-projects-page",
+			imports: [
+				__vite_ssr_import_16__.RouterLink,
+				__vite_ssr_import_3__.Avatar,
+				__vite_ssr_import_2__.StatusBadge,
+				__vite_ssr_import_0__.TaskTimer
+			],
+			template: `<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+      {{ t('projects.title') }}
+    </h1>
+    <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+      {{ t('projects.intro') }}
+    </p>
+  </div>
+  <a routerLink="/master-data/projects" class="btn-secondary">{{
+    t('dashboard.projects.manage')
+  }}</a>
+</div>
+
+<!-- Each option sets [selected] itself (see task-filter-bar.html). -->
+<div class="card mt-6 flex flex-wrap items-end gap-3 p-4">
+  <div class="min-w-0 flex-1 basis-48">
+    <label for="projects-search" class="field-label">{{ t('filters.search') }}</label>
+    <input
+      #searchBox
+      id="projects-search"
+      type="search"
+      dir="auto"
+      autocomplete="off"
+      class="field-input"
+      [placeholder]="t('projects.searchPlaceholder')"
+      [value]="search()"
+      (input)="search.set(searchBox.value)"
+    />
+  </div>
+  <div class="min-w-0 flex-1 basis-40">
+    <label for="projects-product" class="field-label">{{ t('filters.product') }}</label>
+    <select
+      #productSelect
+      id="projects-product"
+      class="field-input"
+      (change)="productFilter.set(productSelect.value)"
+    >
+      <option value="" [selected]="productFilter() === ''">{{ t('filters.allProducts') }}</option>
+      @for (product of products(); track product.id) {
+        <option [value]="product.id" [selected]="productFilter() === product.id">
+          {{ product.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="min-w-0 flex-1 basis-40">
+    <label for="projects-client" class="field-label">{{ t('filters.client') }}</label>
+    <select
+      #clientSelect
+      id="projects-client"
+      class="field-input"
+      (change)="clientFilter.set(clientSelect.value)"
+    >
+      <option value="" [selected]="clientFilter() === ''">{{ t('filters.allClients') }}</option>
+      @for (client of clients(); track client.id) {
+        <option [value]="client.id" [selected]="clientFilter() === client.id">
+          {{ client.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="min-w-0 flex-1 basis-40">
+    <label for="projects-member" class="field-label">{{ t('projects.member') }}</label>
+    <select
+      #memberSelect
+      id="projects-member"
+      class="field-input"
+      (change)="memberFilter.set(memberSelect.value)"
+    >
+      <option value="" [selected]="memberFilter() === ''">{{ t('projects.anyMember') }}</option>
+      @for (person of members(); track person.id) {
+        <option [value]="person.id" [selected]="memberFilter() === person.id">
+          {{ person.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <label class="flex cursor-pointer items-center gap-2 py-2 text-sm text-slate-700 dark:text-slate-300">
+    <input
+      #openOnlyBox
+      type="checkbox"
+      class="size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
+      [checked]="openOnly()"
+      (change)="openOnly.set(openOnlyBox.checked)"
+    />
+    {{ t('projects.openOnly') }}
+  </label>
+  <p class="flex items-center gap-3 py-2 text-xs text-slate-500 dark:text-slate-400" role="status">
+    {{ showing() }}
+    @if (filtered()) {
+      <button
+        type="button"
+        class="font-medium text-brand-700 hover:underline dark:text-sky-400"
+        (click)="clearFilters()"
+      >
+        {{ t('tasks.clearFilters') }}
+      </button>
+    }
+  </p>
+</div>
+
+@if (visible().length === 0) {
+  <div class="card mt-4 px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+    {{ filtered() ? t('masterData.projects.noMatches') : t('masterData.projects.empty') }}
+  </div>
+} @else {
+  <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    @for (card of visible(); track card.project.id) {
+      <article class="card flex flex-col p-5" [attr.aria-label]="card.project.name">
+        <div class="flex-1">
+          <header class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <a
+                  [routerLink]="['/projects', card.project.id]"
+                  class="truncate font-semibold text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-sky-300"
+                  dir="auto"
+                  >{{ card.project.name }}</a
+                >
+                @if (!card.project.active) {
+                  <span
+                    class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    >{{ t('masterData.archived') }}</span
+                  >
+                }
+              </h2>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {{ card.systemsText }}
+                @if (card.systems.length > 0) {
+                  <span>({{ i18n.plural('projects.systemCount', card.systems.length) }})</span>
+                }
+                @if (card.client) {
+                  \xB7 {{ card.client }}
+                }
+              </p>
+            </div>
+            <span
+              class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums"
+              [class]="
+                card.working.length > 0
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                  : 'bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400'
+              "
+              >{{
+                i18n.plural('dashboard.projects.count', card.working.length + card.waiting.length)
+              }}</span
+            >
+          </header>
+
+          <!-- Phase, Go-Live & Delays strip -->
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span
+              class="rounded-md bg-brand-50 px-2 py-0.5 font-medium text-brand-700 dark:bg-sky-500/15 dark:text-sky-300"
+            >
+              {{ t('projects.phase') }}: {{ card.project.phase || t('projects.noPhase') }}
+            </span>
+            @if (card.project.targetGoLiveDate) {
+              <span
+                class="rounded-md px-2 py-0.5 font-medium tabular-nums"
+                [class]="
+                  card.goLiveUrgency === 'past'
+                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                    : card.goLiveUrgency === 'upcoming'
+                      ? 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                      : 'bg-slate-100 text-slate-700 dark:bg-[#161d2b] dark:text-slate-300'
+                "
+              >
+                {{ t('projects.goLive') }}: {{ card.project.targetGoLiveDate }}
+                @if (card.goLiveUrgency === 'upcoming' && card.daysToGoLive !== null) {
+                  ({{ t('projects.daysRemaining', { days: card.daysToGoLive }) }})
+                } @else if (card.goLiveUrgency === 'past') {
+                  ({{ t('projects.pastGoLive') }})
+                }
+              </span>
+            }
+            @if (card.activeDelays > 0) {
+              <span
+                class="rounded-md bg-rose-50 px-2 py-0.5 font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+              >
+                {{ i18n.plural('projects.details.activeDelaysCount', card.activeDelays) }}
+              </span>
+            }
+          </div>
+
+          <dl class="mt-3 space-y-1 text-xs">
+            <div class="flex gap-2">
+              <dt class="w-24 shrink-0 text-slate-500 dark:text-slate-400">
+                {{ i18n.role('tech-support') }}
+              </dt>
+              <dd class="min-w-0 text-slate-700 dark:text-slate-300">
+                {{ card.team.techSupport.length > 0 ? names(card.team.techSupport) : '\u2014' }}
+              </dd>
+            </div>
+            <div class="flex gap-2">
+              <dt class="w-24 shrink-0 text-slate-500 dark:text-slate-400">
+                {{ t('masterData.projects.engineers') }}
+              </dt>
+              <dd class="min-w-0">
+                @if (card.team.engineers.length > 0) {
+                  <span class="text-slate-700 dark:text-slate-300">{{
+                    names(card.team.engineers)
+                  }}</span>
+                } @else {
+                  <span class="font-medium text-amber-700 dark:text-amber-300">{{
+                    t('masterData.projects.noEngineers')
+                  }}</span>
+                }
+              </dd>
+            </div>
+          </dl>
+
+          <h3
+            class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+          >
+            {{ t('tracking.workingOn') }}
+          </h3>
+          @if (card.working.length === 0) {
+            <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+              {{ t('projects.nobodyWorking') }}
+            </p>
+          } @else {
+            <ul class="mt-1 divide-y divide-slate-100 dark:divide-slate-800/80">
+              @for (task of card.working; track task.id) {
+                <li class="py-2.5">
+                  <a [routerLink]="['/tasks', task.id]" class="group block">
+                    <span class="block font-mono text-xs text-slate-500 dark:text-slate-400">{{
+                      task.id
+                    }}</span>
+                    <span
+                      class="mt-0.5 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-sky-300"
+                      ><span dir="auto">{{ task.title }}</span></span
+                    >
+                  </a>
+                  <p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                    <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+                    {{ store.userName(task.assigneeId) }}
+                  </p>
+                  <div class="mt-2"><app-task-timer [task]="task" /></div>
+                </li>
+              }
+            </ul>
+          }
+
+          <h3
+            class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+          >
+            {{ t('projects.otherOpen') }}
+            @if (card.waiting.length > 0) {
+              <span class="tabular-nums">\xB7 {{ card.waiting.length }}</span>
+            }
+          </h3>
+          @if (card.waiting.length === 0) {
+            <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+              {{ t('projects.noOtherOpen') }}
+            </p>
+          } @else {
+            <ul class="mt-1 divide-y divide-slate-100 dark:divide-slate-800/80">
+              @for (task of card.waiting.slice(0, listed); track task.id) {
+                <li class="flex items-center justify-between gap-3 py-2">
+                  <a
+                    [routerLink]="['/tasks', task.id]"
+                    class="min-w-0 hover:text-brand-700 dark:hover:text-sky-300"
+                  >
+                    <span class="block truncate text-sm">
+                      <span class="font-mono text-xs text-slate-500 dark:text-slate-400">{{
+                        task.id
+                      }}</span>
+                      <span class="ms-2 font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
+                        task.title
+                      }}</span>
+                    </span>
+                    @if (task.assigneeId) {
+                      <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{
+                        store.userName(task.assigneeId)
+                      }}</span>
+                    }
+                  </a>
+                  <app-status-badge class="shrink-0" [status]="task.status" />
+                </li>
+              }
+            </ul>
+            @if (card.waiting.length > listed) {
+              <button
+                type="button"
+                class="mt-1 text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+                (click)="openTasks(card.project.id, false)"
+              >
+                {{ i18n.plural('projects.more', card.waiting.length - listed) }}
+              </button>
+            }
+          }
+        </div>
+
+        <footer
+          class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/80"
+        >
+          <div class="flex flex-wrap items-center gap-3">
+            @if (card.total > 0) {
+              <button
+                type="button"
+                class="text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
+                (click)="openTasks(card.project.id, true)"
+              >
+                {{ i18n.plural('projects.allTasks', card.total) }}
+              </button>
+            } @else {
+              <span class="text-sm text-slate-500 dark:text-slate-400">{{
+                t('projects.noTasks')
+              }}</span>
+            }
+            @if (card.done > 0) {
+              <span class="text-xs text-slate-500 dark:text-slate-400">{{
+                i18n.plural('projects.doneCount', card.done)
+              }}</span>
+            }
+          </div>
+          <div class="flex items-center gap-3">
+            <a
+              [routerLink]="['/requirements']"
+              [queryParams]="{ project: card.project.id }"
+              class="text-xs font-medium text-slate-600 hover:text-brand-700 hover:underline dark:text-slate-400 dark:hover:text-sky-300"
+            >
+              {{ t('nav.requirements') }}
+            </a>
+            <a
+              [routerLink]="['/projects', card.project.id]"
+              class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+            >
+              {{ t('projects.viewDetails') }}
+            </a>
+          </div>
+        </footer>
+      </article>
+    }
+  </div>
+}
+`
+		}]
+	}], null, null);
+})();
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_17__.ɵsetClassDebugInfo(ProjectsPage, {
+		className: "ProjectsPage",
+		filePath: "src/app/features/projects/projects-page.ts",
+		lineNumber: 56
+	});
+})();
+function classifyGoLive(dateKey, today) {
+	if (!dateKey) return {
+		urgency: "none",
+		days: null
+	};
+	const msPerDay = 864e5;
+	const targetMs = (/* @__PURE__ */ new Date(`${dateKey}T00:00:00`)).getTime();
+	const todayMs = (/* @__PURE__ */ new Date(`${today}T00:00:00`)).getTime();
+	const days = Math.round((targetMs - todayMs) / msPerDay);
+	if (days < 0) return {
+		urgency: "past",
+		days
+	};
+	if (days <= 30) return {
+		urgency: "upcoming",
+		days
+	};
+	return {
+		urgency: "scheduled",
+		days
+	};
+}
+function openCount(card) {
+	return card.working.length + card.waiting.length;
+}
+function byName(items) {
+	return [...items].sort((a, b) => a.name.localeCompare(b.name));
+}
+// src/app/features/projects/projects-page.spec.ts
+describe("ProjectsPage", () => {
+	let store;
+	beforeEach(async () => {
+		__vite_ssr_import_13__.TestBed.configureTestingModule({
+			imports: [ProjectsPage],
+			providers: (0,__vite_ssr_import_4__.provideDemoData)()
+		});
+		await (0,__vite_ssr_import_4__.loadFreshDemoData)();
+		store = await (0,__vite_ssr_import_4__.signInAndLoad)("u-islam");
+	});
+	async function render() {
+		const fixture = __vite_ssr_import_13__.TestBed.createComponent(ProjectsPage);
+		await fixture.whenStable();
+		return {
+			fixture,
+			root: fixture.nativeElement
+		};
+	}
+	const cards = (root) => [...root.querySelectorAll("article")];
+	const card = (root, name) => {
+		const found = cards(root).find((item) => item.getAttribute("aria-label") === name);
+		if (!found) throw new Error(`No card for ${name}`);
+		return found;
+	};
+	it("shows each project’s team, what is being worked on now, and its other open tasks", async () => {
+		const busy = store.tasks().find((task) => task.status === "in-progress");
+		if (!busy) throw new Error("No task in progress in the demo data");
+		const project = store.project(busy.projectId);
+		if (!project) throw new Error("No project for the busy task");
+		const { root } = await render();
+		const text = card(root, project.name).textContent ?? "";
+		const team = store.projectTeam(project.id);
+		for (const person of [...team.techSupport, ...team.engineers]) {
+			expect(text).toContain(person.name);
+		};
+		expect(text).toContain("Working on now");
+		expect(text).toContain(busy.id);
+		expect(text).toContain(store.userName(busy.assigneeId));
+		const waiting = store.tasks().filter((task) => task.projectId === project.id && !(0,__vite_ssr_import_10__.isFinal)(task) && task.status !== "in-progress");
+		if (waiting.length <= 5) for (const task of waiting) expect(text).toContain(task.id);
+		expect(cards(root)[0].textContent).not.toContain("Nobody is working on it right now.");
+	});
+	it("narrows the projects to one person’s teams", async () => {
+		const { fixture, root } = await render();
+		const all = cards(root).length;
+		const member = root.querySelector("#projects-member");
+		if (!member) throw new Error("No team member filter");
+		member.value = "u-nasser";
+		member.dispatchEvent(new Event("change"));
+		await fixture.whenStable();
+		const shown = cards(root).map((item) => item.getAttribute("aria-label"));
+		const nassers = store.projectsOf("u-nasser").filter((project) => project.active).map((project) => project.name);
+		expect(shown.sort()).toEqual(nassers.sort());
+		expect(shown.length).toBeLessThan(all);
+		expect(root.textContent).toContain(`Showing ${shown.length} of ${all} projects`);
+	});
+	it("opens the task list on all of a project’s tasks", async () => {
+		const { root } = await render();
+		const navigate = vi.spyOn(__vite_ssr_import_13__.TestBed.inject((0,__vite_ssr_import_14__.Router)), "navigateByUrl").mockResolvedValue(true);
+		const count = store.tasks().filter((task) => task.projectId === "p-tokyo-marine").length;
+		(0,__vite_ssr_import_4__.findButton)(card(root, "TokyoMarine"), `View all ${count} tasks`).click();
+		expect(navigate).toHaveBeenCalledWith("/tasks");
+		const state = __vite_ssr_import_13__.TestBed.inject((0,__vite_ssr_import_1__.TaskListState));
+		expect(state.queue()).toBe("all");
+		expect(state.filters()).toMatchObject({
+			projectId: "p-tokyo-marine",
+			showDone: "yes"
+		});
+	});
+});
+//# debugId=8d8edbf1-2d5f-5a0a-b14b-c75ada2e4776
+//# sourceMappingURL=spec-app-features-projects-projects-page.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvZmVhdHVyZXMvcHJvamVjdHMvcHJvamVjdHMtcGFnZS5zcGVjLnRzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiLCIxMSIsIjEyIiwiMTMiLCIxNCIsIjE1IiwiMTYiLCIxNyIsIjE4IiwiMTkiLCIyMCIsIjIxIiwiMjIiXSxbXSxbIjciLCI4IiwiOSIsIjEwIiwiMTEiLCIxMiIsIjEzIiwiMTQiLCIxNSIsIjE2IiwiMTciLCIxOCIsIjE5IiwiMjAiLCIyMSIsIjIyIl0se30sIi9jaHVuay1YTFAzUEwyVS5qcyIsIi9jaHVuay1TWlJVM1VLVC5qcyIsIi9jaHVuay00M1VSTllTTC5qcyIsIi9jaHVuay1VVkZMSUIzWS5qcyIsIi9jaHVuay02QjVET1pPVy5qcyIsIi9jaHVuay1STFVPRldRSy5qcyIsIi9jaHVuay1MNVpBRUFXUS5qcyIsIi9jaHVuay1TVk1YRTVSNy5qcyIsIi9jaHVuay1MWVhDTEZVVC5qcyIsIi9jaHVuay1NQlRTUzVLWi5qcyIsIi9jaHVuay1KMlJVUUxEQS5qcyIsIi9jaHVuay1YTTMzTVZCUC5qcyIsIi9jaHVuay1SU1RXU05PUi5qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi90ZXN0aW5nLm1qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvcm91dGVyL2Zlc20yMDIyL3JvdXRlci5tanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvY29yZS5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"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AAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;EAAA;EAAA;GAAA;;ICvDzB,uBAAAlB,eAAA,aAA8D,UACvD;IAED,uBAAAC,OAAA;IACF,uBAAAC,aAAA;IACA,uBAAAF,eAAA;IACE,uBAAAC,OAAA;IACF,uBAAAC,aAAA,EAAI;IAEN,uBAAAF,eAAA;IAA4D,uBAAAC,OAAA;IAE1D,uBAAAC,aAAA,EAAI;IAIR,uBAAAF,eAAA,aAA0D,cACnB;IACc,uBAAAC,OAAA;IAAyB,uBAAAC,aAAA;IAC1E,uBAAAF,eAAA;IASE,uBAAAM,WAAA;KAAA,uBAAAC,cAAA;KAAA,4CAAAa,YAAA;KAAA,8BAAAX,YAAS,kCAA2B;IAAA;IATtC,uBAAAP,aAAA,EAUE;IAEJ,uBAAAF,eAAA,eAAqC;IACe,uBAAAC,OAAA;IAA0B,uBAAAC,aAAA;IAC5E,uBAAAF,eAAA;IAIE,uBAAAM,WAAA;KAAA,uBAAAC,cAAA;KAAA,gDAAAa,YAAA;KAAA,8BAAAX,YAAU,6CAAsC;IAAA;IAEhD,uBAAAT,eAAA;IAAqD,uBAAAC,OAAA;IAA8B,uBAAAC,aAAA;IACnF,uBAAAe,iBAAA;IAKF,uBAAAf,aAAA,EAAS;IAEX,uBAAAF,eAAA,eAAqC;IACc,uBAAAC,OAAA;IAAyB,uBAAAC,aAAA;IAC1E,uBAAAF,eAAA;IAIE,uBAAAM,WAAA;KAAA,uBAAAC,cAAA;KAAA,+CAAAa,YAAA;KAAA,8BAAAX,YAAU,2CAAoC;IAAA;IAE9C,uBAAAT,eAAA;IAAoD,uBAAAC,OAAA;IAA6B,uBAAAC,aAAA;IACjF,uBAAAe,iBAAA;IAKF,uBAAAf,aAAA,EAAS;IAEX,uBAAAF,eAAA,eAAqC;IACc,uBAAAC,OAAA;IAA0B,uBAAAC,aAAA;IAC3E,uBAAAF,eAAA;IAIE,uBAAAM,WAAA;KAAA,uBAAAC,cAAA;KAAA,+CAAAa,YAAA;KAAA,8BAAAX,YAAU,2CAAoC;IAAA;IAE9C,uBAAAT,eAAA;IAAoD,uBAAAC,OAAA;IAA6B,uBAAAC,aAAA;IACjF,uBAAAe,iBAAA;IAKF,uBAAAf,aAAA,EAAS;IAEX,uBAAAF,eAAA,iBAAsG;IAMlG,uBAAAM,WAAA;KAAA,uBAAAC,cAAA;KAAA,+CAAAa,YAAA;KAAA,8BAAAX,YAAU,yCAAiC;IAAA;IAL7C,uBAAAP,aAAA;IAOA,uBAAAD,OAAA;IACF,uBAAAC,aAAA;IACA,uBAAAF,eAAA;IACE,uBAAAC,OAAA;IACA,uBAAAW,oBAAA;IASF,uBAAAV,aAAA,EAAI;IAGN,uBAAAU,oBAAA,2DAA8B;;;IAnGxB,uBAAAR,UAAA;IAAA,uBAAAC,mBAAA;IAGA,uBAAAD,UAAA;IAAA,uBAAAC,mBAAA;IAGwD,uBAAAD,UAAA;IAAA,uBAAAM,kBAAA;IAQT,uBAAAN,UAAA;IAAA,uBAAAM,kBAAA;IAQ/C,uBAAAN,UAAA;IAAA,uBAAAD,WAAA,oDAA+C;IAMC,uBAAAC,UAAA;IAAA,uBAAAM,kBAAA;IAO/B,uBAAAN,UAAA;IAAA,uBAAAD,WAAA;IAAoC,uBAAAC,UAAA;IAAA,uBAAAM,kBAAA;IACrD,uBAAAN,UAAA;IAAA,uBAAAc,WAAA,cAAU;IAQqC,uBAAAd,UAAA;IAAA,uBAAAM,kBAAA;IAO9B,uBAAAN,UAAA;IAAA,uBAAAD,WAAA;IAAmC,uBAAAC,UAAA;IAAA,uBAAAM,kBAAA;IACpD,uBAAAN,UAAA;IAAA,uBAAAc,WAAA,aAAS;IAQsC,uBAAAd,UAAA;IAAA,uBAAAM,kBAAA;IAO9B,uBAAAN,UAAA;IAAA,uBAAAD,WAAA;IAAmC,uBAAAC,UAAA;IAAA,uBAAAM,kBAAA;IACpD,uBAAAN,UAAA;IAAA,uBAAAc,WAAA,aAAS;IAYT,uBAAAd,UAAA;IAAA,uBAAAD,WAAA;IAGF,uBAAAC,UAAA;IAAA,uBAAAC,mBAAA;IAGA,uBAAAD,UAAA;IAAA,uBAAAC,mBAAA;IACA,uBAAAD,UAAA;IAAA,uBAAAW,cAAA;IAYJ,uBAAAX,UAAA;IAAA,uBAAAW,cAAA;;;;GDlDY;GAAY;GAAQ;GAAa;EAAS;EAAA;CAAA;;;6FAGzC,cAAY;QALxB;;aACW;GAAmB,SACpB;IAAC;IAAY;IAAQ;IAAa;GAAS;GAAC;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAA;;;;8FAG1C,cAAY;EAAA;EAAA;EAAA;CAAA;AAAA;AAgIzB,SAAS,eACP,SACA,OACgD;CAChD,IAAI,CAAC,SAAS,OAAO;EAAE,SAAS;EAAQ,MAAM;CAAI;CAClD,MAAM,WAAW;CACjB,MAAM,4BAAW,IAAI,KAAK,GAAG,QAAO,UAAW,GAAE,QAAO;CACxD,MAAM,2BAAU,IAAI,KAAK,GAAG,MAAK,UAAW,GAAE,QAAO;CACrD,MAAM,OAAO,KAAK,OAAO,WAAW,WAAW,QAAQ;CACvD,IAAI,OAAO,GAAG,OAAO;EAAE,SAAS;EAAQ;CAAI;CAC5C,IAAI,QAAQ,IAAI,OAAO;EAAE,SAAS;EAAY;CAAI;CAClD,OAAO;EAAE,SAAS;EAAa;CAAI;AACrC;AAEA,SAAS,UAAU,MAA0B;CAC3C,OAAO,KAAK,QAAQ,SAAS,KAAK,QAAQ;AAC5C;AAEA,SAAS,OAAmC,OAAyB;CACnE,OAAO,CAAC,GAAG,KAAK,EAAE,MAAM,GAAG,MAAM,EAAE,KAAK,cAAc,EAAE,IAAI,CAAC;AAC/D;;AD9LA,SAAS,sBAAsB;CAC7B,IAAI;CAEJ,WAAW,YAAY;EACrB,+BAAQ,uBAAuB;GAAE,SAAS,CAAC,YAAY;GAAG,WAAW;EAAkB,CAAC;EACxF,MAAM,6CAAkB;EACxB,QAAQ,MAAM,wCAAc,SAAS;CACvC,CAAC;CAED,eAAe,SAAS;EACtB,MAAM,UAAU,+BAAQ,gBAAgB,YAAY;EACpD,MAAM,QAAQ,WAAW;EACzB,OAAO;GAAE;GAAS,MAAM,QAAQ;EAA6B;CAC/D;CAEA,MAAM,SAAS,SAAsB,CAAC,GAAG,KAAK,iBAAiB,SAAS,CAAC;CACzE,MAAM,QAAQ,MAAmB,SAAiB;EAChD,MAAM,QAAQ,MAAM,IAAI,EAAE,MAAM,SAAS,KAAK,aAAa,YAAY,MAAM,IAAI;EACjF,IAAI,CAAC,OAAO,MAAM,IAAI,MAAM,eAAe,MAAM;EACjD,OAAO;CACT;CAEA,GAAG,oFAAoF,YAAY;EACjG,MAAM,OAAO,MAAM,MAAM,EAAE,MAAM,SAAS,KAAK,WAAW,aAAa;EACvE,IAAI,CAAC,MAAM,MAAM,IAAI,MAAM,sCAAsC;EACjE,MAAM,UAAU,MAAM,QAAQ,KAAK,SAAS;EAC5C,IAAI,CAAC,SAAS,MAAM,IAAI,MAAM,8BAA8B;EAC5D,MAAM,EAAE,SAAS,MAAM,OAAO;EAE9B,MAAM,OAAO,KAAK,MAAM,QAAQ,IAAI,EAAE,eAAe;EACrD,MAAM,OAAO,MAAM,YAAY,QAAQ,EAAE;EACzC,WAAW,UAAU,CAAC,GAAG,KAAK,aAAa,GAAG,KAAK,SAAS,GAAG;GAC7D,OAAO,IAAI,EAAE,UAAU,OAAO,IAAI;EACpC;EACA,OAAO,IAAI,EAAE,UAAU,gBAAgB;EACvC,OAAO,IAAI,EAAE,UAAU,KAAK,EAAE;EAC9B,OAAO,IAAI,EAAE,UAAU,MAAM,SAAS,KAAK,UAAU,CAAC;EAEtD,MAAM,UAAU,MACb,MAAM,EACN,QACE,SAAS,KAAK,cAAc,QAAQ,MAAM,CAAC,mCAAQ,IAAI,KAAK,KAAK,WAAW,aAC/E;EACF,IAAI,QAAQ,UAAU,GAAG,WAAW,QAAQ,SAAS,OAAO,IAAI,EAAE,UAAU,KAAK,EAAE;EAGnF,OAAO,MAAM,IAAI,EAAE,EAAC,CAAE,WAAW,EAAE,IAAI,UAAU,oCAAoC;CACvF,CAAC;CAED,GAAG,8CAA8C,YAAY;EAC3D,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EACvC,MAAM,MAAM,MAAM,IAAI,EAAE;EACxB,MAAM,SAAS,KAAK,cAAiC,kBAAkB;EACvE,IAAI,CAAC,QAAQ,MAAM,IAAI,MAAM,uBAAuB;EAEpD,OAAO,QAAQ;EACf,OAAO,cAAc,IAAI,MAAM,QAAQ,CAAC;EACxC,MAAM,QAAQ,WAAW;EAEzB,MAAM,QAAQ,MAAM,IAAI,EAAE,KAAK,SAAS,KAAK,aAAa,YAAY,CAAC;EACvE,MAAM,UAAU,MACb,WAAW,UAAU,EACrB,QAAQ,YAAY,QAAQ,MAAM,EAClC,KAAK,YAAY,QAAQ,IAAI;EAChC,OAAO,MAAM,KAAK,CAAC,EAAE,QAAQ,QAAQ,KAAK,CAAC;EAC3C,OAAO,MAAM,MAAM,EAAE,aAAa,GAAG;EACrC,OAAO,KAAK,WAAW,EAAE,UAAU,WAAW,MAAM,OAAM,MAAO,IAAG,UAAW;CACjF,CAAC;CAED,GAAG,mDAAmD,YAAY;EAChE,MAAM,EAAE,SAAS,MAAM,OAAO;EAC9B,MAAM,WAAW,GAAG,MAAM,+BAAQ,UAAOM,8BAAM,GAAG,eAAe,EAAE,kBAAkB,IAAI;EACzF,MAAM,QAAQ,MAAM,MAAM,EAAE,QAAQ,SAAS,KAAK,cAAc,gBAAgB,EAAE;EAElF,qCAAW,KAAK,MAAM,aAAa,GAAG,YAAY,MAAK,OAAQ,EAAE,MAAM;EAEvE,OAAO,QAAQ,EAAE,qBAAqB,QAAQ;EAC9C,MAAM,QAAQ,+BAAQ,UAAO,oCAAa;EAC1C,OAAO,MAAM,MAAM,CAAC,EAAE,KAAK,KAAK;EAChC,OAAO,MAAM,QAAQ,CAAC,EAAE,cAAc;GAAE,WAAW;GAAkB,UAAU;EAAM,CAAC;CACxF,CAAC;AACH,CAAC","names":["\\u0275\\u0275elementStart","\\u0275\\u0275text","\\u0275\\u0275elementEnd","\\u0275\\u0275property","\\u0275\\u0275advance","\\u0275\\u0275textInterpolate1","\\u0275\\u0275listener","\\u0275\\u0275restoreView","\\u0275\\u0275nextContext","\\u0275\\u0275resetView","\\u0275\\u0275textInterpolate","\\u0275\\u0275pureFunction1","\\u0275\\u0275conditionalCreate","\\u0275\\u0275classMap","\\u0275\\u0275textInterpolate2","\\u0275\\u0275conditional","\\u0275\\u0275element","\\u0275\\u0275repeaterCreate","\\u0275\\u0275repeater","\\u0275\\u0275pureFunction0","\\u0275\\u0275reference","Router"],"ignoreList":[],"sources":["projects-page.spec.ts","projects-page.ts","projects-page.html"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\r\nimport { Router } from '@angular/router';\r\nimport { TaskStore } from '../../core/task-store';\r\nimport { isFinal } from '../../core/task-workflow';\r\nimport {\r\n  findButton,\r\n  loadFreshDemoData,\r\n  provideDemoData,\r\n  signInAndLoad,\r\n} from '../../testing/demo-data';\r\nimport { TaskListState } from '../tasks/task-list-state';\r\nimport { ProjectsPage } from './projects-page';\r\n\r\ndescribe('ProjectsPage', () => {\r\n  let store: TaskStore;\r\n\r\n  beforeEach(async () => {\r\n    TestBed.configureTestingModule({ imports: [ProjectsPage], providers: provideDemoData() });\r\n    await loadFreshDemoData();\r\n    store = await signInAndLoad('u-islam');\r\n  });\r\n\r\n  async function render() {\r\n    const fixture = TestBed.createComponent(ProjectsPage);\r\n    await fixture.whenStable();\r\n    return { fixture, root: fixture.nativeElement as HTMLElement };\r\n  }\r\n\r\n  const cards = (root: HTMLElement) => [...root.querySelectorAll('article')];\r\n  const card = (root: HTMLElement, name: string) => {\r\n    const found = cards(root).find((item) => item.getAttribute('aria-label') === name);\r\n    if (!found) throw new Error(`No card for ${name}`);\r\n    return found;\r\n  };\r\n\r\n  it('shows each project’s team, what is being worked on now, and its other open tasks', async () => {\r\n    const busy = store.tasks().find((task) => task.status === 'in-progress');\r\n    if (!busy) throw new Error('No task in progress in the demo data');\r\n    const project = store.project(busy.projectId);\r\n    if (!project) throw new Error('No project for the busy task');\r\n    const { root } = await render();\r\n\r\n    const text = card(root, project.name).textContent ?? '';\r\n    const team = store.projectTeam(project.id);\r\n    for (const person of [...team.techSupport, ...team.engineers]) {\r\n      expect(text).toContain(person.name);\r\n    }\r\n    expect(text).toContain('Working on now');\r\n    expect(text).toContain(busy.id);\r\n    expect(text).toContain(store.userName(busy.assigneeId));\r\n    // A card lists up to five other open tasks; the rest are a link away.\r\n    const waiting = store\r\n      .tasks()\r\n      .filter(\r\n        (task) => task.projectId === project.id && !isFinal(task) && task.status !== 'in-progress',\r\n      );\r\n    if (waiting.length <= 5) for (const task of waiting) expect(text).toContain(task.id);\r\n\r\n    // Projects someone is working on come first.\r\n    expect(cards(root)[0].textContent).not.toContain('Nobody is working on it right now.');\r\n  });\r\n\r\n  it('narrows the projects to one person’s teams', async () => {\r\n    const { fixture, root } = await render();\r\n    const all = cards(root).length;\r\n    const member = root.querySelector<HTMLSelectElement>('#projects-member');\r\n    if (!member) throw new Error('No team member filter');\r\n\r\n    member.value = 'u-nasser';\r\n    member.dispatchEvent(new Event('change'));\r\n    await fixture.whenStable();\r\n\r\n    const shown = cards(root).map((item) => item.getAttribute('aria-label'));\r\n    const nassers = store\r\n      .projectsOf('u-nasser')\r\n      .filter((project) => project.active)\r\n      .map((project) => project.name);\r\n    expect(shown.sort()).toEqual(nassers.sort());\r\n    expect(shown.length).toBeLessThan(all);\r\n    expect(root.textContent).toContain(`Showing ${shown.length} of ${all} projects`);\r\n  });\r\n\r\n  it('opens the task list on all of a project’s tasks', async () => {\r\n    const { root } = await render();\r\n    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);\r\n    const count = store.tasks().filter((task) => task.projectId === 'p-tokyo-marine').length;\r\n\r\n    findButton(card(root, 'TokyoMarine'), `View all ${count} tasks`).click();\r\n\r\n    expect(navigate).toHaveBeenCalledWith('/tasks');\r\n    const state = TestBed.inject(TaskListState);\r\n    expect(state.queue()).toBe('all');\r\n    expect(state.filters()).toMatchObject({ projectId: 'p-tokyo-marine', showDone: 'yes' });\r\n  });\r\n});\r\n","import { Component, computed, inject, signal } from '@angular/core';\nimport { Router, RouterLink } from '@angular/router';\nimport { Clock } from '../../core/clock';\nimport { todayKey } from '../../core/dates';\nimport { I18n } from '../../core/i18n/i18n';\nimport { Product, Project, Task, TaskStatus, User } from '../../core/models';\nimport { taskNumber } from '../../core/task-filters';\nimport { ProjectTeamMembers, TaskStore } from '../../core/task-store';\nimport { TEAM_ROLES, isFinal } from '../../core/task-workflow';\nimport { remainingMinutes } from '../../core/time-tracking';\nimport { Avatar } from '../../shared/avatar';\nimport { StatusBadge } from '../../shared/badges';\nimport { TaskTimer } from '../../shared/task-timer';\nimport { TaskListState } from '../tasks/task-list-state';\n\n/** How many of a project's other open tasks its card lists; the rest are a link away. */\nconst LISTED = 5;\n\n/** The open tasks that aren't in progress, in workflow order. */\nconst WAITING_ORDER: Partial<Record<TaskStatus, number>> = {\n  'pending-approval': 0,\n  assigned: 1,\n  'on-hold': 2,\n};\n\ntype GoLiveUrgency = 'none' | 'past' | 'upcoming' | 'scheduled';\n\ninterface ProjectCard {\n  project: Project;\n  systems: Product[];\n  systemsText: string;\n  /** The main client's name, or null for a company with no main client. */\n  client: string | null;\n  team: ProjectTeamMembers;\n  activeDelays: number;\n  goLiveUrgency: GoLiveUrgency;\n  daysToGoLive: number | null;\n  /** In progress right now, the least time left first. */\n  working: Task[];\n  /** The other open tasks: waiting for approval or for the engineer to confirm, or on hold. */\n  waiting: Task[];\n  done: number;\n  /** All its tasks, done and rejected ones included. */\n  total: number;\n}\n\n/**\n * Managers and the Admin: every project with its team, phase, systems, target go-live date,\n * active delays, what is being worked on right now (with countdowns) and other open tasks.\n */\n@Component({\n  selector: 'app-projects-page',\n  imports: [RouterLink, Avatar, StatusBadge, TaskTimer],\n  templateUrl: './projects-page.html',\n})\nexport class ProjectsPage {\n  private readonly router = inject(Router);\n  private readonly listState = inject(TaskListState);\n  private readonly clock = inject(Clock);\n  protected readonly store = inject(TaskStore);\n  protected readonly i18n = inject(I18n);\n  protected readonly t = this.i18n.t;\n  protected readonly listed = LISTED;\n\n  // Filters\n  protected readonly search = signal('');\n  protected readonly productFilter = signal('');\n  protected readonly clientFilter = signal('');\n  protected readonly memberFilter = signal('');\n  protected readonly openOnly = signal(false);\n\n  protected readonly products = computed(() => byName(this.store.products()));\n  protected readonly clients = computed(() => byName(this.store.clients()));\n  /** Everyone who can be on a team, for the team member filter. */\n  protected readonly members = computed(() =>\n    byName(this.store.activeUsers().filter((user) => TEAM_ROLES.includes(user.role))),\n  );\n\n  /**\n   * Active projects, and archived ones only while they still have open tasks. Those being worked\n   * on now come first, then the ones with the most open tasks.\n   */\n  private readonly cards = computed<ProjectCard[]>(() => {\n    const now = this.clock.now();\n    const today = todayKey();\n    const leastTimeLeft = (a: Task, b: Task) =>\n      (remainingMinutes(a, now) ?? 0) - (remainingMinutes(b, now) ?? 0);\n    const inOrder = (a: Task, b: Task) =>\n      (WAITING_ORDER[a.status] ?? 0) - (WAITING_ORDER[b.status] ?? 0) ||\n      taskNumber(a.id) - taskNumber(b.id);\n    const tasksByProject = new Map<string, Task[]>();\n    for (const task of this.store.tasks()) {\n      const list = tasksByProject.get(task.projectId);\n      if (list) list.push(task);\n      else tasksByProject.set(task.projectId, [task]);\n    }\n    return this.store\n      .projects()\n      .map((project) => {\n        const tasks = tasksByProject.get(project.id) ?? [];\n        const open = tasks.filter((task) => !isFinal(task));\n        const systems = this.store.projectSystems(project);\n        const goLive = classifyGoLive(project.targetGoLiveDate, today);\n        return {\n          project,\n          systems,\n          systemsText:\n            systems.length > 0\n              ? systems.map((s) => s.name).join(', ')\n              : this.t('projects.noSystems'),\n          client: project.clientId ? this.store.clientName(project.clientId) : null,\n          team: this.store.projectTeam(project.id),\n          activeDelays: this.store.activeProjectDelays(project.id).length,\n          goLiveUrgency: goLive.urgency,\n          daysToGoLive: goLive.days,\n          working: open.filter((task) => task.status === 'in-progress').sort(leastTimeLeft),\n          waiting: open.filter((task) => task.status !== 'in-progress').sort(inOrder),\n          done: tasks.filter((task) => task.status === 'done').length,\n          total: tasks.length,\n        };\n      })\n      .filter((card) => card.project.active || openCount(card) > 0)\n      .sort(\n        (a, b) =>\n          b.working.length - a.working.length ||\n          openCount(b) - openCount(a) ||\n          a.project.name.localeCompare(b.project.name),\n      );\n  });\n\n  protected readonly visible = computed(() => {\n    const search = this.search().trim().toLowerCase();\n    const product = this.productFilter();\n    const client = this.clientFilter();\n    const member = this.memberFilter();\n    const openOnly = this.openOnly();\n    return this.cards().filter(\n      (card) =>\n        (search === '' || card.project.name.toLowerCase().includes(search)) &&\n        (product === '' ||\n          card.project.productId === product ||\n          card.project.systemIds.includes(product)) &&\n        (client === '' || card.project.clientId === client) &&\n        (member === '' || card.project.memberIds.includes(member)) &&\n        (!openOnly || openCount(card) > 0),\n    );\n  });\n\n  protected readonly filtered = computed(\n    () =>\n      this.search().trim() !== '' ||\n      this.productFilter() !== '' ||\n      this.clientFilter() !== '' ||\n      this.memberFilter() !== '' ||\n      this.openOnly(),\n  );\n\n  protected readonly showing = computed(() =>\n    this.i18n.plural('masterData.projects.showing', this.cards().length, {\n      shown: this.visible().length,\n    }),\n  );\n\n  protected clearFilters(): void {\n    this.search.set('');\n    this.productFilter.set('');\n    this.clientFilter.set('');\n    this.memberFilter.set('');\n    this.openOnly.set(false);\n  }\n\n  /** \"Blal Eid and Ahmed Nasser\" */\n  protected names(people: readonly User[]): string {\n    return this.i18n.list(people.map((person) => person.name));\n  }\n\n  /** Opens the task list on the project's tasks: the open ones, or all with `withDone`. */\n  protected openTasks(projectId: string, withDone: boolean): void {\n    this.listState.show('all', { projectId, showDone: withDone ? 'yes' : '' });\n    void this.router.navigateByUrl('/tasks');\n  }\n}\n\nfunction classifyGoLive(\n  dateKey: string | null,\n  today: string,\n): { urgency: GoLiveUrgency; days: number | null } {\n  if (!dateKey) return { urgency: 'none', days: null };\n  const msPerDay = 86_400_000;\n  const targetMs = new Date(`${dateKey}T00:00:00`).getTime();\n  const todayMs = new Date(`${today}T00:00:00`).getTime();\n  const days = Math.round((targetMs - todayMs) / msPerDay);\n  if (days < 0) return { urgency: 'past', days };\n  if (days <= 30) return { urgency: 'upcoming', days };\n  return { urgency: 'scheduled', days };\n}\n\nfunction openCount(card: ProjectCard): number {\n  return card.working.length + card.waiting.length;\n}\n\nfunction byName<T extends { name: string }>(items: readonly T[]): T[] {\n  return [...items].sort((a, b) => a.name.localeCompare(b.name));\n}\n","<div class=\"flex flex-wrap items-start justify-between gap-3\">\n  <div>\n    <h1 class=\"text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50\">\n      {{ t('projects.title') }}\n    </h1>\n    <p class=\"mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400\">\n      {{ t('projects.intro') }}\n    </p>\n  </div>\n  <a routerLink=\"/master-data/projects\" class=\"btn-secondary\">{{\n    t('dashboard.projects.manage')\n  }}</a>\n</div>\n\n<!-- Each option sets [selected] itself (see task-filter-bar.html). -->\n<div class=\"card mt-6 flex flex-wrap items-end gap-3 p-4\">\n  <div class=\"min-w-0 flex-1 basis-48\">\n    <label for=\"projects-search\" class=\"field-label\">{{ t('filters.search') }}</label>\n    <input\n      #searchBox\n      id=\"projects-search\"\n      type=\"search\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      class=\"field-input\"\n      [placeholder]=\"t('projects.searchPlaceholder')\"\n      [value]=\"search()\"\n      (input)=\"search.set(searchBox.value)\"\n    />\n  </div>\n  <div class=\"min-w-0 flex-1 basis-40\">\n    <label for=\"projects-product\" class=\"field-label\">{{ t('filters.product') }}</label>\n    <select\n      #productSelect\n      id=\"projects-product\"\n      class=\"field-input\"\n      (change)=\"productFilter.set(productSelect.value)\"\n    >\n      <option value=\"\" [selected]=\"productFilter() === ''\">{{ t('filters.allProducts') }}</option>\n      @for (product of products(); track product.id) {\n        <option [value]=\"product.id\" [selected]=\"productFilter() === product.id\">\n          {{ product.name }}\n        </option>\n      }\n    </select>\n  </div>\n  <div class=\"min-w-0 flex-1 basis-40\">\n    <label for=\"projects-client\" class=\"field-label\">{{ t('filters.client') }}</label>\n    <select\n      #clientSelect\n      id=\"projects-client\"\n      class=\"field-input\"\n      (change)=\"clientFilter.set(clientSelect.value)\"\n    >\n      <option value=\"\" [selected]=\"clientFilter() === ''\">{{ t('filters.allClients') }}</option>\n      @for (client of clients(); track client.id) {\n        <option [value]=\"client.id\" [selected]=\"clientFilter() === client.id\">\n          {{ client.name }}\n        </option>\n      }\n    </select>\n  </div>\n  <div class=\"min-w-0 flex-1 basis-40\">\n    <label for=\"projects-member\" class=\"field-label\">{{ t('projects.member') }}</label>\n    <select\n      #memberSelect\n      id=\"projects-member\"\n      class=\"field-input\"\n      (change)=\"memberFilter.set(memberSelect.value)\"\n    >\n      <option value=\"\" [selected]=\"memberFilter() === ''\">{{ t('projects.anyMember') }}</option>\n      @for (person of members(); track person.id) {\n        <option [value]=\"person.id\" [selected]=\"memberFilter() === person.id\">\n          {{ person.name }}\n        </option>\n      }\n    </select>\n  </div>\n  <label class=\"flex cursor-pointer items-center gap-2 py-2 text-sm text-slate-700 dark:text-slate-300\">\n    <input\n      #openOnlyBox\n      type=\"checkbox\"\n      class=\"size-4 shrink-0 accent-brand-600 dark:accent-sky-400\"\n      [checked]=\"openOnly()\"\n      (change)=\"openOnly.set(openOnlyBox.checked)\"\n    />\n    {{ t('projects.openOnly') }}\n  </label>\n  <p class=\"flex items-center gap-3 py-2 text-xs text-slate-500 dark:text-slate-400\" role=\"status\">\n    {{ showing() }}\n    @if (filtered()) {\n      <button\n        type=\"button\"\n        class=\"font-medium text-brand-700 hover:underline dark:text-sky-400\"\n        (click)=\"clearFilters()\"\n      >\n        {{ t('tasks.clearFilters') }}\n      </button>\n    }\n  </p>\n</div>\n\n@if (visible().length === 0) {\n  <div class=\"card mt-4 px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400\">\n    {{ filtered() ? t('masterData.projects.noMatches') : t('masterData.projects.empty') }}\n  </div>\n} @else {\n  <div class=\"mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3\">\n    @for (card of visible(); track card.project.id) {\n      <article class=\"card flex flex-col p-5\" [attr.aria-label]=\"card.project.name\">\n        <div class=\"flex-1\">\n          <header class=\"flex items-start justify-between gap-3\">\n            <div class=\"min-w-0\">\n              <h2 class=\"flex flex-wrap items-center gap-x-2 gap-y-1\">\n                <a\n                  [routerLink]=\"['/projects', card.project.id]\"\n                  class=\"truncate font-semibold text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-sky-300\"\n                  dir=\"auto\"\n                  >{{ card.project.name }}</a\n                >\n                @if (!card.project.active) {\n                  <span\n                    class=\"rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300\"\n                    >{{ t('masterData.archived') }}</span\n                  >\n                }\n              </h2>\n              <p class=\"mt-0.5 text-xs text-slate-500 dark:text-slate-400\">\n                {{ card.systemsText }}\n                @if (card.systems.length > 0) {\n                  <span>({{ i18n.plural('projects.systemCount', card.systems.length) }})</span>\n                }\n                @if (card.client) {\n                  · {{ card.client }}\n                }\n              </p>\n            </div>\n            <span\n              class=\"shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums\"\n              [class]=\"\n                card.working.length > 0\n                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'\n                  : 'bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400'\n              \"\n              >{{\n                i18n.plural('dashboard.projects.count', card.working.length + card.waiting.length)\n              }}</span\n            >\n          </header>\n\n          <!-- Phase, Go-Live & Delays strip -->\n          <div class=\"mt-3 flex flex-wrap items-center gap-2 text-xs\">\n            <span\n              class=\"rounded-md bg-brand-50 px-2 py-0.5 font-medium text-brand-700 dark:bg-sky-500/15 dark:text-sky-300\"\n            >\n              {{ t('projects.phase') }}: {{ card.project.phase || t('projects.noPhase') }}\n            </span>\n            @if (card.project.targetGoLiveDate) {\n              <span\n                class=\"rounded-md px-2 py-0.5 font-medium tabular-nums\"\n                [class]=\"\n                  card.goLiveUrgency === 'past'\n                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'\n                    : card.goLiveUrgency === 'upcoming'\n                      ? 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'\n                      : 'bg-slate-100 text-slate-700 dark:bg-[#161d2b] dark:text-slate-300'\n                \"\n              >\n                {{ t('projects.goLive') }}: {{ card.project.targetGoLiveDate }}\n                @if (card.goLiveUrgency === 'upcoming' && card.daysToGoLive !== null) {\n                  ({{ t('projects.daysRemaining', { days: card.daysToGoLive }) }})\n                } @else if (card.goLiveUrgency === 'past') {\n                  ({{ t('projects.pastGoLive') }})\n                }\n              </span>\n            }\n            @if (card.activeDelays > 0) {\n              <span\n                class=\"rounded-md bg-rose-50 px-2 py-0.5 font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300\"\n              >\n                {{ i18n.plural('projects.details.activeDelaysCount', card.activeDelays) }}\n              </span>\n            }\n          </div>\n\n          <dl class=\"mt-3 space-y-1 text-xs\">\n            <div class=\"flex gap-2\">\n              <dt class=\"w-24 shrink-0 text-slate-500 dark:text-slate-400\">\n                {{ i18n.role('tech-support') }}\n              </dt>\n              <dd class=\"min-w-0 text-slate-700 dark:text-slate-300\">\n                {{ card.team.techSupport.length > 0 ? names(card.team.techSupport) : '—' }}\n              </dd>\n            </div>\n            <div class=\"flex gap-2\">\n              <dt class=\"w-24 shrink-0 text-slate-500 dark:text-slate-400\">\n                {{ t('masterData.projects.engineers') }}\n              </dt>\n              <dd class=\"min-w-0\">\n                @if (card.team.engineers.length > 0) {\n                  <span class=\"text-slate-700 dark:text-slate-300\">{{\n                    names(card.team.engineers)\n                  }}</span>\n                } @else {\n                  <span class=\"font-medium text-amber-700 dark:text-amber-300\">{{\n                    t('masterData.projects.noEngineers')\n                  }}</span>\n                }\n              </dd>\n            </div>\n          </dl>\n\n          <h3\n            class=\"mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400\"\n          >\n            {{ t('tracking.workingOn') }}\n          </h3>\n          @if (card.working.length === 0) {\n            <p class=\"mt-1.5 text-sm text-slate-500 dark:text-slate-400\">\n              {{ t('projects.nobodyWorking') }}\n            </p>\n          } @else {\n            <ul class=\"mt-1 divide-y divide-slate-100 dark:divide-slate-800/80\">\n              @for (task of card.working; track task.id) {\n                <li class=\"py-2.5\">\n                  <a [routerLink]=\"['/tasks', task.id]\" class=\"group block\">\n                    <span class=\"block font-mono text-xs text-slate-500 dark:text-slate-400\">{{\n                      task.id\n                    }}</span>\n                    <span\n                      class=\"mt-0.5 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-sky-300\"\n                      ><span dir=\"auto\">{{ task.title }}</span></span\n                    >\n                  </a>\n                  <p class=\"mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400\">\n                    <app-avatar [name]=\"store.userName(task.assigneeId)\" size=\"sm\" />\n                    {{ store.userName(task.assigneeId) }}\n                  </p>\n                  <div class=\"mt-2\"><app-task-timer [task]=\"task\" /></div>\n                </li>\n              }\n            </ul>\n          }\n\n          <h3\n            class=\"mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400\"\n          >\n            {{ t('projects.otherOpen') }}\n            @if (card.waiting.length > 0) {\n              <span class=\"tabular-nums\">· {{ card.waiting.length }}</span>\n            }\n          </h3>\n          @if (card.waiting.length === 0) {\n            <p class=\"mt-1.5 text-sm text-slate-500 dark:text-slate-400\">\n              {{ t('projects.noOtherOpen') }}\n            </p>\n          } @else {\n            <ul class=\"mt-1 divide-y divide-slate-100 dark:divide-slate-800/80\">\n              @for (task of card.waiting.slice(0, listed); track task.id) {\n                <li class=\"flex items-center justify-between gap-3 py-2\">\n                  <a\n                    [routerLink]=\"['/tasks', task.id]\"\n                    class=\"min-w-0 hover:text-brand-700 dark:hover:text-sky-300\"\n                  >\n                    <span class=\"block truncate text-sm\">\n                      <span class=\"font-mono text-xs text-slate-500 dark:text-slate-400\">{{\n                        task.id\n                      }}</span>\n                      <span class=\"ms-2 font-medium text-slate-900 dark:text-slate-100\" dir=\"auto\">{{\n                        task.title\n                      }}</span>\n                    </span>\n                    @if (task.assigneeId) {\n                      <span class=\"block truncate text-xs text-slate-500 dark:text-slate-400\">{{\n                        store.userName(task.assigneeId)\n                      }}</span>\n                    }\n                  </a>\n                  <app-status-badge class=\"shrink-0\" [status]=\"task.status\" />\n                </li>\n              }\n            </ul>\n            @if (card.waiting.length > listed) {\n              <button\n                type=\"button\"\n                class=\"mt-1 text-xs font-medium text-brand-700 hover:underline dark:text-sky-400\"\n                (click)=\"openTasks(card.project.id, false)\"\n              >\n                {{ i18n.plural('projects.more', card.waiting.length - listed) }}\n              </button>\n            }\n          }\n        </div>\n\n        <footer\n          class=\"mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/80\"\n        >\n          <div class=\"flex flex-wrap items-center gap-3\">\n            @if (card.total > 0) {\n              <button\n                type=\"button\"\n                class=\"text-sm font-medium text-brand-700 hover:underline dark:text-sky-400\"\n                (click)=\"openTasks(card.project.id, true)\"\n              >\n                {{ i18n.plural('projects.allTasks', card.total) }}\n              </button>\n            } @else {\n              <span class=\"text-sm text-slate-500 dark:text-slate-400\">{{\n                t('projects.noTasks')\n              }}</span>\n            }\n            @if (card.done > 0) {\n              <span class=\"text-xs text-slate-500 dark:text-slate-400\">{{\n                i18n.plural('projects.doneCount', card.done)\n              }}</span>\n            }\n          </div>\n          <div class=\"flex items-center gap-3\">\n            <a\n              [routerLink]=\"['/requirements']\"\n              [queryParams]=\"{ project: card.project.id }\"\n              class=\"text-xs font-medium text-slate-600 hover:text-brand-700 hover:underline dark:text-slate-400 dark:hover:text-sky-300\"\n            >\n              {{ t('nav.requirements') }}\n            </a>\n            <a\n              [routerLink]=\"['/projects', card.project.id]\"\n              class=\"text-xs font-medium text-brand-700 hover:underline dark:text-sky-400\"\n            >\n              {{ t('projects.viewDetails') }}\n            </a>\n          </div>\n        </footer>\n      </article>\n    }\n  </div>\n}\n"],"file":"/src/app/features/projects/projects-page.spec.ts"}

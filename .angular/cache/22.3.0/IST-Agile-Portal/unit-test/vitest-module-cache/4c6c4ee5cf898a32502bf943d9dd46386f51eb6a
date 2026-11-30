@@ -1,0 +1,1406 @@
+__vite_ssr_exportName__("DEFAULT_PROJECT_PHASES", () => { try { return DEFAULT_PROJECT_PHASES } catch {} });
+__vite_ssr_exportName__("DEMO_PASSWORD", () => { try { return DEMO_PASSWORD } catch {} });
+__vite_ssr_exportName__("createStartingData", () => { try { return createStartingData } catch {} });
+__vite_ssr_exportName__("createSeedData", () => { try { return createSeedData } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js", {"importedNames":["DEFAULT_ESTIMATE_MINUTES"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js", {"importedNames":["notificationsFor"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-XM33MVBP.js", {"importedNames":["addDays","startOfDay","toDateKey"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js", {"importedNames":["__spreadProps","__spreadValues"]});
+
+
+
+
+
+// src/app/core/data/seed-data.ts
+var DEFAULT_PROJECT_PHASES = [
+  "Discovery",
+  "Gap Analysis",
+  "Configuration",
+  "Integration & Testing",
+  "UAT",
+  "Go-Live Preparation",
+  "Live Support"
+];
+var DEMO_USERS = [
+  person("u-blal", "Blal Eid", "blal.eid", "tech-support"),
+  person("u-nasser", "Ahmed Nasser", "ahmed.nasser", "tech-support"),
+  person("u-islam", "Islam Tarek", "islam.tarek", "manager"),
+  person("u-marawan", "Marawan Ali", "marawan.ali", "engineer"),
+  person("u-karim", "Karim Ehab", "karim.ehab", "engineer"),
+  person("u-elgabry", "Ahmed El-Gabry", "ahmed.elgabry", "engineer"),
+  // The one Admin account, to fall back on.
+  person("u-admin", "Admin", "admin", "admin")
+];
+function person(id, name, mailbox, role) {
+  return { id, name, email: `${mailbox}@ist.example`, role, active: true };
+}
+var DEMO_PASSWORD = "123456";
+var DEMO_PRODUCTS = [
+  { id: "pr-forwarding", name: "Forwarding", active: true },
+  { id: "pr-shipping", name: "Shipping", active: true },
+  { id: "pr-fleet", name: "Fleet", active: true },
+  { id: "pr-yard", name: "Yard", active: true }
+];
+var DEMO_CLIENTS = [
+  { id: "c-eagle-trans", name: "Eagle Trans", active: true },
+  { id: "c-egyco", name: "Egyco", active: true }
+];
+var EAGLE_TRANS = "c-eagle-trans";
+var EGYCO = "c-egyco";
+var BLAL = "u-blal";
+var NASSER = "u-nasser";
+var ISLAM = "u-islam";
+var MARAWAN = "u-marawan";
+var KARIM = "u-karim";
+var ELGABRY = "u-elgabry";
+var PROJECT_META = {
+  "p-forwarding-eagle-trans": {
+    systemIds: ["pr-forwarding", "pr-shipping"],
+    phase: "UAT",
+    goLiveDaysOffset: 12
+  },
+  "p-fleet-eagle-trans": {
+    systemIds: ["pr-fleet", "pr-forwarding", "pr-yard"],
+    phase: "Go-Live Preparation",
+    goLiveDaysOffset: 6
+  },
+  "p-shipping-eagle-trans": {
+    systemIds: ["pr-shipping"],
+    phase: "Live Support",
+    goLiveDaysOffset: -18
+  },
+  "p-fleet-egyco": {
+    systemIds: ["pr-fleet"],
+    phase: "Integration & Testing",
+    goLiveDaysOffset: 24
+  },
+  "p-yard-egyco": {
+    systemIds: ["pr-yard"],
+    phase: "Gap Analysis",
+    goLiveDaysOffset: 42
+  },
+  "p-elmisrea-fleet": {
+    systemIds: ["pr-fleet"],
+    phase: "UAT",
+    goLiveDaysOffset: -4
+  },
+  "p-forwarding-nautic": {
+    systemIds: ["pr-forwarding"],
+    phase: "Live Support",
+    goLiveDaysOffset: -30
+  },
+  "p-forwarding-new-trans": {
+    systemIds: ["pr-forwarding"],
+    phase: "Configuration",
+    goLiveDaysOffset: 19
+  },
+  "p-forwarding-unifreight": {
+    systemIds: ["pr-forwarding"],
+    phase: "UAT",
+    goLiveDaysOffset: 9
+  },
+  "p-forwarding-logistic-web": {
+    systemIds: ["pr-forwarding"],
+    phase: "Gap Analysis",
+    goLiveDaysOffset: 38
+  },
+  "p-forwarding-clearance": {
+    systemIds: ["pr-forwarding"],
+    phase: "Discovery",
+    goLiveDaysOffset: 55
+  },
+  "p-tokyo-marine": {
+    systemIds: ["pr-shipping", "pr-forwarding"],
+    phase: "Go-Live Preparation",
+    goLiveDaysOffset: 15
+  }
+};
+var DEMO_PROJECTS = [
+  project("p-forwarding-eagle-trans", "ForwardingEagleTrans", "pr-forwarding", EAGLE_TRANS, [
+    BLAL,
+    ELGABRY
+  ]),
+  project("p-fleet-eagle-trans", "FleetEagleTrans", "pr-fleet", EAGLE_TRANS, [
+    BLAL,
+    NASSER,
+    MARAWAN,
+    KARIM,
+    ELGABRY
+  ]),
+  project("p-shipping-eagle-trans", "ShippingEagleTrans", "pr-shipping", EAGLE_TRANS, [
+    BLAL,
+    MARAWAN
+  ]),
+  project("p-fleet-egyco", "FleetEgyco", "pr-fleet", EGYCO, [BLAL, MARAWAN, ELGABRY]),
+  project("p-yard-egyco", "YardEgyco", "pr-yard", EGYCO, [BLAL, MARAWAN]),
+  project("p-elmisrea-fleet", "ElmisreaFleet", "pr-fleet", null, [NASSER, ELGABRY]),
+  project("p-forwarding-nautic", "ForwardingNautic", "pr-forwarding", null, [BLAL, KARIM, ELGABRY]),
+  project("p-forwarding-new-trans", "ForwardingNewTrans", "pr-forwarding", null, [NASSER, KARIM]),
+  project("p-forwarding-unifreight", "ForwardingUniFreight", "pr-forwarding", null, [
+    NASSER,
+    MARAWAN
+  ]),
+  project("p-forwarding-logistic-web", "ForwardingLogisticWeb", "pr-forwarding", null, [
+    NASSER,
+    MARAWAN
+  ]),
+  project("p-forwarding-clearance", "ForwardingClearance", "pr-forwarding", null, [NASSER, KARIM]),
+  project("p-tokyo-marine", "TokyoMarine", "pr-shipping", null, [BLAL, NASSER, KARIM, ELGABRY])
+];
+function project(id, name, productId, clientId, memberIds) {
+  const meta = PROJECT_META[id];
+  const systemIds = meta?.systemIds ?? [productId];
+  return {
+    id,
+    name,
+    productId,
+    systemIds,
+    clientId,
+    memberIds,
+    phase: meta?.phase ?? "Discovery",
+    targetGoLiveDate: meta ? (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)((0,__vite_ssr_import_2__.startOfDay)(/* @__PURE__ */ new Date()), meta.goLiveDaysOffset)) : null,
+    active: true
+  };
+}
+var DEMO_TASK_TYPES = [
+  { id: "bug", name: "Bug", nameAr: "\u062E\u0644\u0644", color: "red", doneBy: "engineer", active: true },
+  {
+    id: "feature",
+    name: "Feature",
+    nameAr: "\u0645\u064A\u0632\u0629",
+    color: "violet",
+    doneBy: "engineer",
+    active: true
+  },
+  {
+    id: "change-request",
+    name: "Change Request",
+    nameAr: "\u0637\u0644\u0628 \u062A\u063A\u064A\u064A\u0631",
+    color: "teal",
+    doneBy: "engineer",
+    active: true
+  },
+  {
+    id: "support",
+    name: "Support",
+    nameAr: "\u062F\u0639\u0645 \u0641\u0646\u064A",
+    color: "slate",
+    doneBy: "engineer",
+    active: true
+  },
+  { id: "trip", name: "Trip", nameAr: "\u0632\u064A\u0627\u0631\u0629", color: "sky", doneBy: "tech-support", active: true }
+];
+var DEMO_PRIORITIES = [
+  { id: "low", name: "Low", nameAr: "\u0645\u0646\u062E\u0641\u0636\u0629", color: "slate", active: true, level: 1 },
+  { id: "medium", name: "Medium", nameAr: "\u0645\u062A\u0648\u0633\u0637\u0629", color: "blue", active: true, level: 2 },
+  { id: "high", name: "High", nameAr: "\u0639\u0627\u0644\u064A\u0629", color: "orange", active: true, level: 3 },
+  { id: "critical", name: "Critical", nameAr: "\u062D\u0631\u062C\u0629", color: "red", active: true, level: 4 }
+];
+var DEMO_SETTINGS = {
+  defaultEstimateMinutes: __vite_ssr_import_0__.DEFAULT_ESTIMATE_MINUTES,
+  defaultPriorityId: "medium"
+};
+var FORWARDING_EAGLE_TRANS = "p-forwarding-eagle-trans";
+var FLEET_EAGLE_TRANS = "p-fleet-eagle-trans";
+var SHIPPING_EAGLE_TRANS = "p-shipping-eagle-trans";
+var FLEET_EGYCO = "p-fleet-egyco";
+var YARD_EGYCO = "p-yard-egyco";
+var ELMISREA_FLEET = "p-elmisrea-fleet";
+var FORWARDING_NAUTIC = "p-forwarding-nautic";
+var FORWARDING_NEW_TRANS = "p-forwarding-new-trans";
+var FORWARDING_UNIFREIGHT = "p-forwarding-unifreight";
+var FORWARDING_LOGISTIC_WEB = "p-forwarding-logistic-web";
+var TOKYO_MARINE = "p-tokyo-marine";
+var SEED_TASKS = [
+  // Pending approval
+  {
+    title: "Shipment tracking map is blank for some users",
+    description: "Since this morning several Eagle Trans dispatchers see an empty map on the Live Tracking page. Refreshing and clearing the cache don\u2019t help. Other clients are not affected.",
+    type: "bug",
+    priority: "high",
+    project: FLEET_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 0,
+    dueIn: 3
+  },
+  {
+    title: "Export the invoices list to Excel",
+    description: "UniFreight\u2019s accounting team wants to export the filtered invoices list to Excel (.xlsx), with the same columns shown on screen.",
+    type: "feature",
+    priority: "medium",
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 14
+  },
+  {
+    title: "\u0648\u0636\u0639 \u0644\u064A\u0644\u064A \u0644\u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0633\u0627\u0626\u0642\u064A\u0646",
+    description: "\u0637\u0644\u0628 \u0627\u0644\u0633\u0627\u0626\u0642\u0648\u0646 \u0641\u064A \u0627\u0644\u0645\u0646\u0627\u0648\u0628\u0627\u062A \u0627\u0644\u0644\u064A\u0644\u064A\u0629 \u0648\u0627\u062C\u0647\u0629 \u062F\u0627\u0643\u0646\u0629 \u0644\u062A\u0642\u0644\u064A\u0644 \u0648\u0647\u062C \u0627\u0644\u0634\u0627\u0634\u0629 \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u0642\u064A\u0627\u062F\u0629.",
+    type: "feature",
+    priority: "low",
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 2,
+    dueIn: null
+  },
+  {
+    title: "Password reset emails go to spam",
+    description: "Tokyo Marine users say password reset emails land in their spam folder. They use Microsoft 365 for email.",
+    type: "support",
+    priority: "high",
+    project: TOKYO_MARINE,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 2,
+    steps: [
+      {
+        kind: "comment",
+        by: NASSER,
+        text: "The client confirmed it happens for all of their users, not just a few.",
+        hours: 2
+      }
+    ]
+  },
+  {
+    title: "Add a \u201CDelivered late\u201D filter to the shipments list",
+    description: "Nautic\u2019s operations manager wants to quickly see shipments that were delivered after the promised date.",
+    type: "feature",
+    priority: "low",
+    project: FORWARDING_NAUTIC,
+    by: BLAL,
+    daysAgo: 3,
+    dueIn: 21
+  },
+  {
+    title: "\u0625\u062C\u0645\u0627\u0644\u064A\u0627\u062A \u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0648\u0642\u0648\u062F \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629 \u0644\u0644\u0634\u0647\u0631 \u0627\u0644\u0645\u0627\u0636\u064A",
+    description: "\u0625\u062C\u0645\u0627\u0644\u064A \u062A\u0642\u0631\u064A\u0631 \u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u0627\u0644\u0648\u0642\u0648\u062F \u0627\u0644\u0634\u0647\u0631\u064A \u0644\u0627 \u064A\u0637\u0627\u0628\u0642 \u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0635\u0641\u0648\u0641 \u0627\u0644\u064A\u0648\u0645\u064A\u0629\u060C \u0648\u0627\u0644\u0641\u0631\u0642 \u062D\u0648\u0627\u0644\u064A 3%.",
+    type: "bug",
+    priority: "high",
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 2,
+    dueIn: -1
+  },
+  {
+    title: "New user accounts for the client\u2019s second branch",
+    description: "New Trans opened a second branch and needs 6 new accounts with the Operator role. The list of names is in the support mailbox.",
+    type: "support",
+    priority: "medium",
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 0,
+    dueIn: 5
+  },
+  {
+    followUpOf: "csv-import",
+    title: "Follow-up: Import customers from a CSV file",
+    description: "New Trans also wants to import their suppliers the same way, from the same kind of file.",
+    type: "feature",
+    priority: "medium",
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 10
+  },
+  // Assigned, waiting for the engineer to confirm
+  {
+    title: "Container status isn\u2019t syncing from the shipping line",
+    description: "Container statuses stopped updating two days ago for all Tokyo Marine shipments. Customers see \u201CIn transit\u201D for containers that have already arrived.",
+    type: "bug",
+    priority: "critical",
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 3,
+    dueIn: 1,
+    steps: [
+      { kind: "approve", to: KARIM, hours: 3 },
+      {
+        kind: "question",
+        text: "The shipping line\u2019s API now returns 401 with our key. Did they send us new credentials?",
+        hours: 2
+      }
+    ]
+  },
+  {
+    title: "Speed up the shipment search",
+    description: "Searching shipments takes 8\u201310 seconds for large accounts. Several clients complained about it in the last review meeting.",
+    type: "feature",
+    priority: "medium",
+    project: FORWARDING_LOGISTIC_WEB,
+    by: NASSER,
+    daysAgo: 6,
+    dueIn: 10,
+    steps: [
+      { kind: "approve", to: MARAWAN, hours: 20 },
+      {
+        kind: "question",
+        text: "What response time should we aim for?",
+        hours: 4,
+        answer: {
+          by: ISLAM,
+          text: "Under 2 seconds for accounts with up to 100,000 shipments.",
+          hours: 1
+        }
+      }
+    ]
+  },
+  {
+    title: "\u062A\u062D\u062F\u064A\u062B \u0635\u0641\u062D\u0629 \u0627\u0644\u0634\u0631\u0648\u0637 \u0648\u0627\u0644\u0623\u062D\u0643\u0627\u0645",
+    description: "\u0623\u0631\u0633\u0644 \u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A \u0646\u0633\u062E\u0629 \u0645\u062D\u062F\u062B\u0629 \u0645\u0646 \u0627\u0644\u0634\u0631\u0648\u0637 \u0648\u0627\u0644\u0623\u062D\u0643\u0627\u0645. \u064A\u0631\u062C\u0649 \u0627\u0633\u062A\u0628\u062F\u0627\u0644 \u0627\u0644\u0646\u0635 \u0627\u0644\u062D\u0627\u0644\u064A \u0641\u064A \u0628\u0648\u0627\u0628\u0629 \u0627\u0644\u0639\u0645\u0644\u0627\u0621.",
+    type: "change-request",
+    priority: "low",
+    project: FORWARDING_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 4,
+    dueIn: 7,
+    steps: [{ kind: "approve", to: ELGABRY, hours: 5 }]
+  },
+  {
+    title: "GPS tracker on one truck stopped reporting",
+    description: "Truck ET-214 has shown no position since yesterday afternoon. The client checked the device and it has power.",
+    type: "support",
+    priority: "high",
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 2,
+    dueIn: 0,
+    steps: [
+      { kind: "approve", to: KARIM, hours: 1 },
+      {
+        kind: "comment",
+        by: ISLAM,
+        text: "Reassigning to Ahmed El-Gabry, Karim Ehab is on leave this week.",
+        hours: 2
+      },
+      { kind: "reassign", to: ELGABRY, hours: 0.1 }
+    ]
+  },
+  {
+    title: "\u062A\u062C\u0647\u064A\u0632 \u0628\u064A\u0626\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0644\u0639\u0645\u064A\u0644 \u062C\u062F\u064A\u062F",
+    description: "\u0644\u062F\u0649 \u0641\u0631\u064A\u0642 \u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0639\u0631\u0636 \u062A\u062C\u0631\u064A\u0628\u064A \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0642\u0627\u062F\u0645. \u064A\u0631\u062C\u0649 \u0625\u0639\u062F\u0627\u062F \u0646\u0633\u062E\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0645\u0646 Fleet Eagle \u062A\u062D\u062A\u0648\u064A \u0639\u0644\u0649 \u0645\u0631\u0643\u0628\u0627\u062A \u0648\u0633\u0627\u0626\u0642\u064A\u0646 \u0648\u0631\u062D\u0644\u0627\u062A \u0646\u0645\u0648\u0630\u062C\u064A\u0629.",
+    type: "support",
+    priority: "medium",
+    project: YARD_EGYCO,
+    by: ISLAM,
+    daysAgo: 1,
+    dueIn: 4,
+    steps: [{ kind: "approve", to: MARAWAN, hours: 0 }]
+  },
+  // In progress
+  {
+    title: "Driver app crashes when uploading a delivery photo",
+    description: "Drivers can\u2019t complete deliveries because the app closes when they attach the proof-of-delivery photo.",
+    type: "bug",
+    priority: "critical",
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 5,
+    dueIn: -2,
+    steps: [
+      { kind: "approve", to: MARAWAN, hours: 2 },
+      { kind: "confirm", hours: 1 },
+      {
+        kind: "question",
+        text: "Which phone models are affected? I can\u2019t reproduce it on Android 14.",
+        hours: 6,
+        answer: {
+          by: BLAL,
+          text: "Mostly older Samsung phones on Android 11. The client mentioned the Galaxy A12 and A21s.",
+          hours: 2
+        }
+      },
+      {
+        kind: "comment",
+        by: MARAWAN,
+        text: "Reproduced it on an Android 11 emulator. The photo is too large before compression; working on a fix.",
+        hours: 20
+      }
+    ]
+  },
+  {
+    title: "Maintenance reminders aren\u2019t sent for some vehicles",
+    description: "Elmisrea says about a third of their vehicles never get the service reminder email, even when the service date has passed.",
+    type: "bug",
+    priority: "high",
+    project: ELMISREA_FLEET,
+    by: NASSER,
+    daysAgo: 7,
+    dueIn: 3,
+    steps: [
+      { kind: "approve", to: ELGABRY, hours: 4 },
+      { kind: "confirm", hours: 2 },
+      {
+        kind: "question",
+        text: "Should the reminder also go to the fleet manager, or only to the driver?",
+        hours: 24
+      }
+    ]
+  },
+  {
+    title: "\u0625\u0636\u0627\u0641\u0629 \u0639\u0645\u0648\u062F \u0627\u0633\u0645 \u0627\u0644\u0633\u0627\u0626\u0642 \u0625\u0644\u0649 \u062A\u0642\u0631\u064A\u0631 \u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0631\u062D\u0644\u0627\u062A",
+    description: "\u062A\u0631\u064A\u062F Eagle Trans \u0645\u0639\u0631\u0641\u0629 \u0627\u0644\u0633\u0627\u0626\u0642 \u0627\u0644\u0630\u064A \u0646\u0641\u0651\u0630 \u0643\u0644 \u0631\u062D\u0644\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0646 \u062A\u0642\u0631\u064A\u0631 \u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0631\u062D\u0644\u0627\u062A\u060C \u062F\u0648\u0646 \u0641\u062A\u062D \u0643\u0644 \u0631\u062D\u0644\u0629 \u0639\u0644\u0649 \u062D\u062F\u0629.",
+    type: "change-request",
+    priority: "medium",
+    project: FLEET_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 9,
+    dueIn: 5,
+    steps: [
+      { kind: "approve", to: KARIM, hours: 6 },
+      { kind: "confirm", hours: 3 },
+      {
+        kind: "question",
+        text: "\u0625\u0630\u0627 \u062A\u063A\u064A\u0651\u0631 \u0627\u0644\u0633\u0627\u0626\u0642 \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u0631\u062D\u0644\u0629\u060C \u0647\u0644 \u0646\u0639\u0631\u0636 \u0627\u0644\u0633\u0627\u0626\u0642 \u0627\u0644\u0623\u0648\u0644 \u0623\u0645 \u0627\u0644\u0633\u0627\u0626\u0642 \u0627\u0644\u0630\u064A \u0623\u0646\u0647\u0649 \u0627\u0644\u0631\u062D\u0644\u0629\u061F",
+        hours: 30
+      }
+    ]
+  },
+  {
+    title: "Allow multiple delivery stops per trip",
+    description: "Egyco plans routes with up to 10 drops per trip. Today they have to create a separate trip for every stop.",
+    type: "feature",
+    priority: "high",
+    project: FLEET_EGYCO,
+    by: NASSER,
+    daysAgo: 12,
+    dueIn: 9,
+    steps: [
+      { kind: "approve", to: MARAWAN, hours: 20 },
+      { kind: "confirm", hours: 4 },
+      {
+        kind: "comment",
+        by: MARAWAN,
+        text: "The backend part is done. Working on the trip planner screen now.",
+        hours: 48
+      }
+    ]
+  },
+  {
+    title: "\u062A\u062C\u062F\u064A\u062F \u0634\u0647\u0627\u062F\u0629 SSL \u0642\u0628\u0644 \u0627\u0646\u062A\u0647\u0627\u0621 \u0635\u0644\u0627\u062D\u064A\u062A\u0647\u0627",
+    description: "\u062A\u0646\u062A\u0647\u064A \u0635\u0644\u0627\u062D\u064A\u0629 \u0634\u0647\u0627\u062F\u0629 \u0628\u0648\u0627\u0628\u0629 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0641\u064A \u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639. \u064A\u0631\u062C\u0649 \u062A\u062C\u062F\u064A\u062F\u0647\u0627 \u0648\u0627\u0644\u062A\u0623\u0643\u062F \u0645\u0646 \u0623\u0646\u0647\u0627 \u062A\u063A\u0637\u064A \u062C\u0645\u064A\u0639 \u0627\u0644\u0646\u0637\u0627\u0642\u0627\u062A \u0627\u0644\u0641\u0631\u0639\u064A\u0629.",
+    type: "support",
+    priority: "critical",
+    project: TOKYO_MARINE,
+    by: ISLAM,
+    daysAgo: 3,
+    dueIn: 2,
+    steps: [
+      { kind: "approve", to: ELGABRY, hours: 0 },
+      { kind: "confirm", hours: 1 }
+    ]
+  },
+  {
+    title: "Booking confirmation PDF cuts off long addresses",
+    description: "Addresses longer than two lines are cut off in the booking confirmation PDF, so the consignee\u2019s city is missing.",
+    type: "bug",
+    priority: "medium",
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 8,
+    dueIn: -3,
+    steps: [
+      { kind: "approve", to: KARIM, hours: 5 },
+      { kind: "confirm", hours: 20 }
+    ]
+  },
+  {
+    title: "Client can\u2019t see invoices from last year",
+    description: "UniFreight\u2019s finance team can only see this year\u2019s invoices on the customer portal. They need last year\u2019s invoices for an audit.",
+    type: "support",
+    priority: "medium",
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 4,
+    dueIn: 1,
+    steps: [
+      { kind: "approve", to: MARAWAN, hours: 3 },
+      { kind: "confirm", hours: 2 }
+    ]
+  },
+  // Done
+  {
+    title: "\u0625\u0636\u0627\u0641\u0629 \u062F\u0648\u0631 \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0641\u0642\u0637 \u0644\u0644\u0645\u062F\u0642\u0642\u064A\u0646",
+    description: "\u064A\u062D\u062A\u0627\u062C \u0627\u0644\u0645\u062F\u0642\u0642\u0648\u0646 \u0627\u0644\u062E\u0627\u0631\u062C\u064A\u0648\u0646 \u0644\u062F\u0649 Nautic \u0625\u0644\u0649 \u0627\u0644\u0627\u0637\u0644\u0627\u0639 \u0639\u0644\u0649 \u0627\u0644\u0634\u062D\u0646\u0627\u062A \u0648\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u062F\u0648\u0646 \u0627\u0644\u0642\u062F\u0631\u0629 \u0639\u0644\u0649 \u062A\u0639\u062F\u064A\u0644\u0647\u0627.",
+    type: "feature",
+    priority: "medium",
+    project: FORWARDING_NAUTIC,
+    by: BLAL,
+    daysAgo: 25,
+    dueIn: -10,
+    steps: [
+      { kind: "approve", to: ELGABRY, hours: 24 },
+      { kind: "confirm", hours: 3 },
+      {
+        kind: "complete",
+        note: "\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u062F\u0648\u0631 \xAB\u0645\u062F\u0642\u0642\xBB \u062C\u062F\u064A\u062F \u064A\u062A\u064A\u062D \u0639\u0631\u0636 \u0643\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u0648\u0646 \u0625\u0646\u0634\u0627\u0621 \u0623\u0648 \u062A\u0639\u062F\u064A\u0644 \u0623\u064A \u0634\u064A\u0621.",
+        hours: 96
+      }
+    ]
+  },
+  {
+    key: "csv-import",
+    title: "Import customers from a CSV file",
+    description: "New Trans is moving 2,000 customers from their old system and wants to import them instead of typing them in.",
+    type: "feature",
+    priority: "medium",
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 20,
+    dueIn: -6,
+    steps: [
+      { kind: "approve", to: KARIM, hours: 10 },
+      { kind: "confirm", hours: 2 },
+      {
+        kind: "question",
+        text: "Is the CSV always comma-separated, or can it use semicolons too?",
+        hours: 5,
+        answer: { by: NASSER, text: "Both. Their Excel exports use semicolons.", hours: 3 }
+      },
+      {
+        kind: "complete",
+        note: "Supports comma and semicolon files, with a preview before importing.",
+        hours: 72
+      }
+    ]
+  },
+  {
+    title: "Typo on the login page",
+    description: "The password field on the customer portal login page is labelled \u201CPasword\u201D.",
+    type: "bug",
+    priority: "low",
+    project: SHIPPING_EAGLE_TRANS,
+    by: BLAL,
+    daysAgo: 15,
+    dueIn: null,
+    steps: [
+      { kind: "approve", to: MARAWAN, hours: 5 },
+      { kind: "confirm", hours: 1 },
+      { kind: "complete", note: "Fixed: \u201CPasword\u201D \u2192 \u201CPassword\u201D.", hours: 2 }
+    ]
+  },
+  {
+    title: "Quotation totals are off by one cent",
+    description: "Some quotations show a total that is 0.01 higher than the sum of the lines. UniFreight noticed it on several quotes.",
+    type: "bug",
+    priority: "high",
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 18,
+    dueIn: -12,
+    steps: [
+      { kind: "approve", to: MARAWAN, hours: 2 },
+      { kind: "confirm", hours: 1 },
+      {
+        kind: "complete",
+        note: "Rounding now happens once on the total instead of on every line.",
+        hours: 30
+      }
+    ]
+  },
+  {
+    title: "\u0639\u0631\u0636 \u0631\u0642\u0645 \u0627\u0644\u0644\u0648\u062D\u0629 \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0631\u062D\u0644\u0627\u062A",
+    description: "\u064A\u062A\u0639\u0631\u0651\u0641 \u0645\u0648\u0638\u0641\u0648 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u062D\u0646\u0627\u062A \u0645\u0646 \u0631\u0642\u0645 \u0627\u0644\u0644\u0648\u062D\u0629\u060C \u0644\u0643\u0646 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0631\u062D\u0644\u0627\u062A \u062A\u0639\u0631\u0636 \u0627\u0644\u0631\u0645\u0632 \u0627\u0644\u062F\u0627\u062E\u0644\u064A \u0644\u0644\u0645\u0631\u0643\u0628\u0629 \u0641\u0642\u0637.",
+    type: "change-request",
+    priority: "low",
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 14,
+    dueIn: -5,
+    steps: [
+      { kind: "approve", to: ELGABRY, hours: 8 },
+      { kind: "confirm", hours: 4 },
+      { kind: "complete", hours: 20 }
+    ]
+  },
+  {
+    title: "Client logo on printed waybills",
+    description: "Nautic wants their logo at the top of printed waybills instead of the default header.",
+    type: "change-request",
+    priority: "low",
+    project: FORWARDING_NAUTIC,
+    by: NASSER,
+    daysAgo: 11,
+    dueIn: -2,
+    steps: [
+      { kind: "approve", to: KARIM, hours: 6 },
+      { kind: "confirm", hours: 2 },
+      {
+        kind: "complete",
+        note: "The logo uploaded in the client settings now prints on waybills.",
+        hours: 12
+      }
+    ]
+  },
+  // Rejected
+  {
+    title: "Build a custom accounting module for one client",
+    description: "UniFreight asked for full accounting (ledgers, VAT returns, payroll) inside Forwarding.",
+    type: "feature",
+    priority: "medium",
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 10,
+    dueIn: null,
+    steps: [
+      {
+        kind: "reject",
+        reason: "Out of scope for the product. We suggest integrating with the client\u2019s existing accounting system instead.",
+        hours: 20
+      }
+    ]
+  },
+  {
+    title: "\u062A\u063A\u064A\u064A\u0631 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0628\u0648\u0627\u0628\u0629 \u0644\u062A\u0637\u0627\u0628\u0642 \u0647\u0648\u064A\u0629 \u0627\u0644\u0639\u0645\u064A\u0644",
+    description: "\u062A\u0631\u064A\u062F Tokyo Marine \u0623\u0646 \u062A\u0633\u062A\u062E\u062F\u0645 \u0628\u0648\u0627\u0628\u0629 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0623\u0644\u0648\u0627\u0646 \u0639\u0644\u0627\u0645\u062A\u0647\u0627 \u0627\u0644\u062A\u062C\u0627\u0631\u064A\u0629 \u0644\u0645\u0633\u062A\u062E\u062F\u0645\u064A\u0647\u0627.",
+    type: "change-request",
+    priority: "low",
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 6,
+    dueIn: null,
+    steps: [
+      {
+        kind: "reject",
+        reason: "\u0644\u0627 \u064A\u062F\u0639\u0645 \u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u0645\u0634\u062A\u0631\u0643 \u062A\u062E\u0635\u064A\u0635 \u0623\u0644\u0648\u0627\u0646 \u0645\u062E\u062A\u0644\u0641\u0629 \u0644\u0643\u0644 \u0639\u0645\u064A\u0644.",
+        hours: 8
+      }
+    ]
+  },
+  {
+    title: "Send an SMS to drivers for every trip update",
+    description: "Eagle Trans wants drivers to get an SMS whenever a trip is changed or a new stop is added.",
+    type: "feature",
+    priority: "medium",
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 5,
+    dueIn: null,
+    steps: [
+      {
+        kind: "reject",
+        reason: "SMS costs aren\u2019t covered by the client\u2019s contract. Push notifications in the driver app can do this instead.",
+        hours: 6
+      }
+    ]
+  },
+  // Trips: Tech Support's visits to clients. Tech Support do them, and the Manager approving one
+  // picks who goes (whoever scheduled it, unless someone else should). The due date is the day.
+  {
+    title: "Review the new fleet reports with Egyco\u2019s operations team",
+    description: "Walk through the fuel and maintenance reports, and collect their wish list.",
+    type: "trip",
+    priority: "medium",
+    project: FLEET_EGYCO,
+    by: BLAL,
+    daysAgo: 3,
+    dueIn: 2,
+    dueTime: "10:00",
+    location: "Egyco head office, 6th of October City",
+    steps: [
+      { kind: "approve", to: BLAL, hours: 3 },
+      {
+        kind: "comment",
+        by: ISLAM,
+        text: "Please bring the new contract draft as well.",
+        hours: 0.2
+      }
+    ]
+  },
+  {
+    title: "Walk Tokyo Marine through the booking confirmation fix",
+    description: "Show the fixed PDF with long addresses, and agree on the release date.",
+    type: "trip",
+    priority: "medium",
+    project: TOKYO_MARINE,
+    by: BLAL,
+    daysAgo: 1,
+    dueIn: 5,
+    dueTime: "13:00"
+  },
+  {
+    title: "Training for New Trans\u2019s operators on the new shipment screens",
+    description: "A two-hour session for the operators, at their depot, on the new shipment screens.",
+    type: "trip",
+    priority: "high",
+    project: FORWARDING_NEW_TRANS,
+    by: NASSER,
+    daysAgo: 7,
+    dueIn: -1,
+    // its day has passed: overdue
+    dueTime: "14:00",
+    location: "New Trans depot",
+    steps: [{ kind: "approve", to: NASSER, hours: 4 }]
+  },
+  {
+    title: "Nautic: sign-off for the read-only auditor role",
+    description: "Demonstrate the read-only auditor role to Nautic\u2019s finance team and get their sign-off.",
+    type: "trip",
+    priority: "medium",
+    project: FORWARDING_NAUTIC,
+    by: BLAL,
+    daysAgo: 15,
+    dueIn: -6,
+    dueTime: "11:00",
+    steps: [
+      { kind: "approve", to: BLAL, hours: 2 },
+      { kind: "confirm", hours: 214 },
+      // on the day
+      {
+        kind: "complete",
+        note: "They approved the auditor role. They\u2019d also like an Excel export of shipments next.",
+        hours: 3
+      }
+    ]
+  },
+  {
+    title: "Show UniFreight last year\u2019s invoices on the portal",
+    description: "Show their finance team where last year\u2019s invoices are, now that they\u2019re back.",
+    type: "trip",
+    priority: "medium",
+    project: FORWARDING_UNIFREIGHT,
+    by: NASSER,
+    daysAgo: 2,
+    dueIn: 1,
+    dueTime: "09:30",
+    location: "UniFreight finance department",
+    steps: [{ kind: "approve", to: NASSER, hours: 3 }]
+  },
+  {
+    title: "Fleet roadmap meeting with Eagle Trans",
+    description: "Multiple stops per trip: agree with their IT manager on how the stops are ordered.",
+    type: "trip",
+    priority: "high",
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 9,
+    dueIn: 4,
+    dueTime: "12:00",
+    steps: [{ kind: "approve", to: NASSER, hours: 2 }]
+  },
+  {
+    title: "\u0645\u0631\u0627\u062C\u0639\u0629 \u062A\u0630\u0643\u064A\u0631\u0627\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0627\u0644\u0645\u0635\u0631\u064A\u0629",
+    description: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u062A\u0630\u0643\u064A\u0631\u0627\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0641\u064A \u0645\u0642\u0631\u0647\u0645.",
+    type: "trip",
+    priority: "low",
+    project: ELMISREA_FLEET,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 3,
+    dueTime: "11:30",
+    steps: [{ kind: "reject", reason: "Let\u2019s do this one over a video call first.", hours: 4 }]
+  },
+  {
+    title: "\u0639\u0631\u0636 \u062A\u062C\u0631\u064A\u0628\u064A \u0644\u0645\u064A\u0632\u0629 \u0627\u0644\u0645\u062D\u0637\u0627\u062A \u0627\u0644\u0645\u062A\u0639\u062F\u062F\u0629",
+    description: "\u0639\u0631\u0636 \u0627\u0644\u0645\u064A\u0632\u0629 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0648\u062C\u0645\u0639 \u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0641\u0631\u064A\u0642.",
+    type: "trip",
+    priority: "medium",
+    project: FLEET_EAGLE_TRANS,
+    by: NASSER,
+    daysAgo: 1,
+    dueIn: 8,
+    dueTime: "10:30",
+    location: "\u0645\u0642\u0631 \u0625\u064A\u062C\u0644 \u062A\u0631\u0627\u0646\u0633",
+    steps: [{ kind: "approve", to: NASSER, hours: 3 }]
+  }
+];
+var TIMERS = {
+  // Assigned, not started yet
+  "Container status isn\u2019t syncing from the shipping line": { estimateHours: 8 },
+  "Speed up the shipment search": { estimateHours: 16 },
+  "\u062A\u062D\u062F\u064A\u062B \u0635\u0641\u062D\u0629 \u0627\u0644\u0634\u0631\u0648\u0637 \u0648\u0627\u0644\u0623\u062D\u0643\u0627\u0645": { estimateHours: 2 },
+  "\u062A\u062C\u0647\u064A\u0632 \u0628\u064A\u0626\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0644\u0639\u0645\u064A\u0644 \u062C\u062F\u064A\u062F": { estimateHours: 6 },
+  // Confirmed: the running one per engineer stays In Progress, the others are On Hold (HOLDS)
+  "Driver app crashes when uploading a delivery photo": { worked: 210 },
+  "Maintenance reminders aren\u2019t sent for some vehicles": {
+    estimateHours: 8,
+    worked: 120,
+    runningFor: 50
+  },
+  "\u0625\u0636\u0627\u0641\u0629 \u0639\u0645\u0648\u062F \u0627\u0633\u0645 \u0627\u0644\u0633\u0627\u0626\u0642 \u0625\u0644\u0649 \u062A\u0642\u0631\u064A\u0631 \u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0631\u062D\u0644\u0627\u062A": { worked: 90 },
+  "Allow multiple delivery stops per trip": { estimateHours: 16, worked: 600 },
+  "\u062A\u062C\u062F\u064A\u062F \u0634\u0647\u0627\u062F\u0629 SSL \u0642\u0628\u0644 \u0627\u0646\u062A\u0647\u0627\u0621 \u0635\u0644\u0627\u062D\u064A\u062A\u0647\u0627": { estimateHours: 2, worked: 30 },
+  "Booking confirmation PDF cuts off long addresses": { worked: 260, runningFor: 20 },
+  "Client can\u2019t see invoices from last year": { worked: 60, runningFor: 35 },
+  // Done
+  "Nautic: sign-off for the read-only auditor role": { estimateHours: 3, worked: 170 },
+  "Import customers from a CSV file": { estimateHours: 8, worked: 450 },
+  "Typo on the login page": { estimateHours: 1, worked: 15 },
+  "Quotation totals are off by one cent": { worked: 200 }
+};
+var HOLDS = {
+  "Driver app crashes when uploading a delivery photo": {
+    note: "Please switch to UniFreight\u2019s invoices first: they need them for an audit."
+  },
+  "Allow multiple delivery stops per trip": {
+    request: "Waiting for Eagle Trans to confirm how the stops should be ordered."
+  },
+  "\u0625\u0636\u0627\u0641\u0629 \u0639\u0645\u0648\u062F \u0627\u0633\u0645 \u0627\u0644\u0633\u0627\u0626\u0642 \u0625\u0644\u0649 \u062A\u0642\u0631\u064A\u0631 \u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0631\u062D\u0644\u0627\u062A": {},
+  "\u062A\u062C\u062F\u064A\u062F \u0634\u0647\u0627\u062F\u0629 SSL \u0642\u0628\u0644 \u0627\u0646\u062A\u0647\u0627\u0621 \u0635\u0644\u0627\u062D\u064A\u062A\u0647\u0627": { note: "\u0633\u064A\u062A\u0645 \u0627\u0644\u062A\u062C\u062F\u064A\u062F \u0641\u064A \u0639\u0637\u0644\u0629 \u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639." }
+};
+var OPEN_REQUESTS = {
+  "Maintenance reminders aren\u2019t sent for some vehicles": {
+    type: "hold",
+    minutesAgo: 10,
+    reason: "Waiting for Elmisrea to answer my question about the fleet managers."
+  },
+  "\u0625\u0636\u0627\u0641\u0629 \u0639\u0645\u0648\u062F \u0627\u0633\u0645 \u0627\u0644\u0633\u0627\u0626\u0642 \u0625\u0644\u0649 \u062A\u0642\u0631\u064A\u0631 \u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0631\u062D\u0644\u0627\u062A": { type: "resume", minutesAgo: 120 }
+};
+var MINUTE = 6e4;
+var HOUR = 60 * MINUTE;
+var DAY = 24 * HOUR;
+function createStartingData() {
+  return {
+    users: DEMO_USERS.map((user) => (0,__vite_ssr_import_3__.__spreadValues)({}, user)),
+    products: DEMO_PRODUCTS.map((product) => (0,__vite_ssr_import_3__.__spreadValues)({}, product)),
+    projects: DEMO_PROJECTS.map((project2) => (0,__vite_ssr_import_3__.__spreadProps)((0,__vite_ssr_import_3__.__spreadValues)({}, project2), {
+      systemIds: [...project2.systemIds],
+      memberIds: []
+    })),
+    clients: DEMO_CLIENTS.map((client) => (0,__vite_ssr_import_3__.__spreadValues)({}, client)),
+    taskTypes: DEMO_TASK_TYPES.map((type) => (0,__vite_ssr_import_3__.__spreadValues)({}, type)),
+    priorities: DEMO_PRIORITIES.map((priority) => (0,__vite_ssr_import_3__.__spreadValues)({}, priority)),
+    settings: (0,__vite_ssr_import_3__.__spreadValues)({}, DEMO_SETTINGS),
+    phases: [...DEFAULT_PROJECT_PHASES],
+    tasks: [],
+    activity: [],
+    notifications: [],
+    sops: [],
+    meetings: [],
+    requirements: [],
+    delays: []
+  };
+}
+function createSeedData(now = /* @__PURE__ */ new Date()) {
+  const nowMs = now.getTime();
+  const today = (0,__vite_ssr_import_2__.startOfDay)(now);
+  const tasks = [];
+  const activity = [];
+  const notifications = [];
+  const tasksByKey = /* @__PURE__ */ new Map();
+  const entryCounts = /* @__PURE__ */ new Map();
+  const log = (task, type, actorId, at, extra = {}) => {
+    const count = (entryCounts.get(task.id) ?? 0) + 1;
+    entryCounts.set(task.id, count);
+    const entry = (0,__vite_ssr_import_3__.__spreadValues)({
+      id: `${task.id}-${count}`,
+      taskId: task.id,
+      type,
+      actorId,
+      at,
+      text: null,
+      assigneeId: null,
+      previousAssigneeId: null,
+      questionId: null,
+      relatedTaskId: null,
+      changedFields: null
+    }, extra);
+    activity.push(entry);
+    const history = activity.filter((item) => item.taskId === task.id);
+    for (const draft of (0,__vite_ssr_import_1__.notificationsFor)(entry, task, history, DEMO_USERS)) {
+      notifications.push((0,__vite_ssr_import_3__.__spreadProps)((0,__vite_ssr_import_3__.__spreadValues)({
+        id: `n-${entry.id}-${draft.userId}`
+      }, draft), {
+        subject: "task",
+        subjectId: task.id,
+        subjectTitle: task.title,
+        actorId,
+        at,
+        readAt: Date.parse(at) < nowMs - 2 * DAY ? at : null
+      }));
+    };
+    return entry;
+  };
+  const specs = [...SEED_TASKS].sort((a, b) => b.daysAgo - a.daysAgo);
+  const tasksPerDay = /* @__PURE__ */ new Map();
+  for (const spec of specs) tasksPerDay.set(spec.daysAgo, (tasksPerDay.get(spec.daysAgo) ?? 0) + 1);
+  const placedPerDay = /* @__PURE__ */ new Map();
+  specs.forEach((spec, index) => {
+    const id = `IST-${1001 + index}`;
+    const position = placedPerDay.get(spec.daysAgo) ?? 0;
+    placedPerDay.set(spec.daysAgo, position + 1);
+    let clock = spec.daysAgo === 0 ? (
+      // Earlier today, spaced out and ending shortly before now.
+      nowMs - ((tasksPerDay.get(0) ?? 1) - position) * 47 * MINUTE
+    ) : (
+      // During working hours on that day, in order: 9:xx, 11:xx, 13:xx…
+      today.getTime() - spec.daysAgo * DAY + (9 + 2 * position) * HOUR + index * 17 % 60 * MINUTE
+    );
+    const later = (hours) => {
+      clock = Math.min(clock + hours * HOUR, nowMs - MINUTE);
+      return new Date(clock).toISOString();
+    };
+    const original = spec.followUpOf ? tasksByKey.get(spec.followUpOf) : void 0;
+    if (spec.followUpOf && original?.status !== "done") {
+      throw new Error(`Seed task "${spec.title}" must follow up an older, done task.`);
+    };
+    const createdAt = later(0);
+    const task = {
+      id,
+      title: spec.title,
+      description: spec.description,
+      type: spec.type,
+      priority: spec.priority,
+      projectId: spec.project,
+      dueDate: spec.dueIn === null ? null : (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, spec.dueIn)),
+      dueTime: spec.dueTime ?? null,
+      location: spec.location ?? null,
+      status: "pending-approval",
+      createdById: spec.by,
+      assigneeId: null,
+      rejectionReason: null,
+      followUpOf: original ? { id: original.id, title: original.title, deleted: false } : null,
+      estimateMinutes: null,
+      workedMinutes: 0,
+      workStartedAt: null,
+      request: null,
+      createdAt,
+      updatedAt: createdAt
+    };
+    const timer = TIMERS[spec.title] ?? {};
+    const assignee = () => {
+      if (!task.assigneeId) throw new Error(`Seed task "${spec.title}" has no assignee yet.`);
+      return task.assigneeId;
+    };
+    log(task, "created", spec.by, createdAt);
+    if (original) log(original, "follow-up", spec.by, createdAt, { relatedTaskId: id });
+    for (const step of spec.steps ?? []) {
+      switch (step.kind) {
+        case "approve": {
+          const at = later(step.hours);
+          task.status = "assigned";
+          task.assigneeId = step.to;
+          task.estimateMinutes = (timer.estimateHours ?? 4) * 60;
+          task.updatedAt = at;
+          log(task, "approved", ISLAM, at, { assigneeId: step.to });
+          break;
+        }
+        case "reject": {
+          const at = later(step.hours);
+          task.status = "rejected";
+          task.rejectionReason = step.reason;
+          task.updatedAt = at;
+          log(task, "rejected", ISLAM, at, { text: step.reason });
+          break;
+        }
+        case "reassign": {
+          const at = later(step.hours);
+          const previousAssigneeId = task.assigneeId;
+          task.status = "assigned";
+          task.assigneeId = step.to;
+          task.workStartedAt = null;
+          task.updatedAt = at;
+          log(task, "reassigned", ISLAM, at, { assigneeId: step.to, previousAssigneeId });
+          break;
+        }
+        case "confirm": {
+          const at = later(step.hours);
+          task.status = "in-progress";
+          task.workStartedAt = at;
+          task.updatedAt = at;
+          log(task, "confirmed", assignee(), at);
+          break;
+        }
+        case "complete": {
+          const at = later(step.hours);
+          task.status = "done";
+          task.workedMinutes = timer.worked ?? task.estimateMinutes ?? 0;
+          task.workStartedAt = null;
+          task.updatedAt = at;
+          log(task, "completed", assignee(), at, { text: step.note ?? null });
+          break;
+        }
+        case "comment":
+          log(task, "comment", step.by, later(step.hours), { text: step.text });
+          break;
+        case "question": {
+          const question = log(task, "question", assignee(), later(step.hours), {
+            text: step.text
+          });
+          if (step.answer) {
+            log(task, "answer", step.answer.by, later(step.answer.hours), {
+              text: step.answer.text,
+              questionId: question.id
+            });
+          };
+          break;
+        }
+      }
+    };
+    if (task.status === "in-progress") {
+      task.workedMinutes = timer.worked ?? 0;
+      task.workStartedAt = null;
+      if (timer.runningFor) {
+        const restartedAt = nowMs - timer.runningFor * MINUTE;
+        if (restartedAt > clock) {
+          if ((timer.worked ?? 0) > timer.runningFor) {
+            task.status = "on-hold";
+            log(task, "paused", ISLAM, iso((clock + restartedAt) / 2));
+          };
+          task.status = "in-progress";
+          task.workStartedAt = iso(restartedAt);
+          log(task, "resumed", ISLAM, task.workStartedAt);
+          clock = restartedAt;
+        } else {
+          task.workStartedAt = iso(restartedAt);
+        }
+      } else {
+        const hold = HOLDS[spec.title] ?? {};
+        if (hold.request) {
+          const at = later(1);
+          task.request = { type: "hold", byId: assignee(), at, reason: hold.request };
+          log(task, "hold-requested", assignee(), at, { text: hold.request });
+          task.request = null;
+          task.status = "on-hold";
+          log(task, "hold-approved", ISLAM, later(1));
+        } else {
+          task.status = "on-hold";
+          log(task, "paused", ISLAM, later(3), { text: hold.note ?? null });
+        }
+      };
+      task.updatedAt = new Date(clock).toISOString();
+      const open = OPEN_REQUESTS[spec.title];
+      if (open) {
+        const at = iso(nowMs - open.minutesAgo * MINUTE);
+        const reason = open.reason ?? null;
+        task.request = { type: open.type, byId: assignee(), at, reason };
+        task.updatedAt = at;
+        log(task, open.type === "hold" ? "hold-requested" : "resume-requested", assignee(), at, {
+          text: reason
+        });
+      }
+    };
+    tasks.push(task);
+    if (spec.key) tasksByKey.set(spec.key, task);
+  });
+  for (const user of DEMO_USERS) {
+    const newest = notifications.filter((notification) => notification.userId === user.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 2);
+    for (const notification of newest) notification.readAt = null;
+  };
+  const projects = DEMO_PROJECTS.map((item) => {
+    const meta = PROJECT_META[item.id];
+    return (0,__vite_ssr_import_3__.__spreadProps)((0,__vite_ssr_import_3__.__spreadValues)({}, item), {
+      systemIds: [...item.systemIds],
+      memberIds: [...item.memberIds],
+      targetGoLiveDate: meta ? (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, meta.goLiveDaysOffset)) : item.targetGoLiveDate
+    });
+  });
+  return {
+    users: DEMO_USERS.map((user) => (0,__vite_ssr_import_3__.__spreadValues)({}, user)),
+    products: DEMO_PRODUCTS.map((product) => (0,__vite_ssr_import_3__.__spreadValues)({}, product)),
+    projects,
+    clients: DEMO_CLIENTS.map((client) => (0,__vite_ssr_import_3__.__spreadValues)({}, client)),
+    taskTypes: DEMO_TASK_TYPES.map((type) => (0,__vite_ssr_import_3__.__spreadValues)({}, type)),
+    priorities: DEMO_PRIORITIES.map((priority) => (0,__vite_ssr_import_3__.__spreadValues)({}, priority)),
+    settings: (0,__vite_ssr_import_3__.__spreadValues)({}, DEMO_SETTINGS),
+    phases: [...DEFAULT_PROJECT_PHASES],
+    tasks,
+    activity,
+    notifications,
+    sops: seedSops(nowMs),
+    meetings: seedMeetings(today, nowMs),
+    requirements: seedRequirements(nowMs),
+    delays: seedDelays(today, nowMs)
+  };
+}
+function seedSops(nowMs) {
+  const twoDaysAgo = iso(nowMs - 2 * DAY);
+  const fiveDaysAgo = iso(nowMs - 5 * DAY);
+  const yesterday = iso(nowMs - DAY);
+  return [
+    {
+      id: "sop-go-live",
+      title: "Production Go-Live Readiness Checklist",
+      description: "Standard verification steps required before cutting over any Forwarding or Fleet client environment.",
+      projectId: FLEET_EAGLE_TRANS,
+      version: 2,
+      status: "approved",
+      steps: [
+        {
+          id: "step-gl-1",
+          order: 1,
+          title: "Verify database backup and rollback snapshot",
+          description: "Confirm automated snapshot exists and restore script is tested.",
+          note: "Client IT confirmed backup window at 22:00 CLT.",
+          completed: true
+        },
+        {
+          id: "step-gl-2",
+          order: 2,
+          title: "Validate SSL certificates and custom domains",
+          description: "Check expiry and SAN coverage across web and driver API endpoints.",
+          note: "Renewed wildcard cert covers portal + driver sync.",
+          completed: true
+        },
+        {
+          id: "step-gl-3",
+          order: 3,
+          title: "Obtain client UAT sign-off confirmation",
+          description: "Archive signed UAT protocol from operations lead.",
+          note: "Pending final signature on multi-stop dispatch test.",
+          completed: false
+        }
+      ],
+      createdById: BLAL,
+      updatedById: ISLAM,
+      approvedById: ISLAM,
+      approvedAt: yesterday,
+      rejectionReason: null,
+      revisions: [
+        {
+          version: 1,
+          updatedAt: fiveDaysAgo,
+          updatedById: BLAL,
+          summary: "Initial go-live checklist draft",
+          status: "draft"
+        },
+        {
+          version: 2,
+          updatedAt: yesterday,
+          updatedById: ISLAM,
+          summary: "Added SSL verification and approved checklist",
+          status: "approved"
+        }
+      ],
+      createdAt: fiveDaysAgo,
+      updatedAt: yesterday
+    },
+    {
+      id: "sop-uat-handover",
+      title: "UAT Environment Handover & Defect Triage",
+      description: "Procedure for delivering UAT builds to client super-users and logging gap items.",
+      projectId: TOKYO_MARINE,
+      version: 1,
+      status: "pending-approval",
+      steps: [
+        {
+          id: "step-uat-1",
+          order: 1,
+          title: "Seed anonymized master shipment records",
+          description: "Import sample containers, vessels, and tariff templates.",
+          note: "Use latest Q4 port tariff sheet.",
+          completed: true
+        },
+        {
+          id: "step-uat-2",
+          order: 2,
+          title: "Conduct 60-minute key user walkthrough",
+          description: "Walk through booking confirmation, manifests, and invoicing.",
+          note: "Scheduled with Tokyo Marine ops coordinator.",
+          completed: false
+        }
+      ],
+      createdById: NASSER,
+      updatedById: NASSER,
+      approvedById: null,
+      approvedAt: null,
+      rejectionReason: null,
+      revisions: [
+        {
+          version: 1,
+          updatedAt: twoDaysAgo,
+          updatedById: NASSER,
+          summary: "Submitted UAT handover SOP for Manager approval",
+          status: "pending-approval"
+        }
+      ],
+      createdAt: twoDaysAgo,
+      updatedAt: twoDaysAgo
+    },
+    {
+      id: "sop-gps-onboarding",
+      title: "GPS Hardware & Driver App Onboarding",
+      description: "Field steps for binding vehicle telematics trackers and mobile credentials.",
+      projectId: FLEET_EGYCO,
+      version: 1,
+      status: "draft",
+      steps: [
+        {
+          id: "step-gps-1",
+          order: 1,
+          title: "Register IMEI numbers against fleet plate numbers",
+          description: "Upload vehicle mapping sheet before field activation.",
+          note: "Check older Samsung Android 11 devices for photo upload cap.",
+          completed: false
+        }
+      ],
+      createdById: BLAL,
+      updatedById: BLAL,
+      approvedById: null,
+      approvedAt: null,
+      rejectionReason: null,
+      revisions: [
+        {
+          version: 1,
+          updatedAt: yesterday,
+          updatedById: BLAL,
+          summary: "Draft created for Egyco fleet rollout",
+          status: "draft"
+        }
+      ],
+      createdAt: yesterday,
+      updatedAt: yesterday
+    }
+  ];
+}
+function seedMeetings(today, nowMs) {
+  const created = iso(nowMs - 3 * DAY);
+  return [
+    {
+      id: "mtg-101",
+      title: "FleetEagleTrans Go-Live Cutover Review",
+      description: "Review open blockers, SOP checklist, and hardware readiness with Eagle Trans.",
+      date: (0,__vite_ssr_import_2__.toDateKey)(today),
+      time: "11:00",
+      projectId: FLEET_EAGLE_TRANS,
+      assigneeIds: [ISLAM, BLAL, KARIM, ELGABRY],
+      location: "Microsoft Teams / Conference Room A",
+      status: "scheduled",
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created
+    },
+    {
+      id: "mtg-102",
+      title: "TokyoMarine UAT Defect Triage",
+      description: "Prioritize container sync 401 issue and long address PDF fix before go-live.",
+      date: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, 2)),
+      time: "14:00",
+      projectId: TOKYO_MARINE,
+      assigneeIds: [ISLAM, NASSER, KARIM],
+      location: "Zoom Call",
+      status: "scheduled",
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created
+    },
+    {
+      id: "mtg-103",
+      title: "FleetEgyco Route Multi-Stop Workshop",
+      description: "Confirm drop-order sequencing rules for Egyco dispatchers.",
+      date: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, 4)),
+      time: "10:30",
+      projectId: FLEET_EGYCO,
+      assigneeIds: [BLAL, MARAWAN],
+      location: "Egyco HQ, 6th of October City",
+      status: "scheduled",
+      createdById: BLAL,
+      createdAt: created,
+      updatedAt: created
+    },
+    {
+      id: "mtg-104",
+      title: "UniFreight Audit Invoices Sign-off",
+      description: "Confirm historical invoice visibility in production portal.",
+      date: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, -1)),
+      time: "15:00",
+      projectId: FORWARDING_UNIFREIGHT,
+      assigneeIds: [NASSER, MARAWAN],
+      location: "Online",
+      status: "completed",
+      createdById: NASSER,
+      createdAt: created,
+      updatedAt: created
+    }
+  ];
+}
+function seedRequirements(nowMs) {
+  const created = iso(nowMs - 4 * DAY);
+  return [
+    {
+      id: "req-101",
+      projectId: FLEET_EAGLE_TRANS,
+      code: "REQ-FLT-01",
+      title: "Live GPS truck position refresh under 30 seconds",
+      description: "Dispatchers must see truck coordinates and ignition status refresh automatically.",
+      module: "Fleet",
+      priority: "High",
+      status: "approved",
+      source: "manual",
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created
+    },
+    {
+      id: "req-102",
+      projectId: FLEET_EAGLE_TRANS,
+      code: "REQ-FLT-02",
+      title: "Driver name column on trip cost report",
+      description: "Display assigned driver full name in trip cost export and summary grid.",
+      module: "Fleet",
+      priority: "Medium",
+      status: "in-progress",
+      source: "excel",
+      createdById: BLAL,
+      createdAt: created,
+      updatedAt: created
+    },
+    {
+      id: "req-103",
+      projectId: TOKYO_MARINE,
+      code: "REQ-SHP-01",
+      title: "Automated shipping line EDI container sync",
+      description: "Sync gate-in, gate-out, and arrival milestones every 15 minutes.",
+      module: "Shipping",
+      priority: "Critical",
+      status: "in-progress",
+      source: "excel",
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created
+    }
+  ];
+}
+function seedDelays(today, nowMs) {
+  const created = iso(nowMs - 3 * DAY);
+  return [
+    {
+      id: "dly-101",
+      projectId: FLEET_EAGLE_TRANS,
+      source: "client",
+      reason: "Waiting for Eagle Trans operations sign-off on multi-stop order rules",
+      startDate: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, -5)),
+      expectedResolutionDate: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, 3)),
+      actualResolutionDate: null,
+      notes: "Follow up with Fleet Manager during cutover review meeting.",
+      createdById: BLAL,
+      createdAt: created,
+      updatedAt: created
+    },
+    {
+      id: "dly-102",
+      projectId: TOKYO_MARINE,
+      source: "client",
+      reason: "Shipping line API credentials expired; waiting for renewed key from client IT",
+      startDate: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, -3)),
+      expectedResolutionDate: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, 2)),
+      actualResolutionDate: null,
+      notes: "Karim confirmed 401 Unauthorized on sandbox and production sync.",
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created
+    },
+    {
+      id: "dly-103",
+      projectId: FLEET_EGYCO,
+      source: "internal",
+      reason: "Android 11 proof-of-delivery image compression hotfix in QA",
+      startDate: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, -7)),
+      expectedResolutionDate: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, -2)),
+      actualResolutionDate: (0,__vite_ssr_import_2__.toDateKey)((0,__vite_ssr_import_2__.addDays)(today, -1)),
+      notes: "Compression patch verified on Galaxy A12 emulator.",
+      createdById: MARAWAN,
+      createdAt: created,
+      updatedAt: created
+    }
+  ];
+}
+function iso(ms) {
+  return new Date(ms).toISOString();
+}
+
+
+//# debugId=7e92fa13-7fd9-5995-a13d-8f540b8660f9
+//# sourceMappingURL=chunk-L5ZAEAWQ.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLUw1WkFFQVdRLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiXSxbXSxbIjciLCI4IiwiOSIsIjEwIl0se30sIi9jaHVuay1TVk1YRTVSNy5qcyIsIi9jaHVuay1NQlRTUzVLWi5qcyIsIi9jaHVuay1YTTMzTVZCUC5qcyIsIi9jaHVuay1SU1RXU05PUi5qcyJd
+//# vitestSourceMap={"version":3,"mappings":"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","names":["project"],"ignoreList":[],"sources":["src/app/core/data/seed-data.ts"],"sourcesContent":["import { addDays, startOfDay, toDateKey } from '../dates';\r\nimport {\r\n  ActivityType,\r\n  Client,\r\n  Meeting,\r\n  Notification,\r\n  PortalSettings,\r\n  Priority,\r\n  Product,\r\n  Project,\r\n  ProjectDelay,\r\n  Requirement,\r\n  Role,\r\n  Sop,\r\n  Task,\r\n  TaskActivity,\r\n  TaskType,\r\n  User,\r\n} from '../models';\r\nimport { notificationsFor } from '../notifications';\r\nimport { DEFAULT_ESTIMATE_MINUTES } from '../time-tracking';\r\nimport { PortalData } from './portal-api';\r\n\r\n// Demo data for the prototype: IST's team, products, projects and main clients (the project\r\n// names follow the project folders in TFS). Emails are placeholders. About a third of the tasks\r\n// are written in Arabic, so both kinds of text show up in both layouts.\r\n\r\nexport const DEFAULT_PROJECT_PHASES: string[] = [\r\n  'Discovery',\r\n  'Gap Analysis',\r\n  'Configuration',\r\n  'Integration & Testing',\r\n  'UAT',\r\n  'Go-Live Preparation',\r\n  'Live Support',\r\n];\r\n\r\nexport const DEMO_USERS: User[] = [\r\n  person('u-blal', 'Blal Eid', 'blal.eid', 'tech-support'),\r\n  person('u-nasser', 'Ahmed Nasser', 'ahmed.nasser', 'tech-support'),\r\n  person('u-islam', 'Islam Tarek', 'islam.tarek', 'manager'),\r\n  person('u-marawan', 'Marawan Ali', 'marawan.ali', 'engineer'),\r\n  person('u-karim', 'Karim Ehab', 'karim.ehab', 'engineer'),\r\n  person('u-elgabry', 'Ahmed El-Gabry', 'ahmed.elgabry', 'engineer'),\r\n  // The one Admin account, to fall back on.\r\n  person('u-admin', 'Admin', 'admin', 'admin'),\r\n];\r\n\r\nfunction person(id: string, name: string, mailbox: string, role: Role): User {\r\n  return { id, name, email: `${mailbox}@ist.example`, role, active: true };\r\n}\r\n\r\n/**\r\n * Every demo account's password, and the starting password of people an Admin adds. Prototype\r\n * only: real passwords come with the backend, and never live in the frontend.\r\n */\r\nexport const DEMO_PASSWORD = '123456';\r\n\r\nexport const DEMO_PRODUCTS: Product[] = [\r\n  { id: 'pr-forwarding', name: 'Forwarding', active: true },\r\n  { id: 'pr-shipping', name: 'Shipping', active: true },\r\n  { id: 'pr-fleet', name: 'Fleet', active: true },\r\n  { id: 'pr-yard', name: 'Yard', active: true },\r\n];\r\n\r\n/** Main clients: companies with several projects. The others need none. */\r\nexport const DEMO_CLIENTS: Client[] = [\r\n  { id: 'c-eagle-trans', name: 'Eagle Trans', active: true },\r\n  { id: 'c-egyco', name: 'Egyco', active: true },\r\n];\r\n\r\nconst EAGLE_TRANS = 'c-eagle-trans';\r\nconst EGYCO = 'c-egyco';\r\n\r\nconst BLAL = 'u-blal'; // Tech Support\r\nconst NASSER = 'u-nasser'; // Tech Support\r\nconst ISLAM = 'u-islam'; // Manager: approves the demo tasks and trips\r\nconst MARAWAN = 'u-marawan';\r\nconst KARIM = 'u-karim';\r\nconst ELGABRY = 'u-elgabry';\r\n\r\ninterface ProjectMetaSeed {\r\n  systemIds?: string[];\r\n  phase: string;\r\n  goLiveDaysOffset: number;\r\n}\r\n\r\nconst PROJECT_META: Record<string, ProjectMetaSeed> = {\r\n  'p-forwarding-eagle-trans': {\r\n    systemIds: ['pr-forwarding', 'pr-shipping'],\r\n    phase: 'UAT',\r\n    goLiveDaysOffset: 12,\r\n  },\r\n  'p-fleet-eagle-trans': {\r\n    systemIds: ['pr-fleet', 'pr-forwarding', 'pr-yard'],\r\n    phase: 'Go-Live Preparation',\r\n    goLiveDaysOffset: 6,\r\n  },\r\n  'p-shipping-eagle-trans': {\r\n    systemIds: ['pr-shipping'],\r\n    phase: 'Live Support',\r\n    goLiveDaysOffset: -18,\r\n  },\r\n  'p-fleet-egyco': {\r\n    systemIds: ['pr-fleet'],\r\n    phase: 'Integration & Testing',\r\n    goLiveDaysOffset: 24,\r\n  },\r\n  'p-yard-egyco': {\r\n    systemIds: ['pr-yard'],\r\n    phase: 'Gap Analysis',\r\n    goLiveDaysOffset: 42,\r\n  },\r\n  'p-elmisrea-fleet': {\r\n    systemIds: ['pr-fleet'],\r\n    phase: 'UAT',\r\n    goLiveDaysOffset: -4,\r\n  },\r\n  'p-forwarding-nautic': {\r\n    systemIds: ['pr-forwarding'],\r\n    phase: 'Live Support',\r\n    goLiveDaysOffset: -30,\r\n  },\r\n  'p-forwarding-new-trans': {\r\n    systemIds: ['pr-forwarding'],\r\n    phase: 'Configuration',\r\n    goLiveDaysOffset: 19,\r\n  },\r\n  'p-forwarding-unifreight': {\r\n    systemIds: ['pr-forwarding'],\r\n    phase: 'UAT',\r\n    goLiveDaysOffset: 9,\r\n  },\r\n  'p-forwarding-logistic-web': {\r\n    systemIds: ['pr-forwarding'],\r\n    phase: 'Gap Analysis',\r\n    goLiveDaysOffset: 38,\r\n  },\r\n  'p-forwarding-clearance': {\r\n    systemIds: ['pr-forwarding'],\r\n    phase: 'Discovery',\r\n    goLiveDaysOffset: 55,\r\n  },\r\n  'p-tokyo-marine': {\r\n    systemIds: ['pr-shipping', 'pr-forwarding'],\r\n    phase: 'Go-Live Preparation',\r\n    goLiveDaysOffset: 15,\r\n  },\r\n};\r\n\r\n/**\r\n * One product at one company, named like the project folders in TFS, with its team: Tech Support\r\n * first, then engineers. Every demo task's engineer is on its project's team. FleetEagleTrans,\r\n * the biggest, has everyone; the others have one or two engineers.\r\n */\r\nexport const DEMO_PROJECTS: Project[] = [\r\n  project('p-forwarding-eagle-trans', 'ForwardingEagleTrans', 'pr-forwarding', EAGLE_TRANS, [\r\n    BLAL,\r\n    ELGABRY,\r\n  ]),\r\n  project('p-fleet-eagle-trans', 'FleetEagleTrans', 'pr-fleet', EAGLE_TRANS, [\r\n    BLAL,\r\n    NASSER,\r\n    MARAWAN,\r\n    KARIM,\r\n    ELGABRY,\r\n  ]),\r\n  project('p-shipping-eagle-trans', 'ShippingEagleTrans', 'pr-shipping', EAGLE_TRANS, [\r\n    BLAL,\r\n    MARAWAN,\r\n  ]),\r\n  project('p-fleet-egyco', 'FleetEgyco', 'pr-fleet', EGYCO, [BLAL, MARAWAN, ELGABRY]),\r\n  project('p-yard-egyco', 'YardEgyco', 'pr-yard', EGYCO, [BLAL, MARAWAN]),\r\n  project('p-elmisrea-fleet', 'ElmisreaFleet', 'pr-fleet', null, [NASSER, ELGABRY]),\r\n  project('p-forwarding-nautic', 'ForwardingNautic', 'pr-forwarding', null, [BLAL, KARIM, ELGABRY]),\r\n  project('p-forwarding-new-trans', 'ForwardingNewTrans', 'pr-forwarding', null, [NASSER, KARIM]),\r\n  project('p-forwarding-unifreight', 'ForwardingUniFreight', 'pr-forwarding', null, [\r\n    NASSER,\r\n    MARAWAN,\r\n  ]),\r\n  project('p-forwarding-logistic-web', 'ForwardingLogisticWeb', 'pr-forwarding', null, [\r\n    NASSER,\r\n    MARAWAN,\r\n  ]),\r\n  project('p-forwarding-clearance', 'ForwardingClearance', 'pr-forwarding', null, [NASSER, KARIM]),\r\n  project('p-tokyo-marine', 'TokyoMarine', 'pr-shipping', null, [BLAL, NASSER, KARIM, ELGABRY]),\r\n];\r\n\r\nfunction project(\r\n  id: string,\r\n  name: string,\r\n  productId: string,\r\n  clientId: string | null,\r\n  memberIds: string[],\r\n): Project {\r\n  const meta = PROJECT_META[id];\r\n  const systemIds = meta?.systemIds ?? [productId];\r\n  return {\r\n    id,\r\n    name,\r\n    productId,\r\n    systemIds,\r\n    clientId,\r\n    memberIds,\r\n    phase: meta?.phase ?? 'Discovery',\r\n    targetGoLiveDate: meta ? toDateKey(addDays(startOfDay(new Date()), meta.goLiveDaysOffset)) : null,\r\n    active: true,\r\n  };\r\n}\r\n\r\n/** Engineers do every type except Trip: Tech Support's visits to clients, the only one for now. */\r\nexport const DEMO_TASK_TYPES: TaskType[] = [\r\n  { id: 'bug', name: 'Bug', nameAr: 'خلل', color: 'red', doneBy: 'engineer', active: true },\r\n  {\r\n    id: 'feature',\r\n    name: 'Feature',\r\n    nameAr: 'ميزة',\r\n    color: 'violet',\r\n    doneBy: 'engineer',\r\n    active: true,\r\n  },\r\n  {\r\n    id: 'change-request',\r\n    name: 'Change Request',\r\n    nameAr: 'طلب تغيير',\r\n    color: 'teal',\r\n    doneBy: 'engineer',\r\n    active: true,\r\n  },\r\n  {\r\n    id: 'support',\r\n    name: 'Support',\r\n    nameAr: 'دعم فني',\r\n    color: 'slate',\r\n    doneBy: 'engineer',\r\n    active: true,\r\n  },\r\n  { id: 'trip', name: 'Trip', nameAr: 'زيارة', color: 'sky', doneBy: 'tech-support', active: true },\r\n];\r\n\r\nexport const DEMO_PRIORITIES: Priority[] = [\r\n  { id: 'low', name: 'Low', nameAr: 'منخفضة', color: 'slate', active: true, level: 1 },\r\n  { id: 'medium', name: 'Medium', nameAr: 'متوسطة', color: 'blue', active: true, level: 2 },\r\n  { id: 'high', name: 'High', nameAr: 'عالية', color: 'orange', active: true, level: 3 },\r\n  { id: 'critical', name: 'Critical', nameAr: 'حرجة', color: 'red', active: true, level: 4 },\r\n];\r\n\r\nexport const DEMO_SETTINGS: PortalSettings = {\r\n  defaultEstimateMinutes: DEFAULT_ESTIMATE_MINUTES,\r\n  defaultPriorityId: 'medium',\r\n};\r\n\r\n/** The demo tasks use these ids (DEMO_TASK_TYPES and DEMO_PRIORITIES). */\r\ntype SeedTypeId = 'bug' | 'feature' | 'change-request' | 'support' | 'trip';\r\ntype SeedPriorityId = 'low' | 'medium' | 'high' | 'critical';\r\n\r\nconst FORWARDING_EAGLE_TRANS = 'p-forwarding-eagle-trans';\r\nconst FLEET_EAGLE_TRANS = 'p-fleet-eagle-trans';\r\nconst SHIPPING_EAGLE_TRANS = 'p-shipping-eagle-trans';\r\nconst FLEET_EGYCO = 'p-fleet-egyco';\r\nconst YARD_EGYCO = 'p-yard-egyco';\r\nconst ELMISREA_FLEET = 'p-elmisrea-fleet';\r\nconst FORWARDING_NAUTIC = 'p-forwarding-nautic';\r\nconst FORWARDING_NEW_TRANS = 'p-forwarding-new-trans';\r\nconst FORWARDING_UNIFREIGHT = 'p-forwarding-unifreight';\r\nconst FORWARDING_LOGISTIC_WEB = 'p-forwarding-logistic-web';\r\nconst TOKYO_MARINE = 'p-tokyo-marine';\r\n\r\n/** One step after creation; `hours` is the time since the previous step. */\r\ntype SeedStep =\r\n  | { kind: 'approve'; to: string; hours: number }\r\n  | { kind: 'reject'; reason: string; hours: number }\r\n  | { kind: 'reassign'; to: string; hours: number }\r\n  | { kind: 'confirm'; hours: number }\r\n  | { kind: 'complete'; note?: string; hours: number }\r\n  | { kind: 'comment'; by: string; text: string; hours: number }\r\n  | {\r\n      kind: 'question';\r\n      text: string;\r\n      hours: number;\r\n      answer?: { by: string; text: string; hours: number };\r\n    };\r\n\r\ninterface SeedTask {\r\n  /** Lets a follow-up point at this task. */\r\n  key?: string;\r\n  /** Key of the Done task this one follows up. */\r\n  followUpOf?: string;\r\n  title: string;\r\n  description: string;\r\n  type: SeedTypeId;\r\n  priority: SeedPriorityId;\r\n  project: string;\r\n  by: string;\r\n  /** Created this many days before the seed date (0 = earlier today). */\r\n  daysAgo: number;\r\n  /** Due this many days after the seed date; negative means already overdue. */\r\n  dueIn: number | null;\r\n  /** Trips: when they start ('HH:mm') and where, if not at the client's. */\r\n  dueTime?: string;\r\n  location?: string;\r\n  /** Who approves the task and what happens next (the Manager, Islam, approves). */\r\n  steps?: SeedStep[];\r\n}\r\n\r\nconst SEED_TASKS: SeedTask[] = [\r\n  // Pending approval\r\n  {\r\n    title: 'Shipment tracking map is blank for some users',\r\n    description:\r\n      'Since this morning several Eagle Trans dispatchers see an empty map on the Live Tracking page. Refreshing and clearing the cache don’t help. Other clients are not affected.',\r\n    type: 'bug',\r\n    priority: 'high',\r\n    project: FLEET_EAGLE_TRANS,\r\n    by: BLAL,\r\n    daysAgo: 0,\r\n    dueIn: 3,\r\n  },\r\n  {\r\n    title: 'Export the invoices list to Excel',\r\n    description:\r\n      'UniFreight’s accounting team wants to export the filtered invoices list to Excel (.xlsx), with the same columns shown on screen.',\r\n    type: 'feature',\r\n    priority: 'medium',\r\n    project: FORWARDING_UNIFREIGHT,\r\n    by: NASSER,\r\n    daysAgo: 1,\r\n    dueIn: 14,\r\n  },\r\n  {\r\n    title: 'وضع ليلي لتطبيق السائقين',\r\n    description: 'طلب السائقون في المناوبات الليلية واجهة داكنة لتقليل وهج الشاشة أثناء القيادة.',\r\n    type: 'feature',\r\n    priority: 'low',\r\n    project: FLEET_EGYCO,\r\n    by: BLAL,\r\n    daysAgo: 2,\r\n    dueIn: null,\r\n  },\r\n  {\r\n    title: 'Password reset emails go to spam',\r\n    description:\r\n      'Tokyo Marine users say password reset emails land in their spam folder. They use Microsoft 365 for email.',\r\n    type: 'support',\r\n    priority: 'high',\r\n    project: TOKYO_MARINE,\r\n    by: NASSER,\r\n    daysAgo: 1,\r\n    dueIn: 2,\r\n    steps: [\r\n      {\r\n        kind: 'comment',\r\n        by: NASSER,\r\n        text: 'The client confirmed it happens for all of their users, not just a few.',\r\n        hours: 2,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Add a “Delivered late” filter to the shipments list',\r\n    description:\r\n      'Nautic’s operations manager wants to quickly see shipments that were delivered after the promised date.',\r\n    type: 'feature',\r\n    priority: 'low',\r\n    project: FORWARDING_NAUTIC,\r\n    by: BLAL,\r\n    daysAgo: 3,\r\n    dueIn: 21,\r\n  },\r\n  {\r\n    title: 'إجماليات تقرير الوقود غير صحيحة للشهر الماضي',\r\n    description:\r\n      'إجمالي تقرير استهلاك الوقود الشهري لا يطابق مجموع الصفوف اليومية، والفرق حوالي 3%.',\r\n    type: 'bug',\r\n    priority: 'high',\r\n    project: FLEET_EGYCO,\r\n    by: BLAL,\r\n    daysAgo: 2,\r\n    dueIn: -1,\r\n  },\r\n  {\r\n    title: 'New user accounts for the client’s second branch',\r\n    description:\r\n      'New Trans opened a second branch and needs 6 new accounts with the Operator role. The list of names is in the support mailbox.',\r\n    type: 'support',\r\n    priority: 'medium',\r\n    project: FORWARDING_NEW_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 0,\r\n    dueIn: 5,\r\n  },\r\n  {\r\n    followUpOf: 'csv-import',\r\n    title: 'Follow-up: Import customers from a CSV file',\r\n    description:\r\n      'New Trans also wants to import their suppliers the same way, from the same kind of file.',\r\n    type: 'feature',\r\n    priority: 'medium',\r\n    project: FORWARDING_NEW_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 1,\r\n    dueIn: 10,\r\n  },\r\n\r\n  // Assigned, waiting for the engineer to confirm\r\n  {\r\n    title: 'Container status isn’t syncing from the shipping line',\r\n    description:\r\n      'Container statuses stopped updating two days ago for all Tokyo Marine shipments. Customers see “In transit” for containers that have already arrived.',\r\n    type: 'bug',\r\n    priority: 'critical',\r\n    project: TOKYO_MARINE,\r\n    by: BLAL,\r\n    daysAgo: 3,\r\n    dueIn: 1,\r\n    steps: [\r\n      { kind: 'approve', to: KARIM, hours: 3 },\r\n      {\r\n        kind: 'question',\r\n        text: 'The shipping line’s API now returns 401 with our key. Did they send us new credentials?',\r\n        hours: 2,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Speed up the shipment search',\r\n    description:\r\n      'Searching shipments takes 8–10 seconds for large accounts. Several clients complained about it in the last review meeting.',\r\n    type: 'feature',\r\n    priority: 'medium',\r\n    project: FORWARDING_LOGISTIC_WEB,\r\n    by: NASSER,\r\n    daysAgo: 6,\r\n    dueIn: 10,\r\n    steps: [\r\n      { kind: 'approve', to: MARAWAN, hours: 20 },\r\n      {\r\n        kind: 'question',\r\n        text: 'What response time should we aim for?',\r\n        hours: 4,\r\n        answer: {\r\n          by: ISLAM,\r\n          text: 'Under 2 seconds for accounts with up to 100,000 shipments.',\r\n          hours: 1,\r\n        },\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'تحديث صفحة الشروط والأحكام',\r\n    description:\r\n      'أرسل القسم القانوني نسخة محدثة من الشروط والأحكام. يرجى استبدال النص الحالي في بوابة العملاء.',\r\n    type: 'change-request',\r\n    priority: 'low',\r\n    project: FORWARDING_EAGLE_TRANS,\r\n    by: BLAL,\r\n    daysAgo: 4,\r\n    dueIn: 7,\r\n    steps: [{ kind: 'approve', to: ELGABRY, hours: 5 }],\r\n  },\r\n  {\r\n    title: 'GPS tracker on one truck stopped reporting',\r\n    description:\r\n      'Truck ET-214 has shown no position since yesterday afternoon. The client checked the device and it has power.',\r\n    type: 'support',\r\n    priority: 'high',\r\n    project: FLEET_EAGLE_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 2,\r\n    dueIn: 0,\r\n    steps: [\r\n      { kind: 'approve', to: KARIM, hours: 1 },\r\n      {\r\n        kind: 'comment',\r\n        by: ISLAM,\r\n        text: 'Reassigning to Ahmed El-Gabry, Karim Ehab is on leave this week.',\r\n        hours: 2,\r\n      },\r\n      { kind: 'reassign', to: ELGABRY, hours: 0.1 },\r\n    ],\r\n  },\r\n  {\r\n    title: 'تجهيز بيئة تجريبية لعميل جديد',\r\n    description:\r\n      'لدى فريق المبيعات عرض تجريبي الأسبوع القادم. يرجى إعداد نسخة تجريبية من Fleet Eagle تحتوي على مركبات وسائقين ورحلات نموذجية.',\r\n    type: 'support',\r\n    priority: 'medium',\r\n    project: YARD_EGYCO,\r\n    by: ISLAM,\r\n    daysAgo: 1,\r\n    dueIn: 4,\r\n    steps: [{ kind: 'approve', to: MARAWAN, hours: 0 }],\r\n  },\r\n\r\n  // In progress\r\n  {\r\n    title: 'Driver app crashes when uploading a delivery photo',\r\n    description:\r\n      'Drivers can’t complete deliveries because the app closes when they attach the proof-of-delivery photo.',\r\n    type: 'bug',\r\n    priority: 'critical',\r\n    project: FLEET_EGYCO,\r\n    by: BLAL,\r\n    daysAgo: 5,\r\n    dueIn: -2,\r\n    steps: [\r\n      { kind: 'approve', to: MARAWAN, hours: 2 },\r\n      { kind: 'confirm', hours: 1 },\r\n      {\r\n        kind: 'question',\r\n        text: 'Which phone models are affected? I can’t reproduce it on Android 14.',\r\n        hours: 6,\r\n        answer: {\r\n          by: BLAL,\r\n          text: 'Mostly older Samsung phones on Android 11. The client mentioned the Galaxy A12 and A21s.',\r\n          hours: 2,\r\n        },\r\n      },\r\n      {\r\n        kind: 'comment',\r\n        by: MARAWAN,\r\n        text: 'Reproduced it on an Android 11 emulator. The photo is too large before compression; working on a fix.',\r\n        hours: 20,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Maintenance reminders aren’t sent for some vehicles',\r\n    description:\r\n      'Elmisrea says about a third of their vehicles never get the service reminder email, even when the service date has passed.',\r\n    type: 'bug',\r\n    priority: 'high',\r\n    project: ELMISREA_FLEET,\r\n    by: NASSER,\r\n    daysAgo: 7,\r\n    dueIn: 3,\r\n    steps: [\r\n      { kind: 'approve', to: ELGABRY, hours: 4 },\r\n      { kind: 'confirm', hours: 2 },\r\n      {\r\n        kind: 'question',\r\n        text: 'Should the reminder also go to the fleet manager, or only to the driver?',\r\n        hours: 24,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات',\r\n    description:\r\n      'تريد Eagle Trans معرفة السائق الذي نفّذ كل رحلة مباشرة من تقرير تكلفة الرحلات، دون فتح كل رحلة على حدة.',\r\n    type: 'change-request',\r\n    priority: 'medium',\r\n    project: FLEET_EAGLE_TRANS,\r\n    by: BLAL,\r\n    daysAgo: 9,\r\n    dueIn: 5,\r\n    steps: [\r\n      { kind: 'approve', to: KARIM, hours: 6 },\r\n      { kind: 'confirm', hours: 3 },\r\n      {\r\n        kind: 'question',\r\n        text: 'إذا تغيّر السائق أثناء الرحلة، هل نعرض السائق الأول أم السائق الذي أنهى الرحلة؟',\r\n        hours: 30,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Allow multiple delivery stops per trip',\r\n    description:\r\n      'Egyco plans routes with up to 10 drops per trip. Today they have to create a separate trip for every stop.',\r\n    type: 'feature',\r\n    priority: 'high',\r\n    project: FLEET_EGYCO,\r\n    by: NASSER,\r\n    daysAgo: 12,\r\n    dueIn: 9,\r\n    steps: [\r\n      { kind: 'approve', to: MARAWAN, hours: 20 },\r\n      { kind: 'confirm', hours: 4 },\r\n      {\r\n        kind: 'comment',\r\n        by: MARAWAN,\r\n        text: 'The backend part is done. Working on the trip planner screen now.',\r\n        hours: 48,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'تجديد شهادة SSL قبل انتهاء صلاحيتها',\r\n    description:\r\n      'تنتهي صلاحية شهادة بوابة العملاء في نهاية الأسبوع. يرجى تجديدها والتأكد من أنها تغطي جميع النطاقات الفرعية.',\r\n    type: 'support',\r\n    priority: 'critical',\r\n    project: TOKYO_MARINE,\r\n    by: ISLAM,\r\n    daysAgo: 3,\r\n    dueIn: 2,\r\n    steps: [\r\n      { kind: 'approve', to: ELGABRY, hours: 0 },\r\n      { kind: 'confirm', hours: 1 },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Booking confirmation PDF cuts off long addresses',\r\n    description:\r\n      'Addresses longer than two lines are cut off in the booking confirmation PDF, so the consignee’s city is missing.',\r\n    type: 'bug',\r\n    priority: 'medium',\r\n    project: TOKYO_MARINE,\r\n    by: BLAL,\r\n    daysAgo: 8,\r\n    dueIn: -3,\r\n    steps: [\r\n      { kind: 'approve', to: KARIM, hours: 5 },\r\n      { kind: 'confirm', hours: 20 },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Client can’t see invoices from last year',\r\n    description:\r\n      'UniFreight’s finance team can only see this year’s invoices on the customer portal. They need last year’s invoices for an audit.',\r\n    type: 'support',\r\n    priority: 'medium',\r\n    project: FORWARDING_UNIFREIGHT,\r\n    by: NASSER,\r\n    daysAgo: 4,\r\n    dueIn: 1,\r\n    steps: [\r\n      { kind: 'approve', to: MARAWAN, hours: 3 },\r\n      { kind: 'confirm', hours: 2 },\r\n    ],\r\n  },\r\n\r\n  // Done\r\n  {\r\n    title: 'إضافة دور للقراءة فقط للمدققين',\r\n    description:\r\n      'يحتاج المدققون الخارجيون لدى Nautic إلى الاطلاع على الشحنات والفواتير دون القدرة على تعديلها.',\r\n    type: 'feature',\r\n    priority: 'medium',\r\n    project: FORWARDING_NAUTIC,\r\n    by: BLAL,\r\n    daysAgo: 25,\r\n    dueIn: -10,\r\n    steps: [\r\n      { kind: 'approve', to: ELGABRY, hours: 24 },\r\n      { kind: 'confirm', hours: 3 },\r\n      {\r\n        kind: 'complete',\r\n        note: 'تمت إضافة دور «مدقق» جديد يتيح عرض كل البيانات دون إنشاء أو تعديل أي شيء.',\r\n        hours: 96,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    key: 'csv-import',\r\n    title: 'Import customers from a CSV file',\r\n    description:\r\n      'New Trans is moving 2,000 customers from their old system and wants to import them instead of typing them in.',\r\n    type: 'feature',\r\n    priority: 'medium',\r\n    project: FORWARDING_NEW_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 20,\r\n    dueIn: -6,\r\n    steps: [\r\n      { kind: 'approve', to: KARIM, hours: 10 },\r\n      { kind: 'confirm', hours: 2 },\r\n      {\r\n        kind: 'question',\r\n        text: 'Is the CSV always comma-separated, or can it use semicolons too?',\r\n        hours: 5,\r\n        answer: { by: NASSER, text: 'Both. Their Excel exports use semicolons.', hours: 3 },\r\n      },\r\n      {\r\n        kind: 'complete',\r\n        note: 'Supports comma and semicolon files, with a preview before importing.',\r\n        hours: 72,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Typo on the login page',\r\n    description: 'The password field on the customer portal login page is labelled “Pasword”.',\r\n    type: 'bug',\r\n    priority: 'low',\r\n    project: SHIPPING_EAGLE_TRANS,\r\n    by: BLAL,\r\n    daysAgo: 15,\r\n    dueIn: null,\r\n    steps: [\r\n      { kind: 'approve', to: MARAWAN, hours: 5 },\r\n      { kind: 'confirm', hours: 1 },\r\n      { kind: 'complete', note: 'Fixed: “Pasword” → “Password”.', hours: 2 },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Quotation totals are off by one cent',\r\n    description:\r\n      'Some quotations show a total that is 0.01 higher than the sum of the lines. UniFreight noticed it on several quotes.',\r\n    type: 'bug',\r\n    priority: 'high',\r\n    project: FORWARDING_UNIFREIGHT,\r\n    by: NASSER,\r\n    daysAgo: 18,\r\n    dueIn: -12,\r\n    steps: [\r\n      { kind: 'approve', to: MARAWAN, hours: 2 },\r\n      { kind: 'confirm', hours: 1 },\r\n      {\r\n        kind: 'complete',\r\n        note: 'Rounding now happens once on the total instead of on every line.',\r\n        hours: 30,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'عرض رقم اللوحة في قائمة الرحلات',\r\n    description:\r\n      'يتعرّف موظفو التشغيل على الشاحنات من رقم اللوحة، لكن قائمة الرحلات تعرض الرمز الداخلي للمركبة فقط.',\r\n    type: 'change-request',\r\n    priority: 'low',\r\n    project: FLEET_EGYCO,\r\n    by: BLAL,\r\n    daysAgo: 14,\r\n    dueIn: -5,\r\n    steps: [\r\n      { kind: 'approve', to: ELGABRY, hours: 8 },\r\n      { kind: 'confirm', hours: 4 },\r\n      { kind: 'complete', hours: 20 },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Client logo on printed waybills',\r\n    description:\r\n      'Nautic wants their logo at the top of printed waybills instead of the default header.',\r\n    type: 'change-request',\r\n    priority: 'low',\r\n    project: FORWARDING_NAUTIC,\r\n    by: NASSER,\r\n    daysAgo: 11,\r\n    dueIn: -2,\r\n    steps: [\r\n      { kind: 'approve', to: KARIM, hours: 6 },\r\n      { kind: 'confirm', hours: 2 },\r\n      {\r\n        kind: 'complete',\r\n        note: 'The logo uploaded in the client settings now prints on waybills.',\r\n        hours: 12,\r\n      },\r\n    ],\r\n  },\r\n\r\n  // Rejected\r\n  {\r\n    title: 'Build a custom accounting module for one client',\r\n    description:\r\n      'UniFreight asked for full accounting (ledgers, VAT returns, payroll) inside Forwarding.',\r\n    type: 'feature',\r\n    priority: 'medium',\r\n    project: FORWARDING_UNIFREIGHT,\r\n    by: NASSER,\r\n    daysAgo: 10,\r\n    dueIn: null,\r\n    steps: [\r\n      {\r\n        kind: 'reject',\r\n        reason:\r\n          'Out of scope for the product. We suggest integrating with the client’s existing accounting system instead.',\r\n        hours: 20,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'تغيير ألوان البوابة لتطابق هوية العميل',\r\n    description: 'تريد Tokyo Marine أن تستخدم بوابة العملاء ألوان علامتها التجارية لمستخدميها.',\r\n    type: 'change-request',\r\n    priority: 'low',\r\n    project: TOKYO_MARINE,\r\n    by: BLAL,\r\n    daysAgo: 6,\r\n    dueIn: null,\r\n    steps: [\r\n      {\r\n        kind: 'reject',\r\n        reason: 'لا يدعم النظام المشترك تخصيص ألوان مختلفة لكل عميل.',\r\n        hours: 8,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Send an SMS to drivers for every trip update',\r\n    description:\r\n      'Eagle Trans wants drivers to get an SMS whenever a trip is changed or a new stop is added.',\r\n    type: 'feature',\r\n    priority: 'medium',\r\n    project: FLEET_EAGLE_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 5,\r\n    dueIn: null,\r\n    steps: [\r\n      {\r\n        kind: 'reject',\r\n        reason:\r\n          'SMS costs aren’t covered by the client’s contract. Push notifications in the driver app can do this instead.',\r\n        hours: 6,\r\n      },\r\n    ],\r\n  },\r\n\r\n  // Trips: Tech Support's visits to clients. Tech Support do them, and the Manager approving one\r\n  // picks who goes (whoever scheduled it, unless someone else should). The due date is the day.\r\n  {\r\n    title: 'Review the new fleet reports with Egyco’s operations team',\r\n    description: 'Walk through the fuel and maintenance reports, and collect their wish list.',\r\n    type: 'trip',\r\n    priority: 'medium',\r\n    project: FLEET_EGYCO,\r\n    by: BLAL,\r\n    daysAgo: 3,\r\n    dueIn: 2,\r\n    dueTime: '10:00',\r\n    location: 'Egyco head office, 6th of October City',\r\n    steps: [\r\n      { kind: 'approve', to: BLAL, hours: 3 },\r\n      {\r\n        kind: 'comment',\r\n        by: ISLAM,\r\n        text: 'Please bring the new contract draft as well.',\r\n        hours: 0.2,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Walk Tokyo Marine through the booking confirmation fix',\r\n    description: 'Show the fixed PDF with long addresses, and agree on the release date.',\r\n    type: 'trip',\r\n    priority: 'medium',\r\n    project: TOKYO_MARINE,\r\n    by: BLAL,\r\n    daysAgo: 1,\r\n    dueIn: 5,\r\n    dueTime: '13:00',\r\n  },\r\n  {\r\n    title: 'Training for New Trans’s operators on the new shipment screens',\r\n    description:\r\n      'A two-hour session for the operators, at their depot, on the new shipment screens.',\r\n    type: 'trip',\r\n    priority: 'high',\r\n    project: FORWARDING_NEW_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 7,\r\n    dueIn: -1, // its day has passed: overdue\r\n    dueTime: '14:00',\r\n    location: 'New Trans depot',\r\n    steps: [{ kind: 'approve', to: NASSER, hours: 4 }],\r\n  },\r\n  {\r\n    title: 'Nautic: sign-off for the read-only auditor role',\r\n    description:\r\n      'Demonstrate the read-only auditor role to Nautic’s finance team and get their sign-off.',\r\n    type: 'trip',\r\n    priority: 'medium',\r\n    project: FORWARDING_NAUTIC,\r\n    by: BLAL,\r\n    daysAgo: 15,\r\n    dueIn: -6,\r\n    dueTime: '11:00',\r\n    steps: [\r\n      { kind: 'approve', to: BLAL, hours: 2 },\r\n      { kind: 'confirm', hours: 214 }, // on the day\r\n      {\r\n        kind: 'complete',\r\n        note: 'They approved the auditor role. They’d also like an Excel export of shipments next.',\r\n        hours: 3,\r\n      },\r\n    ],\r\n  },\r\n  {\r\n    title: 'Show UniFreight last year’s invoices on the portal',\r\n    description: 'Show their finance team where last year’s invoices are, now that they’re back.',\r\n    type: 'trip',\r\n    priority: 'medium',\r\n    project: FORWARDING_UNIFREIGHT,\r\n    by: NASSER,\r\n    daysAgo: 2,\r\n    dueIn: 1,\r\n    dueTime: '09:30',\r\n    location: 'UniFreight finance department',\r\n    steps: [{ kind: 'approve', to: NASSER, hours: 3 }],\r\n  },\r\n  {\r\n    title: 'Fleet roadmap meeting with Eagle Trans',\r\n    description:\r\n      'Multiple stops per trip: agree with their IT manager on how the stops are ordered.',\r\n    type: 'trip',\r\n    priority: 'high',\r\n    project: FLEET_EAGLE_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 9,\r\n    dueIn: 4,\r\n    dueTime: '12:00',\r\n    steps: [{ kind: 'approve', to: NASSER, hours: 2 }],\r\n  },\r\n  {\r\n    title: 'مراجعة تذكيرات الصيانة مع فريق المصرية',\r\n    description: 'مراجعة إعدادات تذكيرات الصيانة مع فريق المصرية في مقرهم.',\r\n    type: 'trip',\r\n    priority: 'low',\r\n    project: ELMISREA_FLEET,\r\n    by: NASSER,\r\n    daysAgo: 1,\r\n    dueIn: 3,\r\n    dueTime: '11:30',\r\n    steps: [{ kind: 'reject', reason: 'Let’s do this one over a video call first.', hours: 4 }],\r\n  },\r\n  {\r\n    title: 'عرض تجريبي لميزة المحطات المتعددة',\r\n    description: 'عرض الميزة الجديدة وجمع ملاحظات الفريق.',\r\n    type: 'trip',\r\n    priority: 'medium',\r\n    project: FLEET_EAGLE_TRANS,\r\n    by: NASSER,\r\n    daysAgo: 1,\r\n    dueIn: 8,\r\n    dueTime: '10:30',\r\n    location: 'مقر إيجل ترانس',\r\n    steps: [{ kind: 'approve', to: NASSER, hours: 3 }],\r\n  },\r\n];\r\n\r\n/**\r\n * Time tracking per task (by title): the Admin's estimate in hours (4 when missing), minutes\r\n * worked, and for running timers, how many minutes ago the current run started.\r\n */\r\nconst TIMERS: Record<string, { estimateHours?: number; worked?: number; runningFor?: number }> = {\r\n  // Assigned, not started yet\r\n  'Container status isn’t syncing from the shipping line': { estimateHours: 8 },\r\n  'Speed up the shipment search': { estimateHours: 16 },\r\n  'تحديث صفحة الشروط والأحكام': { estimateHours: 2 },\r\n  'تجهيز بيئة تجريبية لعميل جديد': { estimateHours: 6 },\r\n  // Confirmed: the running one per engineer stays In Progress, the others are On Hold (HOLDS)\r\n  'Driver app crashes when uploading a delivery photo': { worked: 210 },\r\n  'Maintenance reminders aren’t sent for some vehicles': {\r\n    estimateHours: 8,\r\n    worked: 120,\r\n    runningFor: 50,\r\n  },\r\n  'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات': { worked: 90 },\r\n  'Allow multiple delivery stops per trip': { estimateHours: 16, worked: 600 },\r\n  'تجديد شهادة SSL قبل انتهاء صلاحيتها': { estimateHours: 2, worked: 30 },\r\n  'Booking confirmation PDF cuts off long addresses': { worked: 260, runningFor: 20 },\r\n  'Client can’t see invoices from last year': { worked: 60, runningFor: 35 },\r\n  // Done\r\n  'Nautic: sign-off for the read-only auditor role': { estimateHours: 3, worked: 170 },\r\n  'Import customers from a CSV file': { estimateHours: 8, worked: 450 },\r\n  'Typo on the login page': { estimateHours: 1, worked: 15 },\r\n  'Quotation totals are off by one cent': { worked: 200 },\r\n};\r\n\r\n/**\r\n * How the confirmed tasks without a running timer went On Hold (by title): an Admin put them on\r\n * hold (with an optional note), or approved the engineer's `request`.\r\n */\r\nconst HOLDS: Record<string, { note?: string; request?: string }> = {\r\n  'Driver app crashes when uploading a delivery photo': {\r\n    note: 'Please switch to UniFreight’s invoices first: they need them for an audit.',\r\n  },\r\n  'Allow multiple delivery stops per trip': {\r\n    request: 'Waiting for Eagle Trans to confirm how the stops should be ordered.',\r\n  },\r\n  'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات': {},\r\n  'تجديد شهادة SSL قبل انتهاء صلاحيتها': { note: 'سيتم التجديد في عطلة نهاية الأسبوع.' },\r\n};\r\n\r\n/** Engineers' requests still waiting for an Admin (by title), made this many minutes ago. */\r\nconst OPEN_REQUESTS: Record<\r\n  string,\r\n  { type: 'hold' | 'resume'; minutesAgo: number; reason?: string }\r\n> = {\r\n  'Maintenance reminders aren’t sent for some vehicles': {\r\n    type: 'hold',\r\n    minutesAgo: 10,\r\n    reason: 'Waiting for Elmisrea to answer my question about the fleet managers.',\r\n  },\r\n  'إضافة عمود اسم السائق إلى تقرير تكلفة الرحلات': { type: 'resume', minutesAgo: 120 },\r\n};\r\n\r\nconst MINUTE = 60_000;\r\nconst HOUR = 60 * MINUTE;\r\nconst DAY = 24 * HOUR;\r\n\r\n/**\r\n * What the published build starts with: the people and the master data, and nothing made up for\r\n * the demo. So there are no tasks, trips or notifications, and the project teams are empty: they\r\n * were invented to match the demo tasks, and Master data sets the real ones.\r\n */\r\nexport function createStartingData(): PortalData {\r\n  return {\r\n    users: DEMO_USERS.map((user) => ({ ...user })),\r\n    products: DEMO_PRODUCTS.map((product) => ({ ...product })),\r\n    projects: DEMO_PROJECTS.map((project) => ({\r\n      ...project,\r\n      systemIds: [...project.systemIds],\r\n      memberIds: [],\r\n    })),\r\n    clients: DEMO_CLIENTS.map((client) => ({ ...client })),\r\n    taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),\r\n    priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),\r\n    settings: { ...DEMO_SETTINGS },\r\n    phases: [...DEFAULT_PROJECT_PHASES],\r\n    tasks: [],\r\n    activity: [],\r\n    notifications: [],\r\n    sops: [],\r\n    meetings: [],\r\n    requirements: [],\r\n    delays: [],\r\n  };\r\n}\r\n\r\n/**\r\n * Builds the demo data with dates relative to `now`, so the demo always looks current. The\r\n * notifications come from the same rules the API uses; anything older than two days starts read,\r\n * except each person's two newest.\r\n */\r\nexport function createSeedData(now: Date = new Date()): PortalData {\r\n  const nowMs = now.getTime();\r\n  const today = startOfDay(now);\r\n  const tasks: Task[] = [];\r\n  const activity: TaskActivity[] = [];\r\n  const notifications: Notification[] = [];\r\n  const tasksByKey = new Map<string, Task>();\r\n\r\n  const entryCounts = new Map<string, number>();\r\n  /** Records an entry for `task` (as it is right now) and the notifications it causes. */\r\n  const log = (\r\n    task: Task,\r\n    type: ActivityType,\r\n    actorId: string,\r\n    at: string,\r\n    extra: Partial<TaskActivity> = {},\r\n  ): TaskActivity => {\r\n    const count = (entryCounts.get(task.id) ?? 0) + 1;\r\n    entryCounts.set(task.id, count);\r\n    const entry: TaskActivity = {\r\n      id: `${task.id}-${count}`,\r\n      taskId: task.id,\r\n      type,\r\n      actorId,\r\n      at,\r\n      text: null,\r\n      assigneeId: null,\r\n      previousAssigneeId: null,\r\n      questionId: null,\r\n      relatedTaskId: null,\r\n      changedFields: null,\r\n      ...extra,\r\n    };\r\n    activity.push(entry);\r\n    const history = activity.filter((item) => item.taskId === task.id);\r\n    for (const draft of notificationsFor(entry, task, history, DEMO_USERS)) {\r\n      notifications.push({\r\n        id: `n-${entry.id}-${draft.userId}`,\r\n        ...draft,\r\n        subject: 'task',\r\n        subjectId: task.id,\r\n        subjectTitle: task.title,\r\n        actorId,\r\n        at,\r\n        readAt: Date.parse(at) < nowMs - 2 * DAY ? at : null,\r\n      });\r\n    }\r\n    return entry;\r\n  };\r\n\r\n  // Oldest first, so task numbers go up over time.\r\n  const specs = [...SEED_TASKS].sort((a, b) => b.daysAgo - a.daysAgo);\r\n  const tasksPerDay = new Map<number, number>();\r\n  for (const spec of specs) tasksPerDay.set(spec.daysAgo, (tasksPerDay.get(spec.daysAgo) ?? 0) + 1);\r\n  const placedPerDay = new Map<number, number>();\r\n\r\n  specs.forEach((spec, index) => {\r\n    const id = `IST-${1001 + index}`;\r\n    const position = placedPerDay.get(spec.daysAgo) ?? 0;\r\n    placedPerDay.set(spec.daysAgo, position + 1);\r\n    let clock =\r\n      spec.daysAgo === 0\r\n        ? // Earlier today, spaced out and ending shortly before now.\r\n          nowMs - ((tasksPerDay.get(0) ?? 1) - position) * 47 * MINUTE\r\n        : // During working hours on that day, in order: 9:xx, 11:xx, 13:xx…\r\n          today.getTime() -\r\n          spec.daysAgo * DAY +\r\n          (9 + 2 * position) * HOUR +\r\n          ((index * 17) % 60) * MINUTE;\r\n    /** Moves the clock forward, never past \"a minute ago\". */\r\n    const later = (hours: number): string => {\r\n      clock = Math.min(clock + hours * HOUR, nowMs - MINUTE);\r\n      return new Date(clock).toISOString();\r\n    };\r\n\r\n    const original = spec.followUpOf ? tasksByKey.get(spec.followUpOf) : undefined;\r\n    if (spec.followUpOf && original?.status !== 'done') {\r\n      throw new Error(`Seed task \"${spec.title}\" must follow up an older, done task.`);\r\n    }\r\n\r\n    const createdAt = later(0);\r\n    const task: Task = {\r\n      id,\r\n      title: spec.title,\r\n      description: spec.description,\r\n      type: spec.type,\r\n      priority: spec.priority,\r\n      projectId: spec.project,\r\n      dueDate: spec.dueIn === null ? null : toDateKey(addDays(today, spec.dueIn)),\r\n      dueTime: spec.dueTime ?? null,\r\n      location: spec.location ?? null,\r\n      status: 'pending-approval',\r\n      createdById: spec.by,\r\n      assigneeId: null,\r\n      rejectionReason: null,\r\n      followUpOf: original ? { id: original.id, title: original.title, deleted: false } : null,\r\n      estimateMinutes: null,\r\n      workedMinutes: 0,\r\n      workStartedAt: null,\r\n      request: null,\r\n      createdAt,\r\n      updatedAt: createdAt,\r\n    };\r\n    const timer = TIMERS[spec.title] ?? {};\r\n    /** The engineer, or the Tech Support member going on a trip. */\r\n    const assignee = (): string => {\r\n      if (!task.assigneeId) throw new Error(`Seed task \"${spec.title}\" has no assignee yet.`);\r\n      return task.assigneeId;\r\n    };\r\n\r\n    log(task, 'created', spec.by, createdAt);\r\n    if (original) log(original, 'follow-up', spec.by, createdAt, { relatedTaskId: id });\r\n\r\n    for (const step of spec.steps ?? []) {\r\n      switch (step.kind) {\r\n        case 'approve': {\r\n          const at = later(step.hours);\r\n          task.status = 'assigned';\r\n          task.assigneeId = step.to;\r\n          task.estimateMinutes = (timer.estimateHours ?? 4) * 60;\r\n          task.updatedAt = at;\r\n          log(task, 'approved', ISLAM, at, { assigneeId: step.to });\r\n          break;\r\n        }\r\n        case 'reject': {\r\n          const at = later(step.hours);\r\n          task.status = 'rejected';\r\n          task.rejectionReason = step.reason;\r\n          task.updatedAt = at;\r\n          log(task, 'rejected', ISLAM, at, { text: step.reason });\r\n          break;\r\n        }\r\n        case 'reassign': {\r\n          const at = later(step.hours);\r\n          const previousAssigneeId = task.assigneeId;\r\n          task.status = 'assigned';\r\n          task.assigneeId = step.to;\r\n          task.workStartedAt = null;\r\n          task.updatedAt = at;\r\n          log(task, 'reassigned', ISLAM, at, { assigneeId: step.to, previousAssigneeId });\r\n          break;\r\n        }\r\n        case 'confirm': {\r\n          const at = later(step.hours);\r\n          task.status = 'in-progress';\r\n          task.workStartedAt = at;\r\n          task.updatedAt = at;\r\n          log(task, 'confirmed', assignee(), at);\r\n          break;\r\n        }\r\n        case 'complete': {\r\n          const at = later(step.hours);\r\n          task.status = 'done';\r\n          task.workedMinutes = timer.worked ?? task.estimateMinutes ?? 0;\r\n          task.workStartedAt = null;\r\n          task.updatedAt = at;\r\n          log(task, 'completed', assignee(), at, { text: step.note ?? null });\r\n          break;\r\n        }\r\n        case 'comment':\r\n          log(task, 'comment', step.by, later(step.hours), { text: step.text });\r\n          break;\r\n        case 'question': {\r\n          const question = log(task, 'question', assignee(), later(step.hours), {\r\n            text: step.text,\r\n          });\r\n          if (step.answer) {\r\n            log(task, 'answer', step.answer.by, later(step.answer.hours), {\r\n              text: step.answer.text,\r\n              questionId: question.id,\r\n            });\r\n          }\r\n          break;\r\n        }\r\n      }\r\n    }\r\n\r\n    // Confirmed tasks: the one each engineer works on now stays In Progress with its countdown\r\n    // running; the others are On Hold. Only an Admin puts tasks on hold or back in progress.\r\n    if (task.status === 'in-progress') {\r\n      task.workedMinutes = timer.worked ?? 0;\r\n      task.workStartedAt = null;\r\n      if (timer.runningFor) {\r\n        const restartedAt = nowMs - timer.runningFor * MINUTE;\r\n        if (restartedAt > clock) {\r\n          if ((timer.worked ?? 0) > timer.runningFor) {\r\n            // Worked on before this run too, so it was on hold in between.\r\n            task.status = 'on-hold';\r\n            log(task, 'paused', ISLAM, iso((clock + restartedAt) / 2));\r\n          }\r\n          task.status = 'in-progress';\r\n          task.workStartedAt = iso(restartedAt);\r\n          log(task, 'resumed', ISLAM, task.workStartedAt);\r\n          clock = restartedAt;\r\n        } else {\r\n          task.workStartedAt = iso(restartedAt);\r\n        }\r\n      } else {\r\n        const hold = HOLDS[spec.title] ?? {};\r\n        if (hold.request) {\r\n          const at = later(1);\r\n          task.request = { type: 'hold', byId: assignee(), at, reason: hold.request };\r\n          log(task, 'hold-requested', assignee(), at, { text: hold.request });\r\n          task.request = null;\r\n          task.status = 'on-hold';\r\n          log(task, 'hold-approved', ISLAM, later(1));\r\n        } else {\r\n          task.status = 'on-hold';\r\n          log(task, 'paused', ISLAM, later(3), { text: hold.note ?? null });\r\n        }\r\n      }\r\n      task.updatedAt = new Date(clock).toISOString();\r\n\r\n      const open = OPEN_REQUESTS[spec.title];\r\n      if (open) {\r\n        const at = iso(nowMs - open.minutesAgo * MINUTE);\r\n        const reason = open.reason ?? null;\r\n        task.request = { type: open.type, byId: assignee(), at, reason };\r\n        task.updatedAt = at;\r\n        log(task, open.type === 'hold' ? 'hold-requested' : 'resume-requested', assignee(), at, {\r\n          text: reason,\r\n        });\r\n      }\r\n    }\r\n\r\n    tasks.push(task);\r\n    if (spec.key) tasksByKey.set(spec.key, task);\r\n  });\r\n\r\n  // Everyone starts with something new on the bell: their two newest notifications stay unread.\r\n  for (const user of DEMO_USERS) {\r\n    const newest = notifications\r\n      .filter((notification) => notification.userId === user.id)\r\n      .sort((a, b) => b.at.localeCompare(a.at))\r\n      .slice(0, 2);\r\n    for (const notification of newest) notification.readAt = null;\r\n  }\r\n\r\n  const projects = DEMO_PROJECTS.map((item) => {\r\n    const meta = PROJECT_META[item.id];\r\n    return {\r\n      ...item,\r\n      systemIds: [...item.systemIds],\r\n      memberIds: [...item.memberIds],\r\n      targetGoLiveDate: meta ? toDateKey(addDays(today, meta.goLiveDaysOffset)) : item.targetGoLiveDate,\r\n    };\r\n  });\r\n\r\n  return {\r\n    users: DEMO_USERS.map((user) => ({ ...user })),\r\n    products: DEMO_PRODUCTS.map((product) => ({ ...product })),\r\n    projects,\r\n    clients: DEMO_CLIENTS.map((client) => ({ ...client })),\r\n    taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),\r\n    priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),\r\n    settings: { ...DEMO_SETTINGS },\r\n    phases: [...DEFAULT_PROJECT_PHASES],\r\n    tasks,\r\n    activity,\r\n    notifications,\r\n    sops: seedSops(nowMs),\r\n    meetings: seedMeetings(today, nowMs),\r\n    requirements: seedRequirements(nowMs),\r\n    delays: seedDelays(today, nowMs),\r\n  };\r\n}\r\n\r\nfunction seedSops(nowMs: number): Sop[] {\r\n  const twoDaysAgo = iso(nowMs - 2 * DAY);\r\n  const fiveDaysAgo = iso(nowMs - 5 * DAY);\r\n  const yesterday = iso(nowMs - DAY);\r\n  return [\r\n    {\r\n      id: 'sop-go-live',\r\n      title: 'Production Go-Live Readiness Checklist',\r\n      description:\r\n        'Standard verification steps required before cutting over any Forwarding or Fleet client environment.',\r\n      projectId: FLEET_EAGLE_TRANS,\r\n      version: 2,\r\n      status: 'approved',\r\n      steps: [\r\n        {\r\n          id: 'step-gl-1',\r\n          order: 1,\r\n          title: 'Verify database backup and rollback snapshot',\r\n          description: 'Confirm automated snapshot exists and restore script is tested.',\r\n          note: 'Client IT confirmed backup window at 22:00 CLT.',\r\n          completed: true,\r\n        },\r\n        {\r\n          id: 'step-gl-2',\r\n          order: 2,\r\n          title: 'Validate SSL certificates and custom domains',\r\n          description: 'Check expiry and SAN coverage across web and driver API endpoints.',\r\n          note: 'Renewed wildcard cert covers portal + driver sync.',\r\n          completed: true,\r\n        },\r\n        {\r\n          id: 'step-gl-3',\r\n          order: 3,\r\n          title: 'Obtain client UAT sign-off confirmation',\r\n          description: 'Archive signed UAT protocol from operations lead.',\r\n          note: 'Pending final signature on multi-stop dispatch test.',\r\n          completed: false,\r\n        },\r\n      ],\r\n      createdById: BLAL,\r\n      updatedById: ISLAM,\r\n      approvedById: ISLAM,\r\n      approvedAt: yesterday,\r\n      rejectionReason: null,\r\n      revisions: [\r\n        {\r\n          version: 1,\r\n          updatedAt: fiveDaysAgo,\r\n          updatedById: BLAL,\r\n          summary: 'Initial go-live checklist draft',\r\n          status: 'draft',\r\n        },\r\n        {\r\n          version: 2,\r\n          updatedAt: yesterday,\r\n          updatedById: ISLAM,\r\n          summary: 'Added SSL verification and approved checklist',\r\n          status: 'approved',\r\n        },\r\n      ],\r\n      createdAt: fiveDaysAgo,\r\n      updatedAt: yesterday,\r\n    },\r\n    {\r\n      id: 'sop-uat-handover',\r\n      title: 'UAT Environment Handover & Defect Triage',\r\n      description:\r\n        'Procedure for delivering UAT builds to client super-users and logging gap items.',\r\n      projectId: TOKYO_MARINE,\r\n      version: 1,\r\n      status: 'pending-approval',\r\n      steps: [\r\n        {\r\n          id: 'step-uat-1',\r\n          order: 1,\r\n          title: 'Seed anonymized master shipment records',\r\n          description: 'Import sample containers, vessels, and tariff templates.',\r\n          note: 'Use latest Q4 port tariff sheet.',\r\n          completed: true,\r\n        },\r\n        {\r\n          id: 'step-uat-2',\r\n          order: 2,\r\n          title: 'Conduct 60-minute key user walkthrough',\r\n          description: 'Walk through booking confirmation, manifests, and invoicing.',\r\n          note: 'Scheduled with Tokyo Marine ops coordinator.',\r\n          completed: false,\r\n        },\r\n      ],\r\n      createdById: NASSER,\r\n      updatedById: NASSER,\r\n      approvedById: null,\r\n      approvedAt: null,\r\n      rejectionReason: null,\r\n      revisions: [\r\n        {\r\n          version: 1,\r\n          updatedAt: twoDaysAgo,\r\n          updatedById: NASSER,\r\n          summary: 'Submitted UAT handover SOP for Manager approval',\r\n          status: 'pending-approval',\r\n        },\r\n      ],\r\n      createdAt: twoDaysAgo,\r\n      updatedAt: twoDaysAgo,\r\n    },\r\n    {\r\n      id: 'sop-gps-onboarding',\r\n      title: 'GPS Hardware & Driver App Onboarding',\r\n      description: 'Field steps for binding vehicle telematics trackers and mobile credentials.',\r\n      projectId: FLEET_EGYCO,\r\n      version: 1,\r\n      status: 'draft',\r\n      steps: [\r\n        {\r\n          id: 'step-gps-1',\r\n          order: 1,\r\n          title: 'Register IMEI numbers against fleet plate numbers',\r\n          description: 'Upload vehicle mapping sheet before field activation.',\r\n          note: 'Check older Samsung Android 11 devices for photo upload cap.',\r\n          completed: false,\r\n        },\r\n      ],\r\n      createdById: BLAL,\r\n      updatedById: BLAL,\r\n      approvedById: null,\r\n      approvedAt: null,\r\n      rejectionReason: null,\r\n      revisions: [\r\n        {\r\n          version: 1,\r\n          updatedAt: yesterday,\r\n          updatedById: BLAL,\r\n          summary: 'Draft created for Egyco fleet rollout',\r\n          status: 'draft',\r\n        },\r\n      ],\r\n      createdAt: yesterday,\r\n      updatedAt: yesterday,\r\n    },\r\n  ];\r\n}\r\n\r\nfunction seedMeetings(today: Date, nowMs: number): Meeting[] {\r\n  const created = iso(nowMs - 3 * DAY);\r\n  return [\r\n    {\r\n      id: 'mtg-101',\r\n      title: 'FleetEagleTrans Go-Live Cutover Review',\r\n      description: 'Review open blockers, SOP checklist, and hardware readiness with Eagle Trans.',\r\n      date: toDateKey(today),\r\n      time: '11:00',\r\n      projectId: FLEET_EAGLE_TRANS,\r\n      assigneeIds: [ISLAM, BLAL, KARIM, ELGABRY],\r\n      location: 'Microsoft Teams / Conference Room A',\r\n      status: 'scheduled',\r\n      createdById: ISLAM,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n    {\r\n      id: 'mtg-102',\r\n      title: 'TokyoMarine UAT Defect Triage',\r\n      description: 'Prioritize container sync 401 issue and long address PDF fix before go-live.',\r\n      date: toDateKey(addDays(today, 2)),\r\n      time: '14:00',\r\n      projectId: TOKYO_MARINE,\r\n      assigneeIds: [ISLAM, NASSER, KARIM],\r\n      location: 'Zoom Call',\r\n      status: 'scheduled',\r\n      createdById: ISLAM,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n    {\r\n      id: 'mtg-103',\r\n      title: 'FleetEgyco Route Multi-Stop Workshop',\r\n      description: 'Confirm drop-order sequencing rules for Egyco dispatchers.',\r\n      date: toDateKey(addDays(today, 4)),\r\n      time: '10:30',\r\n      projectId: FLEET_EGYCO,\r\n      assigneeIds: [BLAL, MARAWAN],\r\n      location: 'Egyco HQ, 6th of October City',\r\n      status: 'scheduled',\r\n      createdById: BLAL,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n    {\r\n      id: 'mtg-104',\r\n      title: 'UniFreight Audit Invoices Sign-off',\r\n      description: 'Confirm historical invoice visibility in production portal.',\r\n      date: toDateKey(addDays(today, -1)),\r\n      time: '15:00',\r\n      projectId: FORWARDING_UNIFREIGHT,\r\n      assigneeIds: [NASSER, MARAWAN],\r\n      location: 'Online',\r\n      status: 'completed',\r\n      createdById: NASSER,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n  ];\r\n}\r\n\r\nfunction seedRequirements(nowMs: number): Requirement[] {\r\n  const created = iso(nowMs - 4 * DAY);\r\n  return [\r\n    {\r\n      id: 'req-101',\r\n      projectId: FLEET_EAGLE_TRANS,\r\n      code: 'REQ-FLT-01',\r\n      title: 'Live GPS truck position refresh under 30 seconds',\r\n      description: 'Dispatchers must see truck coordinates and ignition status refresh automatically.',\r\n      module: 'Fleet',\r\n      priority: 'High',\r\n      status: 'approved',\r\n      source: 'manual',\r\n      createdById: ISLAM,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n    {\r\n      id: 'req-102',\r\n      projectId: FLEET_EAGLE_TRANS,\r\n      code: 'REQ-FLT-02',\r\n      title: 'Driver name column on trip cost report',\r\n      description: 'Display assigned driver full name in trip cost export and summary grid.',\r\n      module: 'Fleet',\r\n      priority: 'Medium',\r\n      status: 'in-progress',\r\n      source: 'excel',\r\n      createdById: BLAL,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n    {\r\n      id: 'req-103',\r\n      projectId: TOKYO_MARINE,\r\n      code: 'REQ-SHP-01',\r\n      title: 'Automated shipping line EDI container sync',\r\n      description: 'Sync gate-in, gate-out, and arrival milestones every 15 minutes.',\r\n      module: 'Shipping',\r\n      priority: 'Critical',\r\n      status: 'in-progress',\r\n      source: 'excel',\r\n      createdById: ISLAM,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n  ];\r\n}\r\n\r\nfunction seedDelays(today: Date, nowMs: number): ProjectDelay[] {\r\n  const created = iso(nowMs - 3 * DAY);\r\n  return [\r\n    {\r\n      id: 'dly-101',\r\n      projectId: FLEET_EAGLE_TRANS,\r\n      source: 'client',\r\n      reason: 'Waiting for Eagle Trans operations sign-off on multi-stop order rules',\r\n      startDate: toDateKey(addDays(today, -5)),\r\n      expectedResolutionDate: toDateKey(addDays(today, 3)),\r\n      actualResolutionDate: null,\r\n      notes: 'Follow up with Fleet Manager during cutover review meeting.',\r\n      createdById: BLAL,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n    {\r\n      id: 'dly-102',\r\n      projectId: TOKYO_MARINE,\r\n      source: 'client',\r\n      reason: 'Shipping line API credentials expired; waiting for renewed key from client IT',\r\n      startDate: toDateKey(addDays(today, -3)),\r\n      expectedResolutionDate: toDateKey(addDays(today, 2)),\r\n      actualResolutionDate: null,\r\n      notes: 'Karim confirmed 401 Unauthorized on sandbox and production sync.',\r\n      createdById: ISLAM,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n    {\r\n      id: 'dly-103',\r\n      projectId: FLEET_EGYCO,\r\n      source: 'internal',\r\n      reason: 'Android 11 proof-of-delivery image compression hotfix in QA',\r\n      startDate: toDateKey(addDays(today, -7)),\r\n      expectedResolutionDate: toDateKey(addDays(today, -2)),\r\n      actualResolutionDate: toDateKey(addDays(today, -1)),\r\n      notes: 'Compression patch verified on Galaxy A12 emulator.',\r\n      createdById: MARAWAN,\r\n      createdAt: created,\r\n      updatedAt: created,\r\n    },\r\n  ];\r\n}\r\n\r\nfunction iso(ms: number): string {\r\n  return new Date(ms).toISOString();\r\n}\r\n"],"file":"/chunk-L5ZAEAWQ.js"}

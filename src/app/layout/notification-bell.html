@@ -1,7 +1,7 @@
 <div class="relative">
   <button
     type="button"
-    class="relative grid size-9 place-items-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+    class="relative grid size-9 place-items-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#161d2b] dark:hover:text-slate-100"
     aria-haspopup="true"
     [attr.aria-label]="buttonLabel()"
     [attr.aria-expanded]="open()"
@@ -23,7 +23,7 @@
     </svg>
     @if (unread() > 0) {
       <span
-        class="absolute -end-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white"
+        class="absolute -end-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white tabular-nums dark:bg-rose-500"
         >{{ badge() }}</span
       >
     }
@@ -32,16 +32,20 @@
   @if (open()) {
     <!-- Phones: a full-width panel under the header; larger screens: a dropdown -->
     <div
-      class="fixed inset-x-4 top-16 z-40 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:end-0 sm:top-auto sm:mt-2 sm:w-96"
+      class="fixed inset-x-4 top-16 z-40 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-auto sm:mt-2 sm:w-96 dark:border-slate-800 dark:bg-[#111622]"
       role="dialog"
       [attr.aria-label]="t('notifications.title')"
     >
-      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-        <p class="text-sm font-semibold text-slate-900">{{ t('notifications.title') }}</p>
+      <div
+        class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800"
+      >
+        <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {{ t('notifications.title') }}
+        </p>
         @if (unread() > 0) {
           <button
             type="button"
-            class="text-xs font-medium text-brand-700 hover:underline"
+            class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
             (click)="markAllRead()"
           >
             {{ t('notifications.markAllRead') }}
@@ -50,41 +54,47 @@
       </div>
 
       @if (items().length === 0) {
-        <p class="px-4 py-10 text-center text-sm text-slate-500">{{ t('notifications.empty') }}</p>
+        <p class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          {{ t('notifications.empty') }}
+        </p>
       } @else {
-        <ul class="max-h-[70vh] divide-y divide-slate-100 overflow-y-auto">
+        <ul class="max-h-[70vh] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800/80">
           @for (item of items(); track item.id) {
             @let line = sentence(item);
             <li>
               <button
                 type="button"
-                class="flex w-full gap-3 px-4 py-3 text-start transition-colors hover:bg-slate-50"
-                [class.bg-brand-50]="!item.readAt"
+                class="flex w-full gap-3 px-4 py-3 text-start transition-colors hover:bg-slate-50 dark:hover:bg-[#161d2b]"
+                [class]="!item.readAt ? 'bg-brand-50/70 dark:bg-sky-500/8' : ''"
                 (click)="select(item)"
               >
                 <app-avatar [name]="store.userName(item.actorId)" size="sm" />
                 <span class="min-w-0 flex-1">
-                  <span class="block text-sm text-slate-700"
+                  <span class="block text-sm text-slate-700 dark:text-slate-300"
                     >{{ line.before
-                    }}<span class="font-medium text-slate-900">{{
+                    }}<span class="font-medium text-slate-900 dark:text-slate-100">{{
                       store.userName(item.actorId)
                     }}</span
                     >{{ line.after }}</span
                   >
-                  <span class="mt-0.5 block truncate text-xs text-slate-500">
+                  <span class="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">
                     <span class="font-mono">{{ item.subjectId }}</span> ·
                     <span dir="auto">{{ item.subjectTitle }}</span>
                   </span>
                   @if (item.text) {
-                    <span class="mt-1 line-clamp-2 block text-xs text-slate-600" dir="auto">{{
-                      item.text
-                    }}</span>
+                    <span
+                      class="mt-1 line-clamp-2 block text-xs text-slate-600 dark:text-slate-400"
+                      dir="auto"
+                      >{{ item.text }}</span
+                    >
                   }
-                  <span class="mt-1 block text-xs text-slate-400">{{ item.at | timeAgo }}</span>
+                  <span class="mt-1 block text-xs text-slate-400 dark:text-slate-500">{{
+                    item.at | timeAgo
+                  }}</span>
                 </span>
                 @if (!item.readAt) {
                   <span
-                    class="mt-1.5 size-2 shrink-0 rounded-full bg-brand-600"
+                    class="mt-1.5 size-2 shrink-0 rounded-full bg-brand-600 dark:bg-sky-400"
                     aria-hidden="true"
                   ></span>
                 }

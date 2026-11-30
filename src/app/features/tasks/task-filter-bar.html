@@ -239,12 +239,12 @@
       />
     </div>
 
-    <label class="flex items-center gap-2 self-end py-2 text-sm font-medium text-slate-700">
+    <label class="flex items-center gap-2 self-end py-2 text-sm font-medium text-slate-700 dark:text-slate-300">
       <input
         #showDone
         id="filter-show-done"
         type="checkbox"
-        class="size-4 accent-brand-600"
+        class="size-4 accent-brand-600 dark:accent-sky-400"
         [checked]="filters().showDone === 'yes'"
         (change)="set('showDone', showDone.checked ? 'yes' : '')"
       />

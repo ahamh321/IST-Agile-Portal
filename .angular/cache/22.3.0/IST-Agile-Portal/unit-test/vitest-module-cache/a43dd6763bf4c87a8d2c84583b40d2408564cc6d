@@ -1,0 +1,2226 @@
+__vite_ssr_exportName__("TaskActions", () => { try { return TaskActions } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-XAT6LWDV.js", {"importedNames":["Modal"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["TaskStore"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/@angular/common/fesm2022/common.mjs", {"importedNames":["NgTemplateOutlet"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject","input","signal"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["Router","RouterLink"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+
+
+// src/app/features/tasks/task-actions.ts
+
+
+
+
+var _c0 = (a0) => ["/tasks", a0, "edit"];
+var _c1 = (a0) => ({ followUp: a0 });
+var _c2 = (a0) => ({ project: a0 });
+var _c3 = (a0) => ({ $implicit: a0 });
+var _c4 = (a0) => ({ id: a0 });
+var _forTrack0 = ($index, $item) => $item.id;
+function TaskActions_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "a", 13);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("routerLink", __vite_ssr_import_6__.\u0275\u0275pureFunction1(2, _c0, ctx_r0.task().id));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.edit"));
+  }
+}
+function TaskActions_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r2 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 23);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_2_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r2);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("delete"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.delete"), " ");
+  }
+}
+function TaskActions_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 23);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_3_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r3);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("reject"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.reject"), " ");
+  }
+}
+function TaskActions_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 24);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_4_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r4);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("approve"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.approve"), " ");
+  }
+}
+function TaskActions_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r5 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_5_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r5);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("reassign"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.reassign"), " ");
+  }
+}
+function TaskActions_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r6 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_6_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r6);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("ask"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.ask"), " ");
+  }
+}
+function TaskActions_Conditional_7_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275text(0);
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.confirming"), " ");
+  }
+}
+function TaskActions_Conditional_7_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275text(0);
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.confirmOnly"), " ");
+  }
+}
+function TaskActions_Conditional_7_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275text(0);
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.confirm"), " ");
+  }
+}
+function TaskActions_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r7 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 26);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_7_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r7);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.confirm());
+    });
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(1, TaskActions_Conditional_7_Conditional_1_Template, 1, 1)(2, TaskActions_Conditional_7_Conditional_2_Template, 1, 1)(3, TaskActions_Conditional_7_Conditional_3_Template, 1, 1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.saving() && ctx_r0.dialog() === null ? 1 : ctx_r0.confirmWaits() ? 2 : 3);
+  }
+}
+function TaskActions_Conditional_8_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r8 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_8_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r8);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("hold"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.hold"), " ");
+  }
+}
+function TaskActions_Conditional_9_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r9 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 26);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_9_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r9);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.resume());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.resume"), " ");
+  }
+}
+function TaskActions_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r10 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 26);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_10_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r10);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.approveRequest());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.task().request?.type === "hold" ? ctx_r0.t("actions.approveHold") : ctx_r0.t("actions.approveResume"), " ");
+  }
+}
+function TaskActions_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r11 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 23);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_11_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r11);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("decline-request"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.declineRequest"), " ");
+  }
+}
+function TaskActions_Conditional_12_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r12 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_12_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r12);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("request-hold"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.requestHold"), " ");
+  }
+}
+function TaskActions_Conditional_13_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r13 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 26);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_13_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r13);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.requestResume());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.requestResume"), " ");
+  }
+}
+function TaskActions_Conditional_14_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r14 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 27);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_14_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r14);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.cancelRequest());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.cancelRequest"), " ");
+  }
+}
+function TaskActions_Conditional_15_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r15 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "button", 24);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_15_Template_button_click_0_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r15);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.openDialog("complete"));
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.complete"), " ");
+  }
+}
+function TaskActions_Conditional_16_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "a", 19);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("queryParams", __vite_ssr_import_6__.\u0275\u0275pureFunction1(2, _c1, ctx_r0.task().id));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.followUp"), " ");
+  }
+}
+function TaskActions_Conditional_17_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 20);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.error(), " ");
+  }
+}
+function TaskActions_Conditional_18_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 21);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.note());
+  }
+}
+function TaskActions_ng_template_19_Conditional_0_Conditional_0_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "option", 29);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const option_r16 = ctx.$implicit;
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(4);
+    __vite_ssr_import_6__.\u0275\u0275property("value", option_r16.id)("selected", ctx_r0.engineerId() === option_r16.id);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", option_r16.label, " ");
+  }
+}
+function TaskActions_ng_template_19_Conditional_0_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "optgroup", 28);
+    __vite_ssr_import_6__.\u0275\u0275repeaterCreate(1, TaskActions_ng_template_19_Conditional_0_Conditional_0_For_2_Template, 2, 3, "option", 29, _forTrack0);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const options_r17 = __vite_ssr_import_6__.\u0275\u0275nextContext(2).$implicit;
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("label", ctx_r0.t("actions.teamEngineers", __vite_ssr_import_6__.\u0275\u0275pureFunction1(1, _c2, ctx_r0.projectName())));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275repeater(options_r17.team);
+  }
+}
+function TaskActions_ng_template_19_Conditional_0_For_3_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "option", 29);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const option_r18 = ctx.$implicit;
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(3);
+    __vite_ssr_import_6__.\u0275\u0275property("value", option_r18.id)("selected", ctx_r0.engineerId() === option_r18.id);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", option_r18.label, " ");
+  }
+}
+function TaskActions_ng_template_19_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(0, TaskActions_ng_template_19_Conditional_0_Conditional_0_Template, 3, 3, "optgroup", 28);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "optgroup", 28);
+    __vite_ssr_import_6__.\u0275\u0275repeaterCreate(2, TaskActions_ng_template_19_Conditional_0_For_3_Template, 2, 3, "option", 29, _forTrack0);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const options_r17 = __vite_ssr_import_6__.\u0275\u0275nextContext().$implicit;
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275conditional(options_r17.team.length > 0 ? 0 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("label", ctx_r0.t("actions.otherEngineers"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275repeater(options_r17.others);
+  }
+}
+function TaskActions_ng_template_19_Conditional_1_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "option", 29);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const option_r19 = ctx.$implicit;
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(3);
+    __vite_ssr_import_6__.\u0275\u0275property("value", option_r19.id)("selected", ctx_r0.engineerId() === option_r19.id);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", option_r19.label, " ");
+  }
+}
+function TaskActions_ng_template_19_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275repeaterCreate(0, TaskActions_ng_template_19_Conditional_1_For_1_Template, 2, 3, "option", 29, _forTrack0);
+  };
+  if (rf & 2) {
+    const options_r17 = __vite_ssr_import_6__.\u0275\u0275nextContext().$implicit;
+    __vite_ssr_import_6__.\u0275\u0275repeater(options_r17.team);
+  }
+}
+function TaskActions_ng_template_19_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(0, TaskActions_ng_template_19_Conditional_0_Template, 4, 2)(1, TaskActions_ng_template_19_Conditional_1_Template, 2, 0);
+  };
+  if (rf & 2) {
+    const options_r17 = ctx.$implicit;
+    __vite_ssr_import_6__.\u0275\u0275conditional(options_r17.others.length > 0 ? 0 : 1);
+  }
+}
+function TaskActions_Conditional_21_ng_container_9_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementContainer(0);
+  }
+}
+function TaskActions_Conditional_21_Conditional_10_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "a", 48);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(3);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.addEngineers"));
+  }
+}
+function TaskActions_Conditional_21_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 36);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(2, TaskActions_Conditional_21_Conditional_10_Conditional_2_Template, 2, 1, "a", 48);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t(ctx_r0.isTrip() ? "actions.noTeamTechSupport" : "actions.noTeamEngineers", __vite_ssr_import_6__.\u0275\u0275pureFunction1(2, _c2, ctx_r0.projectName())), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.engineerOptions().others.length === 0 ? 2 : -1);
+  }
+}
+function TaskActions_Conditional_21_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 37);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.adminBypass"), " ");
+  }
+}
+function TaskActions_Conditional_21_For_19_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "option", 29);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const option_r23 = ctx.$implicit;
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275property("value", option_r23.id)("selected", ctx_r0.priority() === option_r23.id);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.store.labelName(option_r23), " ");
+  }
+}
+function TaskActions_Conditional_21_Conditional_30_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_21_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r20 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_21_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r20);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_21_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r20);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.approve());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 32);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "select", 33, 1);
+    __vite_ssr_import_6__.\u0275\u0275listener("change", function TaskActions_Conditional_21_Template_select_change_5_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r20);
+      const approveEngineer_r21 = __vite_ssr_import_6__.\u0275\u0275reference(6);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.engineerId.set(approveEngineer_r21.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(7, "option", 34);
+    __vite_ssr_import_6__.\u0275\u0275text(8);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275template(9, TaskActions_Conditional_21_ng_container_9_Template, 1, 0, "ng-container", 35);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(10, TaskActions_Conditional_21_Conditional_10_Template, 3, 4, "p", 36);
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(11, TaskActions_Conditional_21_Conditional_11_Template, 2, 1, "p", 37);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(12, "div", 38)(13, "div")(14, "label", 39);
+    __vite_ssr_import_6__.\u0275\u0275text(15);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(16, "select", 40, 2);
+    __vite_ssr_import_6__.\u0275\u0275listener("change", function TaskActions_Conditional_21_Template_select_change_16_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r20);
+      const approvePriority_r22 = __vite_ssr_import_6__.\u0275\u0275reference(17);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.priority.set(approvePriority_r22.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275repeaterCreate(18, TaskActions_Conditional_21_For_19_Template, 2, 3, "option", 29, _forTrack0);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(20, "div")(21, "label", 41);
+    __vite_ssr_import_6__.\u0275\u0275text(22);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(23, "input", 42, 3);
+    __vite_ssr_import_6__.\u0275\u0275listener("change", function TaskActions_Conditional_21_Template_input_change_23_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r20);
+      const approveDue_r24 = __vite_ssr_import_6__.\u0275\u0275reference(24);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.dueDate.set(approveDue_r24.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(25, "div")(26, "label", 43);
+    __vite_ssr_import_6__.\u0275\u0275text(27);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(28, "input", 44, 4);
+    __vite_ssr_import_6__.\u0275\u0275listener("input", function TaskActions_Conditional_21_Template_input_input_28_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r20);
+      const approveEstimate_r25 = __vite_ssr_import_6__.\u0275\u0275reference(29);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.estimateHours.set(approveEstimate_r25.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(30, TaskActions_Conditional_21_Conditional_30_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(31, "div", 46)(32, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_21_Template_button_click_32_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r20);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(33);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(34, "button", 47);
+    __vite_ssr_import_6__.\u0275\u0275text(35);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    const engineerSelectOptions_r26 = __vite_ssr_import_6__.\u0275\u0275reference(20);
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.approveDialog.title"))("description", ctx_r0.isTrip() ? ctx_r0.t("actions.approveDialog.descriptionTrip") : ctx_r0.t("actions.approveDialog.description"))("open", ctx_r0.dialog() === "approve");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.approveDialog.engineer"));
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275property("selected", ctx_r0.engineerId() === "");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.isTrip() ? ctx_r0.t("actions.chooseTechSupport") : ctx_r0.t("actions.chooseEngineer"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("ngTemplateOutlet", engineerSelectOptions_r26)("ngTemplateOutletContext", __vite_ssr_import_6__.\u0275\u0275pureFunction1(19, _c3, ctx_r0.engineerOptions()));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.engineerOptions().team.length === 0 ? 10 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.engineerOptions().others.length > 0 ? 11 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.approveDialog.priority"));
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275repeater(ctx_r0.priorityOptions());
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.approveDialog.dueDate"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("value", ctx_r0.dueDate());
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.approveDialog.estimate"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("value", ctx_r0.estimateHours());
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 30 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving() || !ctx_r0.engineerId());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.approveDialog.working") : ctx_r0.t("actions.approveDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_22_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_22_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r27 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_22_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r27);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_22_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r27);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.reject());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 49);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "textarea", 50, 5);
+    __vite_ssr_import_6__.\u0275\u0275listener("input", function TaskActions_Conditional_22_Template_textarea_input_5_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r27);
+      const rejectReason_r28 = __vite_ssr_import_6__.\u0275\u0275reference(6);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.text.set(rejectReason_r28.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(7, TaskActions_Conditional_22_Conditional_7_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(8, "div", 46)(9, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_22_Template_button_click_9_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r27);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(10);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(11, "button", 51);
+    __vite_ssr_import_6__.\u0275\u0275text(12);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.rejectDialog.title"))("description", ctx_r0.t("actions.rejectDialog.description"))("open", ctx_r0.dialog() === "reject");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.rejectDialog.reason"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("placeholder", ctx_r0.t("actions.rejectDialog.placeholder"))("value", ctx_r0.text());
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 7 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving() || !ctx_r0.text().trim());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.rejectDialog.working") : ctx_r0.t("actions.rejectDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_23_ng_container_9_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementContainer(0);
+  }
+}
+function TaskActions_Conditional_23_Conditional_10_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "a", 48);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(3);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.addEngineers"));
+  }
+}
+function TaskActions_Conditional_23_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 36);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(2, TaskActions_Conditional_23_Conditional_10_Conditional_2_Template, 2, 1, "a", 48);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.noOtherTeamEngineers", __vite_ssr_import_6__.\u0275\u0275pureFunction1(2, _c2, ctx_r0.projectName())), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.reassignOptions().others.length === 0 ? 2 : -1);
+  }
+}
+function TaskActions_Conditional_23_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 37);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("actions.adminBypass"), " ");
+  }
+}
+function TaskActions_Conditional_23_Conditional_12_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_23_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r29 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_23_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r29);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_23_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r29);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.reassign());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 52);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "select", 53, 6);
+    __vite_ssr_import_6__.\u0275\u0275listener("change", function TaskActions_Conditional_23_Template_select_change_5_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r29);
+      const reassignEngineer_r30 = __vite_ssr_import_6__.\u0275\u0275reference(6);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.engineerId.set(reassignEngineer_r30.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(7, "option", 34);
+    __vite_ssr_import_6__.\u0275\u0275text(8);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275template(9, TaskActions_Conditional_23_ng_container_9_Template, 1, 0, "ng-container", 35);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(10, TaskActions_Conditional_23_Conditional_10_Template, 3, 4, "p", 36);
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(11, TaskActions_Conditional_23_Conditional_11_Template, 2, 1, "p", 37);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(12, TaskActions_Conditional_23_Conditional_12_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(13, "div", 46)(14, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_23_Template_button_click_14_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r29);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(15);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(16, "button", 47);
+    __vite_ssr_import_6__.\u0275\u0275text(17);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    const engineerSelectOptions_r26 = __vite_ssr_import_6__.\u0275\u0275reference(20);
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.reassignDialog.title"))("description", ctx_r0.t("actions.reassignDialog.description"))("open", ctx_r0.dialog() === "reassign");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.reassignDialog.engineer"));
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275property("selected", ctx_r0.engineerId() === "");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.isTrip() ? ctx_r0.t("actions.chooseTechSupport") : ctx_r0.t("actions.chooseEngineer"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("ngTemplateOutlet", engineerSelectOptions_r26)("ngTemplateOutletContext", __vite_ssr_import_6__.\u0275\u0275pureFunction1(14, _c3, ctx_r0.reassignOptions()));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.reassignOptions().team.length === 0 ? 10 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.reassignOptions().others.length > 0 ? 11 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 12 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving() || !ctx_r0.engineerId());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.reassignDialog.working") : ctx_r0.t("actions.reassignDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_24_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_24_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r31 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_24_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r31);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_24_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r31);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.ask());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 54);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "textarea", 55, 7);
+    __vite_ssr_import_6__.\u0275\u0275listener("input", function TaskActions_Conditional_24_Template_textarea_input_5_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r31);
+      const askQuestion_r32 = __vite_ssr_import_6__.\u0275\u0275reference(6);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.text.set(askQuestion_r32.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(7, TaskActions_Conditional_24_Conditional_7_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(8, "div", 46)(9, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_24_Template_button_click_9_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r31);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(10);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(11, "button", 47);
+    __vite_ssr_import_6__.\u0275\u0275text(12);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.askDialog.title"))("description", ctx_r0.t("actions.askDialog.description"))("open", ctx_r0.dialog() === "ask");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.askDialog.question"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("placeholder", ctx_r0.t("actions.askDialog.placeholder"))("value", ctx_r0.text());
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 7 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving() || !ctx_r0.text().trim());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.askDialog.working") : ctx_r0.t("actions.askDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_25_Conditional_9_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_25_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r33 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_25_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r33);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_25_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r33);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.complete());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 56);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "span", 57);
+    __vite_ssr_import_6__.\u0275\u0275text(6);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(7, "textarea", 58, 8);
+    __vite_ssr_import_6__.\u0275\u0275listener("input", function TaskActions_Conditional_25_Template_textarea_input_7_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r33);
+      const completeNote_r34 = __vite_ssr_import_6__.\u0275\u0275reference(8);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.text.set(completeNote_r34.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(9, TaskActions_Conditional_25_Conditional_9_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(10, "div", 46)(11, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_25_Template_button_click_11_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r33);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(12);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(13, "button", 47);
+    __vite_ssr_import_6__.\u0275\u0275text(14);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.completeDialog.title"))("description", ctx_r0.t("actions.completeDialog.description"))("open", ctx_r0.dialog() === "complete");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1("", ctx_r0.t("actions.completeDialog.note"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("common.optional"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("placeholder", ctx_r0.t("actions.completeDialog.placeholder"))("value", ctx_r0.text());
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 9 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.completeDialog.working") : ctx_r0.t("actions.completeDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_26_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_26_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r35 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_26_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r35);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_26_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r35);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.deleteTask());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "p", 59);
+    __vite_ssr_import_6__.\u0275\u0275text(3);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(4, TaskActions_Conditional_26_Conditional_4_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "div", 46)(6, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_26_Template_button_click_6_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r35);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(7);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(8, "button", 51);
+    __vite_ssr_import_6__.\u0275\u0275text(9);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.deleteDialog.title", __vite_ssr_import_6__.\u0275\u0275pureFunction1(8, _c4, ctx_r0.task().id)))("description", ctx_r0.t("actions.deleteDialog.description"))("open", ctx_r0.dialog() === "delete");
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.task().title, " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 4 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.deleteDialog.working") : ctx_r0.t("actions.deleteDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_27_Conditional_9_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_27_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r36 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_27_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r36);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_27_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r36);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.hold());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 60);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "span", 57);
+    __vite_ssr_import_6__.\u0275\u0275text(6);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(7, "textarea", 61, 9);
+    __vite_ssr_import_6__.\u0275\u0275listener("input", function TaskActions_Conditional_27_Template_textarea_input_7_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r36);
+      const holdNote_r37 = __vite_ssr_import_6__.\u0275\u0275reference(8);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.text.set(holdNote_r37.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(9, TaskActions_Conditional_27_Conditional_9_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(10, "div", 46)(11, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_27_Template_button_click_11_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r36);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(12);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(13, "button", 47);
+    __vite_ssr_import_6__.\u0275\u0275text(14);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.holdDialog.title"))("description", ctx_r0.t("actions.holdDialog.description"))("open", ctx_r0.dialog() === "hold");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1("", ctx_r0.t("actions.holdDialog.note"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("common.optional"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("placeholder", ctx_r0.t("actions.holdDialog.placeholder"))("value", ctx_r0.text());
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 9 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.holdDialog.working") : ctx_r0.t("actions.holdDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_28_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_28_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r38 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_28_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r38);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_28_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r38);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.requestHold());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 62);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "textarea", 63, 10);
+    __vite_ssr_import_6__.\u0275\u0275listener("input", function TaskActions_Conditional_28_Template_textarea_input_5_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r38);
+      const requestHoldReason_r39 = __vite_ssr_import_6__.\u0275\u0275reference(6);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.text.set(requestHoldReason_r39.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(7, TaskActions_Conditional_28_Conditional_7_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(8, "div", 46)(9, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_28_Template_button_click_9_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r38);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(10);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(11, "button", 47);
+    __vite_ssr_import_6__.\u0275\u0275text(12);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.requestHoldDialog.title"))("description", ctx_r0.t("actions.requestHoldDialog.description"))("open", ctx_r0.dialog() === "request-hold");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("actions.requestHoldDialog.reason"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("placeholder", ctx_r0.t("actions.requestHoldDialog.placeholder"))("value", ctx_r0.text());
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 7 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving() || !ctx_r0.text().trim());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.requestHoldDialog.working") : ctx_r0.t("actions.requestHoldDialog.submit"), " ");
+  }
+}
+function TaskActions_Conditional_29_Conditional_9_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275text(1);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext(2);
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.error());
+  }
+}
+function TaskActions_Conditional_29_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r40 = __vite_ssr_import_6__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(0, "app-modal", 30);
+    __vite_ssr_import_6__.\u0275\u0275listener("openChange", function TaskActions_Conditional_29_Template_app_modal_openChange_0_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r40);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(!$event && ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(1, "form", 31);
+    __vite_ssr_import_6__.\u0275\u0275listener("submit", function TaskActions_Conditional_29_Template_form_submit_1_listener($event) {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r40);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      $event.preventDefault();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.declineRequest());
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementStart(2, "div")(3, "label", 64);
+    __vite_ssr_import_6__.\u0275\u0275text(4);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(5, "span", 57);
+    __vite_ssr_import_6__.\u0275\u0275text(6);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(7, "textarea", 65, 11);
+    __vite_ssr_import_6__.\u0275\u0275listener("input", function TaskActions_Conditional_29_Template_textarea_input_7_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r40);
+      const declineReason_r41 = __vite_ssr_import_6__.\u0275\u0275reference(8);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.text.set(declineReason_r41.value));
+    });
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()();
+    __vite_ssr_import_6__.\u0275\u0275conditionalCreate(9, TaskActions_Conditional_29_Conditional_9_Template, 2, 1, "p", 45);
+    __vite_ssr_import_6__.\u0275\u0275elementStart(10, "div", 46)(11, "button", 25);
+    __vite_ssr_import_6__.\u0275\u0275listener("click", function TaskActions_Conditional_29_Template_button_click_11_listener() {
+      __vite_ssr_import_6__.\u0275\u0275restoreView(_r40);
+      const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+      return __vite_ssr_import_6__.\u0275\u0275resetView(ctx_r0.closeDialog());
+    });
+    __vite_ssr_import_6__.\u0275\u0275text(12);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd();
+    __vite_ssr_import_6__.\u0275\u0275elementStart(13, "button", 51);
+    __vite_ssr_import_6__.\u0275\u0275text(14);
+    __vite_ssr_import_6__.\u0275\u0275elementEnd()()()();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_6__.\u0275\u0275nextContext();
+    __vite_ssr_import_6__.\u0275\u0275property("heading", ctx_r0.t("actions.declineDialog.title"))("description", ctx_r0.t("actions.declineDialog.description"))("open", ctx_r0.dialog() === "decline-request");
+    __vite_ssr_import_6__.\u0275\u0275advance(4);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1("", ctx_r0.t("actions.declineDialog.reason"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate(ctx_r0.t("common.optional"));
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("placeholder", ctx_r0.t("actions.declineDialog.placeholder"))("value", ctx_r0.text());
+    __vite_ssr_import_6__.\u0275\u0275advance(2);
+    __vite_ssr_import_6__.\u0275\u0275conditional(ctx_r0.error() ? 9 : -1);
+    __vite_ssr_import_6__.\u0275\u0275advance(3);
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.t("common.cancel"), " ");
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275property("disabled", ctx_r0.saving());
+    __vite_ssr_import_6__.\u0275\u0275advance();
+    __vite_ssr_import_6__.\u0275\u0275textInterpolate1(" ", ctx_r0.saving() ? ctx_r0.t("actions.declineDialog.working") : ctx_r0.t("actions.declineDialog.submit"), " ");
+  }
+}
+var TaskActions = class _TaskActions {
+  task = __vite_ssr_import_4__.input.required(
+    ...ngDevMode ? [{ debugName: "task" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  actions = __vite_ssr_import_4__.input.required(
+    ...ngDevMode ? [{ debugName: "actions" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  compact = (0,__vite_ssr_import_4__.input)(
+    false,
+    ...ngDevMode ? [{ debugName: "compact" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  store = (0,__vite_ssr_import_4__.inject)((0,__vite_ssr_import_1__.TaskStore));
+  router = (0,__vite_ssr_import_4__.inject)((0,__vite_ssr_import_5__.Router));
+  i18n = (0,__vite_ssr_import_4__.inject)((0,__vite_ssr_import_2__.I18n));
+  t = this.i18n.t;
+  dialog = (0,__vite_ssr_import_4__.signal)(
+    null,
+    ...ngDevMode ? [{ debugName: "dialog" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  saving = (0,__vite_ssr_import_4__.signal)(
+    false,
+    ...ngDevMode ? [{ debugName: "saving" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  error = (0,__vite_ssr_import_4__.signal)(
+    null,
+    ...ngDevMode ? [{ debugName: "error" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  // Dialog fields
+  engineerId = (0,__vite_ssr_import_4__.signal)(
+    "",
+    ...ngDevMode ? [{ debugName: "engineerId" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  priority = (0,__vite_ssr_import_4__.signal)(
+    "",
+    ...ngDevMode ? [{ debugName: "priority" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  dueDate = (0,__vite_ssr_import_4__.signal)(
+    "",
+    ...ngDevMode ? [{ debugName: "dueDate" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** The estimate as typed, in hours (the input's text). */
+  estimateHours = (0,__vite_ssr_import_4__.signal)(
+    "",
+    ...ngDevMode ? [{ debugName: "estimateHours" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  text = (0,__vite_ssr_import_4__.signal)(
+    "",
+    ...ngDevMode ? [{ debugName: "text" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  projectName = (0,__vite_ssr_import_4__.computed)(
+    () => this.store.projectName(this.task().projectId),
+    ...ngDevMode ? [{ debugName: "projectName" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /**
+   * Who the task can go to: its project's team, engineers or (for a trip) Tech Support, plus a
+   * trip's creator (the Admin may also pick others, see canAssign), with how much each already
+   * has on their plate.
+   */
+  choices = (0,__vite_ssr_import_4__.computed)(
+    () => this.store.assigneeChoices(this.task()),
+    ...ngDevMode ? [{ debugName: "choices" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** A trip, or another type Tech Support do: someone from Tech Support goes. */
+  isTrip = (0,__vite_ssr_import_4__.computed)(
+    () => this.choices().doneBy === "tech-support",
+    ...ngDevMode ? [{ debugName: "isTrip" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  engineerOptions = (0,__vite_ssr_import_4__.computed)(
+    () => this.toOptions(this.choices()),
+    ...ngDevMode ? [{ debugName: "engineerOptions" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** Reassigning offers the same engineers, except the one who has the task now. */
+  reassignOptions = (0,__vite_ssr_import_4__.computed)(
+    () => {
+      const current = this.task().assigneeId;
+      const { team, others } = this.choices();
+      const notCurrent = (engineer) => engineer.id !== current;
+      return this.toOptions({ team: team.filter(notCurrent), others: others.filter(notCurrent) });
+    },
+    ...ngDevMode ? [{ debugName: "reassignOptions" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** Active priorities, plus the task's own one if it has been archived since. */
+  priorityOptions = (0,__vite_ssr_import_4__.computed)(
+    () => this.store.priorities().filter((priority) => priority.active || priority.id === this.task().priority),
+    ...ngDevMode ? [{ debugName: "priorityOptions" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** The engineer's other task in progress: an engineer works on one task at a time. */
+  otherInProgress = (0,__vite_ssr_import_4__.computed)(
+    () => {
+      const task = this.task();
+      return this.store.tasks().find((other) => other.id !== task.id && task.assigneeId !== null && other.assigneeId === task.assigneeId && other.status === "in-progress");
+    },
+    ...ngDevMode ? [{ debugName: "otherInProgress" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** Confirming while busy only confirms receipt: the task waits on hold. */
+  confirmWaits = (0,__vite_ssr_import_4__.computed)(
+    () => this.has("confirm") && this.otherInProgress() !== void 0,
+    ...ngDevMode ? [{ debugName: "confirmWaits" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** What starting this task does to the engineer's other one, if anything. */
+  note = (0,__vite_ssr_import_4__.computed)(
+    () => {
+      const other = this.otherInProgress();
+      if (!other)
+        return "";
+      if (this.has("confirm"))
+        return this.t("timer.confirmWhileBusy", { id: other.id });
+      const starts = this.has("resume") || this.has("approve-request") && this.task().request?.type === "resume";
+      return starts ? this.t("timer.resumeHoldsOther", {
+        id: other.id,
+        name: this.store.userName(this.task().assigneeId)
+      }) : "";
+    },
+    ...ngDevMode ? [{ debugName: "note" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  has(action) {
+    return this.actions().includes(action);
+  }
+  openDialog(kind) {
+    const task = this.task();
+    this.error.set(null);
+    this.text.set("");
+    this.engineerId.set(this.suggestedEngineer(kind));
+    this.priority.set(task.priority);
+    this.dueDate.set(task.dueDate ?? "");
+    const estimate = task.estimateMinutes ?? this.store.settings().defaultEstimateMinutes;
+    this.estimateHours.set(String(estimate / 60));
+    this.dialog.set(kind);
+  }
+  closeDialog() {
+    this.dialog.set(null);
+  }
+  confirm() {
+    return this.run(() => this.store.confirm(this.task().id));
+  }
+  approve() {
+    return this.run(() => this.store.approve(this.task().id, {
+      assigneeId: this.engineerId(),
+      priority: this.priority(),
+      dueDate: this.dueDate() || null,
+      estimateMinutes: Number(this.estimateHours()) * 60
+    }));
+  }
+  hold() {
+    return this.run(() => this.store.hold(this.task().id, this.text() || null));
+  }
+  resume() {
+    return this.run(() => this.store.resume(this.task().id));
+  }
+  requestHold() {
+    return this.run(() => this.store.requestHold(this.task().id, this.text()));
+  }
+  requestResume() {
+    return this.run(() => this.store.requestResume(this.task().id));
+  }
+  cancelRequest() {
+    return this.run(() => this.store.cancelRequest(this.task().id));
+  }
+  approveRequest() {
+    return this.run(() => this.store.approveRequest(this.task().id));
+  }
+  declineRequest() {
+    return this.run(() => this.store.declineRequest(this.task().id, this.text() || null));
+  }
+  reject() {
+    return this.run(() => this.store.reject(this.task().id, this.text()));
+  }
+  reassign() {
+    return this.run(() => this.store.reassign(this.task().id, this.engineerId()));
+  }
+  ask() {
+    return this.run(() => this.store.ask(this.task().id, this.text()));
+  }
+  complete() {
+    return this.run(() => this.store.complete(this.task().id, this.text() || null));
+  }
+  deleteTask() {
+    return this.run(async () => {
+      await this.store.deleteTask(this.task().id);
+      await this.router.navigateByUrl("/tasks");
+    });
+  }
+  /**
+   * Who the select starts with. A trip goes to whoever created it, by default. Approving a
+   * follow-up suggests whoever did the original task, if they can still be given it. Otherwise
+   * a team with a single person (left) suggests that one.
+   */
+  suggestedEngineer(kind) {
+    const task = this.task();
+    if (kind === "approve") {
+      const { team, others } = this.choices();
+      const allowed = [...team, ...others];
+      const creator = allowed.find((person) => person.id === task.createdById);
+      if (creator)
+        return creator.id;
+      const originalId = task.followUpOf ? this.store.task(task.followUpOf.id)?.assigneeId : null;
+      const original = allowed.find((person) => person.id === originalId);
+      return original?.id ?? (team.length === 1 ? team[0].id : "");
+    };
+    if (kind === "reassign") {
+      const team = this.reassignOptions().team;
+      return team.length === 1 ? team[0].id : "";
+    };
+    return "";
+  }
+  toOptions({ team, others }) {
+    const counts = this.store.activeTaskCounts();
+    const option = (engineer) => ({
+      id: engineer.id,
+      label: this.i18n.plural("actions.engineerOption", counts.get(engineer.id) ?? 0, {
+        name: engineer.name
+      })
+    });
+    return { team: team.map(option), others: others.map(option) };
+  }
+  async run(command) {
+    this.saving.set(true);
+    this.error.set(null);
+    try {
+      await command();
+      this.dialog.set(null);
+    } catch (error) {
+      this.error.set(this.i18n.error(error));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+  static \u0275fac = function TaskActions_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _TaskActions)();
+  };
+  static \u0275cmp = /* @__PURE__ */ __vite_ssr_import_6__.\u0275\u0275defineComponent({ type: _TaskActions, selectors: [["app-task-actions"]], hostVars: 2, hostBindings: function TaskActions_HostBindings(rf, ctx) {
+    if (rf & 2) {
+      __vite_ssr_import_6__.\u0275\u0275classProp("compact", ctx.compact());
+    }
+  }, inputs: { task: [1, "task"], actions: [1, "actions"], compact: [1, "compact"] }, decls: 30, vars: 27, consts: [["engineerSelectOptions", ""], ["approveEngineer", ""], ["approvePriority", ""], ["approveDue", ""], ["approveEstimate", ""], ["rejectReason", ""], ["reassignEngineer", ""], ["askQuestion", ""], ["completeNote", ""], ["holdNote", ""], ["requestHoldReason", ""], ["declineReason", ""], [1, "actions-row", "flex", "flex-wrap", "items-center", "gap-2", "lg:justify-end"], [1, "btn-secondary", 3, "routerLink"], ["type", "button", 1, "btn-secondary", "text-rose-700", "dark:text-rose-400"], ["type", "button", 1, "btn-primary"], ["type", "button", 1, "btn-secondary"], ["type", "button", 1, "btn-primary", 3, "disabled"], ["type", "button", 1, "btn-secondary", 3, "disabled"], ["routerLink", "/tasks/new", 1, "btn-primary", 3, "queryParams"], ["role", "alert", 1, "actions-note", "mt-2", "text-sm", "text-rose-600", "lg:text-end", "dark:text-rose-400"], [1, "actions-note", "mt-2", "text-xs", "text-slate-500", "lg:text-end", "dark:text-slate-400"], [3, "heading", "description", "open"], ["type", "button", 1, "btn-secondary", "text-rose-700", "dark:text-rose-400", 3, "click"], ["type", "button", 1, "btn-primary", 3, "click"], ["type", "button", 1, "btn-secondary", 3, "click"], ["type", "button", 1, "btn-primary", 3, "click", "disabled"], ["type", "button", 1, "btn-secondary", 3, "click", "disabled"], [3, "label"], [3, "value", "selected"], [3, "openChange", "heading", "description", "open"], [1, "space-y-4", 3, "submit"], ["for", "approve-engineer", 1, "field-label"], ["id", "approve-engineer", 1, "field-input", 3, "change"], ["value", "", "disabled", "", 3, "selected"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"], [1, "mt-1.5", "text-xs", "text-amber-700", "dark:text-amber-300"], [1, "mt-1.5", "text-xs", "text-slate-500", "dark:text-slate-400"], [1, "grid", "grid-cols-1", "gap-4", "sm:grid-cols-2"], ["for", "approve-priority", 1, "field-label"], ["id", "approve-priority", 1, "field-input", 3, "change"], ["for", "approve-due", 1, "field-label"], ["id", "approve-due", "type", "date", 1, "field-input", 3, "change", "value"], ["for", "approve-estimate", 1, "field-label"], ["id", "approve-estimate", "type", "number", "min", "0.5", "max", "200", "step", "0.5", "inputmode", "decimal", 1, "field-input", 3, "input", "value"], ["role", "alert", 1, "text-sm", "text-rose-600", "dark:text-rose-400"], [1, "flex", "justify-end", "gap-3", "pt-2"], ["type", "submit", 1, "btn-primary", 3, "disabled"], ["routerLink", "/master-data/projects", 1, "font-medium", "underline"], ["for", "reject-reason", 1, "field-label"], ["id", "reject-reason", "rows", "4", "dir", "auto", 1, "field-input", 3, "input", "placeholder", "value"], ["type", "submit", 1, "btn-danger", 3, "disabled"], ["for", "reassign-engineer", 1, "field-label"], ["id", "reassign-engineer", 1, "field-input", 3, "change"], ["for", "ask-question", 1, "field-label"], ["id", "ask-question", "rows", "4", "dir", "auto", 1, "field-input", 3, "input", "placeholder", "value"], ["for", "complete-note", 1, "field-label"], [1, "font-normal", "text-slate-400", "dark:text-slate-500"], ["id", "complete-note", "rows", "3", "dir", "auto", 1, "field-input", 3, "input", "placeholder", "value"], ["dir", "auto", 1, "rounded-lg", "bg-slate-50", "px-3", "py-2", "text-sm", "font-medium", "text-slate-800", "dark:bg-[#161d2b]", "dark:text-slate-200"], ["for", "hold-note", 1, "field-label"], ["id", "hold-note", "rows", "3", "dir", "auto", 1, "field-input", 3, "input", "placeholder", "value"], ["for", "request-hold-reason", 1, "field-label"], ["id", "request-hold-reason", "rows", "3", "dir", "auto", 1, "field-input", 3, "input", "placeholder", "value"], ["for", "decline-reason", 1, "field-label"], ["id", "decline-reason", "rows", "3", "dir", "auto", 1, "field-input", 3, "input", "placeholder", "value"]], template: function TaskActions_Template(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_6__.\u0275\u0275elementStart(0, "div", 12);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(1, TaskActions_Conditional_1_Template, 2, 4, "a", 13);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(2, TaskActions_Conditional_2_Template, 2, 1, "button", 14);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(3, TaskActions_Conditional_3_Template, 2, 1, "button", 14);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(4, TaskActions_Conditional_4_Template, 2, 1, "button", 15);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(5, TaskActions_Conditional_5_Template, 2, 1, "button", 16);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(6, TaskActions_Conditional_6_Template, 2, 1, "button", 16);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(7, TaskActions_Conditional_7_Template, 4, 2, "button", 17);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(8, TaskActions_Conditional_8_Template, 2, 1, "button", 16);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(9, TaskActions_Conditional_9_Template, 2, 2, "button", 17);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(10, TaskActions_Conditional_10_Template, 2, 2, "button", 17);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(11, TaskActions_Conditional_11_Template, 2, 1, "button", 14);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(12, TaskActions_Conditional_12_Template, 2, 1, "button", 16);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(13, TaskActions_Conditional_13_Template, 2, 2, "button", 17);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(14, TaskActions_Conditional_14_Template, 2, 2, "button", 18);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(15, TaskActions_Conditional_15_Template, 2, 1, "button", 15);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(16, TaskActions_Conditional_16_Template, 2, 4, "a", 19);
+      __vite_ssr_import_6__.\u0275\u0275elementEnd();
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(17, TaskActions_Conditional_17_Template, 2, 1, "p", 20);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(18, TaskActions_Conditional_18_Template, 2, 1, "p", 21);
+      __vite_ssr_import_6__.\u0275\u0275template(19, TaskActions_ng_template_19_Template, 2, 1, "ng-template", null, 0, __vite_ssr_import_6__.\u0275\u0275templateRefExtractor);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(21, TaskActions_Conditional_21_Template, 36, 21, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(22, TaskActions_Conditional_22_Template, 13, 10, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(23, TaskActions_Conditional_23_Template, 18, 16, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(24, TaskActions_Conditional_24_Template, 13, 10, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(25, TaskActions_Conditional_25_Template, 15, 11, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(26, TaskActions_Conditional_26_Template, 10, 10, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(27, TaskActions_Conditional_27_Template, 15, 11, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(28, TaskActions_Conditional_28_Template, 13, 10, "app-modal", 22);
+      __vite_ssr_import_6__.\u0275\u0275conditionalCreate(29, TaskActions_Conditional_29_Template, 15, 11, "app-modal", 22);
+    };
+    if (rf & 2) {
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("edit") ? 1 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("delete") ? 2 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("reject") ? 3 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("approve") ? 4 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("reassign") ? 5 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("ask") ? 6 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("confirm") ? 7 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("hold") ? 8 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("resume") ? 9 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("approve-request") ? 10 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("decline-request") ? 11 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("request-hold") ? 12 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("request-resume") ? 13 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("cancel-request") ? 14 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("complete") ? 15 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("follow-up") ? 16 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.error() && ctx.dialog() === null ? 17 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.note() ? 18 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance(3);
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("approve") ? 21 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("reject") ? 22 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("reassign") ? 23 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("ask") ? 24 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("complete") ? 25 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("delete") ? 26 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("hold") ? 27 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("request-hold") ? 28 : -1);
+      __vite_ssr_import_6__.\u0275\u0275advance();
+      __vite_ssr_import_6__.\u0275\u0275conditional(ctx.has("decline-request") ? 29 : -1);
+    }
+  }, dependencies: [__vite_ssr_import_3__.NgTemplateOutlet, __vite_ssr_import_5__.RouterLink, __vite_ssr_import_0__.Modal], styles: ["\n.compact[_nghost-%COMP%]   .btn-primary[_ngcontent-%COMP%], \n.compact[_nghost-%COMP%]   .btn-secondary[_ngcontent-%COMP%] {\n  padding: 0.375rem 0.75rem;\n  font-size: 0.75rem;\n  line-height: 1rem;\n}\n.compact[_nghost-%COMP%]   .actions-row[_ngcontent-%COMP%] {\n  justify-content: flex-start;\n}\n.compact[_nghost-%COMP%]   .actions-note[_ngcontent-%COMP%] {\n  text-align: start;\n}"] });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_6__.\u0275setClassMetadata(TaskActions, [{
+    type: __vite_ssr_import_4__.Component,
+    args: [{ selector: "app-task-actions", imports: [__vite_ssr_import_3__.NgTemplateOutlet, __vite_ssr_import_5__.RouterLink, __vite_ssr_import_0__.Modal], host: { "[class.compact]": "compact()" }, template: `<div class="actions-row flex flex-wrap items-center gap-2 lg:justify-end">
+  @if (has('edit')) {
+    <a [routerLink]="['/tasks', task().id, 'edit']" class="btn-secondary">{{
+      t('actions.edit')
+    }}</a>
+  }
+  @if (has('delete')) {
+    <button
+      type="button"
+      class="btn-secondary text-rose-700 dark:text-rose-400"
+      (click)="openDialog('delete')"
+    >
+      {{ t('actions.delete') }}
+    </button>
+  }
+  @if (has('reject')) {
+    <button
+      type="button"
+      class="btn-secondary text-rose-700 dark:text-rose-400"
+      (click)="openDialog('reject')"
+    >
+      {{ t('actions.reject') }}
+    </button>
+  }
+  @if (has('approve')) {
+    <button type="button" class="btn-primary" (click)="openDialog('approve')">
+      {{ t('actions.approve') }}
+    </button>
+  }
+  @if (has('reassign')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('reassign')">
+      {{ t('actions.reassign') }}
+    </button>
+  }
+  @if (has('ask')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('ask')">
+      {{ t('actions.ask') }}
+    </button>
+  }
+  @if (has('confirm')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="confirm()">
+      @if (saving() && dialog() === null) {
+        {{ t('actions.confirming') }}
+      } @else if (confirmWaits()) {
+        {{ t('actions.confirmOnly') }}
+      } @else {
+        {{ t('actions.confirm') }}
+      }
+    </button>
+  }
+  <!-- Stopping and restarting work: an Admin does it; the engineer asks. -->
+  @if (has('hold')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('hold')">
+      {{ t('actions.hold') }}
+    </button>
+  }
+  @if (has('resume')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="resume()">
+      {{ t('actions.resume') }}
+    </button>
+  }
+  @if (has('approve-request')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="approveRequest()">
+      {{ task().request?.type === 'hold' ? t('actions.approveHold') : t('actions.approveResume') }}
+    </button>
+  }
+  @if (has('decline-request')) {
+    <button
+      type="button"
+      class="btn-secondary text-rose-700 dark:text-rose-400"
+      (click)="openDialog('decline-request')"
+    >
+      {{ t('actions.declineRequest') }}
+    </button>
+  }
+  @if (has('request-hold')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('request-hold')">
+      {{ t('actions.requestHold') }}
+    </button>
+  }
+  @if (has('request-resume')) {
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="requestResume()">
+      {{ t('actions.requestResume') }}
+    </button>
+  }
+  @if (has('cancel-request')) {
+    <button type="button" class="btn-secondary" [disabled]="saving()" (click)="cancelRequest()">
+      {{ t('actions.cancelRequest') }}
+    </button>
+  }
+  @if (has('complete')) {
+    <button type="button" class="btn-primary" (click)="openDialog('complete')">
+      {{ t('actions.complete') }}
+    </button>
+  }
+  @if (has('follow-up')) {
+    <a routerLink="/tasks/new" [queryParams]="{ followUp: task().id }" class="btn-primary">
+      {{ t('actions.followUp') }}
+    </a>
+  }
+</div>
+@if (error() && dialog() === null) {
+  <p class="actions-note mt-2 text-sm text-rose-600 lg:text-end dark:text-rose-400" role="alert">
+    {{ error() }}
+  </p>
+}
+@if (note()) {
+  <p class="actions-note mt-2 text-xs text-slate-500 lg:text-end dark:text-slate-400">{{ note() }}</p>
+}
+
+<!-- Each dialog exists only while its action is allowed. -->
+
+<!-- The engineer select's options: the project's team, then, for the Admin, everyone else. -->
+<ng-template #engineerSelectOptions let-options>
+  @if (options.others.length > 0) {
+    @if (options.team.length > 0) {
+      <optgroup [label]="t('actions.teamEngineers', { project: projectName() })">
+        @for (option of options.team; track option.id) {
+          <option [value]="option.id" [selected]="engineerId() === option.id">
+            {{ option.label }}
+          </option>
+        }
+      </optgroup>
+    }
+    <optgroup [label]="t('actions.otherEngineers')">
+      @for (option of options.others; track option.id) {
+        <option [value]="option.id" [selected]="engineerId() === option.id">
+          {{ option.label }}
+        </option>
+      }
+    </optgroup>
+  } @else {
+    @for (option of options.team; track option.id) {
+      <option [value]="option.id" [selected]="engineerId() === option.id">
+        {{ option.label }}
+      </option>
+    }
+  }
+</ng-template>
+
+@if (has('approve')) {
+  <app-modal
+    [heading]="t('actions.approveDialog.title')"
+    [description]="
+      isTrip() ? t('actions.approveDialog.descriptionTrip') : t('actions.approveDialog.description')
+    "
+    [open]="dialog() === 'approve'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); approve()">
+      <div>
+        <label for="approve-engineer" class="field-label">{{
+          t('actions.approveDialog.engineer')
+        }}</label>
+        <select
+          #approveEngineer
+          id="approve-engineer"
+          class="field-input"
+          (change)="engineerId.set(approveEngineer.value)"
+        >
+          <option value="" disabled [selected]="engineerId() === ''">
+            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}
+          </option>
+          <ng-container
+            *ngTemplateOutlet="engineerSelectOptions; context: { $implicit: engineerOptions() }"
+          />
+        </select>
+        @if (engineerOptions().team.length === 0) {
+          <p class="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
+            {{
+              t(isTrip() ? 'actions.noTeamTechSupport' : 'actions.noTeamEngineers', {
+                project: projectName(),
+              })
+            }}
+            @if (engineerOptions().others.length === 0) {
+              <a routerLink="/master-data/projects" class="font-medium underline">{{
+                t('actions.addEngineers')
+              }}</a>
+            }
+          </p>
+        }
+        @if (engineerOptions().others.length > 0) {
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ t('actions.adminBypass') }}
+          </p>
+        }
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="approve-priority" class="field-label">{{
+            t('actions.approveDialog.priority')
+          }}</label>
+          <select
+            #approvePriority
+            id="approve-priority"
+            class="field-input"
+            (change)="priority.set(approvePriority.value)"
+          >
+            @for (option of priorityOptions(); track option.id) {
+              <option [value]="option.id" [selected]="priority() === option.id">
+                {{ store.labelName(option) }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="approve-due" class="field-label">{{
+            t('actions.approveDialog.dueDate')
+          }}</label>
+          <input
+            #approveDue
+            id="approve-due"
+            type="date"
+            class="field-input"
+            [value]="dueDate()"
+            (change)="dueDate.set(approveDue.value)"
+          />
+        </div>
+        <div>
+          <label for="approve-estimate" class="field-label">{{
+            t('actions.approveDialog.estimate')
+          }}</label>
+          <input
+            #approveEstimate
+            id="approve-estimate"
+            type="number"
+            min="0.5"
+            max="200"
+            step="0.5"
+            inputmode="decimal"
+            class="field-input"
+            [value]="estimateHours()"
+            (input)="estimateHours.set(approveEstimate.value)"
+          />
+        </div>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !engineerId()">
+          {{ saving() ? t('actions.approveDialog.working') : t('actions.approveDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('reject')) {
+  <app-modal
+    [heading]="t('actions.rejectDialog.title')"
+    [description]="t('actions.rejectDialog.description')"
+    [open]="dialog() === 'reject'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); reject()">
+      <div>
+        <label for="reject-reason" class="field-label">{{
+          t('actions.rejectDialog.reason')
+        }}</label>
+        <textarea
+          #rejectReason
+          id="reject-reason"
+          rows="4"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.rejectDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(rejectReason.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="saving() || !text().trim()">
+          {{ saving() ? t('actions.rejectDialog.working') : t('actions.rejectDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('reassign')) {
+  <app-modal
+    [heading]="t('actions.reassignDialog.title')"
+    [description]="t('actions.reassignDialog.description')"
+    [open]="dialog() === 'reassign'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); reassign()">
+      <div>
+        <label for="reassign-engineer" class="field-label">{{
+          t('actions.reassignDialog.engineer')
+        }}</label>
+        <select
+          #reassignEngineer
+          id="reassign-engineer"
+          class="field-input"
+          (change)="engineerId.set(reassignEngineer.value)"
+        >
+          <option value="" disabled [selected]="engineerId() === ''">
+            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}
+          </option>
+          <ng-container
+            *ngTemplateOutlet="engineerSelectOptions; context: { $implicit: reassignOptions() }"
+          />
+        </select>
+        @if (reassignOptions().team.length === 0) {
+          <p class="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
+            {{ t('actions.noOtherTeamEngineers', { project: projectName() }) }}
+            @if (reassignOptions().others.length === 0) {
+              <a routerLink="/master-data/projects" class="font-medium underline">{{
+                t('actions.addEngineers')
+              }}</a>
+            }
+          </p>
+        }
+        @if (reassignOptions().others.length > 0) {
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ t('actions.adminBypass') }}
+          </p>
+        }
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !engineerId()">
+          {{ saving() ? t('actions.reassignDialog.working') : t('actions.reassignDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('ask')) {
+  <app-modal
+    [heading]="t('actions.askDialog.title')"
+    [description]="t('actions.askDialog.description')"
+    [open]="dialog() === 'ask'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); ask()">
+      <div>
+        <label for="ask-question" class="field-label">{{ t('actions.askDialog.question') }}</label>
+        <textarea
+          #askQuestion
+          id="ask-question"
+          rows="4"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.askDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(askQuestion.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !text().trim()">
+          {{ saving() ? t('actions.askDialog.working') : t('actions.askDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('complete')) {
+  <app-modal
+    [heading]="t('actions.completeDialog.title')"
+    [description]="t('actions.completeDialog.description')"
+    [open]="dialog() === 'complete'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); complete()">
+      <div>
+        <label for="complete-note" class="field-label"
+          >{{ t('actions.completeDialog.note') }}
+          <span class="font-normal text-slate-400 dark:text-slate-500">{{
+            t('common.optional')
+          }}</span></label
+        >
+        <textarea
+          #completeNote
+          id="complete-note"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.completeDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(completeNote.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? t('actions.completeDialog.working') : t('actions.completeDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('delete')) {
+  <app-modal
+    [heading]="t('actions.deleteDialog.title', { id: task().id })"
+    [description]="t('actions.deleteDialog.description')"
+    [open]="dialog() === 'delete'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); deleteTask()">
+      <p
+        class="rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 dark:bg-[#161d2b] dark:text-slate-200"
+        dir="auto"
+      >
+        {{ task().title }}
+      </p>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="saving()">
+          {{ saving() ? t('actions.deleteDialog.working') : t('actions.deleteDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('hold')) {
+  <app-modal
+    [heading]="t('actions.holdDialog.title')"
+    [description]="t('actions.holdDialog.description')"
+    [open]="dialog() === 'hold'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); hold()">
+      <div>
+        <label for="hold-note" class="field-label"
+          >{{ t('actions.holdDialog.note') }}
+          <span class="font-normal text-slate-400 dark:text-slate-500">{{
+            t('common.optional')
+          }}</span></label
+        >
+        <textarea
+          #holdNote
+          id="hold-note"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.holdDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(holdNote.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? t('actions.holdDialog.working') : t('actions.holdDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('request-hold')) {
+  <app-modal
+    [heading]="t('actions.requestHoldDialog.title')"
+    [description]="t('actions.requestHoldDialog.description')"
+    [open]="dialog() === 'request-hold'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); requestHold()">
+      <div>
+        <label for="request-hold-reason" class="field-label">{{
+          t('actions.requestHoldDialog.reason')
+        }}</label>
+        <textarea
+          #requestHoldReason
+          id="request-hold-reason"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.requestHoldDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(requestHoldReason.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !text().trim()">
+          {{
+            saving()
+              ? t('actions.requestHoldDialog.working')
+              : t('actions.requestHoldDialog.submit')
+          }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('decline-request')) {
+  <app-modal
+    [heading]="t('actions.declineDialog.title')"
+    [description]="t('actions.declineDialog.description')"
+    [open]="dialog() === 'decline-request'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" (submit)="$event.preventDefault(); declineRequest()">
+      <div>
+        <label for="decline-reason" class="field-label"
+          >{{ t('actions.declineDialog.reason') }}
+          <span class="font-normal text-slate-400 dark:text-slate-500">{{
+            t('common.optional')
+          }}</span></label
+        >
+        <textarea
+          #declineReason
+          id="decline-reason"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('actions.declineDialog.placeholder')"
+          [value]="text()"
+          (input)="text.set(declineReason.value)"
+        ></textarea>
+      </div>
+      @if (error()) {
+        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="saving()">
+          {{ saving() ? t('actions.declineDialog.working') : t('actions.declineDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+`, styles: ["/* angular:styles/component:css;4187f771eec7ea12;/app/applet/src/app/features/tasks/task-actions.ts */\n:host(.compact) .btn-primary,\n:host(.compact) .btn-secondary {\n  padding: 0.375rem 0.75rem;\n  font-size: 0.75rem;\n  line-height: 1rem;\n}\n:host(.compact) .actions-row {\n  justify-content: flex-start;\n}\n:host(.compact) .actions-note {\n  text-align: start;\n}\n"] }]
+  }], null, { task: [{ type: __vite_ssr_import_6__.Input, args: [{ isSignal: true, alias: "task", required: true }] }], actions: [{ type: __vite_ssr_import_6__.Input, args: [{ isSignal: true, alias: "actions", required: true }] }], compact: [{ type: __vite_ssr_import_6__.Input, args: [{ isSignal: true, alias: "compact", required: false }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_6__.\u0275setClassDebugInfo(TaskActions, { className: "TaskActions", filePath: "src/app/features/tasks/task-actions.ts", lineNumber: 57 });
+})();
+
+
+//# debugId=7b294176-e3c5-576a-b629-3358ddab4a29
+//# sourceMappingURL=chunk-4ZHJCW72.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLTRaSEpDVzcyLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiLCIxMSIsIjEyIl0sW10sWyI3IiwiOCIsIjkiLCIxMCIsIjExIiwiMTIiXSx7fSwiL2NodW5rLVhBVDZMV0RWLmpzIiwiL2NodW5rLTZCNURPWk9XLmpzIiwiL2NodW5rLUxZWENMRlVULmpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb21tb24vZmVzbTIwMjIvY29tbW9uLm1qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi9jb3JlLm1qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvcm91dGVyL2Zlc20yMDIyL3JvdXRlci5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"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","names":[],"ignoreList":[],"sources":["src/app/features/tasks/task-actions.ts","src/app/features/tasks/task-actions.html"],"sourcesContent":["import { NgTemplateOutlet } from '@angular/common';\r\nimport { Component, computed, inject, input, signal } from '@angular/core';\r\nimport { Router, RouterLink } from '@angular/router';\r\nimport { I18n } from '../../core/i18n/i18n';\r\nimport { Task, User } from '../../core/models';\r\nimport { AssigneeChoices, TaskStore } from '../../core/task-store';\r\nimport { TaskAction } from '../../core/task-workflow';\r\nimport { Modal } from '../../shared/modal';\r\n\r\ninterface EngineerOption {\r\n  id: string;\r\n  /** \"Karim Ehab · 2 active tasks\" */\r\n  label: string;\r\n}\r\n\r\n/** The assignee select's options: the project's team, and others only the Admin may pick. */\r\ninterface EngineerOptions {\r\n  team: EngineerOption[];\r\n  others: EngineerOption[];\r\n}\r\n\r\ntype DialogKind =\r\n  | 'approve'\r\n  | 'reject'\r\n  | 'reassign'\r\n  | 'ask'\r\n  | 'complete'\r\n  | 'delete'\r\n  | 'hold'\r\n  | 'request-hold'\r\n  | 'decline-request';\r\n\r\n/**\r\n * The workflow buttons for the current user, and the dialogs behind them. `compact` gives small\r\n * buttons aligned to the start, for lists such as the tracking page.\r\n */\r\n@Component({\r\n  selector: 'app-task-actions',\r\n  imports: [NgTemplateOutlet, RouterLink, Modal],\r\n  templateUrl: './task-actions.html',\r\n  host: { '[class.compact]': 'compact()' },\r\n  styles: `\r\n    :host(.compact) .btn-primary,\r\n    :host(.compact) .btn-secondary {\r\n      padding: 0.375rem 0.75rem;\r\n      font-size: 0.75rem;\r\n      line-height: 1rem;\r\n    }\r\n    :host(.compact) .actions-row {\r\n      justify-content: flex-start;\r\n    }\r\n    :host(.compact) .actions-note {\r\n      text-align: start;\r\n    }\r\n  `,\r\n})\r\nexport class TaskActions {\r\n  readonly task = input.required<Task>();\r\n  readonly actions = input.required<TaskAction[]>();\r\n  readonly compact = input(false);\r\n\r\n  protected readonly store = inject(TaskStore);\r\n  private readonly router = inject(Router);\r\n  protected readonly i18n = inject(I18n);\r\n  protected readonly t = this.i18n.t;\r\n\r\n  protected readonly dialog = signal<DialogKind | null>(null);\r\n  protected readonly saving = signal(false);\r\n  protected readonly error = signal<string | null>(null);\r\n\r\n  // Dialog fields\r\n  protected readonly engineerId = signal('');\r\n  protected readonly priority = signal('');\r\n  protected readonly dueDate = signal('');\r\n  /** The estimate as typed, in hours (the input's text). */\r\n  protected readonly estimateHours = signal('');\r\n  protected readonly text = signal('');\r\n\r\n  protected readonly projectName = computed(() => this.store.projectName(this.task().projectId));\r\n\r\n  /**\r\n   * Who the task can go to: its project's team, engineers or (for a trip) Tech Support, plus a\r\n   * trip's creator (the Admin may also pick others, see canAssign), with how much each already\r\n   * has on their plate.\r\n   */\r\n  private readonly choices = computed(() => this.store.assigneeChoices(this.task()));\r\n  /** A trip, or another type Tech Support do: someone from Tech Support goes. */\r\n  protected readonly isTrip = computed(() => this.choices().doneBy === 'tech-support');\r\n  protected readonly engineerOptions = computed(() => this.toOptions(this.choices()));\r\n  /** Reassigning offers the same engineers, except the one who has the task now. */\r\n  protected readonly reassignOptions = computed(() => {\r\n    const current = this.task().assigneeId;\r\n    const { team, others } = this.choices();\r\n    const notCurrent = (engineer: User) => engineer.id !== current;\r\n    return this.toOptions({ team: team.filter(notCurrent), others: others.filter(notCurrent) });\r\n  });\r\n\r\n  /** Active priorities, plus the task's own one if it has been archived since. */\r\n  protected readonly priorityOptions = computed(() =>\r\n    this.store\r\n      .priorities()\r\n      .filter((priority) => priority.active || priority.id === this.task().priority),\r\n  );\r\n\r\n  /** The engineer's other task in progress: an engineer works on one task at a time. */\r\n  private readonly otherInProgress = computed(() => {\r\n    const task = this.task();\r\n    return this.store\r\n      .tasks()\r\n      .find(\r\n        (other) =>\r\n          other.id !== task.id &&\r\n          task.assigneeId !== null &&\r\n          other.assigneeId === task.assigneeId &&\r\n          other.status === 'in-progress',\r\n      );\r\n  });\r\n\r\n  /** Confirming while busy only confirms receipt: the task waits on hold. */\r\n  protected readonly confirmWaits = computed(\r\n    () => this.has('confirm') && this.otherInProgress() !== undefined,\r\n  );\r\n\r\n  /** What starting this task does to the engineer's other one, if anything. */\r\n  protected readonly note = computed(() => {\r\n    const other = this.otherInProgress();\r\n    if (!other) return '';\r\n    if (this.has('confirm')) return this.t('timer.confirmWhileBusy', { id: other.id });\r\n    const starts =\r\n      this.has('resume') || (this.has('approve-request') && this.task().request?.type === 'resume');\r\n    return starts\r\n      ? this.t('timer.resumeHoldsOther', {\r\n          id: other.id,\r\n          name: this.store.userName(this.task().assigneeId),\r\n        })\r\n      : '';\r\n  });\r\n\r\n  protected has(action: TaskAction): boolean {\r\n    return this.actions().includes(action);\r\n  }\r\n\r\n  protected openDialog(kind: DialogKind): void {\r\n    const task = this.task();\r\n    this.error.set(null);\r\n    this.text.set('');\r\n    this.engineerId.set(this.suggestedEngineer(kind));\r\n    this.priority.set(task.priority);\r\n    this.dueDate.set(task.dueDate ?? '');\r\n    const estimate = task.estimateMinutes ?? this.store.settings().defaultEstimateMinutes;\r\n    this.estimateHours.set(String(estimate / 60));\r\n    this.dialog.set(kind);\r\n  }\r\n\r\n  protected closeDialog(): void {\r\n    this.dialog.set(null);\r\n  }\r\n\r\n  protected confirm(): Promise<void> {\r\n    return this.run(() => this.store.confirm(this.task().id));\r\n  }\r\n\r\n  protected approve(): Promise<void> {\r\n    return this.run(() =>\r\n      this.store.approve(this.task().id, {\r\n        assigneeId: this.engineerId(),\r\n        priority: this.priority(),\r\n        dueDate: this.dueDate() || null,\r\n        estimateMinutes: Number(this.estimateHours()) * 60,\r\n      }),\r\n    );\r\n  }\r\n\r\n  protected hold(): Promise<void> {\r\n    return this.run(() => this.store.hold(this.task().id, this.text() || null));\r\n  }\r\n\r\n  protected resume(): Promise<void> {\r\n    return this.run(() => this.store.resume(this.task().id));\r\n  }\r\n\r\n  protected requestHold(): Promise<void> {\r\n    return this.run(() => this.store.requestHold(this.task().id, this.text()));\r\n  }\r\n\r\n  protected requestResume(): Promise<void> {\r\n    return this.run(() => this.store.requestResume(this.task().id));\r\n  }\r\n\r\n  protected cancelRequest(): Promise<void> {\r\n    return this.run(() => this.store.cancelRequest(this.task().id));\r\n  }\r\n\r\n  protected approveRequest(): Promise<void> {\r\n    return this.run(() => this.store.approveRequest(this.task().id));\r\n  }\r\n\r\n  protected declineRequest(): Promise<void> {\r\n    return this.run(() => this.store.declineRequest(this.task().id, this.text() || null));\r\n  }\r\n\r\n  protected reject(): Promise<void> {\r\n    return this.run(() => this.store.reject(this.task().id, this.text()));\r\n  }\r\n\r\n  protected reassign(): Promise<void> {\r\n    return this.run(() => this.store.reassign(this.task().id, this.engineerId()));\r\n  }\r\n\r\n  protected ask(): Promise<void> {\r\n    return this.run(() => this.store.ask(this.task().id, this.text()));\r\n  }\r\n\r\n  protected complete(): Promise<void> {\r\n    return this.run(() => this.store.complete(this.task().id, this.text() || null));\r\n  }\r\n\r\n  protected deleteTask(): Promise<void> {\r\n    return this.run(async () => {\r\n      await this.store.deleteTask(this.task().id);\r\n      await this.router.navigateByUrl('/tasks');\r\n    });\r\n  }\r\n\r\n  /**\r\n   * Who the select starts with. A trip goes to whoever created it, by default. Approving a\r\n   * follow-up suggests whoever did the original task, if they can still be given it. Otherwise\r\n   * a team with a single person (left) suggests that one.\r\n   */\r\n  private suggestedEngineer(kind: DialogKind): string {\r\n    const task = this.task();\r\n    if (kind === 'approve') {\r\n      const { team, others } = this.choices();\r\n      const allowed = [...team, ...others];\r\n      const creator = allowed.find((person) => person.id === task.createdById);\r\n      if (creator) return creator.id;\r\n      const originalId = task.followUpOf ? this.store.task(task.followUpOf.id)?.assigneeId : null;\r\n      const original = allowed.find((person) => person.id === originalId);\r\n      return original?.id ?? (team.length === 1 ? team[0].id : '');\r\n    }\r\n    if (kind === 'reassign') {\r\n      const team = this.reassignOptions().team;\r\n      return team.length === 1 ? team[0].id : '';\r\n    }\r\n    return '';\r\n  }\r\n\r\n  private toOptions({ team, others }: Pick<AssigneeChoices, 'team' | 'others'>): EngineerOptions {\r\n    const counts = this.store.activeTaskCounts();\r\n    const option = (engineer: User): EngineerOption => ({\r\n      id: engineer.id,\r\n      label: this.i18n.plural('actions.engineerOption', counts.get(engineer.id) ?? 0, {\r\n        name: engineer.name,\r\n      }),\r\n    });\r\n    return { team: team.map(option), others: others.map(option) };\r\n  }\r\n\r\n  private async run(command: () => Promise<unknown>): Promise<void> {\r\n    this.saving.set(true);\r\n    this.error.set(null);\r\n    try {\r\n      await command();\r\n      this.dialog.set(null);\r\n    } catch (error) {\r\n      this.error.set(this.i18n.error(error));\r\n    } finally {\r\n      this.saving.set(false);\r\n    }\r\n  }\r\n}\r\n","<div class=\"actions-row flex flex-wrap items-center gap-2 lg:justify-end\">\n  @if (has('edit')) {\n    <a [routerLink]=\"['/tasks', task().id, 'edit']\" class=\"btn-secondary\">{{\n      t('actions.edit')\n    }}</a>\n  }\n  @if (has('delete')) {\n    <button\n      type=\"button\"\n      class=\"btn-secondary text-rose-700 dark:text-rose-400\"\n      (click)=\"openDialog('delete')\"\n    >\n      {{ t('actions.delete') }}\n    </button>\n  }\n  @if (has('reject')) {\n    <button\n      type=\"button\"\n      class=\"btn-secondary text-rose-700 dark:text-rose-400\"\n      (click)=\"openDialog('reject')\"\n    >\n      {{ t('actions.reject') }}\n    </button>\n  }\n  @if (has('approve')) {\n    <button type=\"button\" class=\"btn-primary\" (click)=\"openDialog('approve')\">\n      {{ t('actions.approve') }}\n    </button>\n  }\n  @if (has('reassign')) {\n    <button type=\"button\" class=\"btn-secondary\" (click)=\"openDialog('reassign')\">\n      {{ t('actions.reassign') }}\n    </button>\n  }\n  @if (has('ask')) {\n    <button type=\"button\" class=\"btn-secondary\" (click)=\"openDialog('ask')\">\n      {{ t('actions.ask') }}\n    </button>\n  }\n  @if (has('confirm')) {\n    <button type=\"button\" class=\"btn-primary\" [disabled]=\"saving()\" (click)=\"confirm()\">\n      @if (saving() && dialog() === null) {\n        {{ t('actions.confirming') }}\n      } @else if (confirmWaits()) {\n        {{ t('actions.confirmOnly') }}\n      } @else {\n        {{ t('actions.confirm') }}\n      }\n    </button>\n  }\n  <!-- Stopping and restarting work: an Admin does it; the engineer asks. -->\n  @if (has('hold')) {\n    <button type=\"button\" class=\"btn-secondary\" (click)=\"openDialog('hold')\">\n      {{ t('actions.hold') }}\n    </button>\n  }\n  @if (has('resume')) {\n    <button type=\"button\" class=\"btn-primary\" [disabled]=\"saving()\" (click)=\"resume()\">\n      {{ t('actions.resume') }}\n    </button>\n  }\n  @if (has('approve-request')) {\n    <button type=\"button\" class=\"btn-primary\" [disabled]=\"saving()\" (click)=\"approveRequest()\">\n      {{ task().request?.type === 'hold' ? t('actions.approveHold') : t('actions.approveResume') }}\n    </button>\n  }\n  @if (has('decline-request')) {\n    <button\n      type=\"button\"\n      class=\"btn-secondary text-rose-700 dark:text-rose-400\"\n      (click)=\"openDialog('decline-request')\"\n    >\n      {{ t('actions.declineRequest') }}\n    </button>\n  }\n  @if (has('request-hold')) {\n    <button type=\"button\" class=\"btn-secondary\" (click)=\"openDialog('request-hold')\">\n      {{ t('actions.requestHold') }}\n    </button>\n  }\n  @if (has('request-resume')) {\n    <button type=\"button\" class=\"btn-primary\" [disabled]=\"saving()\" (click)=\"requestResume()\">\n      {{ t('actions.requestResume') }}\n    </button>\n  }\n  @if (has('cancel-request')) {\n    <button type=\"button\" class=\"btn-secondary\" [disabled]=\"saving()\" (click)=\"cancelRequest()\">\n      {{ t('actions.cancelRequest') }}\n    </button>\n  }\n  @if (has('complete')) {\n    <button type=\"button\" class=\"btn-primary\" (click)=\"openDialog('complete')\">\n      {{ t('actions.complete') }}\n    </button>\n  }\n  @if (has('follow-up')) {\n    <a routerLink=\"/tasks/new\" [queryParams]=\"{ followUp: task().id }\" class=\"btn-primary\">\n      {{ t('actions.followUp') }}\n    </a>\n  }\n</div>\n@if (error() && dialog() === null) {\n  <p class=\"actions-note mt-2 text-sm text-rose-600 lg:text-end dark:text-rose-400\" role=\"alert\">\n    {{ error() }}\n  </p>\n}\n@if (note()) {\n  <p class=\"actions-note mt-2 text-xs text-slate-500 lg:text-end dark:text-slate-400\">{{ note() }}</p>\n}\n\n<!-- Each dialog exists only while its action is allowed. -->\n\n<!-- The engineer select's options: the project's team, then, for the Admin, everyone else. -->\n<ng-template #engineerSelectOptions let-options>\n  @if (options.others.length > 0) {\n    @if (options.team.length > 0) {\n      <optgroup [label]=\"t('actions.teamEngineers', { project: projectName() })\">\n        @for (option of options.team; track option.id) {\n          <option [value]=\"option.id\" [selected]=\"engineerId() === option.id\">\n            {{ option.label }}\n          </option>\n        }\n      </optgroup>\n    }\n    <optgroup [label]=\"t('actions.otherEngineers')\">\n      @for (option of options.others; track option.id) {\n        <option [value]=\"option.id\" [selected]=\"engineerId() === option.id\">\n          {{ option.label }}\n        </option>\n      }\n    </optgroup>\n  } @else {\n    @for (option of options.team; track option.id) {\n      <option [value]=\"option.id\" [selected]=\"engineerId() === option.id\">\n        {{ option.label }}\n      </option>\n    }\n  }\n</ng-template>\n\n@if (has('approve')) {\n  <app-modal\n    [heading]=\"t('actions.approveDialog.title')\"\n    [description]=\"\n      isTrip() ? t('actions.approveDialog.descriptionTrip') : t('actions.approveDialog.description')\n    \"\n    [open]=\"dialog() === 'approve'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); approve()\">\n      <div>\n        <label for=\"approve-engineer\" class=\"field-label\">{{\n          t('actions.approveDialog.engineer')\n        }}</label>\n        <select\n          #approveEngineer\n          id=\"approve-engineer\"\n          class=\"field-input\"\n          (change)=\"engineerId.set(approveEngineer.value)\"\n        >\n          <option value=\"\" disabled [selected]=\"engineerId() === ''\">\n            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}\n          </option>\n          <ng-container\n            *ngTemplateOutlet=\"engineerSelectOptions; context: { $implicit: engineerOptions() }\"\n          />\n        </select>\n        @if (engineerOptions().team.length === 0) {\n          <p class=\"mt-1.5 text-xs text-amber-700 dark:text-amber-300\">\n            {{\n              t(isTrip() ? 'actions.noTeamTechSupport' : 'actions.noTeamEngineers', {\n                project: projectName(),\n              })\n            }}\n            @if (engineerOptions().others.length === 0) {\n              <a routerLink=\"/master-data/projects\" class=\"font-medium underline\">{{\n                t('actions.addEngineers')\n              }}</a>\n            }\n          </p>\n        }\n        @if (engineerOptions().others.length > 0) {\n          <p class=\"mt-1.5 text-xs text-slate-500 dark:text-slate-400\">\n            {{ t('actions.adminBypass') }}\n          </p>\n        }\n      </div>\n      <div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2\">\n        <div>\n          <label for=\"approve-priority\" class=\"field-label\">{{\n            t('actions.approveDialog.priority')\n          }}</label>\n          <select\n            #approvePriority\n            id=\"approve-priority\"\n            class=\"field-input\"\n            (change)=\"priority.set(approvePriority.value)\"\n          >\n            @for (option of priorityOptions(); track option.id) {\n              <option [value]=\"option.id\" [selected]=\"priority() === option.id\">\n                {{ store.labelName(option) }}\n              </option>\n            }\n          </select>\n        </div>\n        <div>\n          <label for=\"approve-due\" class=\"field-label\">{{\n            t('actions.approveDialog.dueDate')\n          }}</label>\n          <input\n            #approveDue\n            id=\"approve-due\"\n            type=\"date\"\n            class=\"field-input\"\n            [value]=\"dueDate()\"\n            (change)=\"dueDate.set(approveDue.value)\"\n          />\n        </div>\n        <div>\n          <label for=\"approve-estimate\" class=\"field-label\">{{\n            t('actions.approveDialog.estimate')\n          }}</label>\n          <input\n            #approveEstimate\n            id=\"approve-estimate\"\n            type=\"number\"\n            min=\"0.5\"\n            max=\"200\"\n            step=\"0.5\"\n            inputmode=\"decimal\"\n            class=\"field-input\"\n            [value]=\"estimateHours()\"\n            (input)=\"estimateHours.set(approveEstimate.value)\"\n          />\n        </div>\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving() || !engineerId()\">\n          {{ saving() ? t('actions.approveDialog.working') : t('actions.approveDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('reject')) {\n  <app-modal\n    [heading]=\"t('actions.rejectDialog.title')\"\n    [description]=\"t('actions.rejectDialog.description')\"\n    [open]=\"dialog() === 'reject'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); reject()\">\n      <div>\n        <label for=\"reject-reason\" class=\"field-label\">{{\n          t('actions.rejectDialog.reason')\n        }}</label>\n        <textarea\n          #rejectReason\n          id=\"reject-reason\"\n          rows=\"4\"\n          dir=\"auto\"\n          class=\"field-input\"\n          [placeholder]=\"t('actions.rejectDialog.placeholder')\"\n          [value]=\"text()\"\n          (input)=\"text.set(rejectReason.value)\"\n        ></textarea>\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-danger\" [disabled]=\"saving() || !text().trim()\">\n          {{ saving() ? t('actions.rejectDialog.working') : t('actions.rejectDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('reassign')) {\n  <app-modal\n    [heading]=\"t('actions.reassignDialog.title')\"\n    [description]=\"t('actions.reassignDialog.description')\"\n    [open]=\"dialog() === 'reassign'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); reassign()\">\n      <div>\n        <label for=\"reassign-engineer\" class=\"field-label\">{{\n          t('actions.reassignDialog.engineer')\n        }}</label>\n        <select\n          #reassignEngineer\n          id=\"reassign-engineer\"\n          class=\"field-input\"\n          (change)=\"engineerId.set(reassignEngineer.value)\"\n        >\n          <option value=\"\" disabled [selected]=\"engineerId() === ''\">\n            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}\n          </option>\n          <ng-container\n            *ngTemplateOutlet=\"engineerSelectOptions; context: { $implicit: reassignOptions() }\"\n          />\n        </select>\n        @if (reassignOptions().team.length === 0) {\n          <p class=\"mt-1.5 text-xs text-amber-700 dark:text-amber-300\">\n            {{ t('actions.noOtherTeamEngineers', { project: projectName() }) }}\n            @if (reassignOptions().others.length === 0) {\n              <a routerLink=\"/master-data/projects\" class=\"font-medium underline\">{{\n                t('actions.addEngineers')\n              }}</a>\n            }\n          </p>\n        }\n        @if (reassignOptions().others.length > 0) {\n          <p class=\"mt-1.5 text-xs text-slate-500 dark:text-slate-400\">\n            {{ t('actions.adminBypass') }}\n          </p>\n        }\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving() || !engineerId()\">\n          {{ saving() ? t('actions.reassignDialog.working') : t('actions.reassignDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('ask')) {\n  <app-modal\n    [heading]=\"t('actions.askDialog.title')\"\n    [description]=\"t('actions.askDialog.description')\"\n    [open]=\"dialog() === 'ask'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); ask()\">\n      <div>\n        <label for=\"ask-question\" class=\"field-label\">{{ t('actions.askDialog.question') }}</label>\n        <textarea\n          #askQuestion\n          id=\"ask-question\"\n          rows=\"4\"\n          dir=\"auto\"\n          class=\"field-input\"\n          [placeholder]=\"t('actions.askDialog.placeholder')\"\n          [value]=\"text()\"\n          (input)=\"text.set(askQuestion.value)\"\n        ></textarea>\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving() || !text().trim()\">\n          {{ saving() ? t('actions.askDialog.working') : t('actions.askDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('complete')) {\n  <app-modal\n    [heading]=\"t('actions.completeDialog.title')\"\n    [description]=\"t('actions.completeDialog.description')\"\n    [open]=\"dialog() === 'complete'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); complete()\">\n      <div>\n        <label for=\"complete-note\" class=\"field-label\"\n          >{{ t('actions.completeDialog.note') }}\n          <span class=\"font-normal text-slate-400 dark:text-slate-500\">{{\n            t('common.optional')\n          }}</span></label\n        >\n        <textarea\n          #completeNote\n          id=\"complete-note\"\n          rows=\"3\"\n          dir=\"auto\"\n          class=\"field-input\"\n          [placeholder]=\"t('actions.completeDialog.placeholder')\"\n          [value]=\"text()\"\n          (input)=\"text.set(completeNote.value)\"\n        ></textarea>\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving()\">\n          {{ saving() ? t('actions.completeDialog.working') : t('actions.completeDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('delete')) {\n  <app-modal\n    [heading]=\"t('actions.deleteDialog.title', { id: task().id })\"\n    [description]=\"t('actions.deleteDialog.description')\"\n    [open]=\"dialog() === 'delete'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); deleteTask()\">\n      <p\n        class=\"rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 dark:bg-[#161d2b] dark:text-slate-200\"\n        dir=\"auto\"\n      >\n        {{ task().title }}\n      </p>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-danger\" [disabled]=\"saving()\">\n          {{ saving() ? t('actions.deleteDialog.working') : t('actions.deleteDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('hold')) {\n  <app-modal\n    [heading]=\"t('actions.holdDialog.title')\"\n    [description]=\"t('actions.holdDialog.description')\"\n    [open]=\"dialog() === 'hold'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); hold()\">\n      <div>\n        <label for=\"hold-note\" class=\"field-label\"\n          >{{ t('actions.holdDialog.note') }}\n          <span class=\"font-normal text-slate-400 dark:text-slate-500\">{{\n            t('common.optional')\n          }}</span></label\n        >\n        <textarea\n          #holdNote\n          id=\"hold-note\"\n          rows=\"3\"\n          dir=\"auto\"\n          class=\"field-input\"\n          [placeholder]=\"t('actions.holdDialog.placeholder')\"\n          [value]=\"text()\"\n          (input)=\"text.set(holdNote.value)\"\n        ></textarea>\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving()\">\n          {{ saving() ? t('actions.holdDialog.working') : t('actions.holdDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('request-hold')) {\n  <app-modal\n    [heading]=\"t('actions.requestHoldDialog.title')\"\n    [description]=\"t('actions.requestHoldDialog.description')\"\n    [open]=\"dialog() === 'request-hold'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); requestHold()\">\n      <div>\n        <label for=\"request-hold-reason\" class=\"field-label\">{{\n          t('actions.requestHoldDialog.reason')\n        }}</label>\n        <textarea\n          #requestHoldReason\n          id=\"request-hold-reason\"\n          rows=\"3\"\n          dir=\"auto\"\n          class=\"field-input\"\n          [placeholder]=\"t('actions.requestHoldDialog.placeholder')\"\n          [value]=\"text()\"\n          (input)=\"text.set(requestHoldReason.value)\"\n        ></textarea>\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving() || !text().trim()\">\n          {{\n            saving()\n              ? t('actions.requestHoldDialog.working')\n              : t('actions.requestHoldDialog.submit')\n          }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n\n@if (has('decline-request')) {\n  <app-modal\n    [heading]=\"t('actions.declineDialog.title')\"\n    [description]=\"t('actions.declineDialog.description')\"\n    [open]=\"dialog() === 'decline-request'\"\n    (openChange)=\"!$event && closeDialog()\"\n  >\n    <form class=\"space-y-4\" (submit)=\"$event.preventDefault(); declineRequest()\">\n      <div>\n        <label for=\"decline-reason\" class=\"field-label\"\n          >{{ t('actions.declineDialog.reason') }}\n          <span class=\"font-normal text-slate-400 dark:text-slate-500\">{{\n            t('common.optional')\n          }}</span></label\n        >\n        <textarea\n          #declineReason\n          id=\"decline-reason\"\n          rows=\"3\"\n          dir=\"auto\"\n          class=\"field-input\"\n          [placeholder]=\"t('actions.declineDialog.placeholder')\"\n          [value]=\"text()\"\n          (input)=\"text.set(declineReason.value)\"\n        ></textarea>\n      </div>\n      @if (error()) {\n        <p class=\"text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n      }\n      <div class=\"flex justify-end gap-3 pt-2\">\n        <button type=\"button\" class=\"btn-secondary\" (click)=\"closeDialog()\">\n          {{ t('common.cancel') }}\n        </button>\n        <button type=\"submit\" class=\"btn-danger\" [disabled]=\"saving()\">\n          {{ saving() ? t('actions.declineDialog.working') : t('actions.declineDialog.submit') }}\n        </button>\n      </div>\n    </form>\n  </app-modal>\n}\n"],"file":"/chunk-4ZHJCW72.js"}

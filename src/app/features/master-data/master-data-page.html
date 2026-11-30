@@ -1,11 +1,13 @@
 <div>
-  <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+  <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
     {{ t('masterData.title') }}
   </h1>
-  <p class="mt-1 max-w-3xl text-sm text-slate-600">{{ t('masterData.intro') }}</p>
+  <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+    {{ t('masterData.intro') }}
+  </p>
 </div>
 
-<div class="mt-6 border-b border-slate-200">
+<div class="mt-6 border-b border-slate-200 dark:border-slate-800">
   <nav class="-mb-px flex gap-6 overflow-x-auto" [attr.aria-label]="t('masterData.tabsLabel')">
     @for (tab of tabs(); track tab.id) {
       <a
@@ -13,17 +15,19 @@
         class="flex items-center gap-2 border-b-2 px-1 pb-3 text-sm font-medium whitespace-nowrap transition-colors"
         [class]="
           current() === tab.id
-            ? 'border-brand-600 text-brand-700'
-            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+            ? 'border-brand-600 text-brand-700 dark:border-sky-400 dark:text-sky-300'
+            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
         "
         [attr.aria-current]="current() === tab.id ? 'page' : null"
       >
         {{ tab.label }}
         @if (tab.count !== null) {
           <span
-            class="rounded-full px-2 py-0.5 text-xs font-medium"
+            class="rounded-full px-2 py-0.5 text-xs font-medium tabular-nums"
             [class]="
-              current() === tab.id ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-600'
+              current() === tab.id
+                ? 'bg-brand-100 text-brand-700 dark:bg-sky-500/15 dark:text-sky-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400'
             "
             >{{ tab.count }}</span
           >

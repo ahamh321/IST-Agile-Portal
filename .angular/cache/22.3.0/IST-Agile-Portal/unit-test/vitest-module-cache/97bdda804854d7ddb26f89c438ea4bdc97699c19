@@ -1,0 +1,1014 @@
+__vite_ssr_exportName__("parseExcelFile", () => { try { return parseExcelFile } catch {} });
+__vite_ssr_exportName__("buildRequirementsTemplateXlsx", () => { try { return buildRequirementsTemplateXlsx } catch {} });
+__vite_ssr_exportName__("extractRequirementsFromRows", () => { try { return extractRequirementsFromRows } catch {} });
+__vite_ssr_exportName__("recomputeDuplicates", () => { try { return recomputeDuplicates } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-EPKQQKRU.js", {"importedNames":["buildXlsx"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js", {"importedNames":["__spreadProps","__spreadValues"]});
+
+
+
+// src/app/core/export/excel-reader.ts
+var VALID_STATUSES = /* @__PURE__ */ new Set([
+  "draft",
+  "approved",
+  "in-progress",
+  "completed"
+]);
+async function parseExcelFile(source, fileName) {
+  const name = (fileName ?? (source instanceof File ? source.name : "workbook.xlsx")).toLowerCase();
+  if (!name.endsWith(".xlsx") && !name.endsWith(".xls")) {
+    throw new Error("INVALID_FILE_TYPE");
+  };
+  let bytes;
+  if (ArrayBuffer.isView(source)) {
+    bytes = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+  } else if (typeof File !== "undefined" && source instanceof File) {
+    bytes = new Uint8Array(await readFileBytes(source));
+  } else {
+    bytes = new Uint8Array(source);
+  };
+  if (bytes.length < 4) {
+    throw new Error("EMPTY_WORKBOOK");
+  };
+  if (bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4) {
+    return parseXlsxBytes(bytes);
+  };
+  if (bytes.length >= 512 && bytes[0] === 208 && bytes[1] === 207 && bytes[2] === 17 && bytes[3] === 224) {
+    return parseBiff8Xls(bytes);
+  };
+  const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes).trim();
+  if (text.includes("<Workbook") || text.includes("<ss:Workbook")) {
+    return parseSpreadsheetMl(text);
+  };
+  if (text.toLowerCase().includes("<table")) {
+    return parseHtmlTable(text);
+  };
+  throw new Error("PARSE_ERROR");
+}
+function readFileBytes(file) {
+  if (typeof file.arrayBuffer === "function") {
+    return file.arrayBuffer();
+  };
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error ?? new Error("PARSE_ERROR"));
+    reader.readAsArrayBuffer(file);
+  });
+}
+function buildRequirementsTemplateXlsx() {
+  const sheet = {
+    name: "Requirements",
+    columns: [
+      { header: "Code", format: "text", width: 14 },
+      { header: "Title", format: "text", width: 34 },
+      { header: "Description", format: "text", width: 48 },
+      { header: "Module", format: "text", width: 20 },
+      { header: "Priority", format: "text", width: 14 },
+      { header: "Status", format: "text", width: 14 }
+    ],
+    rows: [
+      [
+        "REQ-101",
+        "Customs tariff validation rule",
+        "Validate HS code check digit and currency conversion before declaration posting.",
+        "Forwarding",
+        "High",
+        "draft"
+      ],
+      [
+        "REQ-102",
+        "Multi-branch invoice sequence",
+        "Generate continuous tax invoice numbers per branch and fiscal year.",
+        "Billing",
+        "Medium",
+        "approved"
+      ]
+    ]
+  };
+  return (0,__vite_ssr_import_0__.buildXlsx)([sheet], { title: "IST Requirements Template" });
+}
+function extractRequirementsFromRows(rawRows, existing) {
+  const nonEmpty = rawRows.map((cells) => cells.map((cell) => cell.trim())).filter((cells) => cells.some((cell) => cell.length > 0));
+  if (nonEmpty.length === 0) return [];
+  const headerInfo = detectHeaderColumns(nonEmpty[0]);
+  const dataRows = headerInfo.hasHeader ? nonEmpty.slice(1) : nonEmpty;
+  const startRow = headerInfo.hasHeader ? 2 : 1;
+  const parsed = dataRows.map((cells, index) => {
+    const code = (cells[headerInfo.code] ?? "").trim();
+    const title = (cells[headerInfo.title] ?? "").trim();
+    const description = (cells[headerInfo.description] ?? "").trim();
+    const module = (cells[headerInfo.module] ?? "").trim();
+    const priority = normalizePriority(
+      (cells[headerInfo.priority] ?? "").trim()
+    );
+    const status = normalizeStatus((cells[headerInfo.status] ?? "").trim());
+    return {
+      rowNumber: startRow + index,
+      code,
+      title,
+      description,
+      module,
+      priority,
+      status,
+      include: title.length > 0,
+      duplicateInFile: false,
+      duplicateExisting: false,
+      missingTitle: title.length === 0
+    };
+  });
+  return recomputeDuplicates(parsed, existing);
+}
+function recomputeDuplicates(rows, existing) {
+  const existingTitles = new Set(
+    existing.map((r) => normalizeKey(r.title)).filter(Boolean)
+  );
+  const existingCodes = new Set(
+    existing.map((r) => normalizeKey(r.code)).filter(Boolean)
+  );
+  const seenTitles = /* @__PURE__ */ new Set();
+  const seenCodes = /* @__PURE__ */ new Set();
+  return rows.map((row) => {
+    const titleKey = normalizeKey(row.title);
+    const codeKey = normalizeKey(row.code);
+    const missingTitle = titleKey.length === 0;
+    const duplicateExisting = !missingTitle && existingTitles.has(titleKey) || codeKey.length > 0 && existingCodes.has(codeKey);
+    const duplicateInFile = !missingTitle && seenTitles.has(titleKey) || codeKey.length > 0 && seenCodes.has(codeKey);
+    if (titleKey) seenTitles.add(titleKey);
+    if (codeKey) seenCodes.add(codeKey);
+    const hasIssue = missingTitle || duplicateExisting || duplicateInFile;
+    return (0,__vite_ssr_import_1__.__spreadProps)((0,__vite_ssr_import_1__.__spreadValues)({}, row), {
+      missingTitle,
+      duplicateExisting,
+      duplicateInFile,
+      include: hasIssue ? false : row.include
+    });
+  });
+}
+function normalizeKey(value) {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+function normalizePriority(value) {
+  const low = value.trim().toLowerCase();
+  if (!low) return "Medium";
+  if (low === "critical" || low === "urgent" || low === "\u0639\u0627\u062C\u0644" || low === "\u062D\u0631\u062C")
+    return "Critical";
+  if (low === "high" || low === "\u0645\u0631\u062A\u0641\u0639" || low === "\u0639\u0627\u0644\u064A") return "High";
+  if (low === "low" || low === "\u0645\u0646\u062E\u0641\u0636") return "Low";
+  if (low === "medium" || low === "normal" || low === "\u0645\u062A\u0648\u0633\u0637") return "Medium";
+  return value.trim();
+}
+function normalizeStatus(value) {
+  const low = value.trim().toLowerCase().replace(/\s+/g, "-");
+  if (VALID_STATUSES.has(low)) {
+    return low;
+  };
+  if (low === "inprogress" || low === "in_progress" || low === "\u0642\u064A\u062F-\u0627\u0644\u062A\u0646\u0641\u064A\u0630")
+    return "in-progress";
+  if (low === "done" || low === "\u0645\u0643\u062A\u0645\u0644") return "completed";
+  if (low === "\u0645\u0639\u062A\u0645\u062F") return "approved";
+  return "draft";
+}
+function detectHeaderColumns(firstRow) {
+  const defaults = {
+    hasHeader: false,
+    code: 0,
+    title: 1,
+    description: 2,
+    module: 3,
+    priority: 4,
+    status: 5
+  };
+  let code = -1;
+  let title = -1;
+  let description = -1;
+  let module = -1;
+  let priority = -1;
+  let status = -1;
+  firstRow.forEach((raw, idx) => {
+    const cell = raw.trim().toLowerCase();
+    if (!cell) return;
+    if (code === -1 && (cell === "code" || cell === "id" || cell === "req id" || cell === "req code" || cell === "ref" || cell === "\u0627\u0644\u0643\u0648\u062F" || cell === "\u0627\u0644\u0631\u0645\u0632")) {
+      code = idx;
+    } else if (title === -1 && (cell.includes("title") || cell.includes("requirement") || cell === "name" || cell.includes("summary") || cell.includes("\u0627\u0644\u0639\u0646\u0648\u0627\u0646") || cell.includes("\u0627\u0644\u0645\u062A\u0637\u0644\u0628"))) {
+      title = idx;
+    } else if (description === -1 && (cell.includes("desc") || cell.includes("detail") || cell.includes("notes") || cell.includes("\u0627\u0644\u0648\u0635\u0641") || cell.includes("\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644"))) {
+      description = idx;
+    } else if (module === -1 && (cell.includes("module") || cell.includes("system") || cell.includes("component") || cell.includes("area") || cell.includes("\u0627\u0644\u0648\u062D\u062F\u0629") || cell.includes("\u0627\u0644\u0646\u0638\u0627\u0645"))) {
+      module = idx;
+    } else if (priority === -1 && (cell.includes("priority") || cell.includes("severity") || cell.includes("\u0627\u0644\u0623\u0648\u0644\u0648\u064A\u0629"))) {
+      priority = idx;
+    } else if (status === -1 && (cell.includes("status") || cell.includes("\u0627\u0644\u062D\u0627\u0644\u0629"))) {
+      status = idx;
+    }
+  });
+  const matchedCount = [
+    code,
+    title,
+    description,
+    module,
+    priority,
+    status
+  ].filter((idx) => idx !== -1).length;
+  if (matchedCount >= 2 || title !== -1) {
+    return {
+      hasHeader: true,
+      code: code !== -1 ? code : 0,
+      title: title !== -1 ? title : code === 0 ? 1 : 0,
+      description: description !== -1 ? description : 2,
+      module: module !== -1 ? module : 3,
+      priority: priority !== -1 ? priority : 4,
+      status: status !== -1 ? status : 5
+    };
+  };
+  return defaults;
+}
+async function parseXlsxBytes(bytes) {
+  const entries = readZipEntries(bytes);
+  const byName = new Map(entries.map((entry) => [entry.name, entry]));
+  const readText = async (path) => {
+    const normalized = path.replace(/^\/+/, "");
+    const entry = byName.get(normalized);
+    if (!entry) return null;
+    const raw = await extractZipEntry(bytes, entry);
+    return new TextDecoder("utf-8", { fatal: false }).decode(raw);
+  };
+  const sharedStringsXml = await readText("xl/sharedStrings.xml");
+  const sharedStrings = sharedStringsXml ? parseSharedStrings(sharedStringsXml) : [];
+  let sheetName = "Sheet1";
+  let sheetPath = "xl/worksheets/sheet1.xml";
+  const workbookXml = await readText("xl/workbook.xml");
+  const relsXml = await readText("xl/_rels/workbook.xml.rels");
+  if (workbookXml) {
+    const firstSheetMatch = /<sheet\b[^>]*name="([^"]*)"[^>]*r:id="([^"]*)"|<sheet\b[^>]*r:id="([^"]*)"[^>]*name="([^"]*)"/i.exec(
+      workbookXml
+    );
+    const parsedName = firstSheetMatch?.[1] ?? firstSheetMatch?.[4];
+    const rId = firstSheetMatch?.[2] ?? firstSheetMatch?.[3];
+    if (parsedName) sheetName = decodeXml(parsedName);
+    if (rId && relsXml) {
+      const relRegex = /<Relationship\b([^>]*)\/?>/gi;
+      let match;
+      while ((match = relRegex.exec(relsXml)) !== null) {
+        const attrs = match[1] ?? "";
+        const idAttr = /\bId="([^"]*)"/i.exec(attrs)?.[1];
+        const targetAttr = /\bTarget="([^"]*)"/i.exec(attrs)?.[1];
+        if (idAttr === rId && targetAttr) {
+          sheetPath = targetAttr.startsWith("xl/") ? targetAttr : `xl/${targetAttr.replace(/^\/+/, "")}`;
+          break;
+        }
+      }
+    }
+  };
+  let sheetXml = await readText(sheetPath);
+  if (!sheetXml) {
+    const fallback = entries.find(
+      (e) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(e.name)
+    );
+    if (fallback) sheetXml = await readText(fallback.name);
+  };
+  if (!sheetXml) {
+    throw new Error("PARSE_ERROR");
+  };
+  const rows = parseWorksheetXml(sheetXml, sharedStrings);
+  return { sheetName, rows };
+}
+function readZipEntries(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const minOffset = Math.max(0, bytes.length - 65557);
+  let eocdOffset = -1;
+  for (let i = bytes.length - 22; i >= minOffset; i--) {
+    if (view.getUint32(i, true) === 101010256) {
+      eocdOffset = i;
+      break;
+    }
+  };
+  const decoder = new TextDecoder("utf-8", { fatal: false });
+  if (eocdOffset !== -1) {
+    const cdSize = view.getUint32(eocdOffset + 12, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+    const cdEnd = Math.min(bytes.length, cdOffset + cdSize);
+    const entries = [];
+    let pos2 = cdOffset;
+    while (pos2 + 46 <= cdEnd && view.getUint32(pos2, true) === 33639248) {
+      const method = view.getUint16(pos2 + 10, true);
+      const compressedSize = view.getUint32(pos2 + 20, true);
+      const uncompressedSize = view.getUint32(pos2 + 24, true);
+      const nameLen = view.getUint16(pos2 + 28, true);
+      const extraLen = view.getUint16(pos2 + 30, true);
+      const commentLen = view.getUint16(pos2 + 32, true);
+      const localHeaderOffset = view.getUint32(pos2 + 42, true);
+      const name = decoder.decode(bytes.subarray(pos2 + 46, pos2 + 46 + nameLen));
+      entries.push({
+        name,
+        method,
+        compressedSize,
+        uncompressedSize,
+        localHeaderOffset
+      });
+      pos2 += 46 + nameLen + extraLen + commentLen;
+    };
+    if (entries.length > 0) return entries;
+  };
+  const fallbackEntries = [];
+  let pos = 0;
+  while (pos + 30 <= bytes.length && view.getUint32(pos, true) === 67324752) {
+    const flags = view.getUint16(pos + 6, true);
+    const method = view.getUint16(pos + 8, true);
+    const compressedSize = view.getUint32(pos + 18, true);
+    const uncompressedSize = view.getUint32(pos + 22, true);
+    const nameLen = view.getUint16(pos + 26, true);
+    const extraLen = view.getUint16(pos + 28, true);
+    if ((flags & 8) !== 0 && compressedSize === 0) break;
+    const name = decoder.decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
+    fallbackEntries.push({
+      name,
+      method,
+      compressedSize,
+      uncompressedSize,
+      localHeaderOffset: pos
+    });
+    pos += 30 + nameLen + extraLen + compressedSize;
+  };
+  return fallbackEntries;
+}
+async function extractZipEntry(bytes, entry) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const off = entry.localHeaderOffset;
+  if (off + 30 > bytes.length || view.getUint32(off, true) !== 67324752) {
+    throw new Error("PARSE_ERROR");
+  };
+  const nameLen = view.getUint16(off + 26, true);
+  const extraLen = view.getUint16(off + 28, true);
+  const dataStart = off + 30 + nameLen + extraLen;
+  const payload = bytes.subarray(dataStart, dataStart + entry.compressedSize);
+  if (entry.method === 0) {
+    return payload;
+  };
+  if (entry.method === 8) {
+    return inflateRaw(payload, entry.uncompressedSize);
+  };
+  throw new Error("PARSE_ERROR");
+}
+async function inflateRaw(compressed, expectedSize) {
+  if (typeof DecompressionStream !== "undefined") {
+    try {
+      const ds = new DecompressionStream("deflate-raw");
+      const writer = ds.writable.getWriter();
+      const copy = new Uint8Array(compressed.byteLength);
+      copy.set(compressed);
+      await writer.write(copy);
+      await writer.close();
+      const buffer = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buffer);
+    } catch {
+    }
+  };
+  return inflateRawPure(compressed, expectedSize);
+}
+function inflateRawPure(data, expectedSize = 0) {
+  let bitPos = 0;
+  const readBits = (count) => {
+    let val = 0;
+    for (let i = 0; i < count; i++) {
+      const byteIdx = bitPos >> 3;
+      const bitIdx = bitPos & 7;
+      val |= (data[byteIdx] >> bitIdx & 1) << i;
+      bitPos++;
+    };
+    return val;
+  };
+  const alignByte = () => {
+    bitPos = bitPos + 7 & ~7;
+  };
+  const out = expectedSize > 0 ? [] : [];
+  let isFinal = 0;
+  while (!isFinal) {
+    isFinal = readBits(1);
+    const type = readBits(2);
+    if (type === 0) {
+      alignByte();
+      const byteIdx = bitPos >> 3;
+      const len = data[byteIdx] | data[byteIdx + 1] << 8;
+      bitPos += 32;
+      const start = bitPos >> 3;
+      for (let i = 0; i < len; i++) out.push(data[start + i]);
+      bitPos += len * 8;
+    } else if (type === 1 || type === 2) {
+      const { litTree, distTree } = type === 1 ? fixedHuffmanTrees() : dynamicHuffmanTrees(readBits);
+      while (true) {
+        const sym = decodeSymbol(readBits, litTree);
+        if (sym < 256) {
+          out.push(sym);
+        } else if (sym === 256) {
+          break;
+        } else {
+          const lenIdx = sym - 257;
+          const length = LEN_BASE[lenIdx] + readBits(LEN_EXTRA[lenIdx]);
+          const distSym = decodeSymbol(readBits, distTree);
+          const dist = DIST_BASE[distSym] + readBits(DIST_EXTRA[distSym]);
+          for (let i = 0; i < length; i++) {
+            out.push(out[out.length - dist]);
+          }
+        }
+      }
+    } else {
+      throw new Error("PARSE_ERROR");
+    }
+  };
+  return new Uint8Array(out);
+}
+var LEN_BASE = [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  15,
+  17,
+  19,
+  23,
+  27,
+  31,
+  35,
+  43,
+  51,
+  59,
+  67,
+  83,
+  99,
+  115,
+  131,
+  163,
+  195,
+  227,
+  258
+];
+var LEN_EXTRA = [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  5,
+  5,
+  5,
+  5,
+  0
+];
+var DIST_BASE = [
+  1,
+  2,
+  3,
+  4,
+  5,
+  7,
+  9,
+  13,
+  17,
+  25,
+  33,
+  49,
+  65,
+  97,
+  129,
+  193,
+  257,
+  385,
+  513,
+  769,
+  1025,
+  1537,
+  2049,
+  3073,
+  4097,
+  6145,
+  8193,
+  12289,
+  16385,
+  24577
+];
+var DIST_EXTRA = [
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  6,
+  6,
+  7,
+  7,
+  8,
+  8,
+  9,
+  9,
+  10,
+  10,
+  11,
+  11,
+  12,
+  12,
+  13,
+  13
+];
+var CL_ORDER = [
+  16,
+  17,
+  18,
+  0,
+  8,
+  7,
+  9,
+  6,
+  10,
+  5,
+  11,
+  4,
+  12,
+  3,
+  13,
+  2,
+  14,
+  1,
+  15
+];
+function buildHuffTree(lengths) {
+  const maxBits = Math.max(1, ...lengths);
+  const counts = new Array(maxBits + 1).fill(0);
+  for (const len of lengths) {
+    if (len > 0) counts[len]++;
+  };
+  const offsets = new Array(maxBits + 1).fill(0);
+  let total = 0;
+  for (let b = 1; b <= maxBits; b++) {
+    offsets[b] = total;
+    total += counts[b];
+  };
+  const symbols = new Array(total).fill(0);
+  for (let sym = 0; sym < lengths.length; sym++) {
+    const len = lengths[sym];
+    if (len > 0) {
+      symbols[offsets[len]++] = sym;
+    }
+  };
+  return { counts, symbols };
+}
+function decodeSymbol(readBits, tree) {
+  let code = 0;
+  let first = 0;
+  let index = 0;
+  for (let len = 1; len < tree.counts.length; len++) {
+    code |= readBits(1);
+    const count = tree.counts[len];
+    if (code - count < first) {
+      return tree.symbols[index + (code - first)];
+    };
+    index += count;
+    first += count;
+    first <<= 1;
+    code <<= 1;
+  };
+  throw new Error("PARSE_ERROR");
+}
+function fixedHuffmanTrees() {
+  const litLengths = new Array(288);
+  for (let i = 0; i <= 143; i++) litLengths[i] = 8;
+  for (let i = 144; i <= 255; i++) litLengths[i] = 9;
+  for (let i = 256; i <= 279; i++) litLengths[i] = 7;
+  for (let i = 280; i <= 287; i++) litLengths[i] = 8;
+  const distLengths = new Array(32).fill(5);
+  return {
+    litTree: buildHuffTree(litLengths),
+    distTree: buildHuffTree(distLengths)
+  };
+}
+function dynamicHuffmanTrees(readBits) {
+  const hlit = readBits(5) + 257;
+  const hdist = readBits(5) + 1;
+  const hclen = readBits(4) + 4;
+  const clLengths = new Array(19).fill(0);
+  for (let i = 0; i < hclen; i++) {
+    clLengths[CL_ORDER[i]] = readBits(3);
+  };
+  const clTree = buildHuffTree(clLengths);
+  const allLengths = [];
+  while (allLengths.length < hlit + hdist) {
+    const sym = decodeSymbol(readBits, clTree);
+    if (sym < 16) {
+      allLengths.push(sym);
+    } else if (sym === 16) {
+      const prev = allLengths[allLengths.length - 1] ?? 0;
+      const rep = readBits(2) + 3;
+      for (let i = 0; i < rep; i++) allLengths.push(prev);
+    } else if (sym === 17) {
+      const rep = readBits(3) + 3;
+      for (let i = 0; i < rep; i++) allLengths.push(0);
+    } else {
+      const rep = readBits(7) + 11;
+      for (let i = 0; i < rep; i++) allLengths.push(0);
+    }
+  };
+  return {
+    litTree: buildHuffTree(allLengths.slice(0, hlit)),
+    distTree: buildHuffTree(allLengths.slice(hlit))
+  };
+}
+function parseSharedStrings(xml) {
+  const result = [];
+  const siRegex = /<si\b[^>]*>([\s\S]*?)<\/si>/gi;
+  let match;
+  while ((match = siRegex.exec(xml)) !== null) {
+    const inner = match[1] ?? "";
+    const tParts = [];
+    const tRegex = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/gi;
+    let tMatch;
+    while ((tMatch = tRegex.exec(inner)) !== null) {
+      tParts.push(decodeXml(tMatch[1] ?? ""));
+    };
+    result.push(tParts.join(""));
+  };
+  return result;
+}
+function parseWorksheetXml(xml, sharedStrings) {
+  const rows = [];
+  const rowRegex = /<row\b([^>]*)>([\s\S]*?)<\/row>/gi;
+  let rowMatch;
+  while ((rowMatch = rowRegex.exec(xml)) !== null) {
+    const rowBody = rowMatch[2] ?? "";
+    const cells = [];
+    const cellRegex = /<c\b([^>]*)(?:\/>|>([\s\S]*?)<\/c>)/gi;
+    let cellMatch;
+    while ((cellMatch = cellRegex.exec(rowBody)) !== null) {
+      const attrs = cellMatch[1] ?? "";
+      const body = cellMatch[2] ?? "";
+      const ref = /\br="([A-Z]+)\d+"/i.exec(attrs)?.[1];
+      const colIndex = ref ? columnIndex(ref) : cells.length;
+      const type = /\bt="([^"]*)"/i.exec(attrs)?.[1] ?? "";
+      let value = "";
+      if (type === "inlineStr") {
+        const tMatch = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/i.exec(body);
+        value = decodeXml(tMatch?.[1] ?? "");
+      } else {
+        const vMatch = /<v\b[^>]*>([\s\S]*?)<\/v>/i.exec(body);
+        const raw = decodeXml(vMatch?.[1] ?? "");
+        if (type === "s") {
+          const idx = Number(raw);
+          value = Number.isInteger(idx) && idx >= 0 ? sharedStrings[idx] ?? "" : "";
+        } else if (type === "b") {
+          value = raw === "1" ? "TRUE" : "FALSE";
+        } else {
+          value = raw;
+        }
+      };
+      while (cells.length <= colIndex) cells.push("");
+      cells[colIndex] = value;
+    };
+    rows.push(cells);
+  };
+  return rows;
+}
+function columnIndex(colLetters) {
+  let index = 0;
+  for (const ch of colLetters.toUpperCase()) {
+    index = index * 26 + (ch.charCodeAt(0) - 64);
+  };
+  return Math.max(0, index - 1);
+}
+function parseSpreadsheetMl(xml) {
+  const sheetMatch = /<(?:ss:)?Worksheet\b[^>]*?(?:ss:Name|Name)="([^"]*)"/i.exec(xml);
+  const sheetName = decodeXml(sheetMatch?.[1] ?? "Sheet1");
+  const rows = [];
+  const rowRegex = /<(?:ss:)?Row\b[^>]*>([\s\S]*?)<\/(?:ss:)?Row>/gi;
+  let rMatch;
+  while ((rMatch = rowRegex.exec(xml)) !== null) {
+    const rowBody = rMatch[1] ?? "";
+    const cells = [];
+    const cellRegex = /<(?:ss:)?Cell\b([^>]*)(?:\/>|>([\s\S]*?)<\/(?:ss:)?Cell>)/gi;
+    let cMatch;
+    while ((cMatch = cellRegex.exec(rowBody)) !== null) {
+      const attrs = cMatch[1] ?? "";
+      const body = cMatch[2] ?? "";
+      const ssIndex = /\bss:Index="(\d+)"/i.exec(attrs)?.[1];
+      const idx = ssIndex ? Number(ssIndex) - 1 : cells.length;
+      const dataMatch = /<(?:ss:)?Data\b[^>]*>([\s\S]*?)<\/(?:ss:)?Data>/i.exec(
+        body
+      );
+      const val = decodeXml((dataMatch?.[1] ?? body).replace(/<[^>]+>/g, ""));
+      while (cells.length <= idx) cells.push("");
+      cells[idx] = val;
+    };
+    rows.push(cells);
+  };
+  return { sheetName, rows };
+}
+function parseHtmlTable(html) {
+  const rows = [];
+  const trRegex = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+  let trMatch;
+  while ((trMatch = trRegex.exec(html)) !== null) {
+    const cells = [];
+    const cellRegex = /<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi;
+    let cMatch;
+    while ((cMatch = cellRegex.exec(trMatch[1] ?? "")) !== null) {
+      cells.push(decodeXml((cMatch[1] ?? "").replace(/<[^>]+>/g, "")).trim());
+    };
+    if (cells.length > 0) rows.push(cells);
+  };
+  return { sheetName: "Sheet1", rows };
+}
+function parseBiff8Xls(bytes) {
+  const stream = extractOle2WorkbookStream(bytes);
+  if (!stream) throw new Error("PARSE_ERROR");
+  const view = new DataView(
+    stream.buffer,
+    stream.byteOffset,
+    stream.byteLength
+  );
+  const records = [];
+  let pos = 0;
+  while (pos + 4 <= stream.length) {
+    const id = view.getUint16(pos, true);
+    const len = view.getUint16(pos + 2, true);
+    if (pos + 4 + len > stream.length) break;
+    const data = stream.subarray(pos + 4, pos + 4 + len);
+    if (id === 60 && records.length > 0) {
+      records[records.length - 1].continues.push(data);
+    } else {
+      records.push({ id, data, continues: [] });
+    };
+    pos += 4 + len;
+  };
+  let sheetName = "Sheet1";
+  const sst = [];
+  const cellGrid = /* @__PURE__ */ new Map();
+  let inSheet = 0;
+  let readingFirstSheet = false;
+  const setCell = (r, c, val) => {
+    let rowMap = cellGrid.get(r);
+    if (!rowMap) {
+      rowMap = /* @__PURE__ */ new Map();
+      cellGrid.set(r, rowMap);
+    };
+    rowMap.set(c, val);
+  };
+  for (const rec of records) {
+    const rv = new DataView(
+      rec.data.buffer,
+      rec.data.byteOffset,
+      rec.data.byteLength
+    );
+    if (rec.id === 133 && rec.data.length >= 8 && sheetName === "Sheet1") {
+      sheetName = readBiffShortString(rec.data, 6);
+    } else if (rec.id === 252) {
+      sst.push(...parseBiff8Sst(rec.data, rec.continues));
+    } else if (rec.id === 2057 && rec.data.length >= 4) {
+      const subStreamType = rv.getUint16(2, true);
+      if (subStreamType === 16) {
+        inSheet++;
+        readingFirstSheet = inSheet === 1;
+      }
+    } else if (rec.id === 10) {
+      if (readingFirstSheet) break;
+    } else if (readingFirstSheet) {
+      if (rec.id === 253 && rec.data.length >= 10) {
+        const r = rv.getUint16(0, true);
+        const c = rv.getUint16(2, true);
+        const idx = rv.getUint32(6, true);
+        setCell(r, c, sst[idx] ?? "");
+      } else if (rec.id === 516 && rec.data.length >= 8) {
+        const r = rv.getUint16(0, true);
+        const c = rv.getUint16(2, true);
+        setCell(r, c, readBiffUnicodeString(rec.data, 6).text);
+      } else if (rec.id === 515 && rec.data.length >= 14) {
+        const r = rv.getUint16(0, true);
+        const c = rv.getUint16(2, true);
+        const num = rv.getFloat64(6, true);
+        setCell(r, c, Number.isFinite(num) ? String(num) : "");
+      } else if (rec.id === 638 && rec.data.length >= 10) {
+        const r = rv.getUint16(0, true);
+        const c = rv.getUint16(2, true);
+        setCell(r, c, String(decodeRk(rv.getUint32(6, true))));
+      } else if (rec.id === 189 && rec.data.length >= 10) {
+        const r = rv.getUint16(0, true);
+        const firstCol = rv.getUint16(2, true);
+        const lastCol = rv.getUint16(rec.data.length - 2, true);
+        for (let col = firstCol, off = 4; col <= lastCol && off + 6 <= rec.data.length - 2; col++, off += 6) {
+          setCell(r, col, String(decodeRk(rv.getUint32(off + 2, true))));
+        }
+      } else if (rec.id === 517 && rec.data.length >= 8) {
+        const r = rv.getUint16(0, true);
+        const c = rv.getUint16(2, true);
+        const val = rec.data[6];
+        const isErr = rec.data[7] !== 0;
+        if (!isErr) setCell(r, c, val ? "TRUE" : "FALSE");
+      }
+    }
+  };
+  const maxRow = Math.max(-1, ...cellGrid.keys());
+  const rows = [];
+  for (let r = 0; r <= maxRow; r++) {
+    const rowMap = cellGrid.get(r);
+    if (!rowMap) continue;
+    const maxCol = Math.max(-1, ...rowMap.keys());
+    const cells = [];
+    for (let c = 0; c <= maxCol; c++) {
+      cells.push(rowMap.get(c) ?? "");
+    };
+    rows.push(cells);
+  };
+  return { sheetName, rows };
+}
+function extractOle2WorkbookStream(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const sectorShift = view.getUint16(30, true);
+  const sectorSize = 1 << sectorShift;
+  const firstDirSector = view.getUint32(48, true);
+  const fatCount = view.getUint32(44, true);
+  const fatSectors = [];
+  for (let i = 0; i < Math.min(109, fatCount); i++) {
+    const sec = view.getUint32(76 + i * 4, true);
+    if (sec < 4294967290) fatSectors.push(sec);
+  };
+  const fat = [];
+  for (const sec of fatSectors) {
+    const offset = (sec + 1) * sectorSize;
+    for (let j = 0; j < sectorSize; j += 4) {
+      if (offset + j + 4 <= bytes.length) {
+        fat.push(view.getUint32(offset + j, true));
+      }
+    }
+  };
+  const readChain = (startSector, sizeLimit) => {
+    const chunks = [];
+    let sec = startSector;
+    let remaining = sizeLimit ?? Number.MAX_SAFE_INTEGER;
+    const seen = /* @__PURE__ */ new Set();
+    while (sec < 4294967290 && !seen.has(sec) && remaining > 0) {
+      seen.add(sec);
+      const offset = (sec + 1) * sectorSize;
+      if (offset >= bytes.length) break;
+      const take = Math.min(sectorSize, remaining, bytes.length - offset);
+      chunks.push(bytes.subarray(offset, offset + take));
+      remaining -= take;
+      sec = fat[sec] ?? 4294967294;
+    };
+    const total = chunks.reduce((sum, c) => sum + c.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const c of chunks) {
+      out.set(c, pos);
+      pos += c.length;
+    };
+    return out;
+  };
+  const dirBytes = readChain(firstDirSector);
+  const dirView = new DataView(
+    dirBytes.buffer,
+    dirBytes.byteOffset,
+    dirBytes.byteLength
+  );
+  for (let off = 0; off + 128 <= dirBytes.length; off += 128) {
+    const nameLen = dirView.getUint16(off + 64, true);
+    const type = dirBytes[off + 66];
+    if (type !== 2 || nameLen < 2 || nameLen > 64) continue;
+    let name = "";
+    for (let i = 0; i < nameLen - 2; i += 2) {
+      name += String.fromCharCode(dirView.getUint16(off + i, true));
+    };
+    if (name === "Workbook" || name === "Book") {
+      const startSec = dirView.getUint32(off + 116, true);
+      const streamSize = dirView.getUint32(off + 120, true);
+      return readChain(startSec, streamSize);
+    }
+  };
+  return null;
+}
+function readBiffShortString(data, offset) {
+  const len = data[offset] ?? 0;
+  const flags = data[offset + 1] ?? 0;
+  const isUtf16 = (flags & 1) !== 0;
+  let text = "";
+  let p = offset + 2;
+  for (let i = 0; i < len && p < data.length; i++) {
+    if (isUtf16) {
+      if (p + 1 >= data.length) break;
+      text += String.fromCharCode(data[p] | data[p + 1] << 8);
+      p += 2;
+    } else {
+      text += String.fromCharCode(data[p]);
+      p += 1;
+    }
+  };
+  return text;
+}
+function readBiffUnicodeString(data, offset) {
+  const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const cch = dv.getUint16(offset, true);
+  const flags = data[offset + 2] ?? 0;
+  const isUtf16 = (flags & 1) !== 0;
+  const hasExt = (flags & 4) !== 0;
+  const hasRich = (flags & 8) !== 0;
+  let pos = offset + 3;
+  const rtRuns = hasRich ? dv.getUint16(pos, true) : 0;
+  if (hasRich) pos += 2;
+  const extSize = hasExt ? dv.getUint32(pos, true) : 0;
+  if (hasExt) pos += 4;
+  let text = "";
+  for (let i = 0; i < cch && pos < data.length; i++) {
+    if (isUtf16) {
+      if (pos + 1 >= data.length) break;
+      text += String.fromCharCode(data[pos] | data[pos + 1] << 8);
+      pos += 2;
+    } else {
+      text += String.fromCharCode(data[pos]);
+      pos += 1;
+    }
+  };
+  pos += rtRuns * 4 + extSize;
+  return { text, nextOffset: pos };
+}
+function parseBiff8Sst(sstData, continues) {
+  const totalLen = sstData.length + continues.reduce((s, c) => s + c.length, 0);
+  const merged = new Uint8Array(totalLen);
+  merged.set(sstData, 0);
+  let at = sstData.length;
+  for (const c of continues) {
+    merged.set(c, at);
+    at += c.length;
+  };
+  if (merged.length < 8) return [];
+  const dv = new DataView(merged.buffer);
+  const uniqueCount = dv.getUint32(4, true);
+  const out = [];
+  let pos = 8;
+  for (let i = 0; i < uniqueCount && pos + 3 <= merged.length; i++) {
+    const parsed = readBiffUnicodeString(merged, pos);
+    out.push(parsed.text);
+    pos = parsed.nextOffset;
+  };
+  return out;
+}
+function decodeRk(rk) {
+  const div100 = (rk & 1) !== 0;
+  const isInt = (rk & 2) !== 0;
+  let value;
+  if (isInt) {
+    value = rk >> 2;
+  } else {
+    const buf = new ArrayBuffer(8);
+    const dv = new DataView(buf);
+    dv.setUint32(4, rk & 4294967292, true);
+    dv.setUint32(0, 0, true);
+    value = dv.getFloat64(0, true);
+  };
+  return div100 ? value / 100 : value;
+}
+function decodeXml(text) {
+  return text.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(
+    /&#x([0-9a-fA-F]+);/g,
+    (_, hex) => String.fromCodePoint(parseInt(hex, 16))
+  ).replace(
+    /&#(\d+);/g,
+    (_, dec) => String.fromCodePoint(parseInt(dec, 10))
+  );
+}
+
+
+//# debugId=47bc1aa1-8e26-59b5-96e8-951d5bdfdfa6
+//# sourceMappingURL=chunk-4ZMDU6NG.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLTRaTURVNk5HLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiXSxbXSxbIjciLCI4Il0se30sIi9jaHVuay1FUEtRUUtSVS5qcyIsIi9jaHVuay1SU1RXU05PUi5qcyJd
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;;;;;;;;AAsBA,IAAM,iBAAiD,oBAAI,IAAI;AAAA,EAC7D;AAAA,EACA;AAAA,EACA;AAAA,EACA;AACF,CAAC;AAOD,eAAsB,eACpB,QACA,UACyB;AACzB,QAAM,QACJ,aAAa,kBAAkB,OAAO,OAAO,OAAO,kBACpD,YAAY;AACd,MAAI,CAAC,KAAK,SAAS,OAAO,KAAK,CAAC,KAAK,SAAS,MAAM,GAAG;AACrD,UAAM,IAAI,MAAM,mBAAmB;AAAA,EACrC;AAEA,MAAI;AACJ,MAAI,YAAY,OAAO,MAAM,GAAG;AAC9B,YAAQ,IAAI,WAAW,OAAO,QAAQ,OAAO,YAAY,OAAO,UAAU;AAAA,EAC5E,WAAW,OAAO,SAAS,eAAe,kBAAkB,MAAM;AAChE,YAAQ,IAAI,WAAW,MAAM,cAAc,MAAM,CAAC;AAAA,EACpD,OAAO;AACL,YAAQ,IAAI,WAAW,MAAqB;AAAA,EAC9C;AAEA,MAAI,MAAM,SAAS,GAAG;AACpB,UAAM,IAAI,MAAM,gBAAgB;AAAA,EAClC;AAGA,MACE,MAAM,CAAC,MAAM,MACb,MAAM,CAAC,MAAM,MACb,MAAM,CAAC,MAAM,KACb,MAAM,CAAC,MAAM,GACb;AACA,WAAO,eAAe,KAAK;AAAA,EAC7B;AAGA,MACE,MAAM,UAAU,OAChB,MAAM,CAAC,MAAM,OACb,MAAM,CAAC,MAAM,OACb,MAAM,CAAC,MAAM,MACb,MAAM,CAAC,MAAM,KACb;AACA,WAAO,cAAc,KAAK;AAAA,EAC5B;AAGA,QAAM,OAAO,IAAI,YAAY,SAAS,EAAE,OAAO,MAAM,CAAC,EAAE,OAAO,KAAK,EAAE,KAAK;AAC3E,MAAI,KAAK,SAAS,WAAW,KAAK,KAAK,SAAS,cAAc,GAAG;AAC/D,WAAO,mBAAmB,IAAI;AAAA,EAChC;AACA,MAAI,KAAK,YAAY,EAAE,SAAS,QAAQ,GAAG;AACzC,WAAO,eAAe,IAAI;AAAA,EAC5B;AAEA,QAAM,IAAI,MAAM,aAAa;AAC/B;AAEA,SAAS,cAAc,MAAkC;AACvD,MAAI,OAAO,KAAK,gBAAgB,YAAY;AAC1C,WAAO,KAAK,YAAY;AAAA,EAC1B;AACA,SAAO,IAAI,QAAQ,CAAC,SAAS,WAAW;AACtC,UAAM,SAAS,IAAI,WAAW;AAC9B,WAAO,SAAS,MAAM,QAAQ,OAAO,MAAqB;AAC1D,WAAO,UAAU,MAAM,OAAO,OAAO,SAAS,IAAI,MAAM,aAAa,CAAC;AACtE,WAAO,kBAAkB,IAAI;AAAA,EAC/B,CAAC;AACH;AAKO,SAAS,gCAAyD;AACvE,QAAM,QAAe;AAAA,IACnB,MAAM;AAAA,IACN,SAAS;AAAA,MACP,EAAE,QAAQ,QAAQ,QAAQ,QAAQ,OAAO,GAAG;AAAA,MAC5C,EAAE,QAAQ,SAAS,QAAQ,QAAQ,OAAO,GAAG;AAAA,MAC7C,EAAE,QAAQ,eAAe,QAAQ,QAAQ,OAAO,GAAG;AAAA,MACnD,EAAE,QAAQ,UAAU,QAAQ,QAAQ,OAAO,GAAG;AAAA,MAC9C,EAAE,QAAQ,YAAY,QAAQ,QAAQ,OAAO,GAAG;AAAA,MAChD,EAAE,QAAQ,UAAU,QAAQ,QAAQ,OAAO,GAAG;AAAA,IAChD;AAAA,IACA,MAAM;AAAA,MACJ;AAAA,QACE;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,MACF;AAAA,MACA;AAAA,QACE;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,MACF;AAAA,IACF;AAAA,EACF;AACA,SAAO,oCAAU,CAAC,KAAK,GAAG,EAAE,OAAO,4BAA4B,CAAC;AAClE;AAMO,SAAS,4BACd,SACA,UACwB;AACxB,QAAM,WAAW,QACd,IAAI,CAAC,UAAU,MAAM,IAAI,CAAC,SAAS,KAAK,KAAK,CAAC,CAAC,EAC/C,OAAO,CAAC,UAAU,MAAM,KAAK,CAAC,SAAS,KAAK,SAAS,CAAC,CAAC;AAE1D,MAAI,SAAS,WAAW,EAAG,QAAO,CAAC;AAEnC,QAAM,aAAa,oBAAoB,SAAS,CAAC,CAAC;AAClD,QAAM,WAAW,WAAW,YAAY,SAAS,MAAM,CAAC,IAAI;AAC5D,QAAM,WAAW,WAAW,YAAY,IAAI;AAE5C,QAAM,SAAiC,SAAS,IAAI,CAAC,OAAO,UAAU;AACpE,UAAM,QAAQ,MAAM,WAAW,IAAI,KAAK,IAAI,KAAK;AACjD,UAAM,SAAS,MAAM,WAAW,KAAK,KAAK,IAAI,KAAK;AACnD,UAAM,eAAe,MAAM,WAAW,WAAW,KAAK,IAAI,KAAK;AAC/D,UAAM,UAAU,MAAM,WAAW,MAAM,KAAK,IAAI,KAAK;AACrD,UAAM,WAAW;AAAA,OACd,MAAM,WAAW,QAAQ,KAAK,IAAI,KAAK;AAAA,IAC1C;AACA,UAAM,SAAS,iBAAiB,MAAM,WAAW,MAAM,KAAK,IAAI,KAAK,CAAC;AACtE,WAAO;AAAA,MACL,WAAW,WAAW;AAAA,MACtB;AAAA,MACA;AAAA,MACA;AAAA,MACA;AAAA,MACA;AAAA,MACA;AAAA,MACA,SAAS,MAAM,SAAS;AAAA,MACxB,iBAAiB;AAAA,MACjB,mBAAmB;AAAA,MACnB,cAAc,MAAM,WAAW;AAAA,IACjC;AAAA,EACF,CAAC;AAED,SAAO,oBAAoB,QAAQ,QAAQ;AAC7C;AAKO,SAAS,oBACd,MACA,UACwB;AACxB,QAAM,iBAAiB,IAAI;AAAA,IACzB,SAAS,IAAI,CAAC,MAAM,aAAa,EAAE,KAAK,CAAC,EAAE,OAAO,OAAO;AAAA,EAC3D;AACA,QAAM,gBAAgB,IAAI;AAAA,IACxB,SAAS,IAAI,CAAC,MAAM,aAAa,EAAE,IAAI,CAAC,EAAE,OAAO,OAAO;AAAA,EAC1D;AAEA,QAAM,aAAa,oBAAI,IAAY;AACnC,QAAM,YAAY,oBAAI,IAAY;AAElC,SAAO,KAAK,IAAI,CAAC,QAAQ;AACvB,UAAM,WAAW,aAAa,IAAI,KAAK;AACvC,UAAM,UAAU,aAAa,IAAI,IAAI;AACrC,UAAM,eAAe,SAAS,WAAW;AACzC,UAAM,oBACH,CAAC,gBAAgB,eAAe,IAAI,QAAQ,KAC5C,QAAQ,SAAS,KAAK,cAAc,IAAI,OAAO;AAClD,UAAM,kBACH,CAAC,gBAAgB,WAAW,IAAI,QAAQ,KACxC,QAAQ,SAAS,KAAK,UAAU,IAAI,OAAO;AAE9C,QAAI,SAAU,YAAW,IAAI,QAAQ;AACrC,QAAI,QAAS,WAAU,IAAI,OAAO;AAElC,UAAM,WAAW,gBAAgB,qBAAqB;AACtD,WAAO,qFACF,MADE;AAAA,MAEL;AAAA,MACA;AAAA,MACA;AAAA,MACA,SAAS,WAAW,QAAQ,IAAI;AAAA,IAClC;AAAA,EACF,CAAC;AACH;AAEA,SAAS,aAAa,OAAuB;AAC3C,SAAO,MAAM,KAAK,EAAE,YAAY,EAAE,QAAQ,QAAQ,GAAG;AACvD;AAEA,SAAS,kBAAkB,OAAuB;AAChD,QAAM,MAAM,MAAM,KAAK,EAAE,YAAY;AACrC,MAAI,CAAC,IAAK,QAAO;AACjB,MAAI,QAAQ,cAAc,QAAQ,YAAY,QAAQ,8BAAU,QAAQ;AACtE,WAAO;AACT,MAAI,QAAQ,UAAU,QAAQ,oCAAW,QAAQ,2BAAQ,QAAO;AAChE,MAAI,QAAQ,SAAS,QAAQ,iCAAS,QAAO;AAC7C,MAAI,QAAQ,YAAY,QAAQ,YAAY,QAAQ,iCAAS,QAAO;AACpE,SAAO,MAAM,KAAK;AACpB;AAEA,SAAS,gBAAgB,OAAkC;AACzD,QAAM,MAAM,MAAM,KAAK,EAAE,YAAY,EAAE,QAAQ,QAAQ,GAAG;AAC1D,MAAI,eAAe,IAAI,GAAwB,GAAG;AAChD,WAAO;AAAA,EACT;AACA,MAAI,QAAQ,gBAAgB,QAAQ,iBAAiB,QAAQ;AAC3D,WAAO;AACT,MAAI,QAAQ,UAAU,QAAQ,iCAAS,QAAO;AAC9C,MAAI,QAAQ,iCAAS,QAAO;AAC5B,SAAO;AACT;AAYA,SAAS,oBAAoB,UAAwC;AACnE,QAAM,WAAsB;AAAA,IAC1B,WAAW;AAAA,IACX,MAAM;AAAA,IACN,OAAO;AAAA,IACP,aAAa;AAAA,IACb,QAAQ;AAAA,IACR,UAAU;AAAA,IACV,QAAQ;AAAA,EACV;AAEA,MAAI,OAAO;AACX,MAAI,QAAQ;AACZ,MAAI,cAAc;AAClB,MAAI,SAAS;AACb,MAAI,WAAW;AACf,MAAI,SAAS;AAEb,WAAS,QAAQ,CAAC,KAAK,QAAQ;AAC7B,UAAM,OAAO,IAAI,KAAK,EAAE,YAAY;AACpC,QAAI,CAAC,KAAM;AACX,QACE,SAAS,OACR,SAAS,UACR,SAAS,QACT,SAAS,YACT,SAAS,cACT,SAAS,SACT,SAAS,oCACT,SAAS,mCACX;AACA,aAAO;AAAA,IACT,WACE,UAAU,OACT,KAAK,SAAS,OAAO,KACpB,KAAK,SAAS,aAAa,KAC3B,SAAS,UACT,KAAK,SAAS,SAAS,KACvB,KAAK,SAAS,4CAAS,KACvB,KAAK,SAAS,4CAAS,IACzB;AACA,cAAQ;AAAA,IACV,WACE,gBAAgB,OACf,KAAK,SAAS,MAAM,KACnB,KAAK,SAAS,QAAQ,KACtB,KAAK,SAAS,OAAO,KACrB,KAAK,SAAS,gCAAO,KACrB,KAAK,SAAS,kDAAU,IAC1B;AACA,oBAAc;AAAA,IAChB,WACE,WAAW,OACV,KAAK,SAAS,QAAQ,KACrB,KAAK,SAAS,QAAQ,KACtB,KAAK,SAAS,WAAW,KACzB,KAAK,SAAS,MAAM,KACpB,KAAK,SAAS,sCAAQ,KACtB,KAAK,SAAS,sCAAQ,IACxB;AACA,eAAS;AAAA,IACX,WACE,aAAa,OACZ,KAAK,SAAS,UAAU,KACvB,KAAK,SAAS,UAAU,KACxB,KAAK,SAAS,kDAAU,IAC1B;AACA,iBAAW;AAAA,IACb,WACE,WAAW,OACV,KAAK,SAAS,QAAQ,KAAK,KAAK,SAAS,sCAAQ,IAClD;AACA,eAAS;AAAA,IACX;AAAA,EACF,CAAC;AAED,QAAM,eAAe;AAAA,IACnB;AAAA,IACA;AAAA,IACA;AAAA,IACA;AAAA,IACA;AAAA,IACA;AAAA,EACF,EAAE,OAAO,CAAC,QAAQ,QAAQ,EAAE,EAAE;AAE9B,MAAI,gBAAgB,KAAK,UAAU,IAAI;AACrC,WAAO;AAAA,MACL,WAAW;AAAA,MACX,MAAM,SAAS,KAAK,OAAO;AAAA,MAC3B,OAAO,UAAU,KAAK,QAAQ,SAAS,IAAI,IAAI;AAAA,MAC/C,aAAa,gBAAgB,KAAK,cAAc;AAAA,MAChD,QAAQ,WAAW,KAAK,SAAS;AAAA,MACjC,UAAU,aAAa,KAAK,WAAW;AAAA,MACvC,QAAQ,WAAW,KAAK,SAAS;AAAA,IACnC;AAAA,EACF;AAEA,SAAO;AACT;AAYA,eAAe,eAAe,OAA4C;AACxE,QAAM,UAAU,eAAe,KAAK;AACpC,QAAM,SAAS,IAAI,IAAI,QAAQ,IAAI,CAAC,UAAU,CAAC,MAAM,MAAM,KAAK,CAAC,CAAC;AAElE,QAAM,WAAW,OAAO,SAAyC;AAC/D,UAAM,aAAa,KAAK,QAAQ,QAAQ,EAAE;AAC1C,UAAM,QAAQ,OAAO,IAAI,UAAU;AACnC,QAAI,CAAC,MAAO,QAAO;AACnB,UAAM,MAAM,MAAM,gBAAgB,OAAO,KAAK;AAC9C,WAAO,IAAI,YAAY,SAAS,EAAE,OAAO,MAAM,CAAC,EAAE,OAAO,GAAG;AAAA,EAC9D;AAEA,QAAM,mBAAmB,MAAM,SAAS,sBAAsB;AAC9D,QAAM,gBAAgB,mBAClB,mBAAmB,gBAAgB,IACnC,CAAC;AAEL,MAAI,YAAY;AAChB,MAAI,YAAY;AAEhB,QAAM,cAAc,MAAM,SAAS,iBAAiB;AACpD,QAAM,UAAU,MAAM,SAAS,4BAA4B;AAE3D,MAAI,aAAa;AACf,UAAM,kBACJ,iGAAiG;AAAA,MAC/F;AAAA,IACF;AACF,UAAM,aAAa,kBAAkB,CAAC,KAAK,kBAAkB,CAAC;AAC9D,UAAM,MAAM,kBAAkB,CAAC,KAAK,kBAAkB,CAAC;AACvD,QAAI,WAAY,aAAY,UAAU,UAAU;AAEhD,QAAI,OAAO,SAAS;AAClB,YAAM,WAAW;AACjB,UAAI;AACJ,cAAQ,QAAQ,SAAS,KAAK,OAAO,OAAO,MAAM;AAChD,cAAM,QAAQ,MAAM,CAAC,KAAK;AAC1B,cAAM,SAAS,kBAAkB,KAAK,KAAK,IAAI,CAAC;AAChD,cAAM,aAAa,sBAAsB,KAAK,KAAK,IAAI,CAAC;AACxD,YAAI,WAAW,OAAO,YAAY;AAChC,sBAAY,WAAW,WAAW,KAAK,IACnC,aACA,MAAM,WAAW,QAAQ,QAAQ,EAAE,CAAC;AACxC;AAAA,QACF;AAAA,MACF;AAAA,IACF;AAAA,EACF;AAEA,MAAI,WAAW,MAAM,SAAS,SAAS;AACvC,MAAI,CAAC,UAAU;AACb,UAAM,WAAW,QAAQ;AAAA,MAAK,CAAC,MAC7B,mCAAmC,KAAK,EAAE,IAAI;AAAA,IAChD;AACA,QAAI,SAAU,YAAW,MAAM,SAAS,SAAS,IAAI;AAAA,EACvD;AACA,MAAI,CAAC,UAAU;AACb,UAAM,IAAI,MAAM,aAAa;AAAA,EAC/B;AAEA,QAAM,OAAO,kBAAkB,UAAU,aAAa;AACtD,SAAO,EAAE,WAAW,KAAK;AAC3B;AAEA,SAAS,eAAe,OAA+B;AACrD,QAAM,OAAO,IAAI,SAAS,MAAM,QAAQ,MAAM,YAAY,MAAM,UAAU;AAE1E,QAAM,YAAY,KAAK,IAAI,GAAG,MAAM,SAAS,KAAM;AACnD,MAAI,aAAa;AACjB,WAAS,IAAI,MAAM,SAAS,IAAI,KAAK,WAAW,KAAK;AACnD,QAAI,KAAK,UAAU,GAAG,IAAI,MAAM,WAAY;AAC1C,mBAAa;AACb;AAAA,IACF;AAAA,EACF;AAEA,QAAM,UAAU,IAAI,YAAY,SAAS,EAAE,OAAO,MAAM,CAAC;AACzD,MAAI,eAAe,IAAI;AACrB,UAAM,SAAS,KAAK,UAAU,aAAa,IAAI,IAAI;AACnD,UAAM,WAAW,KAAK,UAAU,aAAa,IAAI,IAAI;AACrD,UAAM,QAAQ,KAAK,IAAI,MAAM,QAAQ,WAAW,MAAM;AACtD,UAAM,UAAsB,CAAC;AAC7B,QAAIA,OAAM;AACV,WAAOA,OAAM,MAAM,SAAS,KAAK,UAAUA,MAAK,IAAI,MAAM,UAAY;AACpE,YAAM,SAAS,KAAK,UAAUA,OAAM,IAAI,IAAI;AAC5C,YAAM,iBAAiB,KAAK,UAAUA,OAAM,IAAI,IAAI;AACpD,YAAM,mBAAmB,KAAK,UAAUA,OAAM,IAAI,IAAI;AACtD,YAAM,UAAU,KAAK,UAAUA,OAAM,IAAI,IAAI;AAC7C,YAAM,WAAW,KAAK,UAAUA,OAAM,IAAI,IAAI;AAC9C,YAAM,aAAa,KAAK,UAAUA,OAAM,IAAI,IAAI;AAChD,YAAM,oBAAoB,KAAK,UAAUA,OAAM,IAAI,IAAI;AACvD,YAAM,OAAO,QAAQ,OAAO,MAAM,SAASA,OAAM,IAAIA,OAAM,KAAK,OAAO,CAAC;AACxE,cAAQ,KAAK;AAAA,QACX;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,QACA;AAAA,MACF,CAAC;AACD,MAAAA,QAAO,KAAK,UAAU,WAAW;AAAA,IACnC;AACA,QAAI,QAAQ,SAAS,EAAG,QAAO;AAAA,EACjC;AAGA,QAAM,kBAA8B,CAAC;AACrC,MAAI,MAAM;AACV,SAAO,MAAM,MAAM,MAAM,UAAU,KAAK,UAAU,KAAK,IAAI,MAAM,UAAY;AAC3E,UAAM,QAAQ,KAAK,UAAU,MAAM,GAAG,IAAI;AAC1C,UAAM,SAAS,KAAK,UAAU,MAAM,GAAG,IAAI;AAC3C,UAAM,iBAAiB,KAAK,UAAU,MAAM,IAAI,IAAI;AACpD,UAAM,mBAAmB,KAAK,UAAU,MAAM,IAAI,IAAI;AACtD,UAAM,UAAU,KAAK,UAAU,MAAM,IAAI,IAAI;AAC7C,UAAM,WAAW,KAAK,UAAU,MAAM,IAAI,IAAI;AAC9C,SAAK,QAAQ,OAAU,KAAK,mBAAmB,EAAG;AAClD,UAAM,OAAO,QAAQ,OAAO,MAAM,SAAS,MAAM,IAAI,MAAM,KAAK,OAAO,CAAC;AACxE,oBAAgB,KAAK;AAAA,MACnB;AAAA,MACA;AAAA,MACA;AAAA,MACA;AAAA,MACA,mBAAmB;AAAA,IACrB,CAAC;AACD,WAAO,KAAK,UAAU,WAAW;AAAA,EACnC;AACA,SAAO;AACT;AAEA,eAAe,gBACb,OACA,OACqB;AACrB,QAAM,OAAO,IAAI,SAAS,MAAM,QAAQ,MAAM,YAAY,MAAM,UAAU;AAC1E,QAAM,MAAM,MAAM;AAClB,MAAI,MAAM,KAAK,MAAM,UAAU,KAAK,UAAU,KAAK,IAAI,MAAM,UAAY;AACvE,UAAM,IAAI,MAAM,aAAa;AAAA,EAC/B;AACA,QAAM,UAAU,KAAK,UAAU,MAAM,IAAI,IAAI;AAC7C,QAAM,WAAW,KAAK,UAAU,MAAM,IAAI,IAAI;AAC9C,QAAM,YAAY,MAAM,KAAK,UAAU;AACvC,QAAM,UAAU,MAAM,SAAS,WAAW,YAAY,MAAM,cAAc;AAE1E,MAAI,MAAM,WAAW,GAAG;AACtB,WAAO;AAAA,EACT;AACA,MAAI,MAAM,WAAW,GAAG;AACtB,WAAO,WAAW,SAAS,MAAM,gBAAgB;AAAA,EACnD;AACA,QAAM,IAAI,MAAM,aAAa;AAC/B;AAEA,eAAe,WACb,YACA,cACqB;AACrB,MAAI,OAAO,wBAAwB,aAAa;AAC9C,QAAI;AACF,YAAM,KAAK,IAAI,oBAAoB,aAAa;AAChD,YAAM,SAAS,GAAG,SAAS,UAAU;AACrC,YAAM,OAAO,IAAI,WAAW,WAAW,UAAU;AACjD,WAAK,IAAI,UAAU;AACnB,YAAM,OAAO,MAAM,IAAI;AACvB,YAAM,OAAO,MAAM;AACnB,YAAM,SAAS,MAAM,IAAI,SAAS,GAAG,QAAQ,EAAE,YAAY;AAC3D,aAAO,IAAI,WAAW,MAAM;AAAA,IAC9B,QAAQ;AAAA,IAER;AAAA,EACF;AACA,SAAO,eAAe,YAAY,YAAY;AAChD;AAGA,SAAS,eAAe,MAAkB,eAAe,GAAe;AACtE,MAAI,SAAS;AACb,QAAM,WAAW,CAAC,UAA0B;AAC1C,QAAI,MAAM;AACV,aAAS,IAAI,GAAG,IAAI,OAAO,KAAK;AAC9B,YAAM,UAAU,UAAU;AAC1B,YAAM,SAAS,SAAS;AACxB,cAAS,KAAK,OAAO,KAAK,SAAU,MAAM;AAC1C;AAAA,IACF;AACA,WAAO;AAAA,EACT;AACA,QAAM,YAAY,MAAM;AACtB,aAAU,SAAS,IAAK,CAAC;AAAA,EAC3B;AAEA,QAAM,MAAgB,eAAe,IAAI,CAAC,IAAI,CAAC;AAC/C,MAAI,UAAU;AAEd,SAAO,CAAC,SAAS;AACf,cAAU,SAAS,CAAC;AACpB,UAAM,OAAO,SAAS,CAAC;AACvB,QAAI,SAAS,GAAG;AACd,gBAAU;AACV,YAAM,UAAU,UAAU;AAC1B,YAAM,MAAM,KAAK,OAAO,IAAK,KAAK,UAAU,CAAC,KAAK;AAClD,gBAAU;AACV,YAAM,QAAQ,UAAU;AACxB,eAAS,IAAI,GAAG,IAAI,KAAK,IAAK,KAAI,KAAK,KAAK,QAAQ,CAAC,CAAC;AACtD,gBAAU,MAAM;AAAA,IAClB,WAAW,SAAS,KAAK,SAAS,GAAG;AACnC,YAAM,EAAE,SAAS,SAAS,IACxB,SAAS,IAAI,kBAAkB,IAAI,oBAAoB,QAAQ;AACjE,aAAO,MAAM;AACX,cAAM,MAAM,aAAa,UAAU,OAAO;AAC1C,YAAI,MAAM,KAAK;AACb,cAAI,KAAK,GAAG;AAAA,QACd,WAAW,QAAQ,KAAK;AACtB;AAAA,QACF,OAAO;AACL,gBAAM,SAAS,MAAM;AACrB,gBAAM,SAAS,SAAS,MAAM,IAAI,SAAS,UAAU,MAAM,CAAC;AAC5D,gBAAM,UAAU,aAAa,UAAU,QAAQ;AAC/C,gBAAM,OAAO,UAAU,OAAO,IAAI,SAAS,WAAW,OAAO,CAAC;AAC9D,mBAAS,IAAI,GAAG,IAAI,QAAQ,KAAK;AAC/B,gBAAI,KAAK,IAAI,IAAI,SAAS,IAAI,CAAC;AAAA,UACjC;AAAA,QACF;AAAA,MACF;AAAA,IACF,OAAO;AACL,YAAM,IAAI,MAAM,aAAa;AAAA,IAC/B;AAAA,EACF;AACA,SAAO,IAAI,WAAW,GAAG;AAC3B;AAOA,IAAM,WAAW;AAAA,EACf;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EACzE;AAAA,EAAI;AAAA,EAAI;AAAA,EAAK;AAAA,EAAK;AAAA,EAAK;AAAA,EAAK;AAAA,EAAK;AACnC;AACA,IAAM,YAAY;AAAA,EAChB;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAC3E;AAAA,EAAG;AAAA,EAAG;AACR;AACA,IAAM,YAAY;AAAA,EAChB;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAK;AAAA,EAAK;AAAA,EAAK;AAAA,EAAK;AAAA,EAAK;AAAA,EAC1E;AAAA,EAAM;AAAA,EAAM;AAAA,EAAM;AAAA,EAAM;AAAA,EAAM;AAAA,EAAM;AAAA,EAAM;AAAA,EAAO;AAAA,EAAO;AAC1D;AACA,IAAM,aAAa;AAAA,EACjB;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAI;AAAA,EAAI;AAAA,EAC1E;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAClB;AACA,IAAM,WAAW;AAAA,EACf;AAAA,EAAI;AAAA,EAAI;AAAA,EAAI;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAG;AAAA,EAAI;AAAA,EAAG;AAAA,EAAI;AAAA,EAAG;AAAA,EAAI;AAAA,EAAG;AAAA,EAAI;AAAA,EAAG;AAAA,EAAI;AAAA,EAAG;AAChE;AAEA,SAAS,cAAc,SAAsC;AAC3D,QAAM,UAAU,KAAK,IAAI,GAAG,GAAG,OAAO;AACtC,QAAM,SAAS,IAAI,MAAc,UAAU,CAAC,EAAE,KAAK,CAAC;AACpD,aAAW,OAAO,SAAS;AACzB,QAAI,MAAM,EAAG,QAAO,GAAG;AAAA,EACzB;AACA,QAAM,UAAU,IAAI,MAAc,UAAU,CAAC,EAAE,KAAK,CAAC;AACrD,MAAI,QAAQ;AACZ,WAAS,IAAI,GAAG,KAAK,SAAS,KAAK;AACjC,YAAQ,CAAC,IAAI;AACb,aAAS,OAAO,CAAC;AAAA,EACnB;AACA,QAAM,UAAU,IAAI,MAAc,KAAK,EAAE,KAAK,CAAC;AAC/C,WAAS,MAAM,GAAG,MAAM,QAAQ,QAAQ,OAAO;AAC7C,UAAM,MAAM,QAAQ,GAAG;AACvB,QAAI,MAAM,GAAG;AACX,cAAQ,QAAQ,GAAG,GAAG,IAAI;AAAA,IAC5B;AAAA,EACF;AACA,SAAO,EAAE,QAAQ,QAAQ;AAC3B;AAEA,SAAS,aAAa,UAAiC,MAAwB;AAC7E,MAAI,OAAO;AACX,MAAI,QAAQ;AACZ,MAAI,QAAQ;AACZ,WAAS,MAAM,GAAG,MAAM,KAAK,OAAO,QAAQ,OAAO;AACjD,YAAQ,SAAS,CAAC;AAClB,UAAM,QAAQ,KAAK,OAAO,GAAG;AAC7B,QAAI,OAAO,QAAQ,OAAO;AACxB,aAAO,KAAK,QAAQ,SAAS,OAAO,MAAM;AAAA,IAC5C;AACA,aAAS;AACT,aAAS;AACT,cAAU;AACV,aAAS;AAAA,EACX;AACA,QAAM,IAAI,MAAM,aAAa;AAC/B;AAEA,SAAS,oBAA+D;AACtE,QAAM,aAAa,IAAI,MAAc,GAAG;AACxC,WAAS,IAAI,GAAG,KAAK,KAAK,IAAK,YAAW,CAAC,IAAI;AAC/C,WAAS,IAAI,KAAK,KAAK,KAAK,IAAK,YAAW,CAAC,IAAI;AACjD,WAAS,IAAI,KAAK,KAAK,KAAK,IAAK,YAAW,CAAC,IAAI;AACjD,WAAS,IAAI,KAAK,KAAK,KAAK,IAAK,YAAW,CAAC,IAAI;AACjD,QAAM,cAAc,IAAI,MAAc,EAAE,EAAE,KAAK,CAAC;AAChD,SAAO;AAAA,IACL,SAAS,cAAc,UAAU;AAAA,IACjC,UAAU,cAAc,WAAW;AAAA,EACrC;AACF;AAEA,SAAS,oBAAoB,UAG3B;AACA,QAAM,OAAO,SAAS,CAAC,IAAI;AAC3B,QAAM,QAAQ,SAAS,CAAC,IAAI;AAC5B,QAAM,QAAQ,SAAS,CAAC,IAAI;AAC5B,QAAM,YAAY,IAAI,MAAc,EAAE,EAAE,KAAK,CAAC;AAC9C,WAAS,IAAI,GAAG,IAAI,OAAO,KAAK;AAC9B,cAAU,SAAS,CAAC,CAAC,IAAI,SAAS,CAAC;AAAA,EACrC;AACA,QAAM,SAAS,cAAc,SAAS;AACtC,QAAM,aAAuB,CAAC;AAC9B,SAAO,WAAW,SAAS,OAAO,OAAO;AACvC,UAAM,MAAM,aAAa,UAAU,MAAM;AACzC,QAAI,MAAM,IAAI;AACZ,iBAAW,KAAK,GAAG;AAAA,IACrB,WAAW,QAAQ,IAAI;AACrB,YAAM,OAAO,WAAW,WAAW,SAAS,CAAC,KAAK;AAClD,YAAM,MAAM,SAAS,CAAC,IAAI;AAC1B,eAAS,IAAI,GAAG,IAAI,KAAK,IAAK,YAAW,KAAK,IAAI;AAAA,IACpD,WAAW,QAAQ,IAAI;AACrB,YAAM,MAAM,SAAS,CAAC,IAAI;AAC1B,eAAS,IAAI,GAAG,IAAI,KAAK,IAAK,YAAW,KAAK,CAAC;AAAA,IACjD,OAAO;AACL,YAAM,MAAM,SAAS,CAAC,IAAI;AAC1B,eAAS,IAAI,GAAG,IAAI,KAAK,IAAK,YAAW,KAAK,CAAC;AAAA,IACjD;AAAA,EACF;AACA,SAAO;AAAA,IACL,SAAS,cAAc,WAAW,MAAM,GAAG,IAAI,CAAC;AAAA,IAChD,UAAU,cAAc,WAAW,MAAM,IAAI,CAAC;AAAA,EAChD;AACF;AAEA,SAAS,mBAAmB,KAAuB;AACjD,QAAM,SAAmB,CAAC;AAC1B,QAAM,UAAU;AAChB,MAAI;AACJ,UAAQ,QAAQ,QAAQ,KAAK,GAAG,OAAO,MAAM;AAC3C,UAAM,QAAQ,MAAM,CAAC,KAAK;AAC1B,UAAM,SAAmB,CAAC;AAC1B,UAAM,SAAS;AACf,QAAI;AACJ,YAAQ,SAAS,OAAO,KAAK,KAAK,OAAO,MAAM;AAC7C,aAAO,KAAK,UAAU,OAAO,CAAC,KAAK,EAAE,CAAC;AAAA,IACxC;AACA,WAAO,KAAK,OAAO,KAAK,EAAE,CAAC;AAAA,EAC7B;AACA,SAAO;AACT;AAEA,SAAS,kBACP,KACA,eACY;AACZ,QAAM,OAAmB,CAAC;AAC1B,QAAM,WAAW;AACjB,MAAI;AAEJ,UAAQ,WAAW,SAAS,KAAK,GAAG,OAAO,MAAM;AAC/C,UAAM,UAAU,SAAS,CAAC,KAAK;AAC/B,UAAM,QAAkB,CAAC;AACzB,UAAM,YAAY;AAClB,QAAI;AAEJ,YAAQ,YAAY,UAAU,KAAK,OAAO,OAAO,MAAM;AACrD,YAAM,QAAQ,UAAU,CAAC,KAAK;AAC9B,YAAM,OAAO,UAAU,CAAC,KAAK;AAC7B,YAAM,MAAM,qBAAqB,KAAK,KAAK,IAAI,CAAC;AAChD,YAAM,WAAW,MAAM,YAAY,GAAG,IAAI,MAAM;AAChD,YAAM,OAAO,iBAAiB,KAAK,KAAK,IAAI,CAAC,KAAK;AAElD,UAAI,QAAQ;AACZ,UAAI,SAAS,aAAa;AACxB,cAAM,SAAS,kCAAkC,KAAK,IAAI;AAC1D,gBAAQ,UAAU,SAAS,CAAC,KAAK,EAAE;AAAA,MACrC,OAAO;AACL,cAAM,SAAS,6BAA6B,KAAK,IAAI;AACrD,cAAM,MAAM,UAAU,SAAS,CAAC,KAAK,EAAE;AACvC,YAAI,SAAS,KAAK;AAChB,gBAAM,MAAM,OAAO,GAAG;AACtB,kBACE,OAAO,UAAU,GAAG,KAAK,OAAO,IAAK,cAAc,GAAG,KAAK,KAAM;AAAA,QACrE,WAAW,SAAS,KAAK;AACvB,kBAAQ,QAAQ,MAAM,SAAS;AAAA,QACjC,OAAO;AACL,kBAAQ;AAAA,QACV;AAAA,MACF;AAEA,aAAO,MAAM,UAAU,SAAU,OAAM,KAAK,EAAE;AAC9C,YAAM,QAAQ,IAAI;AAAA,IACpB;AAEA,SAAK,KAAK,KAAK;AAAA,EACjB;AACA,SAAO;AACT;AAEA,SAAS,YAAY,YAA4B;AAC/C,MAAI,QAAQ;AACZ,aAAW,MAAM,WAAW,YAAY,GAAG;AACzC,YAAQ,QAAQ,MAAM,GAAG,WAAW,CAAC,IAAI;AAAA,EAC3C;AACA,SAAO,KAAK,IAAI,GAAG,QAAQ,CAAC;AAC9B;AAIA,SAAS,mBAAmB,KAA6B;AACvD,QAAM,aACJ,wDAAwD,KAAK,GAAG;AAClE,QAAM,YAAY,UAAU,aAAa,CAAC,KAAK,QAAQ;AACvD,QAAM,OAAmB,CAAC;AAC1B,QAAM,WAAW;AACjB,MAAI;AACJ,UAAQ,SAAS,SAAS,KAAK,GAAG,OAAO,MAAM;AAC7C,UAAM,UAAU,OAAO,CAAC,KAAK;AAC7B,UAAM,QAAkB,CAAC;AACzB,UAAM,YACJ;AACF,QAAI;AACJ,YAAQ,SAAS,UAAU,KAAK,OAAO,OAAO,MAAM;AAClD,YAAM,QAAQ,OAAO,CAAC,KAAK;AAC3B,YAAM,OAAO,OAAO,CAAC,KAAK;AAC1B,YAAM,UAAU,sBAAsB,KAAK,KAAK,IAAI,CAAC;AACrD,YAAM,MAAM,UAAU,OAAO,OAAO,IAAI,IAAI,MAAM;AAClD,YAAM,YAAY,mDAAmD;AAAA,QACnE;AAAA,MACF;AACA,YAAM,MAAM,WAAW,YAAY,CAAC,KAAK,MAAM,QAAQ,YAAY,EAAE,CAAC;AACtE,aAAO,MAAM,UAAU,IAAK,OAAM,KAAK,EAAE;AACzC,YAAM,GAAG,IAAI;AAAA,IACf;AACA,SAAK,KAAK,KAAK;AAAA,EACjB;AACA,SAAO,EAAE,WAAW,KAAK;AAC3B;AAEA,SAAS,eAAe,MAA8B;AACpD,QAAM,OAAmB,CAAC;AAC1B,QAAM,UAAU;AAChB,MAAI;AACJ,UAAQ,UAAU,QAAQ,KAAK,IAAI,OAAO,MAAM;AAC9C,UAAM,QAAkB,CAAC;AACzB,UAAM,YAAY;AAClB,QAAI;AACJ,YAAQ,SAAS,UAAU,KAAK,QAAQ,CAAC,KAAK,EAAE,OAAO,MAAM;AAC3D,YAAM,KAAK,WAAW,OAAO,CAAC,KAAK,IAAI,QAAQ,YAAY,EAAE,CAAC,EAAE,KAAK,CAAC;AAAA,IACxE;AACA,QAAI,MAAM,SAAS,EAAG,MAAK,KAAK,KAAK;AAAA,EACvC;AACA,SAAO,EAAE,WAAW,UAAU,KAAK;AACrC;AAIA,SAAS,cAAc,OAAmC;AACxD,QAAM,SAAS,0BAA0B,KAAK;AAC9C,MAAI,CAAC,OAAQ,OAAM,IAAI,MAAM,aAAa;AAC1C,QAAM,OAAO,IAAI;AAAA,IACf,OAAO;AAAA,IACP,OAAO;AAAA,IACP,OAAO;AAAA,EACT;AAQA,QAAM,UAAqB,CAAC;AAC5B,MAAI,MAAM;AACV,SAAO,MAAM,KAAK,OAAO,QAAQ;AAC/B,UAAM,KAAK,KAAK,UAAU,KAAK,IAAI;AACnC,UAAM,MAAM,KAAK,UAAU,MAAM,GAAG,IAAI;AACxC,QAAI,MAAM,IAAI,MAAM,OAAO,OAAQ;AACnC,UAAM,OAAO,OAAO,SAAS,MAAM,GAAG,MAAM,IAAI,GAAG;AACnD,QAAI,OAAO,MAAU,QAAQ,SAAS,GAAG;AACvC,cAAQ,QAAQ,SAAS,CAAC,EAAE,UAAU,KAAK,IAAI;AAAA,IACjD,OAAO;AACL,cAAQ,KAAK,EAAE,IAAI,MAAM,WAAW,CAAC,EAAE,CAAC;AAAA,IAC1C;AACA,WAAO,IAAI;AAAA,EACb;AAEA,MAAI,YAAY;AAChB,QAAM,MAAgB,CAAC;AACvB,QAAM,WAAW,oBAAI,IAAiC;AACtD,MAAI,UAAU;AACd,MAAI,oBAAoB;AAExB,QAAM,UAAU,CAAC,GAAW,GAAW,QAAgB;AACrD,QAAI,SAAS,SAAS,IAAI,CAAC;AAC3B,QAAI,CAAC,QAAQ;AACX,eAAS,oBAAI,IAAoB;AACjC,eAAS,IAAI,GAAG,MAAM;AAAA,IACxB;AACA,WAAO,IAAI,GAAG,GAAG;AAAA,EACnB;AAEA,aAAW,OAAO,SAAS;AACzB,UAAM,KAAK,IAAI;AAAA,MACb,IAAI,KAAK;AAAA,MACT,IAAI,KAAK;AAAA,MACT,IAAI,KAAK;AAAA,IACX;AACA,QAAI,IAAI,OAAO,OAAU,IAAI,KAAK,UAAU,KAAK,cAAc,UAAU;AAEvE,kBAAY,oBAAoB,IAAI,MAAM,CAAC;AAAA,IAC7C,WAAW,IAAI,OAAO,KAAQ;AAE5B,UAAI,KAAK,GAAG,cAAc,IAAI,MAAM,IAAI,SAAS,CAAC;AAAA,IACpD,WAAW,IAAI,OAAO,QAAU,IAAI,KAAK,UAAU,GAAG;AAEpD,YAAM,gBAAgB,GAAG,UAAU,GAAG,IAAI;AAC1C,UAAI,kBAAkB,IAAQ;AAC5B;AACA,4BAAoB,YAAY;AAAA,MAClC;AAAA,IACF,WAAW,IAAI,OAAO,IAAQ;AAE5B,UAAI,kBAAmB;AAAA,IACzB,WAAW,mBAAmB;AAC5B,UAAI,IAAI,OAAO,OAAU,IAAI,KAAK,UAAU,IAAI;AAE9C,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,MAAM,GAAG,UAAU,GAAG,IAAI;AAChC,gBAAQ,GAAG,GAAG,IAAI,GAAG,KAAK,EAAE;AAAA,MAC9B,WAAW,IAAI,OAAO,OAAU,IAAI,KAAK,UAAU,GAAG;AAEpD,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,gBAAQ,GAAG,GAAG,sBAAsB,IAAI,MAAM,CAAC,EAAE,IAAI;AAAA,MACvD,WAAW,IAAI,OAAO,OAAU,IAAI,KAAK,UAAU,IAAI;AAErD,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,MAAM,GAAG,WAAW,GAAG,IAAI;AACjC,gBAAQ,GAAG,GAAG,OAAO,SAAS,GAAG,IAAI,OAAO,GAAG,IAAI,EAAE;AAAA,MACvD,WAAW,IAAI,OAAO,OAAU,IAAI,KAAK,UAAU,IAAI;AAErD,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,gBAAQ,GAAG,GAAG,OAAO,SAAS,GAAG,UAAU,GAAG,IAAI,CAAC,CAAC,CAAC;AAAA,MACvD,WAAW,IAAI,OAAO,OAAU,IAAI,KAAK,UAAU,IAAI;AAErD,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,WAAW,GAAG,UAAU,GAAG,IAAI;AACrC,cAAM,UAAU,GAAG,UAAU,IAAI,KAAK,SAAS,GAAG,IAAI;AACtD,iBACM,MAAM,UAAU,MAAM,GAC1B,OAAO,WAAW,MAAM,KAAK,IAAI,KAAK,SAAS,GAC/C,OAAO,OAAO,GACd;AACA,kBAAQ,GAAG,KAAK,OAAO,SAAS,GAAG,UAAU,MAAM,GAAG,IAAI,CAAC,CAAC,CAAC;AAAA,QAC/D;AAAA,MACF,WAAW,IAAI,OAAO,OAAU,IAAI,KAAK,UAAU,GAAG;AAEpD,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,IAAI,GAAG,UAAU,GAAG,IAAI;AAC9B,cAAM,MAAM,IAAI,KAAK,CAAC;AACtB,cAAM,QAAQ,IAAI,KAAK,CAAC,MAAM;AAC9B,YAAI,CAAC,MAAO,SAAQ,GAAG,GAAG,MAAM,SAAS,OAAO;AAAA,MAClD;AAAA,IACF;AAAA,EACF;AAEA,QAAM,SAAS,KAAK,IAAI,IAAI,GAAG,SAAS,KAAK,CAAC;AAC9C,QAAM,OAAmB,CAAC;AAC1B,WAAS,IAAI,GAAG,KAAK,QAAQ,KAAK;AAChC,UAAM,SAAS,SAAS,IAAI,CAAC;AAC7B,QAAI,CAAC,OAAQ;AACb,UAAM,SAAS,KAAK,IAAI,IAAI,GAAG,OAAO,KAAK,CAAC;AAC5C,UAAM,QAAkB,CAAC;AACzB,aAAS,IAAI,GAAG,KAAK,QAAQ,KAAK;AAChC,YAAM,KAAK,OAAO,IAAI,CAAC,KAAK,EAAE;AAAA,IAChC;AACA,SAAK,KAAK,KAAK;AAAA,EACjB;AACA,SAAO,EAAE,WAAW,KAAK;AAC3B;AAEA,SAAS,0BAA0B,OAAsC;AACvE,QAAM,OAAO,IAAI,SAAS,MAAM,QAAQ,MAAM,YAAY,MAAM,UAAU;AAC1E,QAAM,cAAc,KAAK,UAAU,IAAI,IAAI;AAC3C,QAAM,aAAa,KAAK;AACxB,QAAM,iBAAiB,KAAK,UAAU,IAAI,IAAI;AAC9C,QAAM,WAAW,KAAK,UAAU,IAAI,IAAI;AAGxC,QAAM,aAAuB,CAAC;AAC9B,WAAS,IAAI,GAAG,IAAI,KAAK,IAAI,KAAK,QAAQ,GAAG,KAAK;AAChD,UAAM,MAAM,KAAK,UAAU,KAAK,IAAI,GAAG,IAAI;AAC3C,QAAI,MAAM,WAAY,YAAW,KAAK,GAAG;AAAA,EAC3C;AAEA,QAAM,MAAgB,CAAC;AACvB,aAAW,OAAO,YAAY;AAC5B,UAAM,UAAU,MAAM,KAAK;AAC3B,aAAS,IAAI,GAAG,IAAI,YAAY,KAAK,GAAG;AACtC,UAAI,SAAS,IAAI,KAAK,MAAM,QAAQ;AAClC,YAAI,KAAK,KAAK,UAAU,SAAS,GAAG,IAAI,CAAC;AAAA,MAC3C;AAAA,IACF;AAAA,EACF;AAEA,QAAM,YAAY,CAAC,aAAqB,cAAmC;AACzE,UAAM,SAAuB,CAAC;AAC9B,QAAI,MAAM;AACV,QAAI,YAAY,aAAa,OAAO;AACpC,UAAM,OAAO,oBAAI,IAAY;AAC7B,WAAO,MAAM,cAAc,CAAC,KAAK,IAAI,GAAG,KAAK,YAAY,GAAG;AAC1D,WAAK,IAAI,GAAG;AACZ,YAAM,UAAU,MAAM,KAAK;AAC3B,UAAI,UAAU,MAAM,OAAQ;AAC5B,YAAM,OAAO,KAAK,IAAI,YAAY,WAAW,MAAM,SAAS,MAAM;AAClE,aAAO,KAAK,MAAM,SAAS,QAAQ,SAAS,IAAI,CAAC;AACjD,mBAAa;AACb,YAAM,IAAI,GAAG,KAAK;AAAA,IACpB;AACA,UAAM,QAAQ,OAAO,OAAO,CAAC,KAAK,MAAM,MAAM,EAAE,QAAQ,CAAC;AACzD,UAAM,MAAM,IAAI,WAAW,KAAK;AAChC,QAAI,MAAM;AACV,eAAW,KAAK,QAAQ;AACtB,UAAI,IAAI,GAAG,GAAG;AACd,aAAO,EAAE;AAAA,IACX;AACA,WAAO;AAAA,EACT;AAEA,QAAM,WAAW,UAAU,cAAc;AACzC,QAAM,UAAU,IAAI;AAAA,IAClB,SAAS;AAAA,IACT,SAAS;AAAA,IACT,SAAS;AAAA,EACX;AAEA,WAAS,MAAM,GAAG,MAAM,OAAO,SAAS,QAAQ,OAAO,KAAK;AAC1D,UAAM,UAAU,QAAQ,UAAU,MAAM,IAAI,IAAI;AAChD,UAAM,OAAO,SAAS,MAAM,EAAE;AAC9B,QAAI,SAAS,KAAK,UAAU,KAAK,UAAU,GAAI;AAC/C,QAAI,OAAO;AACX,aAAS,IAAI,GAAG,IAAI,UAAU,GAAG,KAAK,GAAG;AACvC,cAAQ,OAAO,aAAa,QAAQ,UAAU,MAAM,GAAG,IAAI,CAAC;AAAA,IAC9D;AACA,QAAI,SAAS,cAAc,SAAS,QAAQ;AAC1C,YAAM,WAAW,QAAQ,UAAU,MAAM,KAAK,IAAI;AAClD,YAAM,aAAa,QAAQ,UAAU,MAAM,KAAK,IAAI;AACpD,aAAO,UAAU,UAAU,UAAU;AAAA,IACvC;AAAA,EACF;AACA,SAAO;AACT;AAEA,SAAS,oBAAoB,MAAkB,QAAwB;AACrE,QAAM,MAAM,KAAK,MAAM,KAAK;AAC5B,QAAM,QAAQ,KAAK,SAAS,CAAC,KAAK;AAClC,QAAM,WAAW,QAAQ,OAAO;AAChC,MAAI,OAAO;AACX,MAAI,IAAI,SAAS;AACjB,WAAS,IAAI,GAAG,IAAI,OAAO,IAAI,KAAK,QAAQ,KAAK;AAC/C,QAAI,SAAS;AACX,UAAI,IAAI,KAAK,KAAK,OAAQ;AAC1B,cAAQ,OAAO,aAAa,KAAK,CAAC,IAAK,KAAK,IAAI,CAAC,KAAK,CAAE;AACxD,WAAK;AAAA,IACP,OAAO;AACL,cAAQ,OAAO,aAAa,KAAK,CAAC,CAAC;AACnC,WAAK;AAAA,IACP;AAAA,EACF;AACA,SAAO;AACT;AAEA,SAAS,sBACP,MACA,QACsC;AACtC,QAAM,KAAK,IAAI,SAAS,KAAK,QAAQ,KAAK,YAAY,KAAK,UAAU;AACrE,QAAM,MAAM,GAAG,UAAU,QAAQ,IAAI;AACrC,QAAM,QAAQ,KAAK,SAAS,CAAC,KAAK;AAClC,QAAM,WAAW,QAAQ,OAAU;AACnC,QAAM,UAAU,QAAQ,OAAU;AAClC,QAAM,WAAW,QAAQ,OAAU;AACnC,MAAI,MAAM,SAAS;AACnB,QAAM,SAAS,UAAU,GAAG,UAAU,KAAK,IAAI,IAAI;AACnD,MAAI,QAAS,QAAO;AACpB,QAAM,UAAU,SAAS,GAAG,UAAU,KAAK,IAAI,IAAI;AACnD,MAAI,OAAQ,QAAO;AAEnB,MAAI,OAAO;AACX,WAAS,IAAI,GAAG,IAAI,OAAO,MAAM,KAAK,QAAQ,KAAK;AACjD,QAAI,SAAS;AACX,UAAI,MAAM,KAAK,KAAK,OAAQ;AAC5B,cAAQ,OAAO,aAAa,KAAK,GAAG,IAAK,KAAK,MAAM,CAAC,KAAK,CAAE;AAC5D,aAAO;AAAA,IACT,OAAO;AACL,cAAQ,OAAO,aAAa,KAAK,GAAG,CAAC;AACrC,aAAO;AAAA,IACT;AAAA,EACF;AACA,SAAO,SAAS,IAAI;AACpB,SAAO,EAAE,MAAM,YAAY,IAAI;AACjC;AAEA,SAAS,cACP,SACA,WACU;AACV,QAAM,WAAW,QAAQ,SAAS,UAAU,OAAO,CAAC,GAAG,MAAM,IAAI,EAAE,QAAQ,CAAC;AAC5E,QAAM,SAAS,IAAI,WAAW,QAAQ;AACtC,SAAO,IAAI,SAAS,CAAC;AACrB,MAAI,KAAK,QAAQ;AACjB,aAAW,KAAK,WAAW;AACzB,WAAO,IAAI,GAAG,EAAE;AAChB,UAAM,EAAE;AAAA,EACV;AACA,MAAI,OAAO,SAAS,EAAG,QAAO,CAAC;AAC/B,QAAM,KAAK,IAAI,SAAS,OAAO,MAAM;AACrC,QAAM,cAAc,GAAG,UAAU,GAAG,IAAI;AACxC,QAAM,MAAgB,CAAC;AACvB,MAAI,MAAM;AACV,WAAS,IAAI,GAAG,IAAI,eAAe,MAAM,KAAK,OAAO,QAAQ,KAAK;AAChE,UAAM,SAAS,sBAAsB,QAAQ,GAAG;AAChD,QAAI,KAAK,OAAO,IAAI;AACpB,UAAM,OAAO;AAAA,EACf;AACA,SAAO;AACT;AAEA,SAAS,SAAS,IAAoB;AACpC,QAAM,UAAU,KAAK,OAAO;AAC5B,QAAM,SAAS,KAAK,OAAO;AAC3B,MAAI;AACJ,MAAI,OAAO;AACT,YAAQ,MAAM;AAAA,EAChB,OAAO;AACL,UAAM,MAAM,IAAI,YAAY,CAAC;AAC7B,UAAM,KAAK,IAAI,SAAS,GAAG;AAC3B,OAAG,UAAU,GAAG,KAAK,YAAY,IAAI;AACrC,OAAG,UAAU,GAAG,GAAG,IAAI;AACvB,YAAQ,GAAG,WAAW,GAAG,IAAI;AAAA,EAC/B;AACA,SAAO,SAAS,QAAQ,MAAM;AAChC;AAEA,SAAS,UAAU,MAAsB;AACvC,SAAO,KACJ,QAAQ,UAAU,GAAG,EACrB,QAAQ,SAAS,GAAG,EACpB,QAAQ,SAAS,GAAG,EACpB,QAAQ,WAAW,GAAG,EACtB,QAAQ,iBAAiB,GAAG,EAC5B;AAAA,IAAQ;AAAA,IAAuB,CAAC,GAAG,QAClC,OAAO,cAAc,SAAS,KAAK,EAAE,CAAC;AAAA,EACxC,EACC;AAAA,IAAQ;AAAA,IAAa,CAAC,GAAG,QACxB,OAAO,cAAc,SAAS,KAAK,EAAE,CAAC;AAAA,EACxC;AACJ","names":["pos"],"ignoreList":[],"sources":["src/app/core/export/excel-reader.ts"],"sourcesContent":["import { Requirement, RequirementStatus } from \"../models\";\nimport { buildXlsx, Sheet } from \"./xlsx\";\n\nexport interface ParsedWorkbook {\n  sheetName: string;\n  rows: string[][];\n}\n\nexport interface ParsedRequirementRow {\n  rowNumber: number;\n  code: string;\n  title: string;\n  description: string;\n  module: string;\n  priority: string;\n  status: RequirementStatus;\n  include: boolean;\n  duplicateInFile: boolean;\n  duplicateExisting: boolean;\n  missingTitle: boolean;\n}\n\nconst VALID_STATUSES: ReadonlySet<RequirementStatus> = new Set([\n  \"draft\",\n  \"approved\",\n  \"in-progress\",\n  \"completed\",\n]);\n\n/**\n * Reads an `.xlsx` or `.xls` spreadsheet from a `File` or raw `ArrayBuffer` without third-party\n * dependencies. Supports OOXML `.xlsx` (stored and DEFLATE-compressed), SpreadsheetML 2003 XML\n * `.xls`, HTML-table `.xls`, and binary OLE2/BIFF8 `.xls` workbooks.\n */\nexport async function parseExcelFile(\n  source: ArrayBuffer | Uint8Array | File,\n  fileName?: string,\n): Promise<ParsedWorkbook> {\n  const name = (\n    fileName ?? (source instanceof File ? source.name : \"workbook.xlsx\")\n  ).toLowerCase();\n  if (!name.endsWith(\".xlsx\") && !name.endsWith(\".xls\")) {\n    throw new Error(\"INVALID_FILE_TYPE\");\n  }\n\n  let bytes: Uint8Array;\n  if (ArrayBuffer.isView(source)) {\n    bytes = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);\n  } else if (typeof File !== \"undefined\" && source instanceof File) {\n    bytes = new Uint8Array(await readFileBytes(source));\n  } else {\n    bytes = new Uint8Array(source as ArrayBuffer);\n  }\n\n  if (bytes.length < 4) {\n    throw new Error(\"EMPTY_WORKBOOK\");\n  }\n\n  // PK\\x03\\x04 ZIP archive (.xlsx)\n  if (\n    bytes[0] === 0x50 &&\n    bytes[1] === 0x4b &&\n    bytes[2] === 0x03 &&\n    bytes[3] === 0x04\n  ) {\n    return parseXlsxBytes(bytes);\n  }\n\n  // OLE2 Compound Document (\\xD0\\xCF\\x11\\xE0\\xA1\\xB1\\x1A\\xE1) (.xls binary)\n  if (\n    bytes.length >= 512 &&\n    bytes[0] === 0xd0 &&\n    bytes[1] === 0xcf &&\n    bytes[2] === 0x11 &&\n    bytes[3] === 0xe0\n  ) {\n    return parseBiff8Xls(bytes);\n  }\n\n  // Text-based .xls exports (SpreadsheetML 2003 XML or HTML table)\n  const text = new TextDecoder(\"utf-8\", { fatal: false }).decode(bytes).trim();\n  if (text.includes(\"<Workbook\") || text.includes(\"<ss:Workbook\")) {\n    return parseSpreadsheetMl(text);\n  }\n  if (text.toLowerCase().includes(\"<table\")) {\n    return parseHtmlTable(text);\n  }\n\n  throw new Error(\"PARSE_ERROR\");\n}\n\nfunction readFileBytes(file: File): Promise<ArrayBuffer> {\n  if (typeof file.arrayBuffer === \"function\") {\n    return file.arrayBuffer();\n  }\n  return new Promise((resolve, reject) => {\n    const reader = new FileReader();\n    reader.onload = () => resolve(reader.result as ArrayBuffer);\n    reader.onerror = () => reject(reader.error ?? new Error(\"PARSE_ERROR\"));\n    reader.readAsArrayBuffer(file);\n  });\n}\n\n/**\n * Generates an `.xlsx` requirements import template using the portal's native OOXML writer.\n */\nexport function buildRequirementsTemplateXlsx(): Uint8Array<ArrayBuffer> {\n  const sheet: Sheet = {\n    name: \"Requirements\",\n    columns: [\n      { header: \"Code\", format: \"text\", width: 14 },\n      { header: \"Title\", format: \"text\", width: 34 },\n      { header: \"Description\", format: \"text\", width: 48 },\n      { header: \"Module\", format: \"text\", width: 20 },\n      { header: \"Priority\", format: \"text\", width: 14 },\n      { header: \"Status\", format: \"text\", width: 14 },\n    ],\n    rows: [\n      [\n        \"REQ-101\",\n        \"Customs tariff validation rule\",\n        \"Validate HS code check digit and currency conversion before declaration posting.\",\n        \"Forwarding\",\n        \"High\",\n        \"draft\",\n      ],\n      [\n        \"REQ-102\",\n        \"Multi-branch invoice sequence\",\n        \"Generate continuous tax invoice numbers per branch and fiscal year.\",\n        \"Billing\",\n        \"Medium\",\n        \"approved\",\n      ],\n    ],\n  };\n  return buildXlsx([sheet], { title: \"IST Requirements Template\" });\n}\n\n/**\n * Maps raw spreadsheet rows into editable preview rows, detecting header columns automatically\n * and flagging missing titles as well as in-file and project-level duplicates.\n */\nexport function extractRequirementsFromRows(\n  rawRows: readonly (readonly string[])[],\n  existing: readonly Requirement[],\n): ParsedRequirementRow[] {\n  const nonEmpty = rawRows\n    .map((cells) => cells.map((cell) => cell.trim()))\n    .filter((cells) => cells.some((cell) => cell.length > 0));\n\n  if (nonEmpty.length === 0) return [];\n\n  const headerInfo = detectHeaderColumns(nonEmpty[0]);\n  const dataRows = headerInfo.hasHeader ? nonEmpty.slice(1) : nonEmpty;\n  const startRow = headerInfo.hasHeader ? 2 : 1;\n\n  const parsed: ParsedRequirementRow[] = dataRows.map((cells, index) => {\n    const code = (cells[headerInfo.code] ?? \"\").trim();\n    const title = (cells[headerInfo.title] ?? \"\").trim();\n    const description = (cells[headerInfo.description] ?? \"\").trim();\n    const module = (cells[headerInfo.module] ?? \"\").trim();\n    const priority = normalizePriority(\n      (cells[headerInfo.priority] ?? \"\").trim(),\n    );\n    const status = normalizeStatus((cells[headerInfo.status] ?? \"\").trim());\n    return {\n      rowNumber: startRow + index,\n      code,\n      title,\n      description,\n      module,\n      priority,\n      status,\n      include: title.length > 0,\n      duplicateInFile: false,\n      duplicateExisting: false,\n      missingTitle: title.length === 0,\n    };\n  });\n\n  return recomputeDuplicates(parsed, existing);\n}\n\n/**\n * Re-evaluates duplicate flags and inclusion state after the user edits preview rows.\n */\nexport function recomputeDuplicates(\n  rows: readonly ParsedRequirementRow[],\n  existing: readonly Requirement[],\n): ParsedRequirementRow[] {\n  const existingTitles = new Set(\n    existing.map((r) => normalizeKey(r.title)).filter(Boolean),\n  );\n  const existingCodes = new Set(\n    existing.map((r) => normalizeKey(r.code)).filter(Boolean),\n  );\n\n  const seenTitles = new Set<string>();\n  const seenCodes = new Set<string>();\n\n  return rows.map((row) => {\n    const titleKey = normalizeKey(row.title);\n    const codeKey = normalizeKey(row.code);\n    const missingTitle = titleKey.length === 0;\n    const duplicateExisting =\n      (!missingTitle && existingTitles.has(titleKey)) ||\n      (codeKey.length > 0 && existingCodes.has(codeKey));\n    const duplicateInFile =\n      (!missingTitle && seenTitles.has(titleKey)) ||\n      (codeKey.length > 0 && seenCodes.has(codeKey));\n\n    if (titleKey) seenTitles.add(titleKey);\n    if (codeKey) seenCodes.add(codeKey);\n\n    const hasIssue = missingTitle || duplicateExisting || duplicateInFile;\n    return {\n      ...row,\n      missingTitle,\n      duplicateExisting,\n      duplicateInFile,\n      include: hasIssue ? false : row.include,\n    };\n  });\n}\n\nfunction normalizeKey(value: string): string {\n  return value.trim().toLowerCase().replace(/\\s+/g, \" \");\n}\n\nfunction normalizePriority(value: string): string {\n  const low = value.trim().toLowerCase();\n  if (!low) return \"Medium\";\n  if (low === \"critical\" || low === \"urgent\" || low === \"عاجل\" || low === \"حرج\")\n    return \"Critical\";\n  if (low === \"high\" || low === \"مرتفع\" || low === \"عالي\") return \"High\";\n  if (low === \"low\" || low === \"منخفض\") return \"Low\";\n  if (low === \"medium\" || low === \"normal\" || low === \"متوسط\") return \"Medium\";\n  return value.trim();\n}\n\nfunction normalizeStatus(value: string): RequirementStatus {\n  const low = value.trim().toLowerCase().replace(/\\s+/g, \"-\");\n  if (VALID_STATUSES.has(low as RequirementStatus)) {\n    return low as RequirementStatus;\n  }\n  if (low === \"inprogress\" || low === \"in_progress\" || low === \"قيد-التنفيذ\")\n    return \"in-progress\";\n  if (low === \"done\" || low === \"مكتمل\") return \"completed\";\n  if (low === \"معتمد\") return \"approved\";\n  return \"draft\";\n}\n\ninterface ColumnMap {\n  hasHeader: boolean;\n  code: number;\n  title: number;\n  description: number;\n  module: number;\n  priority: number;\n  status: number;\n}\n\nfunction detectHeaderColumns(firstRow: readonly string[]): ColumnMap {\n  const defaults: ColumnMap = {\n    hasHeader: false,\n    code: 0,\n    title: 1,\n    description: 2,\n    module: 3,\n    priority: 4,\n    status: 5,\n  };\n\n  let code = -1;\n  let title = -1;\n  let description = -1;\n  let module = -1;\n  let priority = -1;\n  let status = -1;\n\n  firstRow.forEach((raw, idx) => {\n    const cell = raw.trim().toLowerCase();\n    if (!cell) return;\n    if (\n      code === -1 &&\n      (cell === \"code\" ||\n        cell === \"id\" ||\n        cell === \"req id\" ||\n        cell === \"req code\" ||\n        cell === \"ref\" ||\n        cell === \"الكود\" ||\n        cell === \"الرمز\")\n    ) {\n      code = idx;\n    } else if (\n      title === -1 &&\n      (cell.includes(\"title\") ||\n        cell.includes(\"requirement\") ||\n        cell === \"name\" ||\n        cell.includes(\"summary\") ||\n        cell.includes(\"العنوان\") ||\n        cell.includes(\"المتطلب\"))\n    ) {\n      title = idx;\n    } else if (\n      description === -1 &&\n      (cell.includes(\"desc\") ||\n        cell.includes(\"detail\") ||\n        cell.includes(\"notes\") ||\n        cell.includes(\"الوصف\") ||\n        cell.includes(\"التفاصيل\"))\n    ) {\n      description = idx;\n    } else if (\n      module === -1 &&\n      (cell.includes(\"module\") ||\n        cell.includes(\"system\") ||\n        cell.includes(\"component\") ||\n        cell.includes(\"area\") ||\n        cell.includes(\"الوحدة\") ||\n        cell.includes(\"النظام\"))\n    ) {\n      module = idx;\n    } else if (\n      priority === -1 &&\n      (cell.includes(\"priority\") ||\n        cell.includes(\"severity\") ||\n        cell.includes(\"الأولوية\"))\n    ) {\n      priority = idx;\n    } else if (\n      status === -1 &&\n      (cell.includes(\"status\") || cell.includes(\"الحالة\"))\n    ) {\n      status = idx;\n    }\n  });\n\n  const matchedCount = [\n    code,\n    title,\n    description,\n    module,\n    priority,\n    status,\n  ].filter((idx) => idx !== -1).length;\n\n  if (matchedCount >= 2 || title !== -1) {\n    return {\n      hasHeader: true,\n      code: code !== -1 ? code : 0,\n      title: title !== -1 ? title : code === 0 ? 1 : 0,\n      description: description !== -1 ? description : 2,\n      module: module !== -1 ? module : 3,\n      priority: priority !== -1 ? priority : 4,\n      status: status !== -1 ? status : 5,\n    };\n  }\n\n  return defaults;\n}\n\n// ---------------- OOXML (.xlsx) Reader ----------------\n\ninterface ZipEntry {\n  name: string;\n  method: number;\n  compressedSize: number;\n  uncompressedSize: number;\n  localHeaderOffset: number;\n}\n\nasync function parseXlsxBytes(bytes: Uint8Array): Promise<ParsedWorkbook> {\n  const entries = readZipEntries(bytes);\n  const byName = new Map(entries.map((entry) => [entry.name, entry]));\n\n  const readText = async (path: string): Promise<string | null> => {\n    const normalized = path.replace(/^\\/+/, \"\");\n    const entry = byName.get(normalized);\n    if (!entry) return null;\n    const raw = await extractZipEntry(bytes, entry);\n    return new TextDecoder(\"utf-8\", { fatal: false }).decode(raw);\n  };\n\n  const sharedStringsXml = await readText(\"xl/sharedStrings.xml\");\n  const sharedStrings = sharedStringsXml\n    ? parseSharedStrings(sharedStringsXml)\n    : [];\n\n  let sheetName = \"Sheet1\";\n  let sheetPath = \"xl/worksheets/sheet1.xml\";\n\n  const workbookXml = await readText(\"xl/workbook.xml\");\n  const relsXml = await readText(\"xl/_rels/workbook.xml.rels\");\n\n  if (workbookXml) {\n    const firstSheetMatch =\n      /<sheet\\b[^>]*name=\"([^\"]*)\"[^>]*r:id=\"([^\"]*)\"|<sheet\\b[^>]*r:id=\"([^\"]*)\"[^>]*name=\"([^\"]*)\"/i.exec(\n        workbookXml,\n      );\n    const parsedName = firstSheetMatch?.[1] ?? firstSheetMatch?.[4];\n    const rId = firstSheetMatch?.[2] ?? firstSheetMatch?.[3];\n    if (parsedName) sheetName = decodeXml(parsedName);\n\n    if (rId && relsXml) {\n      const relRegex = /<Relationship\\b([^>]*)\\/?>/gi;\n      let match: RegExpExecArray | null;\n      while ((match = relRegex.exec(relsXml)) !== null) {\n        const attrs = match[1] ?? \"\";\n        const idAttr = /\\bId=\"([^\"]*)\"/i.exec(attrs)?.[1];\n        const targetAttr = /\\bTarget=\"([^\"]*)\"/i.exec(attrs)?.[1];\n        if (idAttr === rId && targetAttr) {\n          sheetPath = targetAttr.startsWith(\"xl/\")\n            ? targetAttr\n            : `xl/${targetAttr.replace(/^\\/+/, \"\")}`;\n          break;\n        }\n      }\n    }\n  }\n\n  let sheetXml = await readText(sheetPath);\n  if (!sheetXml) {\n    const fallback = entries.find((e) =>\n      /^xl\\/worksheets\\/sheet\\d+\\.xml$/i.test(e.name),\n    );\n    if (fallback) sheetXml = await readText(fallback.name);\n  }\n  if (!sheetXml) {\n    throw new Error(\"PARSE_ERROR\");\n  }\n\n  const rows = parseWorksheetXml(sheetXml, sharedStrings);\n  return { sheetName, rows };\n}\n\nfunction readZipEntries(bytes: Uint8Array): ZipEntry[] {\n  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);\n  // Locate End of Central Directory (0x06054b50) scanning backwards\n  const minOffset = Math.max(0, bytes.length - 65_557);\n  let eocdOffset = -1;\n  for (let i = bytes.length - 22; i >= minOffset; i--) {\n    if (view.getUint32(i, true) === 0x06054b50) {\n      eocdOffset = i;\n      break;\n    }\n  }\n\n  const decoder = new TextDecoder(\"utf-8\", { fatal: false });\n  if (eocdOffset !== -1) {\n    const cdSize = view.getUint32(eocdOffset + 12, true);\n    const cdOffset = view.getUint32(eocdOffset + 16, true);\n    const cdEnd = Math.min(bytes.length, cdOffset + cdSize);\n    const entries: ZipEntry[] = [];\n    let pos = cdOffset;\n    while (pos + 46 <= cdEnd && view.getUint32(pos, true) === 0x02014b50) {\n      const method = view.getUint16(pos + 10, true);\n      const compressedSize = view.getUint32(pos + 20, true);\n      const uncompressedSize = view.getUint32(pos + 24, true);\n      const nameLen = view.getUint16(pos + 28, true);\n      const extraLen = view.getUint16(pos + 30, true);\n      const commentLen = view.getUint16(pos + 32, true);\n      const localHeaderOffset = view.getUint32(pos + 42, true);\n      const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));\n      entries.push({\n        name,\n        method,\n        compressedSize,\n        uncompressedSize,\n        localHeaderOffset,\n      });\n      pos += 46 + nameLen + extraLen + commentLen;\n    }\n    if (entries.length > 0) return entries;\n  }\n\n  // Fallback: walk Local File Headers sequentially\n  const fallbackEntries: ZipEntry[] = [];\n  let pos = 0;\n  while (pos + 30 <= bytes.length && view.getUint32(pos, true) === 0x04034b50) {\n    const flags = view.getUint16(pos + 6, true);\n    const method = view.getUint16(pos + 8, true);\n    const compressedSize = view.getUint32(pos + 18, true);\n    const uncompressedSize = view.getUint32(pos + 22, true);\n    const nameLen = view.getUint16(pos + 26, true);\n    const extraLen = view.getUint16(pos + 28, true);\n    if ((flags & 0x08) !== 0 && compressedSize === 0) break;\n    const name = decoder.decode(bytes.subarray(pos + 30, pos + 30 + nameLen));\n    fallbackEntries.push({\n      name,\n      method,\n      compressedSize,\n      uncompressedSize,\n      localHeaderOffset: pos,\n    });\n    pos += 30 + nameLen + extraLen + compressedSize;\n  }\n  return fallbackEntries;\n}\n\nasync function extractZipEntry(\n  bytes: Uint8Array,\n  entry: ZipEntry,\n): Promise<Uint8Array> {\n  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);\n  const off = entry.localHeaderOffset;\n  if (off + 30 > bytes.length || view.getUint32(off, true) !== 0x04034b50) {\n    throw new Error(\"PARSE_ERROR\");\n  }\n  const nameLen = view.getUint16(off + 26, true);\n  const extraLen = view.getUint16(off + 28, true);\n  const dataStart = off + 30 + nameLen + extraLen;\n  const payload = bytes.subarray(dataStart, dataStart + entry.compressedSize);\n\n  if (entry.method === 0) {\n    return payload;\n  }\n  if (entry.method === 8) {\n    return inflateRaw(payload, entry.uncompressedSize);\n  }\n  throw new Error(\"PARSE_ERROR\");\n}\n\nasync function inflateRaw(\n  compressed: Uint8Array,\n  expectedSize: number,\n): Promise<Uint8Array> {\n  if (typeof DecompressionStream !== \"undefined\") {\n    try {\n      const ds = new DecompressionStream(\"deflate-raw\");\n      const writer = ds.writable.getWriter();\n      const copy = new Uint8Array(compressed.byteLength);\n      copy.set(compressed);\n      await writer.write(copy);\n      await writer.close();\n      const buffer = await new Response(ds.readable).arrayBuffer();\n      return new Uint8Array(buffer);\n    } catch {\n      // Fall back to pure TS inflate if browser/runtime rejects deflate-raw\n    }\n  }\n  return inflateRawPure(compressed, expectedSize);\n}\n\n/** Pure-TS RFC 1951 deflate-raw decompressor (works identically in browser & jsdom Vitest). */\nfunction inflateRawPure(data: Uint8Array, expectedSize = 0): Uint8Array {\n  let bitPos = 0;\n  const readBits = (count: number): number => {\n    let val = 0;\n    for (let i = 0; i < count; i++) {\n      const byteIdx = bitPos >> 3;\n      const bitIdx = bitPos & 7;\n      val |= ((data[byteIdx] >> bitIdx) & 1) << i;\n      bitPos++;\n    }\n    return val;\n  };\n  const alignByte = () => {\n    bitPos = (bitPos + 7) & ~7;\n  };\n\n  const out: number[] = expectedSize > 0 ? [] : [];\n  let isFinal = 0;\n\n  while (!isFinal) {\n    isFinal = readBits(1);\n    const type = readBits(2);\n    if (type === 0) {\n      alignByte();\n      const byteIdx = bitPos >> 3;\n      const len = data[byteIdx] | (data[byteIdx + 1] << 8);\n      bitPos += 32;\n      const start = bitPos >> 3;\n      for (let i = 0; i < len; i++) out.push(data[start + i]);\n      bitPos += len * 8;\n    } else if (type === 1 || type === 2) {\n      const { litTree, distTree } =\n        type === 1 ? fixedHuffmanTrees() : dynamicHuffmanTrees(readBits);\n      while (true) {\n        const sym = decodeSymbol(readBits, litTree);\n        if (sym < 256) {\n          out.push(sym);\n        } else if (sym === 256) {\n          break;\n        } else {\n          const lenIdx = sym - 257;\n          const length = LEN_BASE[lenIdx] + readBits(LEN_EXTRA[lenIdx]);\n          const distSym = decodeSymbol(readBits, distTree);\n          const dist = DIST_BASE[distSym] + readBits(DIST_EXTRA[distSym]);\n          for (let i = 0; i < length; i++) {\n            out.push(out[out.length - dist]);\n          }\n        }\n      }\n    } else {\n      throw new Error(\"PARSE_ERROR\");\n    }\n  }\n  return new Uint8Array(out);\n}\n\ninterface HuffTree {\n  counts: number[];\n  symbols: number[];\n}\n\nconst LEN_BASE = [\n  3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67,\n  83, 99, 115, 131, 163, 195, 227, 258,\n];\nconst LEN_EXTRA = [\n  0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5,\n  5, 5, 0,\n];\nconst DIST_BASE = [\n  1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769,\n  1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,\n];\nconst DIST_EXTRA = [\n  0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11,\n  11, 12, 12, 13, 13,\n];\nconst CL_ORDER = [\n  16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,\n];\n\nfunction buildHuffTree(lengths: readonly number[]): HuffTree {\n  const maxBits = Math.max(1, ...lengths);\n  const counts = new Array<number>(maxBits + 1).fill(0);\n  for (const len of lengths) {\n    if (len > 0) counts[len]++;\n  }\n  const offsets = new Array<number>(maxBits + 1).fill(0);\n  let total = 0;\n  for (let b = 1; b <= maxBits; b++) {\n    offsets[b] = total;\n    total += counts[b];\n  }\n  const symbols = new Array<number>(total).fill(0);\n  for (let sym = 0; sym < lengths.length; sym++) {\n    const len = lengths[sym];\n    if (len > 0) {\n      symbols[offsets[len]++] = sym;\n    }\n  }\n  return { counts, symbols };\n}\n\nfunction decodeSymbol(readBits: (n: number) => number, tree: HuffTree): number {\n  let code = 0;\n  let first = 0;\n  let index = 0;\n  for (let len = 1; len < tree.counts.length; len++) {\n    code |= readBits(1);\n    const count = tree.counts[len];\n    if (code - count < first) {\n      return tree.symbols[index + (code - first)];\n    }\n    index += count;\n    first += count;\n    first <<= 1;\n    code <<= 1;\n  }\n  throw new Error(\"PARSE_ERROR\");\n}\n\nfunction fixedHuffmanTrees(): { litTree: HuffTree; distTree: HuffTree } {\n  const litLengths = new Array<number>(288);\n  for (let i = 0; i <= 143; i++) litLengths[i] = 8;\n  for (let i = 144; i <= 255; i++) litLengths[i] = 9;\n  for (let i = 256; i <= 279; i++) litLengths[i] = 7;\n  for (let i = 280; i <= 287; i++) litLengths[i] = 8;\n  const distLengths = new Array<number>(32).fill(5);\n  return {\n    litTree: buildHuffTree(litLengths),\n    distTree: buildHuffTree(distLengths),\n  };\n}\n\nfunction dynamicHuffmanTrees(readBits: (n: number) => number): {\n  litTree: HuffTree;\n  distTree: HuffTree;\n} {\n  const hlit = readBits(5) + 257;\n  const hdist = readBits(5) + 1;\n  const hclen = readBits(4) + 4;\n  const clLengths = new Array<number>(19).fill(0);\n  for (let i = 0; i < hclen; i++) {\n    clLengths[CL_ORDER[i]] = readBits(3);\n  }\n  const clTree = buildHuffTree(clLengths);\n  const allLengths: number[] = [];\n  while (allLengths.length < hlit + hdist) {\n    const sym = decodeSymbol(readBits, clTree);\n    if (sym < 16) {\n      allLengths.push(sym);\n    } else if (sym === 16) {\n      const prev = allLengths[allLengths.length - 1] ?? 0;\n      const rep = readBits(2) + 3;\n      for (let i = 0; i < rep; i++) allLengths.push(prev);\n    } else if (sym === 17) {\n      const rep = readBits(3) + 3;\n      for (let i = 0; i < rep; i++) allLengths.push(0);\n    } else {\n      const rep = readBits(7) + 11;\n      for (let i = 0; i < rep; i++) allLengths.push(0);\n    }\n  }\n  return {\n    litTree: buildHuffTree(allLengths.slice(0, hlit)),\n    distTree: buildHuffTree(allLengths.slice(hlit)),\n  };\n}\n\nfunction parseSharedStrings(xml: string): string[] {\n  const result: string[] = [];\n  const siRegex = /<si\\b[^>]*>([\\s\\S]*?)<\\/si>/gi;\n  let match: RegExpExecArray | null;\n  while ((match = siRegex.exec(xml)) !== null) {\n    const inner = match[1] ?? \"\";\n    const tParts: string[] = [];\n    const tRegex = /<t(?:\\s[^>]*)?>([\\s\\S]*?)<\\/t>/gi;\n    let tMatch: RegExpExecArray | null;\n    while ((tMatch = tRegex.exec(inner)) !== null) {\n      tParts.push(decodeXml(tMatch[1] ?? \"\"));\n    }\n    result.push(tParts.join(\"\"));\n  }\n  return result;\n}\n\nfunction parseWorksheetXml(\n  xml: string,\n  sharedStrings: readonly string[],\n): string[][] {\n  const rows: string[][] = [];\n  const rowRegex = /<row\\b([^>]*)>([\\s\\S]*?)<\\/row>/gi;\n  let rowMatch: RegExpExecArray | null;\n\n  while ((rowMatch = rowRegex.exec(xml)) !== null) {\n    const rowBody = rowMatch[2] ?? \"\";\n    const cells: string[] = [];\n    const cellRegex = /<c\\b([^>]*)(?:\\/>|>([\\s\\S]*?)<\\/c>)/gi;\n    let cellMatch: RegExpExecArray | null;\n\n    while ((cellMatch = cellRegex.exec(rowBody)) !== null) {\n      const attrs = cellMatch[1] ?? \"\";\n      const body = cellMatch[2] ?? \"\";\n      const ref = /\\br=\"([A-Z]+)\\d+\"/i.exec(attrs)?.[1];\n      const colIndex = ref ? columnIndex(ref) : cells.length;\n      const type = /\\bt=\"([^\"]*)\"/i.exec(attrs)?.[1] ?? \"\";\n\n      let value = \"\";\n      if (type === \"inlineStr\") {\n        const tMatch = /<t(?:\\s[^>]*)?>([\\s\\S]*?)<\\/t>/i.exec(body);\n        value = decodeXml(tMatch?.[1] ?? \"\");\n      } else {\n        const vMatch = /<v\\b[^>]*>([\\s\\S]*?)<\\/v>/i.exec(body);\n        const raw = decodeXml(vMatch?.[1] ?? \"\");\n        if (type === \"s\") {\n          const idx = Number(raw);\n          value =\n            Number.isInteger(idx) && idx >= 0 ? (sharedStrings[idx] ?? \"\") : \"\";\n        } else if (type === \"b\") {\n          value = raw === \"1\" ? \"TRUE\" : \"FALSE\";\n        } else {\n          value = raw;\n        }\n      }\n\n      while (cells.length <= colIndex) cells.push(\"\");\n      cells[colIndex] = value;\n    }\n\n    rows.push(cells);\n  }\n  return rows;\n}\n\nfunction columnIndex(colLetters: string): number {\n  let index = 0;\n  for (const ch of colLetters.toUpperCase()) {\n    index = index * 26 + (ch.charCodeAt(0) - 64);\n  }\n  return Math.max(0, index - 1);\n}\n\n// ---------------- SpreadsheetML 2003 & HTML (.xls) ----------------\n\nfunction parseSpreadsheetMl(xml: string): ParsedWorkbook {\n  const sheetMatch =\n    /<(?:ss:)?Worksheet\\b[^>]*?(?:ss:Name|Name)=\"([^\"]*)\"/i.exec(xml);\n  const sheetName = decodeXml(sheetMatch?.[1] ?? \"Sheet1\");\n  const rows: string[][] = [];\n  const rowRegex = /<(?:ss:)?Row\\b[^>]*>([\\s\\S]*?)<\\/(?:ss:)?Row>/gi;\n  let rMatch: RegExpExecArray | null;\n  while ((rMatch = rowRegex.exec(xml)) !== null) {\n    const rowBody = rMatch[1] ?? \"\";\n    const cells: string[] = [];\n    const cellRegex =\n      /<(?:ss:)?Cell\\b([^>]*)(?:\\/>|>([\\s\\S]*?)<\\/(?:ss:)?Cell>)/gi;\n    let cMatch: RegExpExecArray | null;\n    while ((cMatch = cellRegex.exec(rowBody)) !== null) {\n      const attrs = cMatch[1] ?? \"\";\n      const body = cMatch[2] ?? \"\";\n      const ssIndex = /\\bss:Index=\"(\\d+)\"/i.exec(attrs)?.[1];\n      const idx = ssIndex ? Number(ssIndex) - 1 : cells.length;\n      const dataMatch = /<(?:ss:)?Data\\b[^>]*>([\\s\\S]*?)<\\/(?:ss:)?Data>/i.exec(\n        body,\n      );\n      const val = decodeXml((dataMatch?.[1] ?? body).replace(/<[^>]+>/g, \"\"));\n      while (cells.length <= idx) cells.push(\"\");\n      cells[idx] = val;\n    }\n    rows.push(cells);\n  }\n  return { sheetName, rows };\n}\n\nfunction parseHtmlTable(html: string): ParsedWorkbook {\n  const rows: string[][] = [];\n  const trRegex = /<tr\\b[^>]*>([\\s\\S]*?)<\\/tr>/gi;\n  let trMatch: RegExpExecArray | null;\n  while ((trMatch = trRegex.exec(html)) !== null) {\n    const cells: string[] = [];\n    const cellRegex = /<t[dh]\\b[^>]*>([\\s\\S]*?)<\\/t[dh]>/gi;\n    let cMatch: RegExpExecArray | null;\n    while ((cMatch = cellRegex.exec(trMatch[1] ?? \"\")) !== null) {\n      cells.push(decodeXml((cMatch[1] ?? \"\").replace(/<[^>]+>/g, \"\")).trim());\n    }\n    if (cells.length > 0) rows.push(cells);\n  }\n  return { sheetName: \"Sheet1\", rows };\n}\n\n// ---------------- Binary OLE2 / BIFF8 (.xls) Reader ----------------\n\nfunction parseBiff8Xls(bytes: Uint8Array): ParsedWorkbook {\n  const stream = extractOle2WorkbookStream(bytes);\n  if (!stream) throw new Error(\"PARSE_ERROR\");\n  const view = new DataView(\n    stream.buffer,\n    stream.byteOffset,\n    stream.byteLength,\n  );\n\n  // Collect BIFF records, merging CONTINUE (0x003c) payloads where relevant for SST\n  interface BiffRec {\n    id: number;\n    data: Uint8Array;\n    continues: Uint8Array[];\n  }\n  const records: BiffRec[] = [];\n  let pos = 0;\n  while (pos + 4 <= stream.length) {\n    const id = view.getUint16(pos, true);\n    const len = view.getUint16(pos + 2, true);\n    if (pos + 4 + len > stream.length) break;\n    const data = stream.subarray(pos + 4, pos + 4 + len);\n    if (id === 0x003c && records.length > 0) {\n      records[records.length - 1].continues.push(data);\n    } else {\n      records.push({ id, data, continues: [] });\n    }\n    pos += 4 + len;\n  }\n\n  let sheetName = \"Sheet1\";\n  const sst: string[] = [];\n  const cellGrid = new Map<number, Map<number, string>>();\n  let inSheet = 0;\n  let readingFirstSheet = false;\n\n  const setCell = (r: number, c: number, val: string) => {\n    let rowMap = cellGrid.get(r);\n    if (!rowMap) {\n      rowMap = new Map<number, string>();\n      cellGrid.set(r, rowMap);\n    }\n    rowMap.set(c, val);\n  };\n\n  for (const rec of records) {\n    const rv = new DataView(\n      rec.data.buffer,\n      rec.data.byteOffset,\n      rec.data.byteLength,\n    );\n    if (rec.id === 0x0085 && rec.data.length >= 8 && sheetName === \"Sheet1\") {\n      // BOUNDSHEET\n      sheetName = readBiffShortString(rec.data, 6);\n    } else if (rec.id === 0x00fc) {\n      // SST (Shared String Table)\n      sst.push(...parseBiff8Sst(rec.data, rec.continues));\n    } else if (rec.id === 0x0809 && rec.data.length >= 4) {\n      // BOF\n      const subStreamType = rv.getUint16(2, true);\n      if (subStreamType === 0x0010) {\n        inSheet++;\n        readingFirstSheet = inSheet === 1;\n      }\n    } else if (rec.id === 0x000a) {\n      // EOF\n      if (readingFirstSheet) break;\n    } else if (readingFirstSheet) {\n      if (rec.id === 0x00fd && rec.data.length >= 10) {\n        // LABELSST\n        const r = rv.getUint16(0, true);\n        const c = rv.getUint16(2, true);\n        const idx = rv.getUint32(6, true);\n        setCell(r, c, sst[idx] ?? \"\");\n      } else if (rec.id === 0x0204 && rec.data.length >= 8) {\n        // LABEL\n        const r = rv.getUint16(0, true);\n        const c = rv.getUint16(2, true);\n        setCell(r, c, readBiffUnicodeString(rec.data, 6).text);\n      } else if (rec.id === 0x0203 && rec.data.length >= 14) {\n        // NUMBER\n        const r = rv.getUint16(0, true);\n        const c = rv.getUint16(2, true);\n        const num = rv.getFloat64(6, true);\n        setCell(r, c, Number.isFinite(num) ? String(num) : \"\");\n      } else if (rec.id === 0x027e && rec.data.length >= 10) {\n        // RK\n        const r = rv.getUint16(0, true);\n        const c = rv.getUint16(2, true);\n        setCell(r, c, String(decodeRk(rv.getUint32(6, true))));\n      } else if (rec.id === 0x00bd && rec.data.length >= 10) {\n        // MULRK\n        const r = rv.getUint16(0, true);\n        const firstCol = rv.getUint16(2, true);\n        const lastCol = rv.getUint16(rec.data.length - 2, true);\n        for (\n          let col = firstCol, off = 4;\n          col <= lastCol && off + 6 <= rec.data.length - 2;\n          col++, off += 6\n        ) {\n          setCell(r, col, String(decodeRk(rv.getUint32(off + 2, true))));\n        }\n      } else if (rec.id === 0x0205 && rec.data.length >= 8) {\n        // BOOLERR\n        const r = rv.getUint16(0, true);\n        const c = rv.getUint16(2, true);\n        const val = rec.data[6];\n        const isErr = rec.data[7] !== 0;\n        if (!isErr) setCell(r, c, val ? \"TRUE\" : \"FALSE\");\n      }\n    }\n  }\n\n  const maxRow = Math.max(-1, ...cellGrid.keys());\n  const rows: string[][] = [];\n  for (let r = 0; r <= maxRow; r++) {\n    const rowMap = cellGrid.get(r);\n    if (!rowMap) continue;\n    const maxCol = Math.max(-1, ...rowMap.keys());\n    const cells: string[] = [];\n    for (let c = 0; c <= maxCol; c++) {\n      cells.push(rowMap.get(c) ?? \"\");\n    }\n    rows.push(cells);\n  }\n  return { sheetName, rows };\n}\n\nfunction extractOle2WorkbookStream(bytes: Uint8Array): Uint8Array | null {\n  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);\n  const sectorShift = view.getUint16(30, true);\n  const sectorSize = 1 << sectorShift;\n  const firstDirSector = view.getUint32(48, true);\n  const fatCount = view.getUint32(44, true);\n\n  // Build FAT table from DIFAT in header (up to 109 entries) + DIFAT chain if needed\n  const fatSectors: number[] = [];\n  for (let i = 0; i < Math.min(109, fatCount); i++) {\n    const sec = view.getUint32(76 + i * 4, true);\n    if (sec < 0xfffffffa) fatSectors.push(sec);\n  }\n\n  const fat: number[] = [];\n  for (const sec of fatSectors) {\n    const offset = (sec + 1) * sectorSize;\n    for (let j = 0; j < sectorSize; j += 4) {\n      if (offset + j + 4 <= bytes.length) {\n        fat.push(view.getUint32(offset + j, true));\n      }\n    }\n  }\n\n  const readChain = (startSector: number, sizeLimit?: number): Uint8Array => {\n    const chunks: Uint8Array[] = [];\n    let sec = startSector;\n    let remaining = sizeLimit ?? Number.MAX_SAFE_INTEGER;\n    const seen = new Set<number>();\n    while (sec < 0xfffffffa && !seen.has(sec) && remaining > 0) {\n      seen.add(sec);\n      const offset = (sec + 1) * sectorSize;\n      if (offset >= bytes.length) break;\n      const take = Math.min(sectorSize, remaining, bytes.length - offset);\n      chunks.push(bytes.subarray(offset, offset + take));\n      remaining -= take;\n      sec = fat[sec] ?? 0xfffffffe;\n    }\n    const total = chunks.reduce((sum, c) => sum + c.length, 0);\n    const out = new Uint8Array(total);\n    let pos = 0;\n    for (const c of chunks) {\n      out.set(c, pos);\n      pos += c.length;\n    }\n    return out;\n  };\n\n  const dirBytes = readChain(firstDirSector);\n  const dirView = new DataView(\n    dirBytes.buffer,\n    dirBytes.byteOffset,\n    dirBytes.byteLength,\n  );\n\n  for (let off = 0; off + 128 <= dirBytes.length; off += 128) {\n    const nameLen = dirView.getUint16(off + 64, true);\n    const type = dirBytes[off + 66];\n    if (type !== 2 || nameLen < 2 || nameLen > 64) continue;\n    let name = \"\";\n    for (let i = 0; i < nameLen - 2; i += 2) {\n      name += String.fromCharCode(dirView.getUint16(off + i, true));\n    }\n    if (name === \"Workbook\" || name === \"Book\") {\n      const startSec = dirView.getUint32(off + 116, true);\n      const streamSize = dirView.getUint32(off + 120, true);\n      return readChain(startSec, streamSize);\n    }\n  }\n  return null;\n}\n\nfunction readBiffShortString(data: Uint8Array, offset: number): string {\n  const len = data[offset] ?? 0;\n  const flags = data[offset + 1] ?? 0;\n  const isUtf16 = (flags & 1) !== 0;\n  let text = \"\";\n  let p = offset + 2;\n  for (let i = 0; i < len && p < data.length; i++) {\n    if (isUtf16) {\n      if (p + 1 >= data.length) break;\n      text += String.fromCharCode(data[p] | (data[p + 1] << 8));\n      p += 2;\n    } else {\n      text += String.fromCharCode(data[p]);\n      p += 1;\n    }\n  }\n  return text;\n}\n\nfunction readBiffUnicodeString(\n  data: Uint8Array,\n  offset: number,\n): { text: string; nextOffset: number } {\n  const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);\n  const cch = dv.getUint16(offset, true);\n  const flags = data[offset + 2] ?? 0;\n  const isUtf16 = (flags & 0x01) !== 0;\n  const hasExt = (flags & 0x04) !== 0;\n  const hasRich = (flags & 0x08) !== 0;\n  let pos = offset + 3;\n  const rtRuns = hasRich ? dv.getUint16(pos, true) : 0;\n  if (hasRich) pos += 2;\n  const extSize = hasExt ? dv.getUint32(pos, true) : 0;\n  if (hasExt) pos += 4;\n\n  let text = \"\";\n  for (let i = 0; i < cch && pos < data.length; i++) {\n    if (isUtf16) {\n      if (pos + 1 >= data.length) break;\n      text += String.fromCharCode(data[pos] | (data[pos + 1] << 8));\n      pos += 2;\n    } else {\n      text += String.fromCharCode(data[pos]);\n      pos += 1;\n    }\n  }\n  pos += rtRuns * 4 + extSize;\n  return { text, nextOffset: pos };\n}\n\nfunction parseBiff8Sst(\n  sstData: Uint8Array,\n  continues: readonly Uint8Array[],\n): string[] {\n  const totalLen = sstData.length + continues.reduce((s, c) => s + c.length, 0);\n  const merged = new Uint8Array(totalLen);\n  merged.set(sstData, 0);\n  let at = sstData.length;\n  for (const c of continues) {\n    merged.set(c, at);\n    at += c.length;\n  }\n  if (merged.length < 8) return [];\n  const dv = new DataView(merged.buffer);\n  const uniqueCount = dv.getUint32(4, true);\n  const out: string[] = [];\n  let pos = 8;\n  for (let i = 0; i < uniqueCount && pos + 3 <= merged.length; i++) {\n    const parsed = readBiffUnicodeString(merged, pos);\n    out.push(parsed.text);\n    pos = parsed.nextOffset;\n  }\n  return out;\n}\n\nfunction decodeRk(rk: number): number {\n  const div100 = (rk & 1) !== 0;\n  const isInt = (rk & 2) !== 0;\n  let value: number;\n  if (isInt) {\n    value = rk >> 2;\n  } else {\n    const buf = new ArrayBuffer(8);\n    const dv = new DataView(buf);\n    dv.setUint32(4, rk & 0xfffffffc, true);\n    dv.setUint32(0, 0, true);\n    value = dv.getFloat64(0, true);\n  }\n  return div100 ? value / 100 : value;\n}\n\nfunction decodeXml(text: string): string {\n  return text\n    .replace(/&amp;/g, \"&\")\n    .replace(/&lt;/g, \"<\")\n    .replace(/&gt;/g, \">\")\n    .replace(/&quot;/g, '\"')\n    .replace(/&apos;|&#39;/g, \"'\")\n    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) =>\n      String.fromCodePoint(parseInt(hex, 16)),\n    )\n    .replace(/&#(\\d+);/g, (_, dec: string) =>\n      String.fromCodePoint(parseInt(dec, 10)),\n    );\n}\n"],"file":"/chunk-4ZMDU6NG.js"}

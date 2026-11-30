@@ -1,0 +1,1127 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["DEMO_DATA","DEMO_DATA_STORAGE_KEY","MOCK_LATENCY_MS","MockPortalApi","PUBLISHED_DATA_STORAGE_KEY","signInAs"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js");
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js", {"importedNames":["createSeedData"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js");
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["PortalApiError"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js");
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/chunk-XM33MVBP.js", {"importedNames":["addDays","toDateKey"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js", {"importedNames":["__spreadProps","__spreadValues"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+
+
+
+
+
+
+
+
+
+// src/app/core/data/mock-portal-api.spec.ts
+
+var newTask = {
+	title: "Report shows the wrong totals",
+	description: "The totals are off by 3%.",
+	type: "bug",
+	priority: "medium",
+	projectId: "p-fleet-eagle-trans",
+	dueDate: null,
+	dueTime: null,
+	location: null,
+	assigneeId: null,
+	estimateMinutes: null,
+	followUpOf: null
+};
+var MINUTE = 6e4;
+describe("MockPortalApi", () => {
+	let api;
+	function createApi(demo = true) {
+		__vite_ssr_import_9__.TestBed.configureTestingModule({ providers: [
+			__vite_ssr_import_0__.MockPortalApi,
+			{
+				provide: __vite_ssr_import_0__.MOCK_LATENCY_MS,
+				useValue: 0
+			},
+			{
+				provide: __vite_ssr_import_0__.DEMO_DATA,
+				useValue: demo ? __vite_ssr_import_2__.createSeedData : null
+			}
+		] });
+		return __vite_ssr_import_9__.TestBed.inject((0,__vite_ssr_import_0__.MockPortalApi));
+	}
+	beforeEach(() => {
+		localStorage.clear();
+		api = createApi();
+	});
+	it("runs the whole flow: create → approve → confirm → question → answer → start → done", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const { task } = await api.createTask(newTask);
+		expect(task).toMatchObject({
+			status: "pending-approval",
+			createdById: "u-blal"
+		});
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const approved = await api.approve(task.id, {
+			assigneeId: "u-marawan",
+			priority: "high",
+			dueDate: "2026-12-01",
+			estimateMinutes: 360
+		});
+		expect(approved.task).toMatchObject({
+			status: "assigned",
+			assigneeId: "u-marawan",
+			priority: "high",
+			dueDate: "2026-12-01",
+			estimateMinutes: 360
+		});
+		expect(approved.added[0].changedFields).toEqual(["priority", "dueDate"]);
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		expect((await api.confirm(task.id)).task.status).toBe("on-hold");
+		const asked = await api.ask(task.id, "Which report exactly?");
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		await api.answer(task.id, asked.added[0].id, "The monthly fuel report.");
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		expect((await api.resume(task.id)).task.status).toBe("in-progress");
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		const done = await api.complete(task.id, "Fixed the rounding.");
+		expect(done.task.status).toBe("done");
+		const data = await api.loadAll();
+		const types = data.activity.filter((entry) => entry.taskId === task.id).map((entry) => entry.type);
+		expect(types).toEqual([
+			"created",
+			"approved",
+			"confirmed",
+			"question",
+			"answer",
+			"resumed",
+			"completed"
+		]);
+	});
+	it("gives each role its own tasks and its projects’ tasks, and an Admin everything", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const data = await api.loadAll();
+		const all = data.tasks;
+		const teamOf = (projectId) => data.projects.find((project) => project.id === projectId)?.memberIds ?? [];
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const blal = (await api.loadAll()).tasks;
+		expect(blal.length).toBeGreaterThan(0);
+		expect(blal.every((task) => task.createdById === "u-blal" || teamOf(task.projectId).includes("u-blal"))).toBe(true);
+		expect(blal.some((task) => task.createdById === "u-nasser")).toBe(true);
+		(0,__vite_ssr_import_0__.signInAs)("u-karim");
+		const karim = await api.loadAll();
+		expect(karim.tasks.every((task) => task.assigneeId === "u-karim" || teamOf(task.projectId).includes("u-karim"))).toBe(true);
+		expect(karim.tasks.some((task) => task.assigneeId === "u-elgabry")).toBe(true);
+		const visible = new Set(karim.tasks.map((task) => task.id));
+		expect(karim.activity.every((entry) => visible.has(entry.taskId))).toBe(true);
+		expect(all.length).toBeGreaterThan(blal.length);
+		expect(all.length).toBeGreaterThan(karim.tasks.length);
+		const othersTask = all.find((task) => task.createdById === "u-nasser" && !teamOf(task.projectId).includes("u-blal"));
+		if (!othersTask) throw new Error("No task of Nasser’s outside Blal’s projects in the demo data");
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		await expect(api.comment(othersTask.id, "Hello")).rejects.toMatchObject({ code: "task-not-found" });
+	});
+	it("lets a project’s team comment on its tasks, but not do the engineer’s or creator’s part", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const all = (await api.loadAll()).tasks;
+		const elgabrys = all.find((task) => task.projectId === "p-tokyo-marine" && task.assigneeId === "u-elgabry" && (task.status === "in-progress" || task.status === "on-hold"));
+		if (!elgabrys) throw new Error("No confirmed task of Elgabry’s on TokyoMarine");
+		(0,__vite_ssr_import_0__.signInAs)("u-karim");
+		expect((await api.comment(elgabrys.id, "I can help with this.")).task.id).toBe(elgabrys.id);
+		await expect(api.complete(elgabrys.id, null)).rejects.toMatchObject({ code: "not-allowed" });
+		await expect(api.requestHold(elgabrys.id, "Why not")).rejects.toMatchObject({ code: "not-allowed" });
+	});
+	it("gives a project’s tasks only to its team’s engineers, unless the Admin does it", async () => {
+		const tokyo = (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { projectId: "p-tokyo-marine" });
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const first = (await api.createTask(tokyo)).task;
+		const second = (await api.createTask(tokyo)).task;
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const approval = {
+			priority: "medium",
+			dueDate: null,
+			estimateMinutes: 240
+		};
+		await expect(api.approve(first.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, approval), { assigneeId: "u-marawan" }))).rejects.toMatchObject({
+			code: "assignee-not-on-team",
+			params: {
+				name: "Marawan Ali",
+				project: "TokyoMarine"
+			}
+		});
+		await api.approve(first.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, approval), { assigneeId: "u-karim" }));
+		await expect(api.reassign(first.id, "u-marawan")).rejects.toMatchObject({ code: "assignee-not-on-team" });
+		await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, tokyo), { assigneeId: "u-marawan" }))).rejects.toMatchObject({ code: "assignee-not-on-team" });
+		const { title, description, type, priority, dueDate, dueTime, location } = first;
+		const fields = {
+			title,
+			description,
+			type,
+			priority,
+			dueDate,
+			dueTime,
+			location
+		};
+		await expect(api.updateTask(first.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fields), { projectId: "p-forwarding-unifreight" }))).rejects.toMatchObject({ code: "assignee-not-on-team" });
+		(0,__vite_ssr_import_0__.signInAs)("u-admin");
+		await api.approve(second.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, approval), { assigneeId: "u-marawan" }));
+		expect((await api.reassign(first.id, "u-marawan")).task.assigneeId).toBe("u-marawan");
+		const created = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, tokyo), { assigneeId: "u-marawan" }));
+		expect(created.task).toMatchObject({
+			status: "assigned",
+			assigneeId: "u-marawan"
+		});
+	});
+	it("keeps teams to active Tech Support and engineers", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const base = {
+			name: "YardNile",
+			productId: "pr-yard",
+			clientId: null
+		};
+		for (const memberIds of [
+			["u-islam"],
+			["u-admin"],
+			["u-nobody"]
+		]) {
+			await expect(api.createProject((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, base), { memberIds }))).rejects.toMatchObject({ code: "member-invalid" });
+		};
+		const yard = await api.createProject((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, base), { memberIds: [
+			"u-blal",
+			"u-marawan",
+			"u-marawan"
+		] }));
+		expect(yard.memberIds).toEqual(["u-blal", "u-marawan"]);
+		const temp = await api.createUser({
+			name: "Temp",
+			email: "temp@ist.example",
+			role: "engineer"
+		});
+		const withTemp = await api.updateProject(yard.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, base), {
+			memberIds: [...yard.memberIds, temp.id],
+			active: true
+		}));
+		expect(withTemp.memberIds).toContain(temp.id);
+		await api.updateUser(temp.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, temp), { active: false }));
+		const teams = (await api.loadAll()).projects;
+		expect(teams.some((project) => project.memberIds.includes(temp.id))).toBe(false);
+		await expect(api.updateProject(yard.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, base), {
+			memberIds: [temp.id],
+			active: true
+		}))).rejects.toMatchObject({ code: "member-invalid" });
+		const other = await api.createUser({
+			name: "Other",
+			email: "other@ist.example",
+			role: "engineer"
+		});
+		await api.updateProject(yard.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, base), {
+			memberIds: [other.id],
+			active: true
+		}));
+		await api.updateUser(other.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, other), { role: "tech-support" }));
+		expect((await api.loadAll()).projects.find((project) => project.id === yard.id)?.memberIds).toEqual([]);
+	});
+	it("refuses actions that the role or the status does not allow, with an error code", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const { task } = await api.createTask(newTask);
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		await expect(api.createTask(newTask)).rejects.toMatchObject({ code: "create-not-allowed" });
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await expect(api.confirm(task.id)).rejects.toMatchObject({ code: "not-allowed" });
+		await expect(api.confirm("IST-9999")).rejects.toMatchObject({
+			code: "task-not-found",
+			params: { id: "IST-9999" }
+		});
+	});
+	it("requires a reason to reject, and rejected tasks are final", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const { task } = await api.createTask(newTask);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await expect(api.reject(task.id, "   ")).rejects.toMatchObject({ code: "reason-required" });
+		const rejected = await api.reject(task.id, "Out of scope.");
+		expect(rejected.task).toMatchObject({
+			status: "rejected",
+			rejectionReason: "Out of scope."
+		});
+		await expect(api.approve(task.id, {
+			assigneeId: "u-marawan",
+			priority: "low",
+			dueDate: null,
+			estimateMinutes: 240
+		})).rejects.toMatchObject({ code: "not-allowed" });
+	});
+	it("sends tasks created by an Admin straight to the chosen engineer", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await expect(api.createTask(newTask)).rejects.toMatchObject({ code: "engineer-required" });
+		const created = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { assigneeId: "u-karim" }));
+		expect(created.task).toMatchObject({
+			status: "assigned",
+			assigneeId: "u-karim",
+			estimateMinutes: 240
+		});
+		expect(created.added.map((entry) => entry.type)).toEqual(["created", "approved"]);
+	});
+	it("counts the estimate down while in progress; only an Admin stops and restarts work", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		try {
+			const start = Date.now();
+			(0,__vite_ssr_import_0__.signInAs)("u-islam");
+			for (const estimateMinutes of [
+				0,
+				200 * 60 + 1,
+				Number.NaN
+			]) {
+				await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), {
+					assigneeId: "u-karim",
+					estimateMinutes
+				}))).rejects.toMatchObject({ code: "invalid-estimate" });
+			};
+			const { task } = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), {
+				assigneeId: "u-karim",
+				estimateMinutes: 120
+			}));
+			expect(task).toMatchObject({
+				estimateMinutes: 120,
+				workedMinutes: 0,
+				request: null
+			});
+			const busy = (await api.loadAll()).tasks.find((item) => item.assigneeId === "u-karim" && item.status === "in-progress");
+			if (!busy) throw new Error("No task in progress for Karim in the demo data");
+			await api.hold(busy.id, null);
+			(0,__vite_ssr_import_0__.signInAs)("u-karim");
+			const started = await api.confirm(task.id);
+			expect(started.task).toMatchObject({
+				status: "in-progress",
+				workStartedAt: new Date(start).toISOString()
+			});
+			await expect(api.hold(task.id, null)).rejects.toMatchObject({ code: "not-allowed" });
+			vi.setSystemTime(start + 45 * MINUTE);
+			(0,__vite_ssr_import_0__.signInAs)("u-islam");
+			const held = await api.hold(task.id, "The client asked us to wait.");
+			expect(held.task).toMatchObject({
+				status: "on-hold",
+				workedMinutes: 45,
+				workStartedAt: null
+			});
+			expect(held.added[0]).toMatchObject({
+				type: "paused",
+				text: "The client asked us to wait."
+			});
+			await expect(api.hold(task.id, null)).rejects.toMatchObject({ code: "not-allowed" });
+			vi.setSystemTime(start + 3 * 60 * MINUTE);
+			await api.resume(task.id);
+			vi.setSystemTime(start + 3 * 60 * MINUTE + 30 * MINUTE);
+			(0,__vite_ssr_import_0__.signInAs)("u-karim");
+			const done = await api.complete(task.id, null);
+			expect(done.task).toMatchObject({
+				status: "done",
+				workedMinutes: 75,
+				workStartedAt: null
+			});
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+	it("keeps one task in progress per engineer", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const first = (await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { assigneeId: "u-marawan" }))).task;
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		const inProgress = async () => (await api.loadAll()).tasks.filter((task) => task.status === "in-progress").map((task) => task.id);
+		const [current] = await inProgress();
+		expect(current).toBeDefined();
+		const confirmed = await api.confirm(first.id);
+		expect(confirmed.task).toMatchObject({
+			status: "on-hold",
+			workStartedAt: null
+		});
+		expect(confirmed.added[0]).toMatchObject({
+			type: "confirmed",
+			relatedTaskId: current
+		});
+		expect(confirmed.others).toEqual([]);
+		expect(await inProgress()).toEqual([current]);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const resumed = await api.resume(first.id);
+		expect(resumed.task.status).toBe("in-progress");
+		expect(resumed.others).toEqual([expect.objectContaining({
+			id: current,
+			status: "on-hold",
+			workStartedAt: null
+		})]);
+		expect(resumed.added.find((entry) => entry.taskId === current)).toMatchObject({
+			type: "paused",
+			relatedTaskId: first.id
+		});
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		expect(await inProgress()).toEqual([first.id]);
+	});
+	it("lets the engineer ask to stop or restart work, and an Admin decide", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		const current = (await api.loadAll()).tasks.find((task) => task.status === "in-progress");
+		if (!current) throw new Error("No task in progress for Marawan in the demo data");
+		await expect(api.requestHold(current.id, "  ")).rejects.toMatchObject({ code: "hold-reason-required" });
+		const asked = await api.requestHold(current.id, "Waiting for the client.");
+		expect(asked.task.request).toMatchObject({
+			type: "hold",
+			byId: "u-marawan",
+			reason: "Waiting for the client."
+		});
+		expect(asked.task.status).toBe("in-progress");
+		await expect(api.requestHold(current.id, "Again")).rejects.toMatchObject({ code: "not-allowed" });
+		expect((await api.cancelRequest(current.id)).task.request).toBeNull();
+		await api.requestHold(current.id, "Waiting for the client.");
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const told = (await api.loadAll()).notifications.filter((item) => item.subjectId === current.id && item.type === "hold-requested");
+		expect(told.length).toBeGreaterThan(0);
+		await expect(api.hold(current.id, null)).rejects.toMatchObject({ code: "not-allowed" });
+		const declined = await api.declineRequest(current.id, "Please finish it first.");
+		expect(declined.task).toMatchObject({
+			status: "in-progress",
+			request: null
+		});
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		const notifications = (await api.loadAll()).notifications;
+		expect(notifications.some((item) => item.subjectId === current.id && item.type === "request-declined")).toBe(true);
+		await api.requestHold(current.id, "Still waiting for the client.");
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const approved = await api.approveRequest(current.id);
+		expect(approved.task).toMatchObject({
+			status: "on-hold",
+			request: null,
+			workStartedAt: null
+		});
+		expect(approved.added.map((entry) => entry.type)).toEqual(["hold-approved"]);
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		await api.requestResume(current.id);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const back = await api.approveRequest(current.id);
+		expect(back.task).toMatchObject({
+			status: "in-progress",
+			request: null
+		});
+		expect(back.task.workStartedAt).toBeTruthy();
+		(0,__vite_ssr_import_0__.signInAs)("u-nasser");
+		await expect(api.requestHold(current.id, "Mine")).rejects.toMatchObject({ code: "not-allowed" });
+		await expect(api.resume(current.id)).rejects.toMatchObject({ code: "not-allowed" });
+	});
+	it("lets an Admin manage task types, priorities and the defaults", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const training = await api.createTaskType({
+			name: " Training ",
+			nameAr: " تدريب ",
+			color: "pink"
+		});
+		expect(training).toMatchObject({
+			name: "Training",
+			nameAr: "تدريب",
+			color: "pink",
+			active: true
+		});
+		await expect(api.createTaskType({
+			name: "bug",
+			nameAr: "",
+			color: "red"
+		})).rejects.toMatchObject({
+			code: "type-exists",
+			params: { name: "Bug" }
+		});
+		await expect(api.createTaskType({
+			name: "Other",
+			nameAr: "",
+			color: "gold"
+		})).rejects.toMatchObject({ code: "color-invalid" });
+		const forTraining = (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), {
+			type: training.id,
+			assigneeId: "u-karim"
+		});
+		expect((await api.createTask(forTraining)).task.type).toBe(training.id);
+		await expect(api.deleteTaskType(training.id)).rejects.toMatchObject({ code: "type-in-use" });
+		await api.updateTaskType(training.id, {
+			name: "Training",
+			nameAr: "تدريب",
+			color: "pink",
+			active: false
+		});
+		await expect(api.createTask(forTraining)).rejects.toMatchObject({ code: "type-archived" });
+		const unused = await api.createTaskType({
+			name: "Unused",
+			nameAr: "",
+			color: "blue"
+		});
+		await api.deleteTaskType(unused.id);
+		expect((await api.loadAll()).taskTypes.some((type) => type.id === unused.id)).toBe(false);
+		const urgent = await api.createPriority({
+			name: "Urgent",
+			nameAr: "عاجلة",
+			color: "pink"
+		});
+		expect(urgent.level).toBe(5);
+		const reordered = await api.reorderPriorities([
+			"critical",
+			urgent.id,
+			"high",
+			"medium",
+			"low"
+		]);
+		expect(Object.fromEntries(reordered.map((priority) => [priority.id, priority.level]))).toEqual({
+			critical: 5,
+			[urgent.id]: 4,
+			high: 3,
+			medium: 2,
+			low: 1
+		});
+		await expect(api.reorderPriorities(["critical"])).rejects.toMatchObject({ code: "priority-not-found" });
+		const medium = {
+			name: "Medium",
+			nameAr: "متوسطة",
+			color: "blue",
+			active: false
+		};
+		await expect(api.updatePriority("medium", medium)).rejects.toMatchObject({ code: "priority-is-default" });
+		await expect(api.deletePriority("medium")).rejects.toMatchObject({ code: "priority-is-default" });
+		await expect(api.deletePriority("high")).rejects.toMatchObject({ code: "priority-in-use" });
+		await expect(api.updateSettings({
+			defaultEstimateMinutes: 0,
+			defaultPriorityId: "low"
+		})).rejects.toMatchObject({ code: "invalid-estimate" });
+		await expect(api.updateSettings({
+			defaultEstimateMinutes: 120,
+			defaultPriorityId: "nope"
+		})).rejects.toMatchObject({ code: "priority-required" });
+		const settings = await api.updateSettings({
+			defaultEstimateMinutes: 120,
+			defaultPriorityId: urgent.id
+		});
+		expect(settings).toEqual({
+			defaultEstimateMinutes: 120,
+			defaultPriorityId: urgent.id
+		});
+		expect((await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { assigneeId: "u-karim" }))).task.estimateMinutes).toBe(120);
+		await api.updatePriority("medium", medium);
+		await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), {
+			priority: "medium",
+			assigneeId: "u-karim"
+		}))).rejects.toMatchObject({ code: "priority-archived" });
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		await expect(api.createTaskType({
+			name: "Mine",
+			nameAr: "",
+			color: "red"
+		})).rejects.toMatchObject({ code: "admin-only" });
+		await expect(api.updateSettings(settings)).rejects.toMatchObject({ code: "admin-only" });
+	});
+	it("notifies the people involved, never the person who acted", async () => {
+		const notificationsFor = async (userId, taskId) => {
+			(0,__vite_ssr_import_0__.signInAs)(userId);
+			return (await api.loadAll()).notifications.filter((item) => item.subjectId === taskId);
+		};
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const { task } = await api.createTask(newTask);
+		expect(await notificationsFor("u-islam", task.id)).toEqual([expect.objectContaining({
+			type: "task-submitted",
+			actorId: "u-blal",
+			readAt: null
+		})]);
+		expect(await notificationsFor("u-blal", task.id)).toEqual([]);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await api.approve(task.id, {
+			assigneeId: "u-marawan",
+			priority: "medium",
+			dueDate: null,
+			estimateMinutes: 240
+		});
+		expect((await notificationsFor("u-marawan", task.id)).map((item) => item.type)).toEqual(["task-assigned"]);
+		expect(await notificationsFor("u-blal", task.id)).toEqual([expect.objectContaining({
+			type: "task-approved",
+			actorId: "u-islam",
+			assigneeId: "u-marawan"
+		})]);
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		const asked = await api.ask(task.id, "Which report?");
+		const question = (await notificationsFor("u-blal", task.id)).find((item) => item.type === "question-asked");
+		expect(question).toMatchObject({
+			text: "Which report?",
+			actorId: "u-marawan"
+		});
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		await api.answer(task.id, asked.added[0].id, "The monthly one.");
+		expect((await notificationsFor("u-marawan", task.id)).map((item) => item.type)).toContain("question-answered");
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		expect((await api.loadAll()).notifications.every((item) => item.userId === "u-marawan")).toBe(true);
+	});
+	it("marks notifications as read for the signed-in user only", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const blalUnread = (await api.loadAll()).notifications.filter((item) => !item.readAt).length;
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const unread = (await api.loadAll()).notifications.filter((item) => !item.readAt);
+		expect(unread.length).toBeGreaterThan(1);
+		await api.markNotificationsRead([unread[0].id]);
+		const after = (await api.loadAll()).notifications;
+		expect(after.find((item) => item.id === unread[0].id)?.readAt).toBeTruthy();
+		expect(after.filter((item) => !item.readAt)).toHaveLength(unread.length - 1);
+		await api.markNotificationsRead("all");
+		expect((await api.loadAll()).notifications.every((item) => item.readAt)).toBe(true);
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		expect((await api.loadAll()).notifications.filter((item) => !item.readAt)).toHaveLength(blalUnread);
+	});
+	it("tells the creator and the engineer when a task is deleted", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const { task } = await api.createTask(newTask);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await api.approve(task.id, {
+			assigneeId: "u-karim",
+			priority: "low",
+			dueDate: null,
+			estimateMinutes: 240
+		});
+		await api.deleteTask(task.id);
+		for (const userId of ["u-blal", "u-karim"]) {
+			(0,__vite_ssr_import_0__.signInAs)(userId);
+			const deleted = (await api.loadAll()).notifications.find((item) => item.subjectId === task.id && item.type === "task-deleted");
+			expect(deleted).toMatchObject({
+				actorId: "u-islam",
+				subjectTitle: newTask.title
+			});
+		}
+	});
+	it("makes the new engineer confirm again after a reassignment", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const { task } = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { assigneeId: "u-karim" }));
+		(0,__vite_ssr_import_0__.signInAs)("u-karim");
+		await api.confirm(task.id);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await expect(api.reassign(task.id, "u-karim")).rejects.toMatchObject({
+			code: "already-assigned",
+			params: { name: "Karim Ehab" }
+		});
+		const reassigned = await api.reassign(task.id, "u-elgabry");
+		expect(reassigned.task).toMatchObject({
+			status: "assigned",
+			assigneeId: "u-elgabry"
+		});
+		(0,__vite_ssr_import_0__.signInAs)("u-karim");
+		await expect(api.complete(task.id, null)).rejects.toThrow((0,__vite_ssr_import_4__.PortalApiError));
+	});
+	it("lets Tech Support delete their own task only while it is pending; Admin always", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const pending = (await api.createTask(newTask)).task;
+		const later = (await api.createTask(newTask)).task;
+		await api.deleteTask(pending.id);
+		expect((await api.loadAll()).tasks.some((task) => task.id === pending.id)).toBe(false);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await api.approve(later.id, {
+			assigneeId: "u-marawan",
+			priority: "low",
+			dueDate: null,
+			estimateMinutes: 240
+		});
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		await expect(api.deleteTask(later.id)).rejects.toMatchObject({ code: "not-allowed" });
+		(0,__vite_ssr_import_0__.signInAs)("u-marawan");
+		await expect(api.deleteTask(later.id)).rejects.toMatchObject({ code: "not-allowed" });
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await api.deleteTask(later.id);
+		const data = await api.loadAll();
+		expect(data.tasks.some((task) => task.id === later.id)).toBe(false);
+		expect(data.activity.some((entry) => entry.taskId === later.id)).toBe(false);
+	});
+	it("creates follow-ups of Done tasks, linked both ways", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-nasser");
+		const done = (await api.loadAll()).tasks.find((task) => task.status === "done");
+		if (!done) throw new Error("No done task for Ahmed Nasser in the demo data");
+		const created = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { followUpOf: done.id }));
+		expect(created.task.followUpOf).toEqual({
+			id: done.id,
+			title: done.title,
+			deleted: false
+		});
+		expect(created.added.find((entry) => entry.taskId === done.id)).toMatchObject({
+			type: "follow-up",
+			relatedTaskId: created.task.id
+		});
+		const open = (await api.loadAll()).tasks.find((task) => task.status === "pending-approval");
+		await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { followUpOf: open?.id ?? "" }))).rejects.toMatchObject({ code: "follow-up-not-allowed" });
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await api.deleteTask(done.id);
+		const followUp = (await api.loadAll()).tasks.find((task) => task.id === created.task.id);
+		expect(followUp?.followUpOf).toMatchObject({
+			id: done.id,
+			deleted: true
+		});
+	});
+	it("checks the email and password, and never hands out passwords", async () => {
+		const user = await api.signIn(" ISLAM.TAREK@ist.example ", "123456");
+		expect(user).toMatchObject({
+			id: "u-islam",
+			role: "manager"
+		});
+		expect(await api.signIn("admin@ist.example", "123456")).toMatchObject({ role: "admin" });
+		await expect(api.signIn("islam.tarek@ist.example", "654321")).rejects.toMatchObject({ code: "invalid-credentials" });
+		await expect(api.signIn("nobody@ist.example", "123456")).rejects.toMatchObject({ code: "invalid-credentials" });
+		expect(JSON.stringify(await api.loadAll())).not.toContain("123456");
+	});
+	it("lets Managers add engineers and Tech Support, who can then sign in", async () => {
+		const person = {
+			name: "New Engineer",
+			email: "New.Engineer@ist.example",
+			role: "engineer"
+		};
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		await expect(api.createUser(person)).rejects.toMatchObject({ code: "admin-only" });
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await expect(api.createUser((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, person), { role: "admin" }))).rejects.toMatchObject({ code: "role-not-allowed" });
+		await expect(api.createUser((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, person), { role: "manager" }))).rejects.toMatchObject({ code: "managers-admin-only" });
+		await expect(api.createUser((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, person), { email: "karim.ehab@ist.example" }))).rejects.toMatchObject({ code: "email-taken" });
+		await expect(api.createUser((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, person), { email: "not-an-email" }))).rejects.toMatchObject({ code: "email-invalid" });
+		const created = await api.createUser(person);
+		expect(created).toMatchObject({
+			email: "new.engineer@ist.example",
+			role: "engineer",
+			active: true
+		});
+		expect((await api.signIn("new.engineer@ist.example", "123456")).id).toBe(created.id);
+	});
+	it("keeps the Managers and the Admin account for the Admin to change", async () => {
+		const admin = {
+			name: "Admin",
+			email: "admin@ist.example",
+			role: "admin",
+			active: true
+		};
+		const islam = {
+			name: "Islam Tarek",
+			email: "islam.tarek@ist.example",
+			role: "manager",
+			active: true
+		};
+		(0,__vite_ssr_import_0__.signInAs)("u-admin");
+		const mona = await api.createUser({
+			name: "Mona",
+			email: "mona@ist.example",
+			role: "manager"
+		});
+		expect(mona.role).toBe("manager");
+		await expect(api.createUser({
+			name: "Root",
+			email: "root@ist.example",
+			role: "admin"
+		})).rejects.toMatchObject({ code: "role-not-allowed" });
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		await expect(api.updateUser("u-admin", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, admin), { name: "Root" }))).rejects.toMatchObject({ code: "admin-account" });
+		await expect(api.deleteUser("u-admin")).rejects.toMatchObject({ code: "admin-account" });
+		await expect(api.updateUser(mona.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, mona), { name: "Mona M." }))).rejects.toMatchObject({ code: "managers-admin-only" });
+		await expect(api.deleteUser(mona.id)).rejects.toMatchObject({ code: "managers-admin-only" });
+		const temp = await api.createUser({
+			name: "Temp",
+			email: "temp@ist.example",
+			role: "engineer"
+		});
+		await expect(api.updateUser(temp.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, temp), { role: "manager" }))).rejects.toMatchObject({ code: "managers-admin-only" });
+		expect((await api.updateUser("u-islam", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, islam), { name: "Islam T." }))).name).toBe("Islam T.");
+		(0,__vite_ssr_import_0__.signInAs)("u-admin");
+		expect((await api.updateUser(mona.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, mona), { name: "Mona M." }))).name).toBe("Mona M.");
+		expect((await api.updateUser(temp.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, temp), { role: "manager" }))).role).toBe("manager");
+		await api.deleteUser(mona.id);
+		await expect(api.updateUser("u-islam", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, islam), { role: "engineer" }))).rejects.toMatchObject({ code: "role-locked" });
+		await expect(api.updateUser("u-admin", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, admin), { role: "manager" }))).rejects.toMatchObject({ code: "own-account" });
+		await expect(api.updateUser("u-admin", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, admin), { active: false }))).rejects.toMatchObject({ code: "own-account" });
+		await expect(api.deleteUser("u-admin")).rejects.toMatchObject({ code: "own-account" });
+		expect((await api.updateUser("u-admin", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, admin), { name: "IST Admin" }))).name).toBe("IST Admin");
+	});
+	it("lets an Admin edit people, deactivate them, and delete only those with no history", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const karim = {
+			name: "Karim Ehab",
+			email: "karim.ehab@ist.example",
+			role: "engineer",
+			active: true
+		};
+		const renamed = await api.updateUser("u-karim", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, karim), {
+			name: "Karim M. Ehab",
+			email: " Karim@IST.example "
+		}));
+		expect(renamed).toMatchObject({
+			name: "Karim M. Ehab",
+			email: "karim@ist.example"
+		});
+		await expect(api.updateUser("u-karim", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, karim), { email: "blal.eid@ist.example" }))).rejects.toMatchObject({ code: "email-taken" });
+		await expect(api.updateUser("u-karim", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, karim), { role: "tech-support" }))).rejects.toMatchObject({ code: "role-locked" });
+		await expect(api.updateUser("u-karim", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, karim), { active: false }))).rejects.toMatchObject({
+			code: "user-has-active-tasks",
+			params: { name: "Karim M. Ehab" }
+		});
+		await expect(api.deleteUser("u-karim")).rejects.toMatchObject({ code: "user-in-use" });
+		const islam = {
+			name: "Islam Tarek",
+			email: "islam.tarek@ist.example",
+			role: "manager",
+			active: true
+		};
+		await expect(api.updateUser("u-islam", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, islam), { active: false }))).rejects.toMatchObject({ code: "own-account" });
+		await expect(api.deleteUser("u-islam")).rejects.toMatchObject({ code: "own-account" });
+		expect((await api.updateUser("u-islam", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, islam), { name: "Islam T." }))).name).toBe("Islam T.");
+		const temp = await api.createUser({
+			name: "Temp",
+			email: "temp@ist.example",
+			role: "engineer"
+		});
+		const moved = await api.updateUser(temp.id, {
+			name: "Temp",
+			email: "temp@ist.example",
+			role: "tech-support",
+			active: true
+		});
+		expect(moved.role).toBe("tech-support");
+		await expect(api.updateUser(temp.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, moved), { role: "admin" }))).rejects.toMatchObject({ code: "role-not-allowed" });
+		await api.deleteUser(temp.id);
+		expect((await api.loadAll()).users.some((user) => user.id === temp.id)).toBe(false);
+		await expect(api.signIn("temp@ist.example", "123456")).rejects.toMatchObject({ code: "invalid-credentials" });
+		(0,__vite_ssr_import_0__.signInAs)("u-nasser");
+		await expect(api.updateUser("u-karim", karim)).rejects.toMatchObject({ code: "admin-only" });
+		await expect(api.deleteUser("u-blal")).rejects.toMatchObject({ code: "admin-only" });
+	});
+	it("keeps deactivated people out: no sign-in, no tasks, no notifications", async () => {
+		const blal = {
+			name: "Blal Eid",
+			email: "blal.eid@ist.example",
+			role: "tech-support",
+			active: false
+		};
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		for (const trip of (await api.loadAll()).tasks.filter((task) => task.assigneeId === "u-blal" && task.status === "assigned")) {
+			await api.confirm(trip.id);
+			await api.complete(trip.id, null);
+		};
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		expect((await api.updateUser("u-blal", blal)).active).toBe(false);
+		const all = await api.loadAll();
+		expect(all.users.find((user) => user.id === "u-blal")?.active).toBe(false);
+		const pending = all.tasks.find((task) => task.createdById === "u-blal" && task.status === "pending-approval" && task.type !== "trip");
+		if (!pending) throw new Error("No pending task from Blal in the demo data");
+		const team = all.projects.find((project) => project.id === pending.projectId)?.memberIds;
+		const engineer = all.users.find((user) => user.role === "engineer" && team?.includes(user.id));
+		if (!engineer) throw new Error("No engineer on the pending task’s project");
+		await api.approve(pending.id, {
+			assigneeId: engineer.id,
+			priority: "medium",
+			dueDate: null,
+			estimateMinutes: 240
+		});
+		await expect(api.signIn("blal.eid@ist.example", "123456")).rejects.toMatchObject({ code: "account-inactive" });
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const shut = await api.loadAll();
+		expect(shut.tasks).toEqual([]);
+		expect(shut.notifications).toEqual([]);
+		await expect(api.createTask(newTask)).rejects.toMatchObject({ code: "sign-in-required" });
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const temp = await api.createUser({
+			name: "Temp",
+			email: "temp@ist.example",
+			role: "engineer"
+		});
+		await api.updateUser(temp.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, temp), { active: false }));
+		await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { assigneeId: temp.id }))).rejects.toMatchObject({ code: "engineer-required" });
+		await api.updateUser("u-blal", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, blal), { active: true }));
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const back = await api.loadAll();
+		expect(back.tasks.some((task) => task.id === pending.id)).toBe(true);
+		expect(back.notifications.some((item) => item.subjectId === pending.id)).toBe(false);
+	});
+	it("lets a Manager manage products, and projects as a product for one company", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const warehouse = await api.createProduct({ name: "  Warehouse  " });
+		expect(warehouse).toMatchObject({
+			name: "Warehouse",
+			active: true
+		});
+		await expect(api.createProduct({ name: "FLEET" })).rejects.toMatchObject({
+			code: "product-exists",
+			params: { name: "Fleet" }
+		});
+		await expect(api.createProduct({ name: " " })).rejects.toMatchObject({ code: "name-required" });
+		const nile = await api.createProject({
+			name: " WarehouseNile ",
+			productId: warehouse.id,
+			clientId: null,
+			memberIds: []
+		});
+		expect(nile).toMatchObject({
+			name: "WarehouseNile",
+			productId: warehouse.id,
+			clientId: null
+		});
+		const eagle = await api.createProject({
+			name: "WarehouseEagleTrans",
+			productId: warehouse.id,
+			clientId: "c-eagle-trans",
+			memberIds: ["u-nasser", "u-karim"]
+		});
+		expect(eagle).toMatchObject({
+			clientId: "c-eagle-trans",
+			memberIds: ["u-nasser", "u-karim"]
+		});
+		const fleet = {
+			productId: "pr-fleet",
+			clientId: null,
+			memberIds: []
+		};
+		await expect(api.createProject((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fleet), { name: "fleeteagletrans" }))).rejects.toMatchObject({
+			code: "project-exists",
+			params: { name: "FleetEagleTrans" }
+		});
+		await expect(api.createProject((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fleet), { name: " " }))).rejects.toMatchObject({ code: "name-required" });
+		const minimal = await api.createProject({
+			name: "MinimalProject",
+			productId: "",
+			clientId: null,
+			memberIds: []
+		});
+		expect(minimal).toMatchObject({
+			name: "MinimalProject",
+			productId: null,
+			systemIds: [],
+			clientId: null,
+			phase: null,
+			targetGoLiveDate: null
+		});
+		await api.deleteProject(minimal.id);
+		await expect(api.createProject((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fleet), {
+			name: "Nowhere",
+			clientId: "c-unknown"
+		}))).rejects.toMatchObject({ code: "client-not-found" });
+		await expect(api.deleteProduct(warehouse.id)).rejects.toMatchObject({ code: "product-in-use" });
+		await api.updateProduct(warehouse.id, {
+			name: "Warehouse",
+			active: false
+		});
+		await expect(api.createProject({
+			name: "WarehouseEgyco",
+			productId: warehouse.id,
+			clientId: "c-egyco",
+			memberIds: []
+		})).rejects.toMatchObject({ code: "product-archived" });
+		const renamed = await api.updateProject(nile.id, {
+			name: "WarehouseNileCo",
+			productId: warehouse.id,
+			clientId: null,
+			memberIds: [],
+			active: true
+		});
+		expect(renamed.name).toBe("WarehouseNileCo");
+		await api.deleteProject(nile.id);
+		await api.deleteProject(eagle.id);
+		await api.deleteProduct(warehouse.id);
+		expect((await api.loadAll()).products.some((item) => item.id === warehouse.id)).toBe(false);
+		const fleetEagle = {
+			name: "FleetEagleTrans",
+			productId: "pr-fleet",
+			clientId: "c-eagle-trans",
+			memberIds: [
+				"u-blal",
+				"u-nasser",
+				"u-marawan",
+				"u-karim",
+				"u-elgabry"
+			]
+		};
+		await expect(api.deleteProject("p-fleet-eagle-trans")).rejects.toMatchObject({ code: "project-in-use" });
+		await api.updateProject("p-fleet-eagle-trans", (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fleetEagle), { active: false }));
+		await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), {
+			assigneeId: "u-karim",
+			projectId: "p-fleet-eagle-trans"
+		}))).rejects.toMatchObject({ code: "project-archived" });
+		const onIt = (await api.loadAll()).tasks.find((task) => task.projectId === "p-fleet-eagle-trans" && task.status !== "done" && task.status !== "rejected");
+		if (!onIt) throw new Error("No open task on FleetEagleTrans in the demo data");
+		const { title, description, type, priority, projectId, dueDate, dueTime, location } = onIt;
+		const edited = await api.updateTask(onIt.id, {
+			title: `${title} (edited)`,
+			description,
+			type,
+			priority,
+			projectId,
+			dueDate,
+			dueTime,
+			location
+		});
+		expect(edited.task.projectId).toBe("p-fleet-eagle-trans");
+		(0,__vite_ssr_import_0__.signInAs)("u-karim");
+		await expect(api.createProduct({ name: "Mine" })).rejects.toMatchObject({ code: "admin-only" });
+		await expect(api.createProject({
+			name: "Mine",
+			productId: "pr-fleet",
+			clientId: null,
+			memberIds: []
+		})).rejects.toMatchObject({ code: "admin-only" });
+	});
+	it("lets a Manager manage main clients, archived while projects use them", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const delta = await api.createClient({ name: "Delta Cargo" });
+		await expect(api.createClient({ name: "delta cargo" })).rejects.toMatchObject({ code: "client-exists" });
+		await api.deleteClient(delta.id);
+		await expect(api.deleteClient("c-egyco")).rejects.toMatchObject({ code: "client-in-use" });
+		await api.updateClient("c-egyco", {
+			name: "Egyco",
+			active: false
+		});
+		await expect(api.createProject({
+			name: "ShippingEgyco",
+			productId: "pr-shipping",
+			clientId: "c-egyco",
+			memberIds: []
+		})).rejects.toMatchObject({ code: "client-archived" });
+		const fleetEgyco = await api.updateProject("p-fleet-egyco", {
+			name: "FleetEgyco",
+			productId: "pr-fleet",
+			clientId: "c-egyco",
+			memberIds: [
+				"u-blal",
+				"u-marawan",
+				"u-elgabry"
+			],
+			active: true
+		});
+		expect(fleetEgyco.clientId).toBe("c-egyco");
+		(0,__vite_ssr_import_0__.signInAs)("u-karim");
+		await expect(api.deleteClient("c-egyco")).rejects.toMatchObject({ code: "admin-only" });
+	});
+	it("keeps changes in browser storage, and can reset to the demo data", async () => {
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const { task } = await api.createTask(newTask);
+		expect(localStorage.getItem((0,__vite_ssr_import_0__.DEMO_DATA_STORAGE_KEY))).toContain(task.id);
+		__vite_ssr_import_9__.TestBed.resetTestingModule();
+		const reloaded = createApi();
+		expect((await reloaded.loadAll()).tasks.some((item) => item.id === task.id)).toBe(true);
+		const reset = await reloaded.resetDemoData();
+		expect(reset.tasks.some((item) => item.id === task.id)).toBe(false);
+	});
+	it("starts the published build with only the people and the master data", async () => {
+		__vite_ssr_import_9__.TestBed.resetTestingModule();
+		localStorage.clear();
+		const published = createApi(false);
+		(0,__vite_ssr_import_0__.signInAs)("u-islam");
+		const data = await published.loadAll();
+		expect(data.tasks).toEqual([]);
+		expect(data.notifications).toEqual([]);
+		expect(data.users.map((user) => user.id)).toEqual(expect.arrayContaining([
+			"u-admin",
+			"u-islam",
+			"u-blal",
+			"u-karim"
+		]));
+		expect(data.projects.length).toBeGreaterThan(0);
+		expect(data.taskTypes.length).toBeGreaterThan(0);
+		expect(data.projects.every((project) => project.memberIds.length === 0)).toBe(true);
+		expect((await published.signIn("admin@ist.example", "123456")).role).toBe("admin");
+		expect(localStorage.getItem((0,__vite_ssr_import_0__.PUBLISHED_DATA_STORAGE_KEY))).not.toBeNull();
+		expect(localStorage.getItem((0,__vite_ssr_import_0__.DEMO_DATA_STORAGE_KEY))).toBeNull();
+		(0,__vite_ssr_import_0__.signInAs)("u-blal");
+		const { task } = await published.createTask(newTask);
+		expect(localStorage.getItem((0,__vite_ssr_import_0__.PUBLISHED_DATA_STORAGE_KEY))).toContain(task.id);
+	});
+	describe("trips (a task type done by Tech Support)", () => {
+		const dayKey = (days) => (0,__vite_ssr_import_7__.toDateKey)((0,__vite_ssr_import_7__.addDays)(/* @__PURE__ */ new Date(), days));
+		const visit = (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), {
+			title: "Review the fleet reports with Egyco",
+			type: "trip",
+			projectId: "p-fleet-egyco",
+			dueDate: dayKey(2),
+			dueTime: "10:00",
+			location: "Egyco head office"
+		});
+		const approval = (assigneeId) => ({
+			assigneeId,
+			priority: "medium",
+			dueDate: dayKey(2),
+			estimateMinutes: 180
+		});
+		it("goes to Tech Support on the project’s team, and its creator goes by default", async () => {
+			(0,__vite_ssr_import_0__.signInAs)("u-blal");
+			const { task } = await api.createTask(visit);
+			expect(task).toMatchObject({
+				status: "pending-approval",
+				dueTime: "10:00"
+			});
+			expect(task.location).toBe("Egyco head office");
+			(0,__vite_ssr_import_0__.signInAs)("u-islam");
+			await expect(api.approve(task.id, approval("u-marawan"))).rejects.toMatchObject({ code: "tech-support-required" });
+			await expect(api.approve(task.id, approval("u-nasser"))).rejects.toMatchObject({
+				code: "assignee-not-on-team",
+				params: {
+					name: "Ahmed Nasser",
+					project: "FleetEgyco"
+				}
+			});
+			await expect(api.approve(task.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, approval("u-blal")), { dueDate: null }))).rejects.toMatchObject({ code: "date-required" });
+			const approved = await api.approve(task.id, approval("u-blal"));
+			expect(approved.task).toMatchObject({
+				status: "assigned",
+				assigneeId: "u-blal"
+			});
+			(0,__vite_ssr_import_0__.signInAs)("u-blal");
+			expect((await api.confirm(task.id)).task.status).toBe("in-progress");
+			const done = await api.complete(task.id, "They want the reports every week.");
+			expect(done.task.status).toBe("done");
+			expect(done.added[0].text).toBe("They want the reports every week.");
+		});
+		it("can always go to whoever created it, even when they aren’t on the team", async () => {
+			(0,__vite_ssr_import_0__.signInAs)("u-blal");
+			const { task } = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, visit), { projectId: "p-forwarding-new-trans" }));
+			(0,__vite_ssr_import_0__.signInAs)("u-islam");
+			await api.approve(task.id, approval("u-blal"));
+			(0,__vite_ssr_import_0__.signInAs)("u-blal");
+			expect((await api.loadAll()).tasks.some((item) => item.id === task.id)).toBe(true);
+			(0,__vite_ssr_import_0__.signInAs)("u-nasser");
+			expect((await api.loadAll()).tasks.some((item) => item.id === task.id)).toBe(true);
+		});
+		it("needs a date, and keeps a time and place for trips only", async () => {
+			(0,__vite_ssr_import_0__.signInAs)("u-blal");
+			await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, visit), { dueDate: null }))).rejects.toMatchObject({ code: "date-required" });
+			await expect(api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, visit), { dueTime: "25:00" }))).rejects.toMatchObject({ code: "invalid-time" });
+			const bug = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), {
+				dueTime: "10:00",
+				location: "Somewhere"
+			}));
+			expect(bug.task).toMatchObject({
+				dueTime: null,
+				location: null
+			});
+		});
+		it("lets an assigned task change only to a type done by the same people", async () => {
+			(0,__vite_ssr_import_0__.signInAs)("u-islam");
+			const { task } = await api.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, newTask), { assigneeId: "u-karim" }));
+			const { title, description, priority, projectId, dueDate, dueTime, location } = task;
+			const fields = {
+				title,
+				description,
+				priority,
+				projectId,
+				dueDate,
+				dueTime,
+				location
+			};
+			await expect(api.updateTask(task.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fields), {
+				type: "trip",
+				dueDate: dayKey(3)
+			}))).rejects.toMatchObject({ code: "type-assignee-mismatch" });
+			expect((await api.updateTask(task.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fields), { type: "feature" }))).task.type).toBe("feature");
+		});
+		it("keeps Trip as the only type Tech Support do, for now", async () => {
+			(0,__vite_ssr_import_0__.signInAs)("u-islam");
+			const type = await api.createTaskType({
+				name: "Training",
+				nameAr: "",
+				color: "teal"
+			});
+			expect(type.doneBy).toBe("engineer");
+			__vite_ssr_import_9__.TestBed.resetTestingModule();
+			localStorage.clear();
+			const published = createApi(false);
+			(0,__vite_ssr_import_0__.signInAs)("u-islam");
+			await expect(published.deleteTaskType("trip")).rejects.toMatchObject({ code: "type-tech-support" });
+		});
+	});
+});
+//# debugId=0016656a-1286-5c64-ad67-6544a98b5459
+//# sourceMappingURL=spec-app-core-data-mock-portal-api.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvY29yZS9kYXRhL21vY2stcG9ydGFsLWFwaS5zcGVjLnRzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiLCIxMSIsIjEyIiwiMTMiLCIxNCIsIjE1IiwiMTYiXSxbXSxbIjciLCI4IiwiOSIsIjEwIiwiMTEiLCIxMiIsIjEzIiwiMTQiLCIxNSIsIjE2Il0se30sIi9jaHVuay02QjVET1pPVy5qcyIsIi9jaHVuay1STFVPRldRSy5qcyIsIi9jaHVuay1MNVpBRUFXUS5qcyIsIi9jaHVuay1TVk1YRTVSNy5qcyIsIi9jaHVuay1MWVhDTEZVVC5qcyIsIi9jaHVuay1NQlRTUzVLWi5qcyIsIi9jaHVuay1KMlJVUUxEQS5qcyIsIi9jaHVuay1YTTMzTVZCUC5qcyIsIi9jaHVuay1SU1RXU05PUi5qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi90ZXN0aW5nLm1qcyJd
+//# vitestSourceMap={"version":3,"mappings":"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","names":[],"ignoreList":[],"sources":["mock-portal-api.spec.ts"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\r\nimport { signInAs } from '../../testing/demo-data';\r\nimport { addDays, toDateKey } from '../dates';\r\nimport { DEMO_DATA } from '../demo-mode';\r\nimport { LabelColor } from '../models';\r\nimport {\r\n  DEMO_DATA_STORAGE_KEY,\r\n  MOCK_LATENCY_MS,\r\n  MockPortalApi,\r\n  PUBLISHED_DATA_STORAGE_KEY,\r\n} from './mock-portal-api';\r\nimport { NewTaskInput, PortalApiError } from './portal-api';\r\nimport { createSeedData } from './seed-data';\r\n\r\nconst newTask: NewTaskInput = {\r\n  title: 'Report shows the wrong totals',\r\n  description: 'The totals are off by 3%.',\r\n  type: 'bug',\r\n  priority: 'medium',\r\n  projectId: 'p-fleet-eagle-trans',\r\n  dueDate: null,\r\n  dueTime: null,\r\n  location: null,\r\n  assigneeId: null,\r\n  estimateMinutes: null,\r\n  followUpOf: null,\r\n};\r\n\r\nconst MINUTE = 60_000;\r\n\r\ndescribe('MockPortalApi', () => {\r\n  let api: MockPortalApi;\r\n\r\n  /** `demo`: the local copy's demo data (true) or the published build's start (false). */\r\n  function createApi(demo = true): MockPortalApi {\r\n    TestBed.configureTestingModule({\r\n      providers: [\r\n        MockPortalApi,\r\n        { provide: MOCK_LATENCY_MS, useValue: 0 },\r\n        { provide: DEMO_DATA, useValue: demo ? createSeedData : null },\r\n      ],\r\n    });\r\n    return TestBed.inject(MockPortalApi);\r\n  }\r\n\r\n  beforeEach(() => {\r\n    localStorage.clear();\r\n    api = createApi();\r\n  });\r\n\r\n  it('runs the whole flow: create → approve → confirm → question → answer → start → done', async () => {\r\n    signInAs('u-blal');\r\n    const { task } = await api.createTask(newTask);\r\n    expect(task).toMatchObject({ status: 'pending-approval', createdById: 'u-blal' });\r\n\r\n    signInAs('u-islam');\r\n    const approved = await api.approve(task.id, {\r\n      assigneeId: 'u-marawan',\r\n      priority: 'high',\r\n      dueDate: '2026-12-01',\r\n      estimateMinutes: 360,\r\n    });\r\n    expect(approved.task).toMatchObject({\r\n      status: 'assigned',\r\n      assigneeId: 'u-marawan',\r\n      priority: 'high',\r\n      dueDate: '2026-12-01',\r\n      estimateMinutes: 360,\r\n    });\r\n    expect(approved.added[0].changedFields).toEqual(['priority', 'dueDate']);\r\n\r\n    // Marawan is busy with another task, so this one waits on hold until an Admin starts it.\r\n    signInAs('u-marawan');\r\n    expect((await api.confirm(task.id)).task.status).toBe('on-hold');\r\n    const asked = await api.ask(task.id, 'Which report exactly?');\r\n\r\n    signInAs('u-blal');\r\n    await api.answer(task.id, asked.added[0].id, 'The monthly fuel report.');\r\n\r\n    signInAs('u-islam');\r\n    expect((await api.resume(task.id)).task.status).toBe('in-progress');\r\n\r\n    signInAs('u-marawan');\r\n    const done = await api.complete(task.id, 'Fixed the rounding.');\r\n    expect(done.task.status).toBe('done');\r\n\r\n    const data = await api.loadAll();\r\n    const types = data.activity\r\n      .filter((entry) => entry.taskId === task.id)\r\n      .map((entry) => entry.type);\r\n    expect(types).toEqual([\r\n      'created',\r\n      'approved',\r\n      'confirmed',\r\n      'question',\r\n      'answer',\r\n      'resumed',\r\n      'completed',\r\n    ]);\r\n  });\r\n\r\n  it('gives each role its own tasks and its projects’ tasks, and an Admin everything', async () => {\r\n    signInAs('u-islam');\r\n    const data = await api.loadAll();\r\n    const all = data.tasks;\r\n    const teamOf = (projectId: string) =>\r\n      data.projects.find((project) => project.id === projectId)?.memberIds ?? [];\r\n\r\n    signInAs('u-blal');\r\n    const blal = (await api.loadAll()).tasks;\r\n    expect(blal.length).toBeGreaterThan(0);\r\n    expect(\r\n      blal.every(\r\n        (task) => task.createdById === 'u-blal' || teamOf(task.projectId).includes('u-blal'),\r\n      ),\r\n    ).toBe(true);\r\n    // Including a colleague's task on one of Blal's projects.\r\n    expect(blal.some((task) => task.createdById === 'u-nasser')).toBe(true);\r\n\r\n    signInAs('u-karim');\r\n    const karim = await api.loadAll();\r\n    expect(\r\n      karim.tasks.every(\r\n        (task) => task.assigneeId === 'u-karim' || teamOf(task.projectId).includes('u-karim'),\r\n      ),\r\n    ).toBe(true);\r\n    expect(karim.tasks.some((task) => task.assigneeId === 'u-elgabry')).toBe(true);\r\n    const visible = new Set(karim.tasks.map((task) => task.id));\r\n    expect(karim.activity.every((entry) => visible.has(entry.taskId))).toBe(true);\r\n\r\n    expect(all.length).toBeGreaterThan(blal.length);\r\n    expect(all.length).toBeGreaterThan(karim.tasks.length);\r\n\r\n    // Someone else's task on another team's project is \"not found\", like a task that doesn't exist.\r\n    const othersTask = all.find(\r\n      (task) => task.createdById === 'u-nasser' && !teamOf(task.projectId).includes('u-blal'),\r\n    );\r\n    if (!othersTask)\r\n      throw new Error('No task of Nasser’s outside Blal’s projects in the demo data');\r\n    signInAs('u-blal');\r\n    await expect(api.comment(othersTask.id, 'Hello')).rejects.toMatchObject({\r\n      code: 'task-not-found',\r\n    });\r\n  });\r\n\r\n  it('lets a project’s team comment on its tasks, but not do the engineer’s or creator’s part', async () => {\r\n    signInAs('u-islam');\r\n    const all = (await api.loadAll()).tasks;\r\n    // Elgabry's confirmed task on TokyoMarine, whose team Karim is on too.\r\n    const elgabrys = all.find(\r\n      (task) =>\r\n        task.projectId === 'p-tokyo-marine' &&\r\n        task.assigneeId === 'u-elgabry' &&\r\n        (task.status === 'in-progress' || task.status === 'on-hold'),\r\n    );\r\n    if (!elgabrys) throw new Error('No confirmed task of Elgabry’s on TokyoMarine');\r\n\r\n    signInAs('u-karim');\r\n    expect((await api.comment(elgabrys.id, 'I can help with this.')).task.id).toBe(elgabrys.id);\r\n    await expect(api.complete(elgabrys.id, null)).rejects.toMatchObject({ code: 'not-allowed' });\r\n    await expect(api.requestHold(elgabrys.id, 'Why not')).rejects.toMatchObject({\r\n      code: 'not-allowed',\r\n    });\r\n  });\r\n\r\n  it('gives a project’s tasks only to its team’s engineers, unless the Admin does it', async () => {\r\n    // TokyoMarine's engineers are Karim and Elgabry, not Marawan.\r\n    const tokyo = { ...newTask, projectId: 'p-tokyo-marine' };\r\n    signInAs('u-blal');\r\n    const first = (await api.createTask(tokyo)).task;\r\n    const second = (await api.createTask(tokyo)).task;\r\n\r\n    signInAs('u-islam');\r\n    const approval = { priority: 'medium', dueDate: null, estimateMinutes: 240 };\r\n    await expect(\r\n      api.approve(first.id, { ...approval, assigneeId: 'u-marawan' }),\r\n    ).rejects.toMatchObject({\r\n      code: 'assignee-not-on-team',\r\n      params: { name: 'Marawan Ali', project: 'TokyoMarine' },\r\n    });\r\n    await api.approve(first.id, { ...approval, assigneeId: 'u-karim' });\r\n    await expect(api.reassign(first.id, 'u-marawan')).rejects.toMatchObject({\r\n      code: 'assignee-not-on-team',\r\n    });\r\n    await expect(api.createTask({ ...tokyo, assigneeId: 'u-marawan' })).rejects.toMatchObject({\r\n      code: 'assignee-not-on-team',\r\n    });\r\n    // Moving an active task to a project whose team doesn't have its engineer is refused too.\r\n    const { title, description, type, priority, dueDate, dueTime, location } = first;\r\n    const fields = { title, description, type, priority, dueDate, dueTime, location };\r\n    await expect(\r\n      api.updateTask(first.id, { ...fields, projectId: 'p-forwarding-unifreight' }),\r\n    ).rejects.toMatchObject({ code: 'assignee-not-on-team' });\r\n\r\n    // The Admin account can bypass the team when it's needed.\r\n    signInAs('u-admin');\r\n    await api.approve(second.id, { ...approval, assigneeId: 'u-marawan' });\r\n    expect((await api.reassign(first.id, 'u-marawan')).task.assigneeId).toBe('u-marawan');\r\n    const created = await api.createTask({ ...tokyo, assigneeId: 'u-marawan' });\r\n    expect(created.task).toMatchObject({ status: 'assigned', assigneeId: 'u-marawan' });\r\n  });\r\n\r\n  it('keeps teams to active Tech Support and engineers', async () => {\r\n    signInAs('u-islam');\r\n    const base = { name: 'YardNile', productId: 'pr-yard', clientId: null };\r\n    for (const memberIds of [['u-islam'], ['u-admin'], ['u-nobody']]) {\r\n      await expect(api.createProject({ ...base, memberIds })).rejects.toMatchObject({\r\n        code: 'member-invalid',\r\n      });\r\n    }\r\n    const yard = await api.createProject({\r\n      ...base,\r\n      memberIds: ['u-blal', 'u-marawan', 'u-marawan'],\r\n    });\r\n    expect(yard.memberIds).toEqual(['u-blal', 'u-marawan']);\r\n\r\n    // A new engineer on the team, who then leaves: deactivating takes them off every team.\r\n    const temp = await api.createUser({\r\n      name: 'Temp',\r\n      email: 'temp@ist.example',\r\n      role: 'engineer',\r\n    });\r\n    const withTemp = await api.updateProject(yard.id, {\r\n      ...base,\r\n      memberIds: [...yard.memberIds, temp.id],\r\n      active: true,\r\n    });\r\n    expect(withTemp.memberIds).toContain(temp.id);\r\n    await api.updateUser(temp.id, { ...temp, active: false });\r\n    const teams = (await api.loadAll()).projects;\r\n    expect(teams.some((project) => project.memberIds.includes(temp.id))).toBe(false);\r\n    await expect(\r\n      api.updateProject(yard.id, { ...base, memberIds: [temp.id], active: true }),\r\n    ).rejects.toMatchObject({ code: 'member-invalid' });\r\n\r\n    // A role change takes them off too (it's only possible before they have any history).\r\n    const other = await api.createUser({\r\n      name: 'Other',\r\n      email: 'other@ist.example',\r\n      role: 'engineer',\r\n    });\r\n    await api.updateProject(yard.id, { ...base, memberIds: [other.id], active: true });\r\n    await api.updateUser(other.id, { ...other, role: 'tech-support' });\r\n    expect(\r\n      (await api.loadAll()).projects.find((project) => project.id === yard.id)?.memberIds,\r\n    ).toEqual([]);\r\n  });\r\n\r\n  it('refuses actions that the role or the status does not allow, with an error code', async () => {\r\n    signInAs('u-blal');\r\n    const { task } = await api.createTask(newTask);\r\n\r\n    signInAs('u-marawan');\r\n    await expect(api.createTask(newTask)).rejects.toMatchObject({ code: 'create-not-allowed' });\r\n\r\n    signInAs('u-islam');\r\n    await expect(api.confirm(task.id)).rejects.toMatchObject({ code: 'not-allowed' });\r\n    await expect(api.confirm('IST-9999')).rejects.toMatchObject({\r\n      code: 'task-not-found',\r\n      params: { id: 'IST-9999' },\r\n    });\r\n  });\r\n\r\n  it('requires a reason to reject, and rejected tasks are final', async () => {\r\n    signInAs('u-blal');\r\n    const { task } = await api.createTask(newTask);\r\n\r\n    signInAs('u-islam');\r\n    await expect(api.reject(task.id, '   ')).rejects.toMatchObject({ code: 'reason-required' });\r\n    const rejected = await api.reject(task.id, 'Out of scope.');\r\n    expect(rejected.task).toMatchObject({ status: 'rejected', rejectionReason: 'Out of scope.' });\r\n    await expect(\r\n      api.approve(task.id, {\r\n        assigneeId: 'u-marawan',\r\n        priority: 'low',\r\n        dueDate: null,\r\n        estimateMinutes: 240,\r\n      }),\r\n    ).rejects.toMatchObject({ code: 'not-allowed' });\r\n  });\r\n\r\n  it('sends tasks created by an Admin straight to the chosen engineer', async () => {\r\n    signInAs('u-islam');\r\n    await expect(api.createTask(newTask)).rejects.toMatchObject({ code: 'engineer-required' });\r\n\r\n    const created = await api.createTask({ ...newTask, assigneeId: 'u-karim' });\r\n    expect(created.task).toMatchObject({\r\n      status: 'assigned',\r\n      assigneeId: 'u-karim',\r\n      estimateMinutes: 240, // the default 4 hours\r\n    });\r\n    expect(created.added.map((entry) => entry.type)).toEqual(['created', 'approved']);\r\n  });\r\n\r\n  it('counts the estimate down while in progress; only an Admin stops and restarts work', async () => {\r\n    vi.useFakeTimers({ toFake: ['Date'] });\r\n    try {\r\n      const start = Date.now();\r\n      signInAs('u-islam');\r\n      for (const estimateMinutes of [0, 200 * 60 + 1, Number.NaN]) {\r\n        await expect(\r\n          api.createTask({ ...newTask, assigneeId: 'u-karim', estimateMinutes }),\r\n        ).rejects.toMatchObject({ code: 'invalid-estimate' });\r\n      }\r\n      const { task } = await api.createTask({\r\n        ...newTask,\r\n        assigneeId: 'u-karim',\r\n        estimateMinutes: 120,\r\n      });\r\n      expect(task).toMatchObject({ estimateMinutes: 120, workedMinutes: 0, request: null });\r\n      // Karim is free once the Admin puts his current task on hold.\r\n      const busy = (await api.loadAll()).tasks.find(\r\n        (item) => item.assigneeId === 'u-karim' && item.status === 'in-progress',\r\n      );\r\n      if (!busy) throw new Error('No task in progress for Karim in the demo data');\r\n      await api.hold(busy.id, null);\r\n\r\n      signInAs('u-karim');\r\n      const started = await api.confirm(task.id);\r\n      expect(started.task).toMatchObject({\r\n        status: 'in-progress',\r\n        workStartedAt: new Date(start).toISOString(),\r\n      });\r\n      // Engineers don't stop or restart work themselves.\r\n      await expect(api.hold(task.id, null)).rejects.toMatchObject({ code: 'not-allowed' });\r\n\r\n      vi.setSystemTime(start + 45 * MINUTE);\r\n      signInAs('u-islam');\r\n      const held = await api.hold(task.id, 'The client asked us to wait.');\r\n      expect(held.task).toMatchObject({\r\n        status: 'on-hold',\r\n        workedMinutes: 45,\r\n        workStartedAt: null,\r\n      });\r\n      expect(held.added[0]).toMatchObject({ type: 'paused', text: 'The client asked us to wait.' });\r\n      await expect(api.hold(task.id, null)).rejects.toMatchObject({ code: 'not-allowed' });\r\n\r\n      vi.setSystemTime(start + 3 * 60 * MINUTE); // the time on hold doesn't count\r\n      await api.resume(task.id);\r\n      vi.setSystemTime(start + 3 * 60 * MINUTE + 30 * MINUTE);\r\n      signInAs('u-karim');\r\n      const done = await api.complete(task.id, null);\r\n      expect(done.task).toMatchObject({ status: 'done', workedMinutes: 75, workStartedAt: null });\r\n    } finally {\r\n      vi.useRealTimers();\r\n    }\r\n  });\r\n\r\n  it('keeps one task in progress per engineer', async () => {\r\n    signInAs('u-islam');\r\n    const first = (await api.createTask({ ...newTask, assigneeId: 'u-marawan' })).task;\r\n\r\n    signInAs('u-marawan');\r\n    const inProgress = async () =>\r\n      (await api.loadAll()).tasks\r\n        .filter((task) => task.status === 'in-progress')\r\n        .map((task) => task.id);\r\n    const [current] = await inProgress();\r\n    expect(current).toBeDefined(); // the demo data has Marawan working on something\r\n\r\n    // Confirmed while busy: the new task waits on hold, and the current one keeps going.\r\n    const confirmed = await api.confirm(first.id);\r\n    expect(confirmed.task).toMatchObject({ status: 'on-hold', workStartedAt: null });\r\n    expect(confirmed.added[0]).toMatchObject({ type: 'confirmed', relatedTaskId: current });\r\n    expect(confirmed.others).toEqual([]);\r\n    expect(await inProgress()).toEqual([current]);\r\n\r\n    // An Admin starts it: the task in progress goes on hold, pointing at the new one.\r\n    signInAs('u-islam');\r\n    const resumed = await api.resume(first.id);\r\n    expect(resumed.task.status).toBe('in-progress');\r\n    expect(resumed.others).toEqual([\r\n      expect.objectContaining({ id: current, status: 'on-hold', workStartedAt: null }),\r\n    ]);\r\n    expect(resumed.added.find((entry) => entry.taskId === current)).toMatchObject({\r\n      type: 'paused',\r\n      relatedTaskId: first.id,\r\n    });\r\n    signInAs('u-marawan');\r\n    expect(await inProgress()).toEqual([first.id]);\r\n  });\r\n\r\n  it('lets the engineer ask to stop or restart work, and an Admin decide', async () => {\r\n    signInAs('u-marawan');\r\n    const current = (await api.loadAll()).tasks.find((task) => task.status === 'in-progress');\r\n    if (!current) throw new Error('No task in progress for Marawan in the demo data');\r\n    await expect(api.requestHold(current.id, '  ')).rejects.toMatchObject({\r\n      code: 'hold-reason-required',\r\n    });\r\n    const asked = await api.requestHold(current.id, 'Waiting for the client.');\r\n    expect(asked.task.request).toMatchObject({\r\n      type: 'hold',\r\n      byId: 'u-marawan',\r\n      reason: 'Waiting for the client.',\r\n    });\r\n    expect(asked.task.status).toBe('in-progress'); // nothing changes until an Admin decides\r\n    await expect(api.requestHold(current.id, 'Again')).rejects.toMatchObject({\r\n      code: 'not-allowed',\r\n    });\r\n    expect((await api.cancelRequest(current.id)).task.request).toBeNull();\r\n    await api.requestHold(current.id, 'Waiting for the client.');\r\n\r\n    // The Admins hear about it, and decide on the request rather than acting directly.\r\n    signInAs('u-islam');\r\n    const told = (await api.loadAll()).notifications.filter(\r\n      (item) => item.subjectId === current.id && item.type === 'hold-requested',\r\n    );\r\n    expect(told.length).toBeGreaterThan(0);\r\n    await expect(api.hold(current.id, null)).rejects.toMatchObject({ code: 'not-allowed' });\r\n    const declined = await api.declineRequest(current.id, 'Please finish it first.');\r\n    expect(declined.task).toMatchObject({ status: 'in-progress', request: null });\r\n\r\n    signInAs('u-marawan');\r\n    const notifications = (await api.loadAll()).notifications;\r\n    expect(\r\n      notifications.some(\r\n        (item) => item.subjectId === current.id && item.type === 'request-declined',\r\n      ),\r\n    ).toBe(true);\r\n    await api.requestHold(current.id, 'Still waiting for the client.');\r\n    signInAs('u-islam');\r\n    const approved = await api.approveRequest(current.id);\r\n    expect(approved.task).toMatchObject({ status: 'on-hold', request: null, workStartedAt: null });\r\n    expect(approved.added.map((entry) => entry.type)).toEqual(['hold-approved']);\r\n\r\n    // Asking to resume, approved: in progress again.\r\n    signInAs('u-marawan');\r\n    await api.requestResume(current.id);\r\n    signInAs('u-islam');\r\n    const back = await api.approveRequest(current.id);\r\n    expect(back.task).toMatchObject({ status: 'in-progress', request: null });\r\n    expect(back.task.workStartedAt).toBeTruthy();\r\n\r\n    // Only the engineer asks, and only an Admin decides.\r\n    signInAs('u-nasser');\r\n    await expect(api.requestHold(current.id, 'Mine')).rejects.toMatchObject({\r\n      code: 'not-allowed',\r\n    });\r\n    await expect(api.resume(current.id)).rejects.toMatchObject({ code: 'not-allowed' });\r\n  });\r\n\r\n  it('lets an Admin manage task types, priorities and the defaults', async () => {\r\n    signInAs('u-islam');\r\n    // Task types\r\n    const training = await api.createTaskType({\r\n      name: ' Training ',\r\n      nameAr: ' تدريب ',\r\n      color: 'pink',\r\n    });\r\n    expect(training).toMatchObject({\r\n      name: 'Training',\r\n      nameAr: 'تدريب',\r\n      color: 'pink',\r\n      active: true,\r\n    });\r\n    await expect(\r\n      api.createTaskType({ name: 'bug', nameAr: '', color: 'red' }),\r\n    ).rejects.toMatchObject({ code: 'type-exists', params: { name: 'Bug' } });\r\n    await expect(\r\n      api.createTaskType({ name: 'Other', nameAr: '', color: 'gold' as LabelColor }),\r\n    ).rejects.toMatchObject({ code: 'color-invalid' });\r\n    const forTraining = { ...newTask, type: training.id, assigneeId: 'u-karim' };\r\n    expect((await api.createTask(forTraining)).task.type).toBe(training.id);\r\n    await expect(api.deleteTaskType(training.id)).rejects.toMatchObject({ code: 'type-in-use' });\r\n    await api.updateTaskType(training.id, {\r\n      name: 'Training',\r\n      nameAr: 'تدريب',\r\n      color: 'pink',\r\n      active: false,\r\n    });\r\n    await expect(api.createTask(forTraining)).rejects.toMatchObject({ code: 'type-archived' });\r\n    const unused = await api.createTaskType({ name: 'Unused', nameAr: '', color: 'blue' });\r\n    await api.deleteTaskType(unused.id);\r\n    expect((await api.loadAll()).taskTypes.some((type) => type.id === unused.id)).toBe(false);\r\n\r\n    // Priorities: a new one starts as the most urgent, and the order sets the levels.\r\n    const urgent = await api.createPriority({ name: 'Urgent', nameAr: 'عاجلة', color: 'pink' });\r\n    expect(urgent.level).toBe(5);\r\n    const reordered = await api.reorderPriorities(['critical', urgent.id, 'high', 'medium', 'low']);\r\n    expect(Object.fromEntries(reordered.map((priority) => [priority.id, priority.level]))).toEqual({\r\n      critical: 5,\r\n      [urgent.id]: 4,\r\n      high: 3,\r\n      medium: 2,\r\n      low: 1,\r\n    });\r\n    await expect(api.reorderPriorities(['critical'])).rejects.toMatchObject({\r\n      code: 'priority-not-found',\r\n    });\r\n    const medium = { name: 'Medium', nameAr: 'متوسطة', color: 'blue', active: false } as const;\r\n    await expect(api.updatePriority('medium', medium)).rejects.toMatchObject({\r\n      code: 'priority-is-default',\r\n    });\r\n    await expect(api.deletePriority('medium')).rejects.toMatchObject({\r\n      code: 'priority-is-default',\r\n    });\r\n    await expect(api.deletePriority('high')).rejects.toMatchObject({ code: 'priority-in-use' });\r\n\r\n    // Settings: the defaults for new tasks.\r\n    await expect(\r\n      api.updateSettings({ defaultEstimateMinutes: 0, defaultPriorityId: 'low' }),\r\n    ).rejects.toMatchObject({ code: 'invalid-estimate' });\r\n    await expect(\r\n      api.updateSettings({ defaultEstimateMinutes: 120, defaultPriorityId: 'nope' }),\r\n    ).rejects.toMatchObject({ code: 'priority-required' });\r\n    const settings = await api.updateSettings({\r\n      defaultEstimateMinutes: 120,\r\n      defaultPriorityId: urgent.id,\r\n    });\r\n    expect(settings).toEqual({ defaultEstimateMinutes: 120, defaultPriorityId: urgent.id });\r\n    expect((await api.createTask({ ...newTask, assigneeId: 'u-karim' })).task.estimateMinutes).toBe(\r\n      120,\r\n    );\r\n    // No longer the default, Medium can be archived; new tasks can't use it then.\r\n    await api.updatePriority('medium', medium);\r\n    await expect(\r\n      api.createTask({ ...newTask, priority: 'medium', assigneeId: 'u-karim' }),\r\n    ).rejects.toMatchObject({ code: 'priority-archived' });\r\n\r\n    signInAs('u-blal');\r\n    await expect(\r\n      api.createTaskType({ name: 'Mine', nameAr: '', color: 'red' }),\r\n    ).rejects.toMatchObject({ code: 'admin-only' });\r\n    await expect(api.updateSettings(settings)).rejects.toMatchObject({ code: 'admin-only' });\r\n  });\r\n\r\n  it('notifies the people involved, never the person who acted', async () => {\r\n    const notificationsFor = async (userId: string, taskId: string) => {\r\n      signInAs(userId);\r\n      return (await api.loadAll()).notifications.filter((item) => item.subjectId === taskId);\r\n    };\r\n\r\n    signInAs('u-blal');\r\n    const { task } = await api.createTask(newTask);\r\n    expect(await notificationsFor('u-islam', task.id)).toEqual([\r\n      expect.objectContaining({ type: 'task-submitted', actorId: 'u-blal', readAt: null }),\r\n    ]);\r\n    expect(await notificationsFor('u-blal', task.id)).toEqual([]);\r\n\r\n    signInAs('u-islam');\r\n    await api.approve(task.id, {\r\n      assigneeId: 'u-marawan',\r\n      priority: 'medium',\r\n      dueDate: null,\r\n      estimateMinutes: 240,\r\n    });\r\n    expect((await notificationsFor('u-marawan', task.id)).map((item) => item.type)).toEqual([\r\n      'task-assigned',\r\n    ]);\r\n    expect(await notificationsFor('u-blal', task.id)).toEqual([\r\n      expect.objectContaining({\r\n        type: 'task-approved',\r\n        actorId: 'u-islam',\r\n        assigneeId: 'u-marawan',\r\n      }),\r\n    ]);\r\n\r\n    signInAs('u-marawan');\r\n    const asked = await api.ask(task.id, 'Which report?');\r\n    const question = (await notificationsFor('u-blal', task.id)).find(\r\n      (item) => item.type === 'question-asked',\r\n    );\r\n    expect(question).toMatchObject({ text: 'Which report?', actorId: 'u-marawan' });\r\n\r\n    signInAs('u-blal');\r\n    await api.answer(task.id, asked.added[0].id, 'The monthly one.');\r\n    expect((await notificationsFor('u-marawan', task.id)).map((item) => item.type)).toContain(\r\n      'question-answered',\r\n    );\r\n    // Each person only ever gets their own.\r\n    signInAs('u-marawan');\r\n    expect((await api.loadAll()).notifications.every((item) => item.userId === 'u-marawan')).toBe(\r\n      true,\r\n    );\r\n  });\r\n\r\n  it('marks notifications as read for the signed-in user only', async () => {\r\n    signInAs('u-blal');\r\n    const blalUnread = (await api.loadAll()).notifications.filter((item) => !item.readAt).length;\r\n\r\n    signInAs('u-islam');\r\n    const unread = (await api.loadAll()).notifications.filter((item) => !item.readAt);\r\n    expect(unread.length).toBeGreaterThan(1);\r\n    await api.markNotificationsRead([unread[0].id]);\r\n    const after = (await api.loadAll()).notifications;\r\n    expect(after.find((item) => item.id === unread[0].id)?.readAt).toBeTruthy();\r\n    expect(after.filter((item) => !item.readAt)).toHaveLength(unread.length - 1);\r\n\r\n    await api.markNotificationsRead('all');\r\n    expect((await api.loadAll()).notifications.every((item) => item.readAt)).toBe(true);\r\n\r\n    signInAs('u-blal');\r\n    expect((await api.loadAll()).notifications.filter((item) => !item.readAt)).toHaveLength(\r\n      blalUnread,\r\n    );\r\n  });\r\n\r\n  it('tells the creator and the engineer when a task is deleted', async () => {\r\n    signInAs('u-blal');\r\n    const { task } = await api.createTask(newTask);\r\n    signInAs('u-islam');\r\n    await api.approve(task.id, {\r\n      assigneeId: 'u-karim',\r\n      priority: 'low',\r\n      dueDate: null,\r\n      estimateMinutes: 240,\r\n    });\r\n    await api.deleteTask(task.id);\r\n\r\n    for (const userId of ['u-blal', 'u-karim']) {\r\n      signInAs(userId);\r\n      const deleted = (await api.loadAll()).notifications.find(\r\n        (item) => item.subjectId === task.id && item.type === 'task-deleted',\r\n      );\r\n      expect(deleted).toMatchObject({ actorId: 'u-islam', subjectTitle: newTask.title });\r\n    }\r\n  });\r\n\r\n  it('makes the new engineer confirm again after a reassignment', async () => {\r\n    signInAs('u-islam');\r\n    const { task } = await api.createTask({ ...newTask, assigneeId: 'u-karim' });\r\n    signInAs('u-karim');\r\n    await api.confirm(task.id);\r\n\r\n    signInAs('u-islam');\r\n    await expect(api.reassign(task.id, 'u-karim')).rejects.toMatchObject({\r\n      code: 'already-assigned',\r\n      params: { name: 'Karim Ehab' },\r\n    });\r\n    const reassigned = await api.reassign(task.id, 'u-elgabry');\r\n    expect(reassigned.task).toMatchObject({ status: 'assigned', assigneeId: 'u-elgabry' });\r\n\r\n    // The previous engineer no longer sees it.\r\n    signInAs('u-karim');\r\n    await expect(api.complete(task.id, null)).rejects.toThrow(PortalApiError);\r\n  });\r\n\r\n  it('lets Tech Support delete their own task only while it is pending; Admin always', async () => {\r\n    signInAs('u-blal');\r\n    const pending = (await api.createTask(newTask)).task;\r\n    const later = (await api.createTask(newTask)).task;\r\n    await api.deleteTask(pending.id);\r\n    expect((await api.loadAll()).tasks.some((task) => task.id === pending.id)).toBe(false);\r\n\r\n    signInAs('u-islam');\r\n    await api.approve(later.id, {\r\n      assigneeId: 'u-marawan',\r\n      priority: 'low',\r\n      dueDate: null,\r\n      estimateMinutes: 240,\r\n    });\r\n    signInAs('u-blal');\r\n    await expect(api.deleteTask(later.id)).rejects.toMatchObject({ code: 'not-allowed' });\r\n\r\n    signInAs('u-marawan');\r\n    await expect(api.deleteTask(later.id)).rejects.toMatchObject({ code: 'not-allowed' });\r\n\r\n    signInAs('u-islam');\r\n    await api.deleteTask(later.id);\r\n    const data = await api.loadAll();\r\n    expect(data.tasks.some((task) => task.id === later.id)).toBe(false);\r\n    expect(data.activity.some((entry) => entry.taskId === later.id)).toBe(false);\r\n  });\r\n\r\n  it('creates follow-ups of Done tasks, linked both ways', async () => {\r\n    signInAs('u-nasser');\r\n    const done = (await api.loadAll()).tasks.find((task) => task.status === 'done');\r\n    if (!done) throw new Error('No done task for Ahmed Nasser in the demo data');\r\n\r\n    const created = await api.createTask({ ...newTask, followUpOf: done.id });\r\n    expect(created.task.followUpOf).toEqual({ id: done.id, title: done.title, deleted: false });\r\n    expect(created.added.find((entry) => entry.taskId === done.id)).toMatchObject({\r\n      type: 'follow-up',\r\n      relatedTaskId: created.task.id,\r\n    });\r\n\r\n    // Only Done tasks can be followed up.\r\n    const open = (await api.loadAll()).tasks.find((task) => task.status === 'pending-approval');\r\n    await expect(api.createTask({ ...newTask, followUpOf: open?.id ?? '' })).rejects.toMatchObject({\r\n      code: 'follow-up-not-allowed',\r\n    });\r\n\r\n    // Deleting the original marks the link on the follow-up.\r\n    signInAs('u-islam');\r\n    await api.deleteTask(done.id);\r\n    const followUp = (await api.loadAll()).tasks.find((task) => task.id === created.task.id);\r\n    expect(followUp?.followUpOf).toMatchObject({ id: done.id, deleted: true });\r\n  });\r\n\r\n  it('checks the email and password, and never hands out passwords', async () => {\r\n    const user = await api.signIn(' ISLAM.TAREK@ist.example ', '123456');\r\n    expect(user).toMatchObject({ id: 'u-islam', role: 'manager' });\r\n    expect(await api.signIn('admin@ist.example', '123456')).toMatchObject({ role: 'admin' });\r\n    await expect(api.signIn('islam.tarek@ist.example', '654321')).rejects.toMatchObject({\r\n      code: 'invalid-credentials',\r\n    });\r\n    await expect(api.signIn('nobody@ist.example', '123456')).rejects.toMatchObject({\r\n      code: 'invalid-credentials',\r\n    });\r\n    expect(JSON.stringify(await api.loadAll())).not.toContain('123456');\r\n  });\r\n\r\n  it('lets Managers add engineers and Tech Support, who can then sign in', async () => {\r\n    const person = {\r\n      name: 'New Engineer',\r\n      email: 'New.Engineer@ist.example',\r\n      role: 'engineer',\r\n    } as const;\r\n\r\n    signInAs('u-blal');\r\n    await expect(api.createUser(person)).rejects.toMatchObject({ code: 'admin-only' });\r\n\r\n    signInAs('u-islam');\r\n    await expect(api.createUser({ ...person, role: 'admin' })).rejects.toMatchObject({\r\n      code: 'role-not-allowed',\r\n    });\r\n    await expect(api.createUser({ ...person, role: 'manager' })).rejects.toMatchObject({\r\n      code: 'managers-admin-only',\r\n    });\r\n    await expect(\r\n      api.createUser({ ...person, email: 'karim.ehab@ist.example' }),\r\n    ).rejects.toMatchObject({ code: 'email-taken' });\r\n    await expect(api.createUser({ ...person, email: 'not-an-email' })).rejects.toMatchObject({\r\n      code: 'email-invalid',\r\n    });\r\n\r\n    const created = await api.createUser(person);\r\n    expect(created).toMatchObject({\r\n      email: 'new.engineer@ist.example',\r\n      role: 'engineer',\r\n      active: true,\r\n    });\r\n    expect((await api.signIn('new.engineer@ist.example', '123456')).id).toBe(created.id);\r\n  });\r\n\r\n  it('keeps the Managers and the Admin account for the Admin to change', async () => {\r\n    const admin = {\r\n      name: 'Admin',\r\n      email: 'admin@ist.example',\r\n      role: 'admin',\r\n      active: true,\r\n    } as const;\r\n    const islam = {\r\n      name: 'Islam Tarek',\r\n      email: 'islam.tarek@ist.example',\r\n      role: 'manager',\r\n      active: true,\r\n    } as const;\r\n\r\n    // Only the Admin adds Managers, and nobody makes another Admin.\r\n    signInAs('u-admin');\r\n    const mona = await api.createUser({ name: 'Mona', email: 'mona@ist.example', role: 'manager' });\r\n    expect(mona.role).toBe('manager');\r\n    await expect(\r\n      api.createUser({ name: 'Root', email: 'root@ist.example', role: 'admin' }),\r\n    ).rejects.toMatchObject({ code: 'role-not-allowed' });\r\n\r\n    // A Manager can't touch the Admin account or the other Managers, or make a Manager.\r\n    signInAs('u-islam');\r\n    await expect(api.updateUser('u-admin', { ...admin, name: 'Root' })).rejects.toMatchObject({\r\n      code: 'admin-account',\r\n    });\r\n    await expect(api.deleteUser('u-admin')).rejects.toMatchObject({ code: 'admin-account' });\r\n    await expect(api.updateUser(mona.id, { ...mona, name: 'Mona M.' })).rejects.toMatchObject({\r\n      code: 'managers-admin-only',\r\n    });\r\n    await expect(api.deleteUser(mona.id)).rejects.toMatchObject({ code: 'managers-admin-only' });\r\n    const temp = await api.createUser({\r\n      name: 'Temp',\r\n      email: 'temp@ist.example',\r\n      role: 'engineer',\r\n    });\r\n    await expect(api.updateUser(temp.id, { ...temp, role: 'manager' })).rejects.toMatchObject({\r\n      code: 'managers-admin-only',\r\n    });\r\n    // Their own account is theirs to rename.\r\n    expect((await api.updateUser('u-islam', { ...islam, name: 'Islam T.' })).name).toBe('Islam T.');\r\n\r\n    // The Admin can do all that, but the Admin account itself stays the Admin, and active.\r\n    signInAs('u-admin');\r\n    expect((await api.updateUser(mona.id, { ...mona, name: 'Mona M.' })).name).toBe('Mona M.');\r\n    expect((await api.updateUser(temp.id, { ...temp, role: 'manager' })).role).toBe('manager');\r\n    await api.deleteUser(mona.id);\r\n    await expect(api.updateUser('u-islam', { ...islam, role: 'engineer' })).rejects.toMatchObject({\r\n      code: 'role-locked', // Islam has history\r\n    });\r\n    await expect(api.updateUser('u-admin', { ...admin, role: 'manager' })).rejects.toMatchObject({\r\n      code: 'own-account',\r\n    });\r\n    await expect(api.updateUser('u-admin', { ...admin, active: false })).rejects.toMatchObject({\r\n      code: 'own-account',\r\n    });\r\n    await expect(api.deleteUser('u-admin')).rejects.toMatchObject({ code: 'own-account' });\r\n    expect((await api.updateUser('u-admin', { ...admin, name: 'IST Admin' })).name).toBe(\r\n      'IST Admin',\r\n    );\r\n  });\r\n\r\n  it('lets an Admin edit people, deactivate them, and delete only those with no history', async () => {\r\n    signInAs('u-islam');\r\n    const karim = {\r\n      name: 'Karim Ehab',\r\n      email: 'karim.ehab@ist.example',\r\n      role: 'engineer',\r\n      active: true,\r\n    } as const;\r\n\r\n    // Name and email can change (the email stays unique); the role can't once they have tasks.\r\n    const renamed = await api.updateUser('u-karim', {\r\n      ...karim,\r\n      name: 'Karim M. Ehab',\r\n      email: ' Karim@IST.example ',\r\n    });\r\n    expect(renamed).toMatchObject({ name: 'Karim M. Ehab', email: 'karim@ist.example' });\r\n    await expect(\r\n      api.updateUser('u-karim', { ...karim, email: 'blal.eid@ist.example' }),\r\n    ).rejects.toMatchObject({ code: 'email-taken' });\r\n    await expect(\r\n      api.updateUser('u-karim', { ...karim, role: 'tech-support' }),\r\n    ).rejects.toMatchObject({ code: 'role-locked' });\r\n\r\n    // An engineer stays active until their active tasks are reassigned, and history stops deletes.\r\n    await expect(api.updateUser('u-karim', { ...karim, active: false })).rejects.toMatchObject({\r\n      code: 'user-has-active-tasks',\r\n      params: { name: 'Karim M. Ehab' },\r\n    });\r\n    await expect(api.deleteUser('u-karim')).rejects.toMatchObject({ code: 'user-in-use' });\r\n\r\n    // Your own account keeps its role and stays active.\r\n    const islam = {\r\n      name: 'Islam Tarek',\r\n      email: 'islam.tarek@ist.example',\r\n      role: 'manager',\r\n      active: true,\r\n    } as const;\r\n    await expect(api.updateUser('u-islam', { ...islam, active: false })).rejects.toMatchObject({\r\n      code: 'own-account',\r\n    });\r\n    await expect(api.deleteUser('u-islam')).rejects.toMatchObject({ code: 'own-account' });\r\n    expect((await api.updateUser('u-islam', { ...islam, name: 'Islam T.' })).name).toBe('Islam T.');\r\n\r\n    // Someone new has no history: their role can change, and they can be deleted.\r\n    const temp = await api.createUser({\r\n      name: 'Temp',\r\n      email: 'temp@ist.example',\r\n      role: 'engineer',\r\n    });\r\n    const moved = await api.updateUser(temp.id, {\r\n      name: 'Temp',\r\n      email: 'temp@ist.example',\r\n      role: 'tech-support',\r\n      active: true,\r\n    });\r\n    expect(moved.role).toBe('tech-support');\r\n    await expect(api.updateUser(temp.id, { ...moved, role: 'admin' })).rejects.toMatchObject({\r\n      code: 'role-not-allowed',\r\n    });\r\n    await api.deleteUser(temp.id);\r\n    expect((await api.loadAll()).users.some((user) => user.id === temp.id)).toBe(false);\r\n    await expect(api.signIn('temp@ist.example', '123456')).rejects.toMatchObject({\r\n      code: 'invalid-credentials',\r\n    });\r\n\r\n    signInAs('u-nasser');\r\n    await expect(api.updateUser('u-karim', karim)).rejects.toMatchObject({ code: 'admin-only' });\r\n    await expect(api.deleteUser('u-blal')).rejects.toMatchObject({ code: 'admin-only' });\r\n  });\r\n\r\n  it('keeps deactivated people out: no sign-in, no tasks, no notifications', async () => {\r\n    const blal = {\r\n      name: 'Blal Eid',\r\n      email: 'blal.eid@ist.example',\r\n      role: 'tech-support',\r\n      active: false,\r\n    } as const;\r\n    // Blal first finishes the trip they go on: people keep the tasks given to them until then.\r\n    signInAs('u-blal');\r\n    for (const trip of (await api.loadAll()).tasks.filter(\r\n      (task) => task.assigneeId === 'u-blal' && task.status === 'assigned',\r\n    )) {\r\n      await api.confirm(trip.id);\r\n      await api.complete(trip.id, null);\r\n    }\r\n\r\n    signInAs('u-islam');\r\n    // Tech Support can be deactivated with open requests: an Admin can answer for them.\r\n    expect((await api.updateUser('u-blal', blal)).active).toBe(false);\r\n    const all = await api.loadAll();\r\n    expect(all.users.find((user) => user.id === 'u-blal')?.active).toBe(false); // still named\r\n    const pending = all.tasks.find(\r\n      (task) =>\r\n        task.createdById === 'u-blal' && task.status === 'pending-approval' && task.type !== 'trip',\r\n    );\r\n    if (!pending) throw new Error('No pending task from Blal in the demo data');\r\n    const team = all.projects.find((project) => project.id === pending.projectId)?.memberIds;\r\n    const engineer = all.users.find((user) => user.role === 'engineer' && team?.includes(user.id));\r\n    if (!engineer) throw new Error('No engineer on the pending task’s project');\r\n    await api.approve(pending.id, {\r\n      assigneeId: engineer.id,\r\n      priority: 'medium',\r\n      dueDate: null,\r\n      estimateMinutes: 240,\r\n    });\r\n    await expect(api.signIn('blal.eid@ist.example', '123456')).rejects.toMatchObject({\r\n      code: 'account-inactive',\r\n    });\r\n\r\n    // A session from before the deactivation can't see or do anything.\r\n    signInAs('u-blal');\r\n    const shut = await api.loadAll();\r\n    expect(shut.tasks).toEqual([]);\r\n    expect(shut.notifications).toEqual([]);\r\n    await expect(api.createTask(newTask)).rejects.toMatchObject({ code: 'sign-in-required' });\r\n\r\n    // Deactivated engineers can't be given tasks.\r\n    signInAs('u-islam');\r\n    const temp = await api.createUser({\r\n      name: 'Temp',\r\n      email: 'temp@ist.example',\r\n      role: 'engineer',\r\n    });\r\n    await api.updateUser(temp.id, { ...temp, active: false });\r\n    await expect(api.createTask({ ...newTask, assigneeId: temp.id })).rejects.toMatchObject({\r\n      code: 'engineer-required',\r\n    });\r\n\r\n    // Back again: everything is there, but nothing was sent while they were away.\r\n    await api.updateUser('u-blal', { ...blal, active: true });\r\n    signInAs('u-blal');\r\n    const back = await api.loadAll();\r\n    expect(back.tasks.some((task) => task.id === pending.id)).toBe(true);\r\n    expect(back.notifications.some((item) => item.subjectId === pending.id)).toBe(false);\r\n  });\r\n\r\n  it('lets a Manager manage products, and projects as a product for one company', async () => {\r\n    signInAs('u-islam');\r\n    const warehouse = await api.createProduct({ name: '  Warehouse  ' });\r\n    expect(warehouse).toMatchObject({ name: 'Warehouse', active: true });\r\n    await expect(api.createProduct({ name: 'FLEET' })).rejects.toMatchObject({\r\n      code: 'product-exists',\r\n      params: { name: 'Fleet' },\r\n    });\r\n    await expect(api.createProduct({ name: ' ' })).rejects.toMatchObject({ code: 'name-required' });\r\n\r\n    // With a main client when the company uses several products, or with none.\r\n    const nile = await api.createProject({\r\n      name: ' WarehouseNile ',\r\n      productId: warehouse.id,\r\n      clientId: null,\r\n      memberIds: [],\r\n    });\r\n    expect(nile).toMatchObject({ name: 'WarehouseNile', productId: warehouse.id, clientId: null });\r\n    const eagle = await api.createProject({\r\n      name: 'WarehouseEagleTrans',\r\n      productId: warehouse.id,\r\n      clientId: 'c-eagle-trans',\r\n      memberIds: ['u-nasser', 'u-karim'],\r\n    });\r\n    expect(eagle).toMatchObject({\r\n      clientId: 'c-eagle-trans',\r\n      memberIds: ['u-nasser', 'u-karim'],\r\n    });\r\n    const fleet = { productId: 'pr-fleet', clientId: null, memberIds: [] };\r\n    await expect(api.createProject({ ...fleet, name: 'fleeteagletrans' })).rejects.toMatchObject({\r\n      code: 'project-exists',\r\n      params: { name: 'FleetEagleTrans' },\r\n    });\r\n    await expect(api.createProject({ ...fleet, name: ' ' })).rejects.toMatchObject({\r\n      code: 'name-required',\r\n    });\r\n    const minimal = await api.createProject({ name: 'MinimalProject', productId: '', clientId: null, memberIds: [] });\r\n    expect(minimal).toMatchObject({\r\n      name: 'MinimalProject',\r\n      productId: null,\r\n      systemIds: [],\r\n      clientId: null,\r\n      phase: null,\r\n      targetGoLiveDate: null,\r\n    });\r\n    await api.deleteProject(minimal.id);\r\n    await expect(\r\n      api.createProject({ ...fleet, name: 'Nowhere', clientId: 'c-unknown' }),\r\n    ).rejects.toMatchObject({ code: 'client-not-found' });\r\n\r\n    // A product that projects use can only be archived: its projects keep it, new ones can't.\r\n    await expect(api.deleteProduct(warehouse.id)).rejects.toMatchObject({\r\n      code: 'product-in-use',\r\n    });\r\n    await api.updateProduct(warehouse.id, { name: 'Warehouse', active: false });\r\n    await expect(\r\n      api.createProject({\r\n        name: 'WarehouseEgyco',\r\n        productId: warehouse.id,\r\n        clientId: 'c-egyco',\r\n        memberIds: [],\r\n      }),\r\n    ).rejects.toMatchObject({ code: 'product-archived' });\r\n    const renamed = await api.updateProject(nile.id, {\r\n      name: 'WarehouseNileCo',\r\n      productId: warehouse.id,\r\n      clientId: null,\r\n      memberIds: [],\r\n      active: true,\r\n    });\r\n    expect(renamed.name).toBe('WarehouseNileCo');\r\n    // Unused projects can be deleted, and then the product too.\r\n    await api.deleteProject(nile.id);\r\n    await api.deleteProject(eagle.id);\r\n    await api.deleteProduct(warehouse.id);\r\n    expect((await api.loadAll()).products.some((item) => item.id === warehouse.id)).toBe(false);\r\n\r\n    // A project that tasks use can only be archived: its tasks keep it, new tasks can't have it.\r\n    const fleetEagle = {\r\n      name: 'FleetEagleTrans',\r\n      productId: 'pr-fleet',\r\n      clientId: 'c-eagle-trans',\r\n      memberIds: ['u-blal', 'u-nasser', 'u-marawan', 'u-karim', 'u-elgabry'],\r\n    };\r\n    await expect(api.deleteProject('p-fleet-eagle-trans')).rejects.toMatchObject({\r\n      code: 'project-in-use',\r\n    });\r\n    await api.updateProject('p-fleet-eagle-trans', { ...fleetEagle, active: false });\r\n    await expect(\r\n      api.createTask({ ...newTask, assigneeId: 'u-karim', projectId: 'p-fleet-eagle-trans' }),\r\n    ).rejects.toMatchObject({ code: 'project-archived' });\r\n    const onIt = (await api.loadAll()).tasks.find(\r\n      (task) =>\r\n        task.projectId === 'p-fleet-eagle-trans' &&\r\n        task.status !== 'done' &&\r\n        task.status !== 'rejected',\r\n    );\r\n    if (!onIt) throw new Error('No open task on FleetEagleTrans in the demo data');\r\n    const { title, description, type, priority, projectId, dueDate, dueTime, location } = onIt;\r\n    const edited = await api.updateTask(onIt.id, {\r\n      title: `${title} (edited)`,\r\n      description,\r\n      type,\r\n      priority,\r\n      projectId,\r\n      dueDate,\r\n      dueTime,\r\n      location,\r\n    });\r\n    expect(edited.task.projectId).toBe('p-fleet-eagle-trans');\r\n\r\n    signInAs('u-karim');\r\n    await expect(api.createProduct({ name: 'Mine' })).rejects.toMatchObject({ code: 'admin-only' });\r\n    await expect(\r\n      api.createProject({ name: 'Mine', productId: 'pr-fleet', clientId: null, memberIds: [] }),\r\n    ).rejects.toMatchObject({ code: 'admin-only' });\r\n  });\r\n\r\n  it('lets a Manager manage main clients, archived while projects use them', async () => {\r\n    signInAs('u-islam');\r\n    const delta = await api.createClient({ name: 'Delta Cargo' });\r\n    await expect(api.createClient({ name: 'delta cargo' })).rejects.toMatchObject({\r\n      code: 'client-exists',\r\n    });\r\n    await api.deleteClient(delta.id); // nothing uses it\r\n    await expect(api.deleteClient('c-egyco')).rejects.toMatchObject({ code: 'client-in-use' });\r\n\r\n    await api.updateClient('c-egyco', { name: 'Egyco', active: false });\r\n    await expect(\r\n      api.createProject({\r\n        name: 'ShippingEgyco',\r\n        productId: 'pr-shipping',\r\n        clientId: 'c-egyco',\r\n        memberIds: [],\r\n      }),\r\n    ).rejects.toMatchObject({ code: 'client-archived' });\r\n    // Its projects keep it.\r\n    const fleetEgyco = await api.updateProject('p-fleet-egyco', {\r\n      name: 'FleetEgyco',\r\n      productId: 'pr-fleet',\r\n      clientId: 'c-egyco',\r\n      memberIds: ['u-blal', 'u-marawan', 'u-elgabry'],\r\n      active: true,\r\n    });\r\n    expect(fleetEgyco.clientId).toBe('c-egyco');\r\n\r\n    signInAs('u-karim');\r\n    await expect(api.deleteClient('c-egyco')).rejects.toMatchObject({ code: 'admin-only' });\r\n  });\r\n\r\n  it('keeps changes in browser storage, and can reset to the demo data', async () => {\r\n    signInAs('u-blal');\r\n    const { task } = await api.createTask(newTask);\r\n    expect(localStorage.getItem(DEMO_DATA_STORAGE_KEY)).toContain(task.id);\r\n\r\n    TestBed.resetTestingModule();\r\n    const reloaded = createApi();\r\n    expect((await reloaded.loadAll()).tasks.some((item) => item.id === task.id)).toBe(true);\r\n\r\n    const reset = await reloaded.resetDemoData();\r\n    expect(reset.tasks.some((item) => item.id === task.id)).toBe(false);\r\n  });\r\n\r\n  it('starts the published build with only the people and the master data', async () => {\r\n    TestBed.resetTestingModule();\r\n    localStorage.clear();\r\n    const published = createApi(false);\r\n    signInAs('u-islam');\r\n    const data = await published.loadAll();\r\n    expect(data.tasks).toEqual([]);\r\n    expect(data.notifications).toEqual([]);\r\n    expect(data.users.map((user) => user.id)).toEqual(\r\n      expect.arrayContaining(['u-admin', 'u-islam', 'u-blal', 'u-karim']),\r\n    );\r\n    expect(data.projects.length).toBeGreaterThan(0);\r\n    expect(data.taskTypes.length).toBeGreaterThan(0);\r\n    // The demo teams were made up, so the real ones are set in Master data.\r\n    expect(data.projects.every((project) => project.memberIds.length === 0)).toBe(true);\r\n    // Everyone signs in with the starting password.\r\n    expect((await published.signIn('admin@ist.example', '123456')).role).toBe('admin');\r\n\r\n    // It has storage of its own, so a new demo version doesn't wipe what people entered.\r\n    expect(localStorage.getItem(PUBLISHED_DATA_STORAGE_KEY)).not.toBeNull();\r\n    expect(localStorage.getItem(DEMO_DATA_STORAGE_KEY)).toBeNull();\r\n    signInAs('u-blal');\r\n    const { task } = await published.createTask(newTask);\r\n    expect(localStorage.getItem(PUBLISHED_DATA_STORAGE_KEY)).toContain(task.id);\r\n  });\r\n\r\n  describe('trips (a task type done by Tech Support)', () => {\r\n    const dayKey = (days: number) => toDateKey(addDays(new Date(), days));\r\n    /** FleetEgyco's team: Blal (Tech Support), Marawan and Ahmed El-Gabry (engineers). */\r\n    const visit: NewTaskInput = {\r\n      ...newTask,\r\n      title: 'Review the fleet reports with Egyco',\r\n      type: 'trip',\r\n      projectId: 'p-fleet-egyco',\r\n      dueDate: dayKey(2),\r\n      dueTime: '10:00',\r\n      location: 'Egyco head office',\r\n    };\r\n    const approval = (assigneeId: string) => ({\r\n      assigneeId,\r\n      priority: 'medium',\r\n      dueDate: dayKey(2),\r\n      estimateMinutes: 180,\r\n    });\r\n\r\n    it('goes to Tech Support on the project’s team, and its creator goes by default', async () => {\r\n      signInAs('u-blal');\r\n      const { task } = await api.createTask(visit);\r\n      expect(task).toMatchObject({ status: 'pending-approval', dueTime: '10:00' });\r\n      expect(task.location).toBe('Egyco head office');\r\n\r\n      signInAs('u-islam');\r\n      await expect(api.approve(task.id, approval('u-marawan'))).rejects.toMatchObject({\r\n        code: 'tech-support-required',\r\n      });\r\n      // Nasser is Tech Support, but not on FleetEgyco's team.\r\n      await expect(api.approve(task.id, approval('u-nasser'))).rejects.toMatchObject({\r\n        code: 'assignee-not-on-team',\r\n        params: { name: 'Ahmed Nasser', project: 'FleetEgyco' },\r\n      });\r\n      // A trip needs its day.\r\n      await expect(\r\n        api.approve(task.id, { ...approval('u-blal'), dueDate: null }),\r\n      ).rejects.toMatchObject({ code: 'date-required' });\r\n      const approved = await api.approve(task.id, approval('u-blal'));\r\n      expect(approved.task).toMatchObject({ status: 'assigned', assigneeId: 'u-blal' });\r\n\r\n      // Blal goes: confirms on the day, then marks it done with how it went.\r\n      signInAs('u-blal');\r\n      expect((await api.confirm(task.id)).task.status).toBe('in-progress');\r\n      const done = await api.complete(task.id, 'They want the reports every week.');\r\n      expect(done.task.status).toBe('done');\r\n      expect(done.added[0].text).toBe('They want the reports every week.');\r\n    });\r\n\r\n    it('can always go to whoever created it, even when they aren’t on the team', async () => {\r\n      // ForwardingNewTrans's team is Nasser and Karim: not Blal.\r\n      signInAs('u-blal');\r\n      const { task } = await api.createTask({ ...visit, projectId: 'p-forwarding-new-trans' });\r\n\r\n      signInAs('u-islam');\r\n      await api.approve(task.id, approval('u-blal'));\r\n\r\n      // Blal sees it (they go on it), and so does Nasser, who is on the project's team.\r\n      signInAs('u-blal');\r\n      expect((await api.loadAll()).tasks.some((item) => item.id === task.id)).toBe(true);\r\n      signInAs('u-nasser');\r\n      expect((await api.loadAll()).tasks.some((item) => item.id === task.id)).toBe(true);\r\n    });\r\n\r\n    it('needs a date, and keeps a time and place for trips only', async () => {\r\n      signInAs('u-blal');\r\n      await expect(api.createTask({ ...visit, dueDate: null })).rejects.toMatchObject({\r\n        code: 'date-required',\r\n      });\r\n      await expect(api.createTask({ ...visit, dueTime: '25:00' })).rejects.toMatchObject({\r\n        code: 'invalid-time',\r\n      });\r\n      const bug = await api.createTask({ ...newTask, dueTime: '10:00', location: 'Somewhere' });\r\n      expect(bug.task).toMatchObject({ dueTime: null, location: null });\r\n    });\r\n\r\n    it('lets an assigned task change only to a type done by the same people', async () => {\r\n      signInAs('u-islam');\r\n      const { task } = await api.createTask({ ...newTask, assigneeId: 'u-karim' });\r\n      const { title, description, priority, projectId, dueDate, dueTime, location } = task;\r\n      const fields = { title, description, priority, projectId, dueDate, dueTime, location };\r\n      await expect(\r\n        api.updateTask(task.id, { ...fields, type: 'trip', dueDate: dayKey(3) }),\r\n      ).rejects.toMatchObject({ code: 'type-assignee-mismatch' });\r\n      expect((await api.updateTask(task.id, { ...fields, type: 'feature' })).task.type).toBe(\r\n        'feature',\r\n      );\r\n    });\r\n\r\n    it('keeps Trip as the only type Tech Support do, for now', async () => {\r\n      signInAs('u-islam');\r\n      const type = await api.createTaskType({ name: 'Training', nameAr: '', color: 'teal' });\r\n      expect(type.doneBy).toBe('engineer');\r\n\r\n      // Nothing uses Trip on a freshly published site, and it still can't be deleted.\r\n      TestBed.resetTestingModule();\r\n      localStorage.clear();\r\n      const published = createApi(false);\r\n      signInAs('u-islam');\r\n      await expect(published.deleteTaskType('trip')).rejects.toMatchObject({\r\n        code: 'type-tech-support',\r\n      });\r\n    });\r\n  });\r\n});\r\n"],"file":"/src/app/core/data/mock-portal-api.spec.ts"}

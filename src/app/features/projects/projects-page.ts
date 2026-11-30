@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Clock } from '../../core/clock';
+import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
-import { Project, Task, TaskStatus, User } from '../../core/models';
+import { Product, Project, Task, TaskStatus, User } from '../../core/models';
 import { taskNumber } from '../../core/task-filters';
 import { ProjectTeamMembers, TaskStore } from '../../core/task-store';
 import { TEAM_ROLES, isFinal } from '../../core/task-workflow';
@@ -22,12 +23,18 @@ const WAITING_ORDER: Partial<Record<TaskStatus, number>> = {
   'on-hold': 2,
 };
 
+type GoLiveUrgency = 'none' | 'past' | 'upcoming' | 'scheduled';
+
 interface ProjectCard {
   project: Project;
-  product: string;
+  systems: Product[];
+  systemsText: string;
   /** The main client's name, or null for a company with no main client. */
   client: string | null;
   team: ProjectTeamMembers;
+  activeDelays: number;
+  goLiveUrgency: GoLiveUrgency;
+  daysToGoLive: number | null;
   /** In progress right now, the least time left first. */
   working: Task[];
   /** The other open tasks: waiting for approval or for the engineer to confirm, or on hold. */
@@ -38,8 +45,8 @@ interface ProjectCard {
 }
 
 /**
- * Managers and the Admin: every project with its team, what is being worked on right now (with
- * the countdowns) and its other open tasks. The links open the task list on a project's tasks.
+ * Managers and the Admin: every project with its team, phase, systems, target go-live date,
+ * active delays, what is being worked on right now (with countdowns) and other open tasks.
  */
 @Component({
   selector: 'app-projects-page',
@@ -75,6 +82,7 @@ export class ProjectsPage {
    */
   private readonly cards = computed<ProjectCard[]>(() => {
     const now = this.clock.now();
+    const today = todayKey();
     const leastTimeLeft = (a: Task, b: Task) =>
       (remainingMinutes(a, now) ?? 0) - (remainingMinutes(b, now) ?? 0);
     const inOrder = (a: Task, b: Task) =>
@@ -91,11 +99,20 @@ export class ProjectsPage {
       .map((project) => {
         const tasks = tasksByProject.get(project.id) ?? [];
         const open = tasks.filter((task) => !isFinal(task));
+        const systems = this.store.projectSystems(project);
+        const goLive = classifyGoLive(project.targetGoLiveDate, today);
         return {
           project,
-          product: this.store.productName(project.productId),
+          systems,
+          systemsText:
+            systems.length > 0
+              ? systems.map((s) => s.name).join(', ')
+              : this.t('projects.noSystems'),
           client: project.clientId ? this.store.clientName(project.clientId) : null,
           team: this.store.projectTeam(project.id),
+          activeDelays: this.store.activeProjectDelays(project.id).length,
+          goLiveUrgency: goLive.urgency,
+          daysToGoLive: goLive.days,
           working: open.filter((task) => task.status === 'in-progress').sort(leastTimeLeft),
           waiting: open.filter((task) => task.status !== 'in-progress').sort(inOrder),
           done: tasks.filter((task) => task.status === 'done').length,
@@ -120,7 +137,9 @@ export class ProjectsPage {
     return this.cards().filter(
       (card) =>
         (search === '' || card.project.name.toLowerCase().includes(search)) &&
-        (product === '' || card.project.productId === product) &&
+        (product === '' ||
+          card.project.productId === product ||
+          card.project.systemIds.includes(product)) &&
         (client === '' || card.project.clientId === client) &&
         (member === '' || card.project.memberIds.includes(member)) &&
         (!openOnly || openCount(card) > 0),
@@ -160,6 +179,20 @@ export class ProjectsPage {
     this.listState.show('all', { projectId, showDone: withDone ? 'yes' : '' });
     void this.router.navigateByUrl('/tasks');
   }
+}
+
+function classifyGoLive(
+  dateKey: string | null,
+  today: string,
+): { urgency: GoLiveUrgency; days: number | null } {
+  if (!dateKey) return { urgency: 'none', days: null };
+  const msPerDay = 86_400_000;
+  const targetMs = new Date(`${dateKey}T00:00:00`).getTime();
+  const todayMs = new Date(`${today}T00:00:00`).getTime();
+  const days = Math.round((targetMs - todayMs) / msPerDay);
+  if (days < 0) return { urgency: 'past', days };
+  if (days <= 30) return { urgency: 'upcoming', days };
+  return { urgency: 'scheduled', days };
 }
 
 function openCount(card: ProjectCard): number {

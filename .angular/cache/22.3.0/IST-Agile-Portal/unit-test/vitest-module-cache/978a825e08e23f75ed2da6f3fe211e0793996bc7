@@ -1,0 +1,32 @@
+__vite_ssr_exportName__("TimeAgoPipe", () => { try { return TimeAgoPipe } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Pipe","inject"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+// src/app/shared/time-ago-pipe.ts
+
+
+var TimeAgoPipe = class _TimeAgoPipe {
+  i18n = (0,__vite_ssr_import_1__.inject)((0,__vite_ssr_import_0__.I18n));
+  transform(value) {
+    return value ? this.i18n.timeAgo(value) : "";
+  }
+  static \u0275fac = function TimeAgoPipe_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _TimeAgoPipe)();
+  };
+  static \u0275pipe = /* @__PURE__ */ __vite_ssr_import_2__.\u0275\u0275definePipe({ name: "timeAgo", type: _TimeAgoPipe, pure: false });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_2__.\u0275setClassMetadata(TimeAgoPipe, [{
+    type: __vite_ssr_import_1__.Pipe,
+    args: [{ name: "timeAgo", pure: false }]
+  }], null, null);
+})();
+
+
+//# debugId=9ee660c6-0f3d-5849-86df-d7bec65d2393
+//# sourceMappingURL=chunk-ZOPS6ONA.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLVpPUFM2T05BLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiXSxbXSxbIjciLCI4Il0se30sIi9jaHVuay1MWVhDTEZVVC5qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi9jb3JlLm1qcyJd
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;AAAA;;;;;;;AAQM,IAAO,cAAP,MAAO,aAAoC;EAC9B,OAAO,oCAAO,2BAAI;EAEnC,UAAU,OAAyC;AACjD,WAAO,QAAQ,KAAK,KAAK,QAAQ,KAAK,IAAI;EAC5C;;qCALW,cAAW;EAAA;4GAAX,cAAW;;;kGAAX,aAAW;UADvB;WAAK,EAAE,MAAM,WAAW,MAAM,MAAK,CAAE","names":[],"ignoreList":[],"sources":["src/app/shared/time-ago-pipe.ts"],"sourcesContent":["import { Pipe, PipeTransform, inject } from '@angular/core';\nimport { I18n } from '../core/i18n/i18n';\n\n/**\n * Relative timestamp (\"5 minutes ago\", \"yesterday\", or the date once a week old).\n * Impure so it follows live language switches.\n */\n@Pipe({ name: 'timeAgo', pure: false })\nexport class TimeAgoPipe implements PipeTransform {\n  private readonly i18n = inject(I18n);\n\n  transform(value: string | null | undefined): string {\n    return value ? this.i18n.timeAgo(value) : '';\n  }\n}\n"],"file":"/chunk-ZOPS6ONA.js"}

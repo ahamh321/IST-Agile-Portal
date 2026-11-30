@@ -155,7 +155,11 @@ export class TaskFormPage {
   protected readonly projectInfo = computed(() => {
     const project = this.store.project(this.chosenProject());
     if (!project) return '';
-    const product = this.store.productName(project.productId);
+    const systems = this.store.projectSystems(project);
+    const product =
+      systems.length > 0
+        ? systems.map((system) => system.name).join(', ')
+        : this.store.productName(project.productId);
     const client = this.store.projectClient(project.id);
     return client
       ? this.t('form.projectInfoClient', { product, client: client.name })

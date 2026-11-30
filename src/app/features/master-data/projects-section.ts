@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
-import { Project, Role, User } from '../../core/models';
+import { Product, Project, Role, User } from '../../core/models';
 import { ProjectTeamMembers, TaskStore } from '../../core/task-store';
 import { isFinal } from '../../core/task-workflow';
 import { Avatar } from '../../shared/avatar';
@@ -11,7 +12,8 @@ const NO_CLIENT = 'none';
 
 interface ProjectRow {
   project: Project;
-  product: string;
+  systems: Product[];
+  systemsText: string;
   /** The main client's name, or null for a company with no main client. */
   client: string | null;
   team: ProjectTeamMembers;
@@ -21,17 +23,12 @@ interface ProjectRow {
 }
 
 /**
- * The projects tab. A project is one of IST's products for one company ("FleetEagleTrans" is
- * Fleet for Eagle Trans). A company that uses several products has a main client, which links
- * its projects; one with a single product needs none. Each project has a team: the Tech Support
- * members and engineers responsible for it, who see all its tasks. Its tasks go to its engineers,
- * and its trips to its Tech Support. Projects are filtered by main client and product
- * (`?client=` and `?product=` open the tab filtered), and archived or deleted like the other
- * master data. The API enforces the same rules.
+ * The projects tab. Create a project with just its name, and add or edit systems, main client,
+ * phase, target go-live date, or team anytime.
  */
 @Component({
   selector: 'app-projects-section',
-  imports: [Avatar, Modal],
+  imports: [RouterLink, Avatar, Modal],
   templateUrl: './projects-section.html',
 })
 export class ProjectsSection {
@@ -40,7 +37,7 @@ export class ProjectsSection {
   /** A product id to start filtered by. */
   readonly product = input<string>();
 
-  private readonly store = inject(TaskStore);
+  protected readonly store = inject(TaskStore);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   protected readonly noClient = NO_CLIENT;
@@ -50,6 +47,7 @@ export class ProjectsSection {
 
   protected readonly products = computed(() => byName(this.store.products()));
   protected readonly clients = computed(() => byName(this.store.clients()));
+  protected readonly phases = computed(() => this.store.phases());
 
   /** Every project, active ones first, then by name. */
   private readonly allRows = computed<ProjectRow[]>(() => {
@@ -58,9 +56,14 @@ export class ProjectsSection {
       .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
       .map((project) => {
         const theirs = tasks.filter((task) => task.projectId === project.id);
+        const systems = this.store.projectSystems(project);
         return {
           project,
-          product: this.store.productName(project.productId),
+          systems,
+          systemsText:
+            systems.length > 0
+              ? systems.map((s) => s.name).join(', ')
+              : this.t('projects.noSystems'),
           client: project.clientId ? this.store.clientName(project.clientId) : null,
           team: this.store.projectTeam(project.id),
           tasks: theirs.length,
@@ -76,7 +79,7 @@ export class ProjectsSection {
       ({ project }) =>
         (client === '' ||
           (client === NO_CLIENT ? project.clientId === null : project.clientId === client)) &&
-        (product === '' || project.productId === product),
+        (product === '' || project.productId === product || project.systemIds.includes(product)),
     );
   });
 
@@ -93,7 +96,11 @@ export class ProjectsSection {
   protected readonly deleteOpen = signal(false);
   protected readonly name = signal('');
   protected readonly productId = signal('');
+  protected readonly systemIds = signal<ReadonlySet<string>>(new Set());
   protected readonly clientId = signal('');
+  protected readonly phase = signal('');
+  protected readonly customPhase = signal('');
+  protected readonly targetGoLiveDate = signal('');
   /** The team being edited. */
   protected readonly memberIds = signal<ReadonlySet<string>>(new Set());
   protected readonly archived = signal(false);
@@ -104,8 +111,12 @@ export class ProjectsSection {
 
   /** Active products and main clients, plus the edited project's own if archived since. */
   protected readonly productOptions = computed(() => {
-    const current = this.editing()?.project.productId;
-    return this.products().filter((product) => product.active || product.id === current);
+    const current = this.editing()?.project;
+    const currentIds = new Set([
+      ...(current?.systemIds ?? []),
+      ...(current?.productId ? [current.productId] : []),
+    ]);
+    return this.products().filter((product) => product.active || currentIds.has(product.id));
   });
   protected readonly clientOptions = computed(() => {
     const current = this.editing()?.project.clientId;
@@ -157,6 +168,22 @@ export class ProjectsSection {
     this.memberIds.set(ids);
   }
 
+  protected setSystem(systemId: string, on: boolean): void {
+    const before = this.suggestedName();
+    const next = new Set(this.systemIds());
+    if (on) next.add(systemId);
+    else next.delete(systemId);
+    this.systemIds.set(next);
+
+    // Keep productId aligned with the selected systems
+    if (on && !this.productId()) {
+      this.productId.set(systemId);
+    } else if (!on && this.productId() === systemId) {
+      this.productId.set([...next][0] ?? '');
+    }
+    this.followSuggestion(before);
+  }
+
   protected clearFilters(): void {
     this.clientFilter.set('');
     this.productFilter.set('');
@@ -174,7 +201,14 @@ export class ProjectsSection {
 
   protected setProduct(id: string): void {
     const before = this.suggestedName();
+    const prevPrimary = this.productId();
     this.productId.set(id);
+    const nextSystems = new Set(this.systemIds());
+    if (prevPrimary && nextSystems.size <= 1) {
+      nextSystems.delete(prevPrimary);
+    }
+    if (id) nextSystems.add(id);
+    this.systemIds.set(nextSystems);
     this.followSuggestion(before);
   }
 
@@ -184,13 +218,30 @@ export class ProjectsSection {
     this.followSuggestion(before);
   }
 
+  protected async addCustomPhase(): Promise<void> {
+    const value = this.customPhase().trim();
+    if (!value) return;
+    await this.store.addProjectPhase(value);
+    this.phase.set(value);
+    this.customPhase.set('');
+  }
+
   protected save(): Promise<void> {
     const row = this.editing();
+    const selectedSystems = [...this.systemIds()];
+    const primaryProduct = this.productId() || selectedSystems[0] || null;
+    if (primaryProduct && !selectedSystems.includes(primaryProduct)) {
+      selectedSystems.unshift(primaryProduct);
+    }
+
     const fields = {
       name: this.name(),
-      productId: this.productId(),
+      productId: primaryProduct,
+      systemIds: selectedSystems,
       clientId: this.clientId() || null,
       memberIds: [...this.memberIds()],
+      phase: this.phase().trim() || null,
+      targetGoLiveDate: this.targetGoLiveDate() || null,
     };
     return this.run(async () => {
       if (row) {
@@ -240,13 +291,18 @@ export class ProjectsSection {
   /** A new project starts with the filtered product and main client, if any. */
   private open(row: ProjectRow | null): void {
     const client = this.clientFilter();
+    const initialProduct = row
+      ? (row.project.productId ?? row.project.systemIds[0] ?? '')
+      : this.productOptions().some((product) => product.id === this.productFilter())
+        ? this.productFilter()
+        : '';
+
     this.editing.set(row);
-    this.productId.set(
-      row?.project.productId ??
-        (this.productOptions().some((product) => product.id === this.productFilter())
-          ? this.productFilter()
-          : ''),
-    );
+    this.productId.set(initialProduct);
+    const initialSystems = new Set<string>(row?.project.systemIds ?? []);
+    if (initialProduct) initialSystems.add(initialProduct);
+    this.systemIds.set(initialSystems);
+
     this.clientId.set(
       row
         ? (row.project.clientId ?? '')
@@ -254,6 +310,9 @@ export class ProjectsSection {
           ? client
           : '',
     );
+    this.phase.set(row?.project.phase ?? '');
+    this.customPhase.set('');
+    this.targetGoLiveDate.set(row?.project.targetGoLiveDate ?? '');
     this.name.set(row?.project.name ?? this.suggestedName());
     this.memberIds.set(new Set(row?.project.memberIds ?? []));
     this.archived.set(row ? !row.project.active : false);

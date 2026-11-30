@@ -1,0 +1,2757 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-G4LG5NOQ.js", {"importedNames":["LocalDatePipe"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-4ZHJCW72.js", {"importedNames":["TaskActions"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-ZOPS6ONA.js", {"importedNames":["TimeAgoPipe"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-XAT6LWDV.js");
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-XLP3PL2U.js", {"importedNames":["TaskTimer"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-43URNYSL.js", {"importedNames":["PriorityBadge","StatusBadge","TypeBadge"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/chunk-UVFLIB3Y.js", {"importedNames":["Avatar"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["Session","TaskStore","findButton","loadFreshDemoData","provideDemoData","signInAndLoad"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js");
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js");
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js");
+const __vite_ssr_import_11__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_12__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_13__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js", {"importedNames":["availableActions","canAnswer","canManage","isOverdue","openQuestions"]});
+const __vite_ssr_import_14__ = await __vite_ssr_import__("/chunk-XM33MVBP.js");
+const __vite_ssr_import_15__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js");
+const __vite_ssr_import_16__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+const __vite_ssr_import_17__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject","input"]});
+const __vite_ssr_import_18__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["RouterLink"]});
+const __vite_ssr_import_19__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject","input","signal"]});
+const __vite_ssr_import_20__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["RouterLink"]});
+const __vite_ssr_import_21__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+const __vite_ssr_import_22__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// src/app/features/tasks/task-details-page.spec.ts
+
+// src/app/features/tasks/task-details-page.ts
+
+
+// src/app/features/tasks/activity-feed.ts
+
+
+
+var _c0 = (a0) => ["/tasks", a0];
+var _c1 = (a0) => ({ id: a0 });
+var _forTrack0 = ($index, $item) => $item.id;
+function ActivityFeed_For_5_Case_12_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 17);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", entry_r2.text, " ");
+	}
+}
+function ActivityFeed_For_5_Case_13_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 18);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", entry_r2.text, " ");
+	}
+}
+function ActivityFeed_For_5_Case_14_Conditional_0_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 21);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", entry_r2.text, " ");
+	}
+}
+function ActivityFeed_For_5_Case_14_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵconditionalCreate(0, ActivityFeed_For_5_Case_14_Conditional_0_Template, 2, 1, "p", 21);
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_21__.ɵɵconditional(entry_r2.text ? 0 : -1);
+	}
+}
+function ActivityFeed_For_5_Case_15_Conditional_0_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "a", 22);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		__vite_ssr_import_21__.ɵɵproperty("routerLink", __vite_ssr_import_21__.ɵɵpureFunction1(2, _c0, entry_r2.relatedTaskId));
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate(ctx_r2.t("activity.openTask", __vite_ssr_import_21__.ɵɵpureFunction1(4, _c1, entry_r2.relatedTaskId)));
+	}
+}
+function ActivityFeed_For_5_Case_15_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵconditionalCreate(0, ActivityFeed_For_5_Case_15_Conditional_0_Template, 2, 6, "a", 22);
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		__vite_ssr_import_21__.ɵɵconditional(entry_r2.relatedTaskId && ctx_r2.store.task(entry_r2.relatedTaskId) ? 0 : -1);
+	}
+}
+function ActivityFeed_For_5_Case_16_Conditional_0_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 17);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", entry_r2.text, " ");
+	}
+}
+function ActivityFeed_For_5_Case_16_Conditional_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "a", 22);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		__vite_ssr_import_21__.ɵɵproperty("routerLink", __vite_ssr_import_21__.ɵɵpureFunction1(2, _c0, entry_r2.relatedTaskId));
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate(ctx_r2.t("activity.openTask", __vite_ssr_import_21__.ɵɵpureFunction1(4, _c1, entry_r2.relatedTaskId)));
+	}
+}
+function ActivityFeed_For_5_Case_16_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵconditionalCreate(0, ActivityFeed_For_5_Case_16_Conditional_0_Template, 2, 1, "p", 17);
+		__vite_ssr_import_21__.ɵɵconditionalCreate(1, ActivityFeed_For_5_Case_16_Conditional_1_Template, 2, 6, "a", 22);
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		__vite_ssr_import_21__.ɵɵconditional(entry_r2.text ? 0 : -1);
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵconditional(entry_r2.relatedTaskId && ctx_r2.store.task(entry_r2.relatedTaskId) ? 1 : -1);
+	}
+}
+function ActivityFeed_For_5_Case_17_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 19);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", entry_r2.text, " ");
+	}
+}
+function ActivityFeed_For_5_Case_18_Conditional_0_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 18);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", entry_r2.text, " ");
+	}
+}
+function ActivityFeed_For_5_Case_18_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵconditionalCreate(0, ActivityFeed_For_5_Case_18_Conditional_0_Template, 2, 1, "p", 18);
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		__vite_ssr_import_21__.ɵɵconditional(entry_r2.text ? 0 : -1);
+	}
+}
+function ActivityFeed_For_5_Case_19_Conditional_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "div", 25)(1, "p", 29);
+		__vite_ssr_import_21__.ɵɵtext(2);
+		__vite_ssr_import_21__.ɵɵelementStart(3, "span", 30);
+		__vite_ssr_import_21__.ɵɵtext(4);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵtext(5);
+		__vite_ssr_import_21__.ɵɵpipe(6, "timeAgo");
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵelementStart(7, "p", 24);
+		__vite_ssr_import_21__.ɵɵtext(8);
+		__vite_ssr_import_21__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const answer_r4 = ctx;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext(3);
+		const answered_r5 = ctx_r2.sentence(answer_r4);
+		__vite_ssr_import_21__.ɵɵadvance(2);
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", answered_r5.before);
+		__vite_ssr_import_21__.ɵɵadvance(2);
+		__vite_ssr_import_21__.ɵɵtextInterpolate(ctx_r2.store.userName(answer_r4.actorId));
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate2("", answered_r5.after, " · ", __vite_ssr_import_21__.ɵɵpipeBind1(6, 5, answer_r4.at), " ");
+		__vite_ssr_import_21__.ɵɵadvance(3);
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", answer_r4.text, " ");
+	}
+}
+function ActivityFeed_For_5_Case_19_Conditional_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 26);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext(3);
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", ctx_r2.t("activity.waiting"), " ");
+	}
+}
+function ActivityFeed_For_5_Case_19_Conditional_7_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r6 = __vite_ssr_import_21__.ɵɵgetCurrentView();
+		__vite_ssr_import_21__.ɵɵelementStart(0, "form", 31);
+		__vite_ssr_import_21__.ɵɵlistener("submit", function ActivityFeed_For_5_Case_19_Conditional_7_Template_form_submit_0_listener($event) {
+			__vite_ssr_import_21__.ɵɵrestoreView(_r6);
+			const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+			const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+			$event.preventDefault();
+			return __vite_ssr_import_21__.ɵɵresetView(ctx_r2.sendAnswer(entry_r2));
+		});
+		__vite_ssr_import_21__.ɵɵelementStart(1, "label", 32);
+		__vite_ssr_import_21__.ɵɵtext(2);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵelementStart(3, "textarea", 33, 1);
+		__vite_ssr_import_21__.ɵɵlistener("input", function ActivityFeed_For_5_Case_19_Conditional_7_Template_textarea_input_3_listener() {
+			__vite_ssr_import_21__.ɵɵrestoreView(_r6);
+			const answerBox_r7 = __vite_ssr_import_21__.ɵɵreference(4);
+			const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext(3);
+			return __vite_ssr_import_21__.ɵɵresetView(ctx_r2.answerText.set(answerBox_r7.value));
+		});
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵelementStart(5, "div", 34)(6, "button", 35);
+		__vite_ssr_import_21__.ɵɵlistener("click", function ActivityFeed_For_5_Case_19_Conditional_7_Template_button_click_6_listener() {
+			__vite_ssr_import_21__.ɵɵrestoreView(_r6);
+			const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext(3);
+			return __vite_ssr_import_21__.ɵɵresetView(ctx_r2.answeringId.set(null));
+		});
+		__vite_ssr_import_21__.ɵɵtext(7);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵelementStart(8, "button", 11);
+		__vite_ssr_import_21__.ɵɵtext(9);
+		__vite_ssr_import_21__.ɵɵelementEnd()()();
+	};
+	if (rf & 2) {
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵattribute("for", "answer-" + entry_r2.id);
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate(ctx_r2.t("activity.answerLabel"));
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵproperty("id", "answer-" + entry_r2.id)("placeholder", ctx_r2.t("activity.answerPlaceholder"))("value", ctx_r2.answerText());
+		__vite_ssr_import_21__.ɵɵadvance(4);
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", ctx_r2.t("common.cancel"), " ");
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵproperty("disabled", ctx_r2.saving() || !ctx_r2.answerText().trim());
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", ctx_r2.saving() ? ctx_r2.t("activity.sending") : ctx_r2.t("activity.sendAnswer"), " ");
+	}
+}
+function ActivityFeed_For_5_Case_19_Conditional_8_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r8 = __vite_ssr_import_21__.ɵɵgetCurrentView();
+		__vite_ssr_import_21__.ɵɵelementStart(0, "button", 36);
+		__vite_ssr_import_21__.ɵɵlistener("click", function ActivityFeed_For_5_Case_19_Conditional_8_Template_button_click_0_listener() {
+			__vite_ssr_import_21__.ɵɵrestoreView(_r8);
+			const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext(2).$implicit;
+			const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+			return __vite_ssr_import_21__.ɵɵresetView(ctx_r2.startAnswer(entry_r2));
+		});
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext(3);
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", ctx_r2.t("activity.reply"), " ");
+	}
+}
+function ActivityFeed_For_5_Case_19_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "div", 20)(1, "p", 23);
+		__vite_ssr_import_21__.ɵɵtext(2);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵelementStart(3, "p", 24);
+		__vite_ssr_import_21__.ɵɵtext(4);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵconditionalCreate(5, ActivityFeed_For_5_Case_19_Conditional_5_Template, 9, 7, "div", 25)(6, ActivityFeed_For_5_Case_19_Conditional_6_Template, 2, 1, "p", 26)(7, ActivityFeed_For_5_Case_19_Conditional_7_Template, 10, 8, "form", 27)(8, ActivityFeed_For_5_Case_19_Conditional_8_Template, 2, 1, "button", 28);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		let tmp_15_0;
+		const entry_r2 = __vite_ssr_import_21__.ɵɵnextContext().$implicit;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		__vite_ssr_import_21__.ɵɵadvance(2);
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", ctx_r2.t("activity.questionLabel"), " ");
+		__vite_ssr_import_21__.ɵɵadvance(2);
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", entry_r2.text, " ");
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵconditional((tmp_15_0 = ctx_r2.answerTo(entry_r2)) ? 5 : !ctx_r2.canAnswer() ? 6 : ctx_r2.answeringId() === entry_r2.id ? 7 : 8, tmp_15_0);
+	}
+}
+function ActivityFeed_For_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "li", 5);
+		__vite_ssr_import_21__.ɵɵelement(1, "app-avatar", 12);
+		__vite_ssr_import_21__.ɵɵelementStart(2, "div", 13)(3, "p", 14);
+		__vite_ssr_import_21__.ɵɵtext(4);
+		__vite_ssr_import_21__.ɵɵelementStart(5, "span", 15);
+		__vite_ssr_import_21__.ɵɵtext(6);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+		__vite_ssr_import_21__.ɵɵtext(7);
+		__vite_ssr_import_21__.ɵɵelementStart(8, "time", 16);
+		__vite_ssr_import_21__.ɵɵpipe(9, "localDate");
+		__vite_ssr_import_21__.ɵɵtext(10);
+		__vite_ssr_import_21__.ɵɵpipe(11, "timeAgo");
+		__vite_ssr_import_21__.ɵɵelementEnd()();
+		__vite_ssr_import_21__.ɵɵconditionalCreate(12, ActivityFeed_For_5_Case_12_Template, 2, 1, "p", 17)(13, ActivityFeed_For_5_Case_13_Template, 2, 1, "p", 18)(14, ActivityFeed_For_5_Case_14_Template, 1, 1)(15, ActivityFeed_For_5_Case_15_Template, 1, 1)(16, ActivityFeed_For_5_Case_16_Template, 2, 2)(17, ActivityFeed_For_5_Case_17_Template, 2, 1, "p", 19)(18, ActivityFeed_For_5_Case_18_Template, 1, 1)(19, ActivityFeed_For_5_Case_19_Template, 9, 3, "div", 20);
+		__vite_ssr_import_21__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		let tmp_19_0;
+		const entry_r2 = ctx.$implicit;
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		const line_r9 = ctx_r2.sentence(entry_r2);
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵproperty("name", ctx_r2.store.userName(entry_r2.actorId));
+		__vite_ssr_import_21__.ɵɵadvance(3);
+		__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", line_r9.before);
+		__vite_ssr_import_21__.ɵɵadvance(2);
+		__vite_ssr_import_21__.ɵɵtextInterpolate(ctx_r2.store.userName(entry_r2.actorId));
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate1("", line_r9.after, " ");
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵproperty("title", __vite_ssr_import_21__.ɵɵpipeBind2(9, 8, entry_r2.at, "dateTime"));
+		__vite_ssr_import_21__.ɵɵattribute("datetime", entry_r2.at);
+		__vite_ssr_import_21__.ɵɵadvance(2);
+		__vite_ssr_import_21__.ɵɵtextInterpolate1("· ", __vite_ssr_import_21__.ɵɵpipeBind1(11, 11, entry_r2.at));
+		__vite_ssr_import_21__.ɵɵadvance(2);
+		__vite_ssr_import_21__.ɵɵconditional((tmp_19_0 = entry_r2.type) === "comment" ? 12 : tmp_19_0 === "rejected" ? 13 : tmp_19_0 === "completed" ? 14 : tmp_19_0 === "follow-up" ? 15 : tmp_19_0 === "paused" ? 16 : tmp_19_0 === "hold-requested" ? 17 : tmp_19_0 === "request-declined" ? 18 : tmp_19_0 === "question" ? 19 : -1);
+	}
+}
+function ActivityFeed_Conditional_11_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_21__.ɵɵelementStart(0, "p", 9);
+		__vite_ssr_import_21__.ɵɵtext(1);
+		__vite_ssr_import_21__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r2 = __vite_ssr_import_21__.ɵɵnextContext();
+		__vite_ssr_import_21__.ɵɵadvance();
+		__vite_ssr_import_21__.ɵɵtextInterpolate(ctx_r2.error());
+	}
+}
+var FIELD_KEYS = {
+	title: "activity.fields.title",
+	description: "activity.fields.description",
+	type: "activity.fields.type",
+	priority: "activity.fields.priority",
+	projectId: "activity.fields.projectId",
+	dueDate: "activity.fields.dueDate",
+	dueTime: "activity.fields.dueTime",
+	location: "activity.fields.location"
+};
+var ACTOR = "\0";
+var ActivityFeed = class _ActivityFeed {
+	task = __vite_ssr_import_19__.input.required(...ngDevMode ? [{ debugName: "task" }] : 
+	/* istanbul ignore next */
+	[]);
+	activity = __vite_ssr_import_19__.input.required(...ngDevMode ? [{ debugName: "activity" }] : 
+	/* istanbul ignore next */
+	[]);
+	store = (0,__vite_ssr_import_19__.inject)((0,__vite_ssr_import_7__.TaskStore));
+	user = (0,__vite_ssr_import_19__.inject)((0,__vite_ssr_import_7__.Session)).currentUser;
+	i18n = (0,__vite_ssr_import_19__.inject)((0,__vite_ssr_import_11__.I18n));
+	t = this.i18n.t;
+	/** Answers are shown under their question instead of as separate entries. */
+	entries = (0,__vite_ssr_import_19__.computed)(() => this.activity().filter((entry) => entry.type !== "answer"), ...ngDevMode ? [{ debugName: "entries" }] : 
+	/* istanbul ignore next */
+	[]);
+	answers = (0,__vite_ssr_import_19__.computed)(() => {
+		const byQuestion = /* @__PURE__ */ new Map();
+		for (const entry of this.activity()) {
+			if (entry.type === "answer" && entry.questionId) byQuestion.set(entry.questionId, entry);
+		};
+		return byQuestion;
+	}, ...ngDevMode ? [{ debugName: "answers" }] : 
+	/* istanbul ignore next */
+	[]);
+	canAnswer = (0,__vite_ssr_import_19__.computed)(() => {
+		const user = this.user();
+		return user !== null && (0,__vite_ssr_import_13__.canAnswer)(this.task(), user);
+	}, ...ngDevMode ? [{ debugName: "canAnswer" }] : 
+	/* istanbul ignore next */
+	[]);
+	comment = (0,__vite_ssr_import_19__.signal)("", ...ngDevMode ? [{ debugName: "comment" }] : 
+	/* istanbul ignore next */
+	[]);
+	answeringId = (0,__vite_ssr_import_19__.signal)(null, ...ngDevMode ? [{ debugName: "answeringId" }] : 
+	/* istanbul ignore next */
+	[]);
+	answerText = (0,__vite_ssr_import_19__.signal)("", ...ngDevMode ? [{ debugName: "answerText" }] : 
+	/* istanbul ignore next */
+	[]);
+	saving = (0,__vite_ssr_import_19__.signal)(false, ...ngDevMode ? [{ debugName: "saving" }] : 
+	/* istanbul ignore next */
+	[]);
+	error = (0,__vite_ssr_import_19__.signal)(null, ...ngDevMode ? [{ debugName: "error" }] : 
+	/* istanbul ignore next */
+	[]);
+	answerTo(question) {
+		return this.answers().get(question.id);
+	}
+	/**
+	* The entry as a sentence in the current language, split around the person's name. Arabic
+	* uses passive forms («تم … بواسطة {actor}»), so the name isn't always at the start.
+	*/
+	sentence(entry) {
+		const text = this.t(this.sentenceKey(entry), {
+			actor: ACTOR,
+			assignee: this.store.userName(entry.assigneeId),
+			fields: this.fieldList(entry.changedFields),
+			task: entry.relatedTaskId ?? ""
+		});
+		const [before = "", after = ""] = text.split(ACTOR);
+		return {
+			before,
+			after
+		};
+	}
+	startAnswer(question) {
+		this.error.set(null);
+		this.answerText.set("");
+		this.answeringId.set(question.id);
+	}
+	async sendAnswer(question) {
+		const sent = await this.save(() => this.store.answer(this.task().id, question.id, this.answerText()));
+		if (sent) this.answeringId.set(null);
+	}
+	async addComment() {
+		const sent = await this.save(() => this.store.comment(this.task().id, this.comment()));
+		if (sent) this.comment.set("");
+	}
+	sentenceKey(entry) {
+		switch (entry.type) {
+			case "approved": return entry.changedFields ? "activity.approvedWithChanges" : "activity.approved";
+			case "confirmed": return entry.relatedTaskId ? "activity.confirmedWaiting" : "activity.confirmed";
+			case "paused": return entry.relatedTaskId ? "activity.pausedFor" : "activity.paused";
+			default: return `activity.${entry.type}`;
+		}
+	}
+	fieldList(fields) {
+		const labels = (fields ?? []).map((field) => {
+			const key = FIELD_KEYS[field];
+			return key ? this.t(key) : field;
+		});
+		return this.i18n.list(labels);
+	}
+	async save(command) {
+		this.saving.set(true);
+		this.error.set(null);
+		try {
+			await command();
+			return true;
+		} catch (error) {
+			this.error.set(this.i18n.error(error));
+			return false;
+		} finally {
+			this.saving.set(false);
+		}
+	}
+	static ɵfac = function ActivityFeed_Factory(__ngFactoryType__) {
+		return new (__ngFactoryType__ || _ActivityFeed)();
+	};
+	static ɵcmp = /* @__PURE__ */ __vite_ssr_import_21__.ɵɵdefineComponent({
+		type: _ActivityFeed,
+		selectors: [["app-activity-feed"]],
+		inputs: {
+			task: [1, "task"],
+			activity: [1, "activity"]
+		},
+		decls: 15,
+		vars: 7,
+		consts: [
+			["commentBox", ""],
+			["answerBox", ""],
+			[
+				1,
+				"card",
+				"p-6"
+			],
+			[
+				1,
+				"text-sm",
+				"font-semibold",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"mt-5",
+				"space-y-5"
+			],
+			[
+				1,
+				"flex",
+				"gap-3"
+			],
+			[
+				1,
+				"mt-6",
+				"border-t",
+				"border-slate-100",
+				"pt-5",
+				"dark:border-slate-800/80",
+				3,
+				"submit"
+			],
+			[
+				"for",
+				"new-comment",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"new-comment",
+				"rows",
+				"3",
+				"dir",
+				"auto",
+				1,
+				"field-input",
+				3,
+				"input",
+				"placeholder",
+				"value"
+			],
+			[
+				"role",
+				"alert",
+				1,
+				"mt-2",
+				"text-sm",
+				"text-rose-600",
+				"dark:text-rose-400"
+			],
+			[
+				1,
+				"mt-3",
+				"flex",
+				"justify-end"
+			],
+			[
+				"type",
+				"submit",
+				1,
+				"btn-primary",
+				3,
+				"disabled"
+			],
+			[
+				"size",
+				"sm",
+				3,
+				"name"
+			],
+			[
+				1,
+				"min-w-0",
+				"flex-1"
+			],
+			[
+				1,
+				"text-sm",
+				"text-slate-600",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"ms-1",
+				"text-xs",
+				"whitespace-nowrap",
+				"text-slate-400",
+				"dark:text-slate-500",
+				3,
+				"title"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-2",
+				"rounded-lg",
+				"bg-slate-50",
+				"px-3",
+				"py-2",
+				"text-sm",
+				"whitespace-pre-line",
+				"text-slate-800",
+				"dark:bg-[#161d2b]",
+				"dark:text-slate-200"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-2",
+				"rounded-lg",
+				"bg-rose-50",
+				"px-3",
+				"py-2",
+				"text-sm",
+				"whitespace-pre-line",
+				"text-rose-800",
+				"dark:bg-rose-500/12",
+				"dark:text-rose-200"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-2",
+				"rounded-lg",
+				"bg-amber-50",
+				"px-3",
+				"py-2",
+				"text-sm",
+				"whitespace-pre-line",
+				"text-amber-900",
+				"dark:bg-amber-500/12",
+				"dark:text-amber-200"
+			],
+			[
+				1,
+				"mt-2",
+				"rounded-lg",
+				"border",
+				"border-amber-200",
+				"bg-amber-50",
+				"p-3",
+				"dark:border-amber-500/30",
+				"dark:bg-amber-500/10"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-2",
+				"rounded-lg",
+				"bg-emerald-50",
+				"px-3",
+				"py-2",
+				"text-sm",
+				"whitespace-pre-line",
+				"text-emerald-900",
+				"dark:bg-emerald-500/12",
+				"dark:text-emerald-200"
+			],
+			[
+				1,
+				"mt-1",
+				"inline-block",
+				"text-sm",
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"text-xs",
+				"font-semibold",
+				"tracking-wide",
+				"text-amber-800",
+				"uppercase",
+				"dark:text-amber-300"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-1",
+				"text-sm",
+				"whitespace-pre-line",
+				"text-slate-800",
+				"dark:text-slate-200"
+			],
+			[
+				1,
+				"mt-3",
+				"border-t",
+				"border-amber-200",
+				"pt-3",
+				"dark:border-amber-500/25"
+			],
+			[
+				1,
+				"mt-2",
+				"text-xs",
+				"font-medium",
+				"text-amber-700",
+				"dark:text-amber-300"
+			],
+			[
+				1,
+				"mt-3",
+				"space-y-2"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"btn-secondary",
+				"mt-3"
+			],
+			[
+				1,
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"font-medium",
+				"text-slate-700",
+				"dark:text-slate-200"
+			],
+			[
+				1,
+				"mt-3",
+				"space-y-2",
+				3,
+				"submit"
+			],
+			[1, "sr-only"],
+			[
+				"rows",
+				"3",
+				"dir",
+				"auto",
+				1,
+				"field-input",
+				3,
+				"input",
+				"id",
+				"placeholder",
+				"value"
+			],
+			[
+				1,
+				"flex",
+				"justify-end",
+				"gap-2"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"btn-ghost",
+				3,
+				"click"
+			],
+			[
+				"type",
+				"button",
+				1,
+				"btn-secondary",
+				"mt-3",
+				3,
+				"click"
+			]
+		],
+		template: function ActivityFeed_Template(rf, ctx) {
+			if (rf & 1) {
+				const _r1 = __vite_ssr_import_21__.ɵɵgetCurrentView();
+				__vite_ssr_import_21__.ɵɵelementStart(0, "section", 2)(1, "h2", 3);
+				__vite_ssr_import_21__.ɵɵtext(2);
+				__vite_ssr_import_21__.ɵɵelementEnd();
+				__vite_ssr_import_21__.ɵɵelementStart(3, "ol", 4);
+				__vite_ssr_import_21__.ɵɵrepeaterCreate(4, ActivityFeed_For_5_Template, 20, 13, "li", 5, _forTrack0);
+				__vite_ssr_import_21__.ɵɵelementEnd();
+				__vite_ssr_import_21__.ɵɵelementStart(6, "form", 6);
+				__vite_ssr_import_21__.ɵɵlistener("submit", function ActivityFeed_Template_form_submit_6_listener($event) {
+					__vite_ssr_import_21__.ɵɵrestoreView(_r1);
+					$event.preventDefault();
+					return __vite_ssr_import_21__.ɵɵresetView(ctx.addComment());
+				});
+				__vite_ssr_import_21__.ɵɵelementStart(7, "label", 7);
+				__vite_ssr_import_21__.ɵɵtext(8);
+				__vite_ssr_import_21__.ɵɵelementEnd();
+				__vite_ssr_import_21__.ɵɵelementStart(9, "textarea", 8, 0);
+				__vite_ssr_import_21__.ɵɵlistener("input", function ActivityFeed_Template_textarea_input_9_listener() {
+					__vite_ssr_import_21__.ɵɵrestoreView(_r1);
+					const commentBox_r10 = __vite_ssr_import_21__.ɵɵreference(10);
+					return __vite_ssr_import_21__.ɵɵresetView(ctx.comment.set(commentBox_r10.value));
+				});
+				__vite_ssr_import_21__.ɵɵelementEnd();
+				__vite_ssr_import_21__.ɵɵconditionalCreate(11, ActivityFeed_Conditional_11_Template, 2, 1, "p", 9);
+				__vite_ssr_import_21__.ɵɵelementStart(12, "div", 10)(13, "button", 11);
+				__vite_ssr_import_21__.ɵɵtext(14);
+				__vite_ssr_import_21__.ɵɵelementEnd()()()();
+			};
+			if (rf & 2) {
+				__vite_ssr_import_21__.ɵɵadvance(2);
+				__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", ctx.t("activity.title"), " ");
+				__vite_ssr_import_21__.ɵɵadvance(2);
+				__vite_ssr_import_21__.ɵɵrepeater(ctx.entries());
+				__vite_ssr_import_21__.ɵɵadvance(4);
+				__vite_ssr_import_21__.ɵɵtextInterpolate(ctx.t("activity.commentLabel"));
+				__vite_ssr_import_21__.ɵɵadvance();
+				__vite_ssr_import_21__.ɵɵproperty("placeholder", ctx.t("activity.commentPlaceholder"))("value", ctx.comment());
+				__vite_ssr_import_21__.ɵɵadvance(2);
+				__vite_ssr_import_21__.ɵɵconditional(ctx.error() ? 11 : -1);
+				__vite_ssr_import_21__.ɵɵadvance(2);
+				__vite_ssr_import_21__.ɵɵproperty("disabled", ctx.saving() || !ctx.comment().trim());
+				__vite_ssr_import_21__.ɵɵadvance();
+				__vite_ssr_import_21__.ɵɵtextInterpolate1(" ", ctx.saving() ? ctx.t("activity.posting") : ctx.t("activity.postComment"), " ");
+			}
+		},
+		dependencies: [
+			__vite_ssr_import_20__.RouterLink,
+			__vite_ssr_import_6__.Avatar,
+			__vite_ssr_import_0__.LocalDatePipe,
+			__vite_ssr_import_2__.TimeAgoPipe
+		],
+		encapsulation: 2
+	});
+};
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_21__.ɵsetClassMetadata(ActivityFeed, [{
+		type: __vite_ssr_import_19__.Component,
+		args: [{
+			selector: "app-activity-feed",
+			imports: [
+				__vite_ssr_import_20__.RouterLink,
+				__vite_ssr_import_6__.Avatar,
+				__vite_ssr_import_0__.LocalDatePipe,
+				__vite_ssr_import_2__.TimeAgoPipe
+			],
+			template: `<section class="card p-6">
+  <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+    {{ t('activity.title') }}
+  </h2>
+
+  <ol class="mt-5 space-y-5">
+    @for (entry of entries(); track entry.id) {
+      @let line = sentence(entry);
+      <li class="flex gap-3">
+        <app-avatar [name]="store.userName(entry.actorId)" size="sm" />
+        <div class="min-w-0 flex-1">
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            {{ line.before
+            }}<span class="font-medium text-slate-900 dark:text-slate-100">{{
+              store.userName(entry.actorId)
+            }}</span
+            >{{ line.after }}
+            <time
+              class="ms-1 text-xs whitespace-nowrap text-slate-400 dark:text-slate-500"
+              [attr.datetime]="entry.at"
+              [title]="entry.at | localDate: 'dateTime'"
+              >\xB7 {{ entry.at | timeAgo }}</time
+            >
+          </p>
+
+          @switch (entry.type) {
+            @case ('comment') {
+              <p
+                class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-[#161d2b] dark:text-slate-200"
+                dir="auto"
+              >
+                {{ entry.text }}
+              </p>
+            }
+            @case ('rejected') {
+              <p
+                class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-sm whitespace-pre-line text-rose-800 dark:bg-rose-500/12 dark:text-rose-200"
+                dir="auto"
+              >
+                {{ entry.text }}
+              </p>
+            }
+            @case ('completed') {
+              @if (entry.text) {
+                <p
+                  class="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm whitespace-pre-line text-emerald-900 dark:bg-emerald-500/12 dark:text-emerald-200"
+                  dir="auto"
+                >
+                  {{ entry.text }}
+                </p>
+              }
+            }
+            @case ('follow-up') {
+              @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {
+                <a
+                  [routerLink]="['/tasks', entry.relatedTaskId]"
+                  class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
+                  >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a
+                >
+              }
+            }
+            @case ('paused') {
+              @if (entry.text) {
+                <p
+                  class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-[#161d2b] dark:text-slate-200"
+                  dir="auto"
+                >
+                  {{ entry.text }}
+                </p>
+              }
+              @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {
+                <a
+                  [routerLink]="['/tasks', entry.relatedTaskId]"
+                  class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
+                  >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a
+                >
+              }
+            }
+            @case ('hold-requested') {
+              <p
+                class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm whitespace-pre-line text-amber-900 dark:bg-amber-500/12 dark:text-amber-200"
+                dir="auto"
+              >
+                {{ entry.text }}
+              </p>
+            }
+            @case ('request-declined') {
+              @if (entry.text) {
+                <p
+                  class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-sm whitespace-pre-line text-rose-800 dark:bg-rose-500/12 dark:text-rose-200"
+                  dir="auto"
+                >
+                  {{ entry.text }}
+                </p>
+              }
+            }
+            @case ('question') {
+              <div
+                class="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-500/30 dark:bg-amber-500/10"
+              >
+                <p
+                  class="text-xs font-semibold tracking-wide text-amber-800 uppercase dark:text-amber-300"
+                >
+                  {{ t('activity.questionLabel') }}
+                </p>
+                <p
+                  class="mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-200"
+                  dir="auto"
+                >
+                  {{ entry.text }}
+                </p>
+
+                @if (answerTo(entry); as answer) {
+                  @let answered = sentence(answer);
+                  <div class="mt-3 border-t border-amber-200 pt-3 dark:border-amber-500/25">
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                      {{ answered.before
+                      }}<span class="font-medium text-slate-700 dark:text-slate-200">{{
+                        store.userName(answer.actorId)
+                      }}</span
+                      >{{ answered.after }} \xB7 {{ answer.at | timeAgo }}
+                    </p>
+                    <p
+                      class="mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-200"
+                      dir="auto"
+                    >
+                      {{ answer.text }}
+                    </p>
+                  </div>
+                } @else if (!canAnswer()) {
+                  <p class="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+                    {{ t('activity.waiting') }}
+                  </p>
+                } @else if (answeringId() === entry.id) {
+                  <form
+                    class="mt-3 space-y-2"
+                    (submit)="$event.preventDefault(); sendAnswer(entry)"
+                  >
+                    <label [attr.for]="'answer-' + entry.id" class="sr-only">{{
+                      t('activity.answerLabel')
+                    }}</label>
+                    <textarea
+                      #answerBox
+                      rows="3"
+                      dir="auto"
+                      class="field-input"
+                      [id]="'answer-' + entry.id"
+                      [placeholder]="t('activity.answerPlaceholder')"
+                      [value]="answerText()"
+                      (input)="answerText.set(answerBox.value)"
+                    ></textarea>
+                    <div class="flex justify-end gap-2">
+                      <button type="button" class="btn-ghost" (click)="answeringId.set(null)">
+                        {{ t('common.cancel') }}
+                      </button>
+                      <button
+                        type="submit"
+                        class="btn-primary"
+                        [disabled]="saving() || !answerText().trim()"
+                      >
+                        {{ saving() ? t('activity.sending') : t('activity.sendAnswer') }}
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <button type="button" class="btn-secondary mt-3" (click)="startAnswer(entry)">
+                    {{ t('activity.reply') }}
+                  </button>
+                }
+              </div>
+            }
+          }
+        </div>
+      </li>
+    }
+  </ol>
+
+  <form
+    class="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800/80"
+    (submit)="$event.preventDefault(); addComment()"
+  >
+    <label for="new-comment" class="field-label">{{ t('activity.commentLabel') }}</label>
+    <textarea
+      #commentBox
+      id="new-comment"
+      rows="3"
+      dir="auto"
+      class="field-input"
+      [placeholder]="t('activity.commentPlaceholder')"
+      [value]="comment()"
+      (input)="comment.set(commentBox.value)"
+    ></textarea>
+    @if (error()) {
+      <p class="mt-2 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+    }
+    <div class="mt-3 flex justify-end">
+      <button type="submit" class="btn-primary" [disabled]="saving() || !comment().trim()">
+        {{ saving() ? t('activity.posting') : t('activity.postComment') }}
+      </button>
+    </div>
+  </form>
+</section>
+`
+		}]
+	}], null, {
+		task: [{
+			type: __vite_ssr_import_21__.Input,
+			args: [{
+				isSignal: true,
+				alias: "task",
+				required: true
+			}]
+		}],
+		activity: [{
+			type: __vite_ssr_import_21__.Input,
+			args: [{
+				isSignal: true,
+				alias: "activity",
+				required: true
+			}]
+		}]
+	});
+})();
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_21__.ɵsetClassDebugInfo(ActivityFeed, {
+		className: "ActivityFeed",
+		filePath: "src/app/features/tasks/activity-feed.ts",
+		lineNumber: 33
+	});
+})();
+// src/app/features/tasks/task-details-page.ts
+
+var _c02 = (a0) => ["/tasks", a0];
+var _c12 = (a0) => ({ id: a0 });
+var _forTrack02 = ($index, $item) => $item.id;
+function TaskDetailsPage_Conditional_0_Conditional_15_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "span", 12);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("common.followUp"));
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_16_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "span", 13);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.openQuestionsLabel());
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_17_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "span", 14);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("common.overdue"));
+	}
+}
+function TaskDetailsPage_Conditional_0_For_21_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "li", 17);
+		__vite_ssr_import_22__.ɵɵelement(1, "span", 38);
+		__vite_ssr_import_22__.ɵɵelementStart(2, "span", 39);
+		__vite_ssr_import_22__.ɵɵtext(3);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const step_r2 = ctx.$implicit;
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵclassMap(step_r2.state === "complete" ? "bg-brand-600 dark:bg-sky-400" : step_r2.state === "current" ? "bg-brand-300 dark:bg-sky-500/45" : step_r2.state === "rejected" ? "bg-rose-500" : step_r2.state === "held" ? "bg-slate-400 dark:bg-slate-500" : "bg-slate-200 dark:bg-slate-800");
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵclassMap(step_r2.state === "upcoming" ? "text-slate-400 dark:text-slate-500" : step_r2.state === "rejected" ? "text-rose-700 dark:text-rose-400" : "text-slate-700 dark:text-slate-200");
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(step_r2.label);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_25_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "p", 19);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementStart(2, "span", 7);
+		__vite_ssr_import_22__.ɵɵtext(3);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const current_r3 = __vite_ssr_import_22__.ɵɵnextContext();
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("details.reasonLabel"), " ");
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(current_r3.rejectionReason);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_26_Conditional_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "p", 42);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const open_r4 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(open_r4.reason);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_26_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "div", 20)(1, "p", 40);
+		__vite_ssr_import_22__.ɵɵtext(2);
+		__vite_ssr_import_22__.ɵɵelementStart(3, "span", 41);
+		__vite_ssr_import_22__.ɵɵtext(4);
+		__vite_ssr_import_22__.ɵɵpipe(5, "timeAgo");
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵconditionalCreate(6, TaskDetailsPage_Conditional_0_Conditional_26_Conditional_6_Template, 2, 1, "p", 42);
+		__vite_ssr_import_22__.ɵɵelementStart(7, "p", 43);
+		__vite_ssr_import_22__.ɵɵtext(8);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const open_r4 = ctx;
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", open_r4.line, " ");
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1("· ", __vite_ssr_import_22__.ɵɵpipeBind1(5, 4, open_r4.at));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵconditional(open_r4.reason ? 6 : -1);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(open_r4.hint);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_36_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "h2", 24);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(2, "div", 44);
+		__vite_ssr_import_22__.ɵɵelement(3, "app-task-timer", 45);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const current_r3 = __vite_ssr_import_22__.ɵɵnextContext();
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("timer.title"), " ");
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵproperty("task", current_r3)("detailed", true);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_40_Conditional_4_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "a", 47);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const origin_r5 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵproperty("routerLink", __vite_ssr_import_22__.ɵɵpureFunction1(2, _c02, origin_r5.id));
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(origin_r5.id);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_40_Conditional_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "span", 48);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const origin_r5 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(origin_r5.id);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_40_Conditional_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "span", 49);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(3);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.deletedSuffix"));
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_40_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "div")(1, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(2);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(3, "dd", 46);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(4, TaskDetailsPage_Conditional_0_Conditional_40_Conditional_4_Template, 2, 4, "a", 47)(5, TaskDetailsPage_Conditional_0_Conditional_40_Conditional_5_Template, 2, 1, "span", 48);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(6, TaskDetailsPage_Conditional_0_Conditional_40_Conditional_6_Template, 2, 1, "span", 49);
+		__vite_ssr_import_22__.ɵɵelementStart(7, "span", 50);
+		__vite_ssr_import_22__.ɵɵtext(8);
+		__vite_ssr_import_22__.ɵɵelementEnd()()();
+	};
+	if (rf & 2) {
+		const origin_r5 = ctx;
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.followUpOf"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵconditional(ctx_r0.store.task(origin_r5.id) ? 4 : 5);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵconditional(origin_r5.deleted ? 6 : -1);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(origin_r5.title);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_41_For_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "li")(1, "a", 47);
+		__vite_ssr_import_22__.ɵɵtext(2);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(3, "span", 50);
+		__vite_ssr_import_22__.ɵɵtext(4);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const followUp_r6 = ctx.$implicit;
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵproperty("routerLink", __vite_ssr_import_22__.ɵɵpureFunction1(3, _c02, followUp_r6.id));
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(followUp_r6.id);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(followUp_r6.title);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_41_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "div")(1, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(2);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(3, "dd", 51)(4, "ul", 52);
+		__vite_ssr_import_22__.ɵɵrepeaterCreate(5, TaskDetailsPage_Conditional_0_Conditional_41_For_6_Template, 5, 5, "li", null, _forTrack02);
+		__vite_ssr_import_22__.ɵɵelementEnd()()();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.followUps"));
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵrepeater(ctx_r0.followUps());
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_55_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "dd", 30);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx.name);
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_56_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "dd", 31);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("details.noMainClient"), " ");
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_61_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵtext(0);
+		__vite_ssr_import_22__.ɵɵpipe(1, "localDate");
+	};
+	if (rf & 2) {
+		const current_r3 = __vite_ssr_import_22__.ɵɵnextContext();
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.isTrip() ? ctx_r0.i18n.when(current_r3.dueDate, current_r3.dueTime) : __vite_ssr_import_22__.ɵɵpipeBind2(1, 1, current_r3.dueDate, "weekday"), " ");
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_62_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("details.noDueDate"), " ");
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_63_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" · ", ctx_r0.t("details.overdueSuffix"), " ");
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_64_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "div")(1, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(2);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(3, "dd", 53);
+		__vite_ssr_import_22__.ɵɵtext(4);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const current_r3 = __vite_ssr_import_22__.ɵɵnextContext();
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.location"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", current_r3.location, " ");
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_69_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "span", 34);
+		__vite_ssr_import_22__.ɵɵelement(1, "app-avatar", 36);
+		__vite_ssr_import_22__.ɵɵtext(2);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const current_r3 = __vite_ssr_import_22__.ɵɵnextContext();
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵproperty("name", ctx_r0.store.userName(current_r3.assigneeId));
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.store.userName(current_r3.assigneeId), " ");
+	}
+}
+function TaskDetailsPage_Conditional_0_Conditional_70_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "span", 29);
+		__vite_ssr_import_22__.ɵɵtext(1);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext(2);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("common.notAssignedYet"));
+	}
+}
+function TaskDetailsPage_Conditional_0_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "a", 1)(1, "span", 2);
+		__vite_ssr_import_22__.ɵɵtext(2, "←");
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵtext(3);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(4, "div", 3)(5, "div", 4)(6, "p", 5);
+		__vite_ssr_import_22__.ɵɵtext(7);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(8, "h1", 6)(9, "span", 7);
+		__vite_ssr_import_22__.ɵɵtext(10);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelementStart(11, "div", 8);
+		__vite_ssr_import_22__.ɵɵelement(12, "app-status-badge", 9)(13, "app-priority-badge", 10)(14, "app-type-badge", 11);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(15, TaskDetailsPage_Conditional_0_Conditional_15_Template, 2, 1, "span", 12);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(16, TaskDetailsPage_Conditional_0_Conditional_16_Template, 2, 1, "span", 13);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(17, TaskDetailsPage_Conditional_0_Conditional_17_Template, 2, 1, "span", 14);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelement(18, "app-task-actions", 15);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(19, "ol", 16);
+		__vite_ssr_import_22__.ɵɵrepeaterCreate(20, TaskDetailsPage_Conditional_0_For_21_Template, 4, 5, "li", 17, __vite_ssr_import_22__.ɵɵrepeaterTrackByIndex);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(22, "div", 18)(23, "p");
+		__vite_ssr_import_22__.ɵɵtext(24);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵconditionalCreate(25, TaskDetailsPage_Conditional_0_Conditional_25_Template, 4, 2, "p", 19);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵconditionalCreate(26, TaskDetailsPage_Conditional_0_Conditional_26_Template, 9, 6, "div", 20);
+		__vite_ssr_import_22__.ɵɵelementStart(27, "div", 21)(28, "div", 22)(29, "section", 23)(30, "h2", 24);
+		__vite_ssr_import_22__.ɵɵtext(31);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(32, "p", 25);
+		__vite_ssr_import_22__.ɵɵtext(33);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelement(34, "app-activity-feed", 26);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(35, "aside", 27);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(36, TaskDetailsPage_Conditional_0_Conditional_36_Template, 4, 3);
+		__vite_ssr_import_22__.ɵɵelementStart(37, "h2", 24);
+		__vite_ssr_import_22__.ɵɵtext(38);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(39, "dl", 28);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(40, TaskDetailsPage_Conditional_0_Conditional_40_Template, 9, 4, "div");
+		__vite_ssr_import_22__.ɵɵconditionalCreate(41, TaskDetailsPage_Conditional_0_Conditional_41_Template, 7, 1, "div");
+		__vite_ssr_import_22__.ɵɵelementStart(42, "div")(43, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(44);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(45, "dd", 30);
+		__vite_ssr_import_22__.ɵɵtext(46);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelementStart(47, "div")(48, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(49);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(50, "dd", 30);
+		__vite_ssr_import_22__.ɵɵtext(51);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelementStart(52, "div")(53, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(54);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵconditionalCreate(55, TaskDetailsPage_Conditional_0_Conditional_55_Template, 2, 1, "dd", 30)(56, TaskDetailsPage_Conditional_0_Conditional_56_Template, 2, 1, "dd", 31);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(57, "div")(58, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(59);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(60, "dd", 32);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(61, TaskDetailsPage_Conditional_0_Conditional_61_Template, 2, 4)(62, TaskDetailsPage_Conditional_0_Conditional_62_Template, 1, 1);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(63, TaskDetailsPage_Conditional_0_Conditional_63_Template, 1, 1);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵconditionalCreate(64, TaskDetailsPage_Conditional_0_Conditional_64_Template, 5, 2, "div");
+		__vite_ssr_import_22__.ɵɵelementStart(65, "div")(66, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(67);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(68, "dd", 33);
+		__vite_ssr_import_22__.ɵɵconditionalCreate(69, TaskDetailsPage_Conditional_0_Conditional_69_Template, 3, 2, "span", 34)(70, TaskDetailsPage_Conditional_0_Conditional_70_Template, 2, 1, "span", 29);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelementStart(71, "div")(72, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(73);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(74, "dd", 35);
+		__vite_ssr_import_22__.ɵɵelement(75, "app-avatar", 36);
+		__vite_ssr_import_22__.ɵɵtext(76);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelementStart(77, "div")(78, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(79);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(80, "dd", 37);
+		__vite_ssr_import_22__.ɵɵtext(81);
+		__vite_ssr_import_22__.ɵɵpipe(82, "localDate");
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+		__vite_ssr_import_22__.ɵɵelementStart(83, "div")(84, "dt", 29);
+		__vite_ssr_import_22__.ɵɵtext(85);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(86, "dd", 37);
+		__vite_ssr_import_22__.ɵɵtext(87);
+		__vite_ssr_import_22__.ɵɵpipe(88, "localDate");
+		__vite_ssr_import_22__.ɵɵelementEnd()()()()();
+	};
+	if (rf & 2) {
+		let tmp_18_0;
+		let tmp_25_0;
+		let tmp_32_0;
+		const current_r3 = ctx;
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("common.backToTasks"));
+		__vite_ssr_import_22__.ɵɵadvance(4);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(current_r3.id);
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(current_r3.title);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵproperty("status", current_r3.status);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵproperty("priority", current_r3.priority);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵproperty("type", current_r3.type);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional(current_r3.followUpOf ? 15 : -1);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional(ctx_r0.openQuestionCount() > 0 ? 16 : -1);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional(ctx_r0.overdue() ? 17 : -1);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵproperty("task", current_r3)("actions", ctx_r0.actions());
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵattribute("aria-label", ctx_r0.t("details.progress"));
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵrepeater(ctx_r0.steps());
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵclassMap(current_r3.status === "rejected" ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200" : current_r3.status === "done" ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200" : "border-brand-100 bg-brand-50 text-brand-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200");
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.nextStep());
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional(current_r3.status === "rejected" && current_r3.rejectionReason ? 25 : -1);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional((tmp_18_0 = ctx_r0.request()) ? 26 : -1, tmp_18_0);
+		__vite_ssr_import_22__.ɵɵadvance(5);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("details.description"), " ");
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", current_r3.description, " ");
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵproperty("task", current_r3)("activity", ctx_r0.activity());
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵconditional(current_r3.estimateMinutes !== null ? 36 : -1);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("details.details"), " ");
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵconditional((tmp_25_0 = current_r3.followUpOf) ? 40 : -1, tmp_25_0);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional(ctx_r0.followUps().length > 0 ? 41 : -1);
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.project"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.store.projectName(current_r3.projectId), " ");
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.product"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.store.productName(ctx_r0.store.project(current_r3.projectId)?.productId ?? null), " ");
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.mainClient"));
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional((tmp_32_0 = ctx_r0.store.projectClient(current_r3.projectId)) ? 55 : 56, tmp_32_0);
+		__vite_ssr_import_22__.ɵɵadvance(4);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.isTrip() ? ctx_r0.t("details.date") : ctx_r0.t("details.dueDate"), " ");
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵclassMap(ctx_r0.overdue() ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-slate-100");
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional(current_r3.dueDate ? 61 : 62);
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵconditional(ctx_r0.overdue() ? 63 : -1);
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵconditional(current_r3.location ? 64 : -1);
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.engineer"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵconditional(current_r3.assigneeId ? 69 : 70);
+		__vite_ssr_import_22__.ɵɵadvance(4);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.createdBy"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵproperty("name", ctx_r0.store.userName(current_r3.createdById));
+		__vite_ssr_import_22__.ɵɵadvance();
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.store.userName(current_r3.createdById), " ");
+		__vite_ssr_import_22__.ɵɵadvance(3);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.created"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", __vite_ssr_import_22__.ɵɵpipeBind2(82, 46, current_r3.createdAt, "dateTime"), " ");
+		__vite_ssr_import_22__.ɵɵadvance(4);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("details.updated"));
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", __vite_ssr_import_22__.ɵɵpipeBind2(88, 49, current_r3.updatedAt, "dateTime"), " ");
+	}
+}
+function TaskDetailsPage_Conditional_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_22__.ɵɵelementStart(0, "div", 0)(1, "p", 54);
+		__vite_ssr_import_22__.ɵɵtext(2);
+		__vite_ssr_import_22__.ɵɵelementEnd();
+		__vite_ssr_import_22__.ɵɵelementStart(3, "a", 55);
+		__vite_ssr_import_22__.ɵɵtext(4);
+		__vite_ssr_import_22__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_22__.ɵɵnextContext();
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate1(" ", ctx_r0.t("common.taskNotFound", __vite_ssr_import_22__.ɵɵpureFunction1(2, _c12, ctx_r0.id())), " ");
+		__vite_ssr_import_22__.ɵɵadvance(2);
+		__vite_ssr_import_22__.ɵɵtextInterpolate(ctx_r0.t("common.backToTasks"));
+	}
+}
+var STEPS = [
+	"created",
+	"approved",
+	"confirmed",
+	"done"
+];
+var TaskDetailsPage = class _TaskDetailsPage {
+	/** From the route (`/tasks/:id`). */
+	id = __vite_ssr_import_17__.input.required(...ngDevMode ? [{ debugName: "id" }] : 
+	/* istanbul ignore next */
+	[]);
+	store = (0,__vite_ssr_import_17__.inject)((0,__vite_ssr_import_7__.TaskStore));
+	user = (0,__vite_ssr_import_17__.inject)((0,__vite_ssr_import_7__.Session)).currentUser;
+	i18n = (0,__vite_ssr_import_17__.inject)((0,__vite_ssr_import_11__.I18n));
+	t = this.i18n.t;
+	/** A Manager or the Admin: the one who decides. */
+	managing = (0,__vite_ssr_import_17__.computed)(() => {
+		const user = this.user();
+		return user !== null && (0,__vite_ssr_import_13__.canManage)(user);
+	}, ...ngDevMode ? [{ debugName: "managing" }] : 
+	/* istanbul ignore next */
+	[]);
+	task = (0,__vite_ssr_import_17__.computed)(() => this.store.task(this.id()), ...ngDevMode ? [{ debugName: "task" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** A trip (a type Tech Support do): it has a day, a time and a place. */
+	isTrip = (0,__vite_ssr_import_17__.computed)(() => {
+		const task = this.task();
+		return task !== void 0 && this.store.doneBy(task.type) === "tech-support";
+	}, ...ngDevMode ? [{ debugName: "isTrip" }] : 
+	/* istanbul ignore next */
+	[]);
+	activity = (0,__vite_ssr_import_17__.computed)(() => this.store.activityFor(this.id()), ...ngDevMode ? [{ debugName: "activity" }] : 
+	/* istanbul ignore next */
+	[]);
+	followUps = (0,__vite_ssr_import_17__.computed)(() => this.store.followUpsOf(this.id()), ...ngDevMode ? [{ debugName: "followUps" }] : 
+	/* istanbul ignore next */
+	[]);
+	openQuestionCount = (0,__vite_ssr_import_17__.computed)(() => (0,__vite_ssr_import_13__.openQuestions)(this.activity()).length, ...ngDevMode ? [{ debugName: "openQuestionCount" }] : 
+	/* istanbul ignore next */
+	[]);
+	openQuestionsLabel = (0,__vite_ssr_import_17__.computed)(() => this.i18n.plural("details.openQuestions", this.openQuestionCount()), ...ngDevMode ? [{ debugName: "openQuestionsLabel" }] : 
+	/* istanbul ignore next */
+	[]);
+	actions = (0,__vite_ssr_import_17__.computed)(() => {
+		const task = this.task();
+		const user = this.user();
+		return task && user ? (0,__vite_ssr_import_13__.availableActions)(task, user, this.activity(), this.store.project(task.projectId)) : [];
+	}, ...ngDevMode ? [{ debugName: "actions" }] : 
+	/* istanbul ignore next */
+	[]);
+	overdue = (0,__vite_ssr_import_17__.computed)(() => {
+		const task = this.task();
+		return task !== void 0 && (0,__vite_ssr_import_13__.isOverdue)(task);
+	}, ...ngDevMode ? [{ debugName: "overdue" }] : 
+	/* istanbul ignore next */
+	[]);
+	rejectedBy = (0,__vite_ssr_import_17__.computed)(() => {
+		const entries = this.activity();
+		for (let index = entries.length - 1; index >= 0; index--) {
+			if (entries[index].type === "rejected") return this.store.userName(entries[index].actorId);
+		};
+		return this.t("details.someAdmin");
+	}, ...ngDevMode ? [{ debugName: "rejectedBy" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** Created → Approved → Confirmed → Done, with the task's position in it. */
+	steps = (0,__vite_ssr_import_17__.computed)(() => {
+		const task = this.task();
+		if (!task) return [];
+		const reached = {
+			"pending-approval": 1,
+			assigned: 2,
+			"in-progress": 3,
+			"on-hold": 2,
+			done: 4,
+			rejected: 1
+		}[task.status];
+		return STEPS.map((step, index) => {
+			let state = index < reached ? "complete" : index === reached ? "current" : "upcoming";
+			if (task.status === "rejected" && index === 1) state = "rejected";
+			if (task.status === "on-hold" && index === 2) state = "held";
+			if (task.status === "done" && index === 3) state = "complete";
+			const key = state === "rejected" ? "rejected" : state === "held" ? "onHold" : step;
+			return {
+				label: this.t(`details.steps.${key}`),
+				state
+			};
+		});
+	}, ...ngDevMode ? [{ debugName: "steps" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** The engineer's open request to put the task on hold or resume it, explained. */
+	request = (0,__vite_ssr_import_17__.computed)(() => {
+		const task = this.task();
+		const request = task?.request;
+		if (!request) return null;
+		const name = this.store.userName(request.byId);
+		return {
+			line: this.t(request.type === "hold" ? "details.request.hold" : "details.request.resume", { name }),
+			at: request.at,
+			reason: request.reason,
+			hint: this.t(this.managing() ? "details.request.forAdmin" : "details.request.waiting")
+		};
+	}, ...ngDevMode ? [{ debugName: "request" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** One sentence on what happens next, addressed to the current user when it's their turn. */
+	nextStep = (0,__vite_ssr_import_17__.computed)(() => {
+		const task = this.task();
+		const user = this.user();
+		if (!task || !user) return "";
+		const assignee = this.store.userName(task.assigneeId);
+		const mine = task.assigneeId === user.id;
+		switch (task.status) {
+			case "pending-approval": return this.t(this.managing() ? "details.next.pendingForAdmin" : "details.next.pending");
+			case "assigned": return mine ? this.t("details.next.assignedToYou") : this.t("details.next.assigned", { assignee });
+			case "in-progress": return mine ? this.t("details.next.inProgressByYou") : this.t("details.next.inProgress", { assignee });
+			case "on-hold":
+				if (mine) return this.t("details.next.onHoldForYou");
+				return this.managing() ? this.t("details.next.onHoldForAdmin", { assignee }) : this.t("details.next.onHold", { assignee });
+			case "done": return this.t("details.next.done", { assignee });
+			case "rejected": return this.t("details.next.rejected", { admin: this.rejectedBy() });
+		}
+	}, ...ngDevMode ? [{ debugName: "nextStep" }] : 
+	/* istanbul ignore next */
+	[]);
+	static ɵfac = function TaskDetailsPage_Factory(__ngFactoryType__) {
+		return new (__ngFactoryType__ || _TaskDetailsPage)();
+	};
+	static ɵcmp = /* @__PURE__ */ __vite_ssr_import_22__.ɵɵdefineComponent({
+		type: _TaskDetailsPage,
+		selectors: [["app-task-details-page"]],
+		inputs: { id: [1, "id"] },
+		decls: 2,
+		vars: 1,
+		consts: [
+			[
+				1,
+				"card",
+				"px-6",
+				"py-16",
+				"text-center"
+			],
+			[
+				"routerLink",
+				"/tasks",
+				1,
+				"inline-flex",
+				"items-center",
+				"gap-1",
+				"text-sm",
+				"font-medium",
+				"text-slate-500",
+				"transition-colors",
+				"hover:text-slate-900",
+				"dark:text-slate-400",
+				"dark:hover:text-slate-100"
+			],
+			[
+				"aria-hidden",
+				"true",
+				1,
+				"inline-block",
+				"rtl:rotate-180"
+			],
+			[
+				1,
+				"mt-4",
+				"flex",
+				"flex-col",
+				"gap-4",
+				"lg:flex-row",
+				"lg:items-start",
+				"lg:justify-between"
+			],
+			[1, "min-w-0"],
+			[
+				1,
+				"font-mono",
+				"text-sm",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-1",
+				"text-2xl",
+				"font-semibold",
+				"tracking-tight",
+				"text-balance",
+				"text-slate-900",
+				"dark:text-slate-50"
+			],
+			["dir", "auto"],
+			[
+				1,
+				"mt-3",
+				"flex",
+				"flex-wrap",
+				"items-center",
+				"gap-2"
+			],
+			[3, "status"],
+			[3, "priority"],
+			[3, "type"],
+			[
+				1,
+				"rounded-full",
+				"bg-slate-100",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium",
+				"text-slate-700",
+				"dark:bg-slate-800",
+				"dark:text-slate-300"
+			],
+			[
+				1,
+				"rounded-full",
+				"bg-amber-100",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium",
+				"text-amber-800",
+				"dark:bg-amber-500/15",
+				"dark:text-amber-300"
+			],
+			[
+				1,
+				"rounded-full",
+				"bg-rose-100",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium",
+				"text-rose-700",
+				"dark:bg-rose-500/15",
+				"dark:text-rose-300"
+			],
+			[
+				1,
+				"shrink-0",
+				3,
+				"task",
+				"actions"
+			],
+			[
+				1,
+				"card",
+				"mt-6",
+				"grid",
+				"grid-cols-4",
+				"gap-2",
+				"p-4",
+				"sm:p-5"
+			],
+			[
+				1,
+				"flex",
+				"flex-col",
+				"gap-2"
+			],
+			[
+				1,
+				"mt-4",
+				"rounded-lg",
+				"border",
+				"px-4",
+				"py-3",
+				"text-sm"
+			],
+			[
+				1,
+				"mt-1",
+				"font-medium"
+			],
+			[
+				"role",
+				"status",
+				1,
+				"mt-3",
+				"rounded-lg",
+				"border",
+				"border-amber-200",
+				"bg-amber-50",
+				"px-4",
+				"py-3",
+				"text-sm",
+				"text-amber-900",
+				"dark:border-amber-500/30",
+				"dark:bg-amber-500/10",
+				"dark:text-amber-200"
+			],
+			[
+				1,
+				"mt-6",
+				"grid",
+				"gap-6",
+				"lg:grid-cols-3"
+			],
+			[
+				1,
+				"space-y-6",
+				"lg:col-span-2"
+			],
+			[
+				1,
+				"card",
+				"p-6"
+			],
+			[
+				1,
+				"text-sm",
+				"font-semibold",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-3",
+				"text-sm",
+				"leading-6",
+				"whitespace-pre-line",
+				"text-slate-700",
+				"dark:text-slate-300"
+			],
+			[
+				3,
+				"task",
+				"activity"
+			],
+			[
+				1,
+				"card",
+				"h-fit",
+				"p-6"
+			],
+			[
+				1,
+				"mt-4",
+				"space-y-4",
+				"text-sm"
+			],
+			[
+				1,
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-0.5",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"mt-0.5",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-0.5",
+				"font-medium"
+			],
+			[
+				1,
+				"mt-1",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"flex",
+				"items-center",
+				"gap-2"
+			],
+			[
+				1,
+				"mt-1",
+				"flex",
+				"items-center",
+				"gap-2",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				"size",
+				"sm",
+				3,
+				"name"
+			],
+			[
+				1,
+				"mt-0.5",
+				"text-slate-900",
+				"dark:text-slate-200"
+			],
+			[
+				1,
+				"h-1.5",
+				"rounded-full"
+			],
+			[
+				1,
+				"text-xs",
+				"font-medium",
+				"sm:text-sm"
+			],
+			[1, "font-medium"],
+			[
+				1,
+				"ms-1",
+				"text-xs",
+				"font-normal",
+				"text-amber-700",
+				"dark:text-amber-300"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-1",
+				"whitespace-pre-line"
+			],
+			[
+				1,
+				"mt-1",
+				"text-xs",
+				"text-amber-800",
+				"dark:text-amber-300/90"
+			],
+			[
+				1,
+				"mt-3",
+				"mb-6"
+			],
+			[
+				3,
+				"task",
+				"detailed"
+			],
+			[1, "mt-0.5"],
+			[
+				1,
+				"font-mono",
+				"text-xs",
+				"font-medium",
+				"text-brand-700",
+				"hover:underline",
+				"dark:text-sky-400",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"font-mono",
+				"text-xs",
+				"font-medium",
+				"text-slate-700",
+				"dark:text-slate-300"
+			],
+			[
+				1,
+				"ms-1",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"block",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[1, "mt-1"],
+			[1, "space-y-1.5"],
+			[
+				"dir",
+				"auto",
+				1,
+				"mt-0.5",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				"routerLink",
+				"/tasks",
+				1,
+				"btn-secondary",
+				"mt-4"
+			]
+		],
+		template: function TaskDetailsPage_Template(rf, ctx) {
+			if (rf & 1) {
+				__vite_ssr_import_22__.ɵɵconditionalCreate(0, TaskDetailsPage_Conditional_0_Template, 89, 52)(1, TaskDetailsPage_Conditional_1_Template, 5, 4, "div", 0);
+			};
+			if (rf & 2) {
+				let tmp_0_0;
+				__vite_ssr_import_22__.ɵɵconditional((tmp_0_0 = ctx.task()) ? 0 : 1, tmp_0_0);
+			}
+		},
+		dependencies: [
+			__vite_ssr_import_18__.RouterLink,
+			ActivityFeed,
+			__vite_ssr_import_6__.Avatar,
+			__vite_ssr_import_5__.PriorityBadge,
+			__vite_ssr_import_5__.StatusBadge,
+			__vite_ssr_import_1__.TaskActions,
+			__vite_ssr_import_4__.TaskTimer,
+			__vite_ssr_import_5__.TypeBadge,
+			__vite_ssr_import_0__.LocalDatePipe,
+			__vite_ssr_import_2__.TimeAgoPipe
+		],
+		encapsulation: 2
+	});
+};
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_22__.ɵsetClassMetadata(TaskDetailsPage, [{
+		type: __vite_ssr_import_17__.Component,
+		args: [{
+			selector: "app-task-details-page",
+			imports: [
+				__vite_ssr_import_18__.RouterLink,
+				ActivityFeed,
+				__vite_ssr_import_6__.Avatar,
+				__vite_ssr_import_0__.LocalDatePipe,
+				__vite_ssr_import_5__.PriorityBadge,
+				__vite_ssr_import_5__.StatusBadge,
+				__vite_ssr_import_1__.TaskActions,
+				__vite_ssr_import_4__.TaskTimer,
+				__vite_ssr_import_2__.TimeAgoPipe,
+				__vite_ssr_import_5__.TypeBadge
+			],
+			template: `@if (task(); as current) {
+  <a
+    routerLink="/tasks"
+    class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+    ><span class="inline-block rtl:rotate-180" aria-hidden="true">\u2190</span>
+    {{ t('common.backToTasks') }}</a
+  >
+
+  <div class="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="min-w-0">
+      <p class="font-mono text-sm text-slate-500 dark:text-slate-400">{{ current.id }}</p>
+      <h1
+        class="mt-1 text-2xl font-semibold tracking-tight text-balance text-slate-900 dark:text-slate-50"
+      >
+        <span dir="auto">{{ current.title }}</span>
+      </h1>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <app-status-badge [status]="current.status" />
+        <app-priority-badge [priority]="current.priority" />
+        <app-type-badge [type]="current.type" />
+        @if (current.followUpOf) {
+          <span
+            class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >{{ t('common.followUp') }}</span
+          >
+        }
+        @if (openQuestionCount() > 0) {
+          <span
+            class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+            >{{ openQuestionsLabel() }}</span
+          >
+        }
+        @if (overdue()) {
+          <span
+            class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+            >{{ t('common.overdue') }}</span
+          >
+        }
+      </div>
+    </div>
+    <app-task-actions class="shrink-0" [task]="current" [actions]="actions()" />
+  </div>
+
+  <ol class="card mt-6 grid grid-cols-4 gap-2 p-4 sm:p-5" [attr.aria-label]="t('details.progress')">
+    @for (step of steps(); track $index) {
+      <li class="flex flex-col gap-2">
+        <span
+          class="h-1.5 rounded-full"
+          [class]="
+            step.state === 'complete'
+              ? 'bg-brand-600 dark:bg-sky-400'
+              : step.state === 'current'
+                ? 'bg-brand-300 dark:bg-sky-500/45'
+                : step.state === 'rejected'
+                  ? 'bg-rose-500'
+                  : step.state === 'held'
+                    ? 'bg-slate-400 dark:bg-slate-500'
+                    : 'bg-slate-200 dark:bg-slate-800'
+          "
+        ></span>
+        <span
+          class="text-xs font-medium sm:text-sm"
+          [class]="
+            step.state === 'upcoming'
+              ? 'text-slate-400 dark:text-slate-500'
+              : step.state === 'rejected'
+                ? 'text-rose-700 dark:text-rose-400'
+                : 'text-slate-700 dark:text-slate-200'
+          "
+          >{{ step.label }}</span
+        >
+      </li>
+    }
+  </ol>
+
+  <div
+    class="mt-4 rounded-lg border px-4 py-3 text-sm"
+    [class]="
+      current.status === 'rejected'
+        ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+        : current.status === 'done'
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
+          : 'border-brand-100 bg-brand-50 text-brand-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200'
+    "
+  >
+    <p>{{ nextStep() }}</p>
+    @if (current.status === 'rejected' && current.rejectionReason) {
+      <p class="mt-1 font-medium">
+        {{ t('details.reasonLabel') }} <span dir="auto">{{ current.rejectionReason }}</span>
+      </p>
+    }
+  </div>
+
+  @if (request(); as open) {
+    <div
+      class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+      role="status"
+    >
+      <p class="font-medium">
+        {{ open.line }}
+        <span class="ms-1 text-xs font-normal text-amber-700 dark:text-amber-300"
+          >\xB7 {{ open.at | timeAgo }}</span
+        >
+      </p>
+      @if (open.reason) {
+        <p class="mt-1 whitespace-pre-line" dir="auto">{{ open.reason }}</p>
+      }
+      <p class="mt-1 text-xs text-amber-800 dark:text-amber-300/90">{{ open.hint }}</p>
+    </div>
+  }
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+      <section class="card p-6">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {{ t('details.description') }}
+        </h2>
+        <p
+          class="mt-3 text-sm leading-6 whitespace-pre-line text-slate-700 dark:text-slate-300"
+          dir="auto"
+        >
+          {{ current.description }}
+        </p>
+      </section>
+      <app-activity-feed [task]="current" [activity]="activity()" />
+    </div>
+
+    <aside class="card h-fit p-6">
+      @if (current.estimateMinutes !== null) {
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {{ t('timer.title') }}
+        </h2>
+        <div class="mt-3 mb-6">
+          <app-task-timer [task]="current" [detailed]="true" />
+        </div>
+      }
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        {{ t('details.details') }}
+      </h2>
+      <dl class="mt-4 space-y-4 text-sm">
+        @if (current.followUpOf; as origin) {
+          <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.followUpOf') }}</dt>
+            <dd class="mt-0.5">
+              @if (store.task(origin.id)) {
+                <a
+                  [routerLink]="['/tasks', origin.id]"
+                  class="font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+                  >{{ origin.id }}</a
+                >
+              } @else {
+                <span class="font-mono text-xs font-medium text-slate-700 dark:text-slate-300">{{
+                  origin.id
+                }}</span>
+              }
+              @if (origin.deleted) {
+                <span class="ms-1 text-xs text-slate-500 dark:text-slate-400">{{
+                  t('details.deletedSuffix')
+                }}</span>
+              }
+              <span class="block font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
+                origin.title
+              }}</span>
+            </dd>
+          </div>
+        }
+        @if (followUps().length > 0) {
+          <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.followUps') }}</dt>
+            <dd class="mt-1">
+              <ul class="space-y-1.5">
+                @for (followUp of followUps(); track followUp.id) {
+                  <li>
+                    <a
+                      [routerLink]="['/tasks', followUp.id]"
+                      class="font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+                      >{{ followUp.id }}</a
+                    >
+                    <span class="block font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
+                      followUp.title
+                    }}</span>
+                  </li>
+                }
+              </ul>
+            </dd>
+          </div>
+        }
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.project') }}</dt>
+          <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+            {{ store.projectName(current.projectId) }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.product') }}</dt>
+          <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+            {{ store.productName(store.project(current.projectId)?.productId ?? null) }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.mainClient') }}</dt>
+          @if (store.projectClient(current.projectId); as client) {
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">{{ client.name }}</dd>
+          } @else {
+            <dd class="mt-0.5 text-slate-500 dark:text-slate-400">
+              {{ t('details.noMainClient') }}
+            </dd>
+          }
+        </div>
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">
+            {{ isTrip() ? t('details.date') : t('details.dueDate') }}
+          </dt>
+          <dd
+            class="mt-0.5 font-medium"
+            [class]="
+              overdue()
+                ? 'text-rose-600 dark:text-rose-400'
+                : 'text-slate-900 dark:text-slate-100'
+            "
+          >
+            @if (current.dueDate) {
+              <!-- A trip's day comes with its time -->
+              {{
+                isTrip()
+                  ? i18n.when(current.dueDate, current.dueTime)
+                  : (current.dueDate | localDate: 'weekday')
+              }}
+            } @else {
+              {{ t('details.noDueDate') }}
+            }
+            @if (overdue()) {
+              \xB7 {{ t('details.overdueSuffix') }}
+            }
+          </dd>
+        </div>
+        @if (current.location) {
+          <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.location') }}</dt>
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100" dir="auto">
+              {{ current.location }}
+            </dd>
+          </div>
+        }
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.engineer') }}</dt>
+          <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">
+            @if (current.assigneeId) {
+              <span class="flex items-center gap-2">
+                <app-avatar [name]="store.userName(current.assigneeId)" size="sm" />
+                {{ store.userName(current.assigneeId) }}
+              </span>
+            } @else {
+              <span class="text-slate-500 dark:text-slate-400">{{
+                t('common.notAssignedYet')
+              }}</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.createdBy') }}</dt>
+          <dd class="mt-1 flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
+            <app-avatar [name]="store.userName(current.createdById)" size="sm" />
+            {{ store.userName(current.createdById) }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.created') }}</dt>
+          <dd class="mt-0.5 text-slate-900 dark:text-slate-200">
+            {{ current.createdAt | localDate: 'dateTime' }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.updated') }}</dt>
+          <dd class="mt-0.5 text-slate-900 dark:text-slate-200">
+            {{ current.updatedAt | localDate: 'dateTime' }}
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+} @else {
+  <div class="card px-6 py-16 text-center">
+    <p class="text-sm font-medium text-slate-900 dark:text-slate-100">
+      {{ t('common.taskNotFound', { id: id() }) }}
+    </p>
+    <a routerLink="/tasks" class="btn-secondary mt-4">{{ t('common.backToTasks') }}</a>
+  </div>
+}
+`
+		}]
+	}], null, { id: [{
+		type: __vite_ssr_import_22__.Input,
+		args: [{
+			isSignal: true,
+			alias: "id",
+			required: true
+		}]
+	}] });
+})();
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_22__.ɵsetClassDebugInfo(TaskDetailsPage, {
+		className: "TaskDetailsPage",
+		filePath: "src/app/features/tasks/task-details-page.ts",
+		lineNumber: 36
+	});
+})();
+// src/app/features/tasks/task-details-page.spec.ts
+describe("TaskDetailsPage", () => {
+	beforeEach(async () => {
+		__vite_ssr_import_16__.TestBed.configureTestingModule({
+			imports: [TaskDetailsPage],
+			providers: (0,__vite_ssr_import_7__.provideDemoData)()
+		});
+		await (0,__vite_ssr_import_7__.loadFreshDemoData)();
+	});
+	async function render(taskId) {
+		const fixture = __vite_ssr_import_16__.TestBed.createComponent(TaskDetailsPage);
+		fixture.componentRef.setInput("id", taskId);
+		await fixture.whenStable();
+		return {
+			fixture,
+			root: fixture.nativeElement
+		};
+	}
+	function firstTask(store, status) {
+		const me = store.currentUser();
+		const task = store.tasks().find((item) => item.status === status && item.type !== "trip" && (me?.role !== "engineer" || item.assigneeId === me.id));
+		if (!task) throw new Error(`No ${status} task for this user in the demo data`);
+		return task;
+	}
+	it("lets the assigned engineer confirm a task, which waits on hold while they’re busy", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-marawan");
+		const busyWith = firstTask(store, "in-progress");
+		const task = firstTask(store, "assigned");
+		const { fixture, root } = await render(task.id);
+		expect(root.textContent).toContain(`You\u2019re working on ${busyWith.id}, so this task will wait on hold until a Manager starts it.`);
+		(0,__vite_ssr_import_7__.findButton)(root, "Confirm receipt").click();
+		await vi.waitFor(() => expect(store.task(task.id)?.status).toBe("on-hold"));
+		await fixture.whenStable();
+		expect(root.textContent).toContain(`It waits on hold while ${busyWith.id} is in progress.`);
+		expect(root.textContent).toContain("Ask to resume");
+		expect(store.task(busyWith.id)?.status).toBe("in-progress");
+	});
+	it("starts the countdown right away when the engineer is free", async () => {
+		const admin = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const current = admin.tasks().find((task2) => task2.assigneeId === "u-marawan" && task2.status === "in-progress");
+		if (!current) throw new Error("No task in progress for Marawan");
+		await admin.hold(current.id, null);
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-marawan");
+		const task = firstTask(store, "assigned");
+		const { fixture, root } = await render(task.id);
+		(0,__vite_ssr_import_7__.findButton)(root, "Confirm & start working").click();
+		await vi.waitFor(() => expect(store.task(task.id)?.status).toBe("in-progress"));
+		await fixture.whenStable();
+		expect(root.textContent).toContain("confirmed and started working on it");
+		expect(root.textContent).toContain("Mark as done");
+	});
+	it("lets an Admin approve a pending task and pick the engineer", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const task = firstTask(store, "pending-approval");
+		const { fixture, root } = await render(task.id);
+		(0,__vite_ssr_import_7__.findButton)(root, "Approve & assign").click();
+		await fixture.whenStable();
+		const engineer = root.querySelector("#approve-engineer");
+		if (!engineer) throw new Error("No engineer field");
+		engineer.value = "u-karim";
+		engineer.dispatchEvent(new Event("change"));
+		await fixture.whenStable();
+		engineer.form?.requestSubmit();
+		await vi.waitFor(() => expect(store.task(task.id)?.status).toBe("assigned"));
+		expect(store.task(task.id)?.assigneeId).toBe("u-karim");
+		expect(store.task(task.id)?.estimateMinutes).toBe(240);
+	});
+	it("offers only the project’s engineers, and the Admin the others as well", async () => {
+		const pendingOn = (store, projectId) => {
+			const task = store.tasks().find((item) => item.projectId === projectId && item.status === "pending-approval" && item.type !== "trip");
+			if (!task) throw new Error(`No pending task on ${projectId} in the demo data`);
+			return task;
+		};
+		const openApproval = async (taskId) => {
+			const { fixture, root } = await render(taskId);
+			(0,__vite_ssr_import_7__.findButton)(root, "Approve & assign").click();
+			await fixture.whenStable();
+			const select = root.querySelector("#approve-engineer");
+			if (!select) throw new Error("No engineer field");
+			return {
+				fixture,
+				root,
+				select
+			};
+		};
+		const values = (select) => [...select.querySelectorAll("option")].map((option) => option.value).filter(Boolean);
+		const manager = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const tokyo = await openApproval(pendingOn(manager, "p-tokyo-marine").id);
+		expect(values(tokyo.select)).toEqual(["u-elgabry", "u-karim"]);
+		expect(tokyo.select.value).toBe("");
+		expect(tokyo.select.querySelector("optgroup")).toBeNull();
+		tokyo.fixture.destroy();
+		const uniFreight = await openApproval(pendingOn(manager, "p-forwarding-unifreight").id);
+		expect(values(uniFreight.select)).toEqual(["u-marawan"]);
+		expect(uniFreight.select.value).toBe("u-marawan");
+		uniFreight.fixture.destroy();
+		const admin = await (0,__vite_ssr_import_7__.signInAndLoad)("u-admin");
+		const forAdmin = await openApproval(pendingOn(admin, "p-tokyo-marine").id);
+		const groups = [...forAdmin.select.querySelectorAll("optgroup")].map((group) => ({
+			label: group.getAttribute("label"),
+			engineers: [...group.querySelectorAll("option")].map((option) => option.value)
+		}));
+		expect(groups).toEqual([{
+			label: "TokyoMarine team",
+			engineers: ["u-elgabry", "u-karim"]
+		}, {
+			label: "Not on the team (Admin only)",
+			engineers: ["u-marawan"]
+		}]);
+		expect(forAdmin.root.textContent).toContain("As the Admin, you can also choose someone");
+	});
+	it("sends a trip to Tech Support, with whoever created it picked already", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const trip = store.tasks().find((task) => task.type === "trip" && task.status === "pending-approval");
+		if (!trip) throw new Error("No pending trip in the demo data");
+		const { fixture, root } = await render(trip.id);
+		expect(root.textContent).toContain(store.userName(trip.createdById));
+		(0,__vite_ssr_import_7__.findButton)(root, "Approve & assign").click();
+		await fixture.whenStable();
+		const select = root.querySelector("#approve-engineer");
+		if (!select) throw new Error("No assignee field");
+		const team = store.projectTeam(trip.projectId).techSupport.map((person) => person.id);
+		const values = [...select.querySelectorAll("option")].map((option) => option.value);
+		expect(values.filter(Boolean)).toEqual(team);
+		expect(select.value).toBe(trip.createdById);
+		expect(root.textContent).toContain("Choose who goes on this trip");
+		select.form?.requestSubmit();
+		await vi.waitFor(() => expect(store.task(trip.id)?.assigneeId).toBe(trip.createdById));
+	});
+	it("lets an Admin change the estimate when approving", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const task = firstTask(store, "pending-approval");
+		const { fixture, root } = await render(task.id);
+		(0,__vite_ssr_import_7__.findButton)(root, "Approve & assign").click();
+		await fixture.whenStable();
+		const engineer = root.querySelector("#approve-engineer");
+		const estimate = root.querySelector("#approve-estimate");
+		if (!engineer || !estimate) throw new Error("No engineer or estimate field");
+		expect(estimate.value).toBe("4");
+		engineer.value = "u-elgabry";
+		engineer.dispatchEvent(new Event("change"));
+		estimate.value = "1.5";
+		estimate.dispatchEvent(new Event("input"));
+		await fixture.whenStable();
+		engineer.form?.requestSubmit();
+		await vi.waitFor(() => expect(store.task(task.id)?.estimateMinutes).toBe(90));
+	});
+	it("shows the engineer their countdown, and lets them ask to put it on hold", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-marawan");
+		const running = firstTask(store, "in-progress");
+		const { fixture, root } = await render(running.id);
+		expect(root.textContent).toMatch(/left|Over by/);
+		expect(root.textContent).toContain("Running");
+		expect(root.textContent).not.toContain("Put on hold");
+		(0,__vite_ssr_import_7__.findButton)(root, "Ask to put on hold").click();
+		await fixture.whenStable();
+		const reason = root.querySelector("#request-hold-reason");
+		if (!reason) throw new Error("No reason field");
+		reason.value = "Waiting for the client.";
+		reason.dispatchEvent(new Event("input"));
+		await fixture.whenStable();
+		reason.form?.requestSubmit();
+		await vi.waitFor(() => expect(store.task(running.id)?.request?.type).toBe("hold"));
+		await fixture.whenStable();
+		expect(root.textContent).toContain("Marawan Ali asked to put this task on hold");
+		expect(root.textContent).toContain("Waiting for a Manager to decide.");
+		(0,__vite_ssr_import_7__.findButton)(root, "Withdraw request").click();
+		await vi.waitFor(() => expect(store.task(running.id)?.request).toBeNull());
+	});
+	it("lets an Admin put a task on hold, with a note, and resume it", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const task = store.tasks().find((item) => item.status === "in-progress" && !item.request);
+		if (!task) throw new Error("No task in progress without a request in the demo data");
+		const { fixture, root } = await render(task.id);
+		(0,__vite_ssr_import_7__.findButton)(root, "Put on hold").click();
+		await fixture.whenStable();
+		const note = root.querySelector("#hold-note");
+		if (!note) throw new Error("No note field");
+		note.value = "The client asked us to wait.";
+		note.dispatchEvent(new Event("input"));
+		await fixture.whenStable();
+		note.form?.requestSubmit();
+		await vi.waitFor(() => expect(store.task(task.id)?.status).toBe("on-hold"));
+		await fixture.whenStable();
+		expect(root.textContent).toContain("Islam Tarek put it on hold");
+		expect(root.textContent).toContain("The client asked us to wait.");
+		expect(root.textContent).toContain("On hold");
+		(0,__vite_ssr_import_7__.findButton)(root, "Resume").click();
+		await vi.waitFor(() => expect(store.task(task.id)?.status).toBe("in-progress"));
+	});
+	it("shows the Admin an engineer’s request, to approve or decline", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const asked = store.tasks().find((task) => task.request?.type === "resume");
+		if (!asked) throw new Error("No open resume request in the demo data");
+		const { fixture, root } = await render(asked.id);
+		expect(root.textContent).toContain("asked to resume work on this task");
+		expect(root.textContent).toContain("Approve or decline the request with the buttons above.");
+		(0,__vite_ssr_import_7__.findButton)(root, "Decline request").click();
+		await fixture.whenStable();
+		root.querySelector("#decline-reason")?.form?.requestSubmit();
+		await vi.waitFor(() => expect(store.task(asked.id)?.request).toBeNull());
+		expect(store.task(asked.id)?.status).toBe("on-hold");
+	});
+	it("doesn't offer workflow actions to someone who can't act", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-blal");
+		const task = firstTask(store, "in-progress");
+		const { root } = await render(task.id);
+		for (const label of [
+			"Approve & assign",
+			"Reject",
+			"Edit",
+			"Delete",
+			"Confirm & start"
+		]) {
+			expect(root.textContent).not.toContain(label);
+		};
+		expect(root.textContent).toContain("is working on it");
+	});
+	it("treats someone else's task as not found", async () => {
+		const admin = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const othersTask = admin.tasks().find((task) => task.createdById === "u-nasser");
+		if (!othersTask) throw new Error("No task by Ahmed Nasser");
+		await (0,__vite_ssr_import_7__.signInAndLoad)("u-blal");
+		const { root } = await render(othersTask.id);
+		expect(root.textContent).toContain(`Task ${othersTask.id} was not found.`);
+	});
+	it("lets Tech Support delete their own pending task after confirming", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-blal");
+		const task = firstTask(store, "pending-approval");
+		const { fixture, root } = await render(task.id);
+		(0,__vite_ssr_import_7__.findButton)(root, "Delete").click();
+		await fixture.whenStable();
+		(0,__vite_ssr_import_7__.findButton)(root, "Delete task").click();
+		await vi.waitFor(() => expect(store.task(task.id)).toBeUndefined());
+	});
+	it("suggests the original engineer when approving a follow-up", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-islam");
+		const followUp = store.tasks().find((task) => task.followUpOf && task.status === "pending-approval");
+		if (!followUp?.followUpOf) throw new Error("No pending follow-up in the demo data");
+		const originalEngineer = store.task(followUp.followUpOf.id)?.assigneeId;
+		const { fixture, root } = await render(followUp.id);
+		(0,__vite_ssr_import_7__.findButton)(root, "Approve & assign").click();
+		await fixture.whenStable();
+		expect(originalEngineer).toBeTruthy();
+		expect(root.querySelector("#approve-engineer")?.value).toBe(originalEngineer);
+	});
+	it("offers a follow-up on a Done task", async () => {
+		const store = await (0,__vite_ssr_import_7__.signInAndLoad)("u-nasser");
+		const task = firstTask(store, "done");
+		const { root } = await render(task.id);
+		const link = [...root.querySelectorAll("a")].find((item) => item.textContent?.includes("Create follow-up task"));
+		expect(link?.getAttribute("href")).toContain(`followUp=${task.id}`);
+	});
+});
+//# debugId=7afedf4a-6ab6-5784-907e-3899505d5857
+//# sourceMappingURL=spec-app-features-tasks-task-details-page.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvZmVhdHVyZXMvdGFza3MvdGFzay1kZXRhaWxzLXBhZ2Uuc3BlYy50cyIseyJ1cmxzIjoiNSIsImlkcyI6IjYifSxbIjciLCI4IiwiOSIsIjEwIiwiMTEiLCIxMiIsIjEzIiwiMTQiLCIxNSIsIjE2IiwiMTciLCIxOCIsIjE5IiwiMjAiLCIyMSIsIjIyIiwiMjMiLCIyNCIsIjI1Il0sW10sWyI3IiwiOCIsIjkiLCIxMCIsIjExIiwiMTIiLCIxMyIsIjE0IiwiMTUiLCIxNiIsIjE3IiwiMTgiLCIxOSIsIjIwIiwiMjEiLCIyMiIsIjIzIiwiMjQiLCIyNSJdLHt9LCIvY2h1bmstRzRMRzVOT1EuanMiLCIvY2h1bmstNFpISkNXNzIuanMiLCIvY2h1bmstWk9QUzZPTkEuanMiLCIvY2h1bmstWEFUNkxXRFYuanMiLCIvY2h1bmstWExQM1BMMlUuanMiLCIvY2h1bmstNDNVUk5ZU0wuanMiLCIvY2h1bmstVVZGTElCM1kuanMiLCIvY2h1bmstNkI1RE9aT1cuanMiLCIvY2h1bmstUkxVT0ZXUUsuanMiLCIvY2h1bmstTDVaQUVBV1EuanMiLCIvY2h1bmstU1ZNWEU1UjcuanMiLCIvY2h1bmstTFlYQ0xGVVQuanMiLCIvY2h1bmstTUJUU1M1S1ouanMiLCIvY2h1bmstSjJSVVFMREEuanMiLCIvY2h1bmstWE0zM01WQlAuanMiLCIvY2h1bmstUlNUV1NOT1IuanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvdGVzdGluZy5tanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvY29yZS5tanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL3JvdXRlci9mZXNtMjAyMi9yb3V0ZXIubWpzIl0=
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;;;;;;;;;;;;;;AAAA;ACAA;AACA;ACDA;AACA;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EC0Bc,uBAAAA,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAIF,uBAAAJ,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAKA,uBAAAJ,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EALJ,uBAAAC,oBAAA;;;;EAAA,uBAAAC,cAAA;;;;;EAWE,uBAAAN,eAAA;EAGG,uBAAAC,OAAA;EAAyD,uBAAAC,aAAA;;;;;EAF1D,uBAAAK,WAAA,qCAAAC,gBAAA;EAEC,uBAAAL,UAAA;EAAA,uBAAAM,kBAAA,qDAAAD,gBAAA;;;;;EAJL,uBAAAH,oBAAA;;;;;EAAA,uBAAAC,cAAA;;;;;EAUE,uBAAAN,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAIF,uBAAAJ,eAAA;EAGG,uBAAAC,OAAA;EAAyD,uBAAAC,aAAA;;;;;EAF1D,uBAAAK,WAAA,qCAAAC,gBAAA;EAEC,uBAAAL,UAAA;EAAA,uBAAAM,kBAAA,qDAAAD,gBAAA;;;;;EAZL,uBAAAH,oBAAA;EAQA,uBAAAA,oBAAA;;;;;EARA,uBAAAC,cAAA;EAQA,uBAAAH,UAAA;EAAA,uBAAAG,cAAA;;;;;EASA,uBAAAN,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAKA,uBAAAJ,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EALJ,uBAAAC,oBAAA;;;;EAAA,uBAAAC,cAAA;;;;;EA2BI,uBAAAN,eAAA,cAA0E;EAEtE,uBAAAC,OAAA;EACE,uBAAAD,eAAA;EAA6D,uBAAAC,OAAA;EAE7D,uBAAAC,aAAA;EACD,uBAAAD,OAAA;;EACH,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA,EAAI;;;;;sBAdU;EAGZ,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;EAC+D,uBAAAD,UAAA;EAAA,uBAAAM,kBAAA;EAG9D,uBAAAN,UAAA;EAAA,uBAAAO,mBAAA,qDAAAC,YAAA;EAMD,uBAAAR,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAIJ,uBAAAJ,eAAA;EACE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;;EAGF,uBAAAJ,eAAA;EAEE,uBAAAY,WAAA;GAAA,uBAAAC,cAAA;GAAA,wCAAAC,cAAA;GAAA,sCAAAA,cAAA;GAAU;GAAuB,8BAAAC,YAAE,2BAAiB;EAAA;EAEpD,uBAAAf,eAAA;EAAyD,uBAAAC,OAAA;EAEvD,uBAAAC,aAAA;EACF,uBAAAF,eAAA;EAQE,uBAAAY,WAAA;GAAA,uBAAAC,cAAA;GAAA,4CAAAG,YAAA;GAAA,sCAAAF,cAAA;GAAA,8BAAAC,YAAS,yCAA+B;EAAA;EACzC,uBAAAb,aAAA;EACD,uBAAAF,eAAA,cAAoC;EACM,uBAAAY,WAAA;GAAA,uBAAAC,cAAA;GAAA,sCAAAC,cAAA;GAAA,8BAAAC,YAAS,uBAAgB,IAAI,CAAC;EAAA;EACpE,uBAAAd,OAAA;EACF,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EAKE,uBAAAC,OAAA;EACF,uBAAAC,aAAA,EAAS,EACL;;;;;EAxBC,uBAAAC,UAAA;;EAAkD,uBAAAA,UAAA;EAAA,uBAAAM,kBAAA;EAQvD,uBAAAN,UAAA;EAAA,uBAAAI,WAAA,+BAA2B,uDACoB;EAM7C,uBAAAJ,UAAA;EAAA,uBAAAC,mBAAA;EAKA,uBAAAD,UAAA;EAAA,uBAAAI,WAAA;EAEA,uBAAAJ,UAAA;EAAA,uBAAAC,mBAAA;;;;;;EAKN,uBAAAJ,eAAA;EAAiD,uBAAAY,WAAA;GAAA,uBAAAC,cAAA;GAAA,wCAAAC,cAAA;GAAA,sCAAAA,cAAA;GAAA,8BAAAC,YAAS,4BAAkB;EAAA;EAC1E,uBAAAd,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EArEN,uBAAAJ,eAAA,cAEC;EAIG,uBAAAC,OAAA;EACF,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;EAEA,uBAAAG,oBAAA,uEAAkC,qEAiBP,yEAIc;EAoC3C,uBAAAH,aAAA;;;;;;EAlEI,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;EAMA,uBAAAD,UAAA;EAAA,uBAAAC,mBAAA;EAGF,uBAAAD,UAAA;EAAA,uBAAAG,eAAA;;;;;EAxGV,uBAAAN,eAAA;EACE,uBAAAiB,UAAA;EACA,uBAAAjB,eAAA,cAA4B;EAExB,uBAAAC,OAAA;EACE,uBAAAD,eAAA;EAA6D,uBAAAC,OAAA;EAE7D,uBAAAC,aAAA;EACD,uBAAAD,OAAA;EACD,uBAAAD,eAAA;;EAIG,uBAAAC,OAAA;;EAA0B,uBAAAC,aAAA,EAC5B;EAID,uBAAAG,oBAAA,wDAAmB,wDAQC,+CAQC,+CAUA,+CASH,wDAiBQ,+CAQE;EAsFhC,uBAAAH,aAAA,EAAM;;;;;;kBArKI;EAEE,uBAAAC,UAAA;EAAA,uBAAAI,WAAA;EAGR,uBAAAJ,UAAA;EAAA,uBAAAC,mBAAA;EAC+D,uBAAAD,UAAA;EAAA,uBAAAM,kBAAA;EAG9D,uBAAAN,UAAA;EAAA,uBAAAC,mBAAA;EAIC,uBAAAD,UAAA;EAAA,uBAAAI,WAAA,gCAAAW,YAAA;;EACC,uBAAAf,UAAA;EAAA,uBAAAC,mBAAA,6BAAAO,YAAA;EAIL,uBAAAR,UAAA;EAAA,uBAAAG,eAAA,0CAAS,kBAAT,aAAU,kBAAV,cAAW,kBAAX,cAAW,kBAAX,WAAQ,kBAAR,mBAAgB,kBAAhB,qBAAkB,kBAAlB,aAAU;;;;;EAwKd,uBAAAN,eAAA;EAAsE,uBAAAC,OAAA;EAAa,uBAAAC,aAAA;;;;EAAb,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;ADrL5E,IAAM,aAA0D;CAC9D,OAAO;CACP,aAAa;CACb,MAAM;CACN,UAAU;CACV,WAAW;CACX,SAAS;CACT,SAAS;CACT,UAAU;;AAIZ,IAAM,QAAQ;AAQR,IAAO,eAAP,MAAO,cAAY;CACd,OAAO,6BAAM;;;CACb,WAAW,6BAAM;;;CAEP,QAAQ,qCAAO,gCAAS;CAC1B,OAAO,qCAAO,8BAAO,EAAE;CACvB,OAAO,qCAAO,4BAAI;CAChB,IAAI,KAAK,KAAK;;CAGd,UAAU,0CAC3B,KAAK,SAAQ,EAAG,QAAQ,UAAU,MAAM,SAAS,QAAQ;;;CAG1C,UAAU,0CAAc;EACvC,MAAM,6BAAa,IAAI,IAAwB;EAC/C,WAAW,SAAS,KAAK,SAAQ,GAAI;GACnC,IAAI,MAAM,SAAS,YAAY,MAAM,YAAY,WAAW,IAAI,MAAM,YAAY,KAAK;EACzF;EACA,OAAO;CACT;;;CAEmB,YAAY,0CAAc;EAC3C,MAAM,OAAO,KAAK,KAAI;EACtB,OAAO,SAAS,QAAQ,qCAAU,KAAK,KAAI,GAAI,IAAI;CACrD;;;CAEmB,UAAU,kCAAO;;;CACjB,cAAc,kCAAsB;;;CACpC,aAAa,kCAAO;;;CACpB,SAAS,kCAAO;;;CAChB,QAAQ,kCAAsB;;;CAEvC,SAAS,UAAiD;EAClE,OAAO,KAAK,QAAO,EAAG,IAAI,SAAS,EAAE;CACvC;;;;;CAMU,SAAS,OAAuD;EACxE,MAAM,OAAO,KAAK,EAAE,KAAK,YAAY,KAAK,GAAG;GAC3C,OAAO;GACP,UAAU,KAAK,MAAM,SAAS,MAAM,UAAU;GAC9C,QAAQ,KAAK,UAAU,MAAM,aAAa;GAC1C,MAAM,MAAM,iBAAiB;GAC9B;EACD,MAAM,CAAC,SAAS,IAAI,QAAQ,MAAM,KAAK,MAAM,KAAK;EAClD,OAAO;GAAE;GAAQ;EAAK;CACxB;CAEU,YAAY,UAA6B;EACjD,KAAK,MAAM,IAAI,IAAI;EACnB,KAAK,WAAW,IAAI,EAAE;EACtB,KAAK,YAAY,IAAI,SAAS,EAAE;CAClC;CAEA,MAAgB,WAAW,UAAsC;EAC/D,MAAM,OAAO,MAAM,KAAK,WACtB,KAAK,MAAM,OAAO,KAAK,KAAI,EAAG,IAAI,SAAS,IAAI,KAAK,WAAU,CAAE,CAAC;EAEnE,IAAI,MAAM,KAAK,YAAY,IAAI,IAAI;CACrC;CAEA,MAAgB,aAA2B;EACzC,MAAM,OAAO,MAAM,KAAK,WAAW,KAAK,MAAM,QAAQ,KAAK,KAAI,EAAG,IAAI,KAAK,QAAO,CAAE,CAAC;EACrF,IAAI,MAAM,KAAK,QAAQ,IAAI,EAAE;CAC/B;CAEQ,YAAY,OAAoC;EACtD,QAAQ,MAAM,MAAd;GACE,KAAK,YACH,OAAO,MAAM,gBAAgB,iCAAiC;GAChE,KAAK,aAEH,OAAO,MAAM,gBAAgB,8BAA8B;GAC7D,KAAK,UAEH,OAAO,MAAM,gBAAgB,uBAAuB;GACtD,SACE,OAAO,YAAY,MAAM;EAC7B;CACF;CAEQ,UAAU,QAA+C;EAC/D,MAAM,UAAU,UAAU,IAAI,KAAK,UAAS;GAC1C,MAAM,MAAM,WAAW;GACvB,OAAO,MAAM,KAAK,EAAE,GAAG,IAAI;EAC7B,CAAC;EACD,OAAO,KAAK,KAAK,KAAK,MAAM;CAC9B;CAEA,MAAc,KAAK,SAAkD;EACnE,KAAK,OAAO,IAAI,IAAI;EACpB,KAAK,MAAM,IAAI,IAAI;EACnB,IAAI;GACF,MAAM,QAAO;GACb,OAAO;EACT,SAAS,OAAO;GACd,KAAK,MAAM,IAAI,KAAK,KAAK,MAAM,KAAK,CAAC;GACrC,OAAO;EACT;GACE,KAAK,OAAO,IAAI,KAAK;EACvB;CACF;;mCAzGW,eAAY;CAAA;;QAAZ;EAAY;EAAA;GAAA;GAAA;EAAA;EAAA;EAAA;EAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;EAAA;EAAA;GAAA;;IChCzB,uBAAAT,eAAA,iBAA0B;IAEtB,uBAAAC,OAAA;IACF,uBAAAC,aAAA;IAEA,uBAAAF,eAAA;IACE,uBAAAmB,iBAAA;IAyKF,uBAAAjB,aAAA;IAEA,uBAAAF,eAAA;IAEE,uBAAAY,WAAA;KAAA,uBAAAC,cAAA;KAAU;KAAuB,8BAAAE,YAAE,gBAAY;IAAA;IAE/C,uBAAAf,eAAA;IAA6C,uBAAAC,OAAA;IAAgC,uBAAAC,aAAA;IAC7E,uBAAAF,eAAA;IAQE,uBAAAY,WAAA;KAAA,uBAAAC,cAAA;KAAA,8CAAAG,YAAA;KAAA,8BAAAD,YAAS,qCAA6B;IAAA;IACvC,uBAAAb,aAAA;IACD,uBAAAG,oBAAA;IAGA,uBAAAL,eAAA,eAAmC;IAE/B,uBAAAC,OAAA;IACF,uBAAAC,aAAA,EAAS,EACL,EACD;;;IAtML,uBAAAC,UAAA;IAAA,uBAAAC,mBAAA;IAIA,uBAAAD,UAAA;IAAA,uBAAAiB,WAAA,aAAS;IA+KoC,uBAAAjB,UAAA;IAAA,uBAAAM,kBAAA;IAO3C,uBAAAN,UAAA;IAAA,uBAAAI,WAAA,qDAAgD;IAIlD,uBAAAJ,UAAA;IAAA,uBAAAG,cAAA;IAI4C,uBAAAH,UAAA;IAAA,uBAAAI,WAAA;IACxC,uBAAAJ,UAAA;IAAA,uBAAAC,mBAAA;;;;GDxKI;GAAY;GAAQ;GAAe;EAAW;EAAA;CAAA;;;6FAG7C,cAAY;QALxB;;aACW;GAAmB,SACpB;IAAC;IAAY;IAAQ;IAAe;GAAW;GAAC;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAA;;;;;;;;;;;;;;;;;;;;;8FAG9C,cAAY;EAAA;EAAA;EAAA;CAAA;AAAA;;;;;;;;EEXf,uBAAAJ,eAAA;EAEG,uBAAAC,OAAA;EAA0B,uBAAAC,aAAA;;;;EAA1B,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAIH,uBAAAT,eAAA;EAEG,uBAAAC,OAAA;EAA0B,uBAAAC,aAAA;;;;EAA1B,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAIH,uBAAAT,eAAA;EAEG,uBAAAC,OAAA;EAAyB,uBAAAC,aAAA;;;;EAAzB,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAUP,uBAAAT,eAAA;EACE,uBAAAiB,UAAA;EAcA,uBAAAjB,eAAA;EASG,uBAAAC,OAAA;EAAgB,uBAAAC,aAAA,EAClB;;;;EAtBC,uBAAAC,UAAA;EAAA,uBAAAkB,WAAA;EAcA,uBAAAlB,UAAA;EAAA,uBAAAkB,WAAA;EAOC,uBAAAlB,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAkBL,uBAAAT,eAAA;EACE,uBAAAC,OAAA;EAA+B,uBAAAD,eAAA;EAAiB,uBAAAC,OAAA;EAA6B,uBAAAC,aAAA,EAAO;;;;;EAApF,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;EAAgD,uBAAAD,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAiBhD,uBAAAT,eAAA;EAA+C,uBAAAC,OAAA;EAAiB,uBAAAC,aAAA;;;;EAAjB,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAXnD,uBAAAT,eAAA,cAGC;EAEG,uBAAAC,OAAA;EACA,uBAAAD,eAAA;EACG,uBAAAC,OAAA;;EAAyB,uBAAAC,aAAA,EAC3B;EAEH,uBAAAG,oBAAA;EAGA,uBAAAL,eAAA;EAA8D,uBAAAC,OAAA;EAAe,uBAAAC,aAAA,EAAI;;;;EAR/E,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;EAEG,uBAAAD,UAAA;EAAA,uBAAAC,mBAAA,6BAAAO,YAAA;EAGL,uBAAAR,UAAA;EAAA,uBAAAG,cAAA;EAG8D,uBAAAH,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAsB5D,uBAAAT,eAAA;EACE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EACE,uBAAAiB,UAAA;EACF,uBAAAf,aAAA;;;;;EAJE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;EAGgB,uBAAAD,UAAA;EAAA,uBAAAI,WAAA,oBAAgB;;;;;EAY1B,uBAAAP,eAAA;EAGG,uBAAAC,OAAA;EAAe,uBAAAC,aAAA;;;;EAFhB,uBAAAK,WAAA,qCAAAC,gBAAA,GAAAc,MAAA;EAEC,uBAAAnB,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAGH,uBAAAT,eAAA;EAA+E,uBAAAC,OAAA;EAE7E,uBAAAC,aAAA;;;;EAF6E,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAK/E,uBAAAT,eAAA;EAA8D,uBAAAC,OAAA;EAE5D,uBAAAC,aAAA;;;;EAF4D,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAfpE,uBAAAT,eAAA,UAAK;EAC4C,uBAAAC,OAAA;EAA6B,uBAAAC,aAAA;EAC5E,uBAAAF,eAAA;EACE,uBAAAK,oBAAA,uFAA6B;EAW7B,uBAAAA,oBAAA;EAKA,uBAAAL,eAAA;EAA8E,uBAAAC,OAAA;EAE5E,uBAAAC,aAAA,EAAO,EACN;;;;;EArB0C,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;EAE7C,uBAAAN,UAAA;EAAA,uBAAAG,cAAA;EAWA,uBAAAH,UAAA;EAAA,uBAAAG,cAAA;EAK8E,uBAAAH,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAY1E,uBAAAT,eAAA,SAAI;EAIC,uBAAAC,OAAA;EAAiB,uBAAAC,aAAA;EAEpB,uBAAAF,eAAA;EAA8E,uBAAAC,OAAA;EAE5E,uBAAAC,aAAA,EAAO;;;;EANP,uBAAAC,UAAA;EAAA,uBAAAI,WAAA,qCAAAC,gBAAA,GAAAc,MAAA;EAEC,uBAAAnB,UAAA;EAAA,uBAAAM,kBAAA;EAE2E,uBAAAN,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAXxF,uBAAAT,eAAA,UAAK;EAC4C,uBAAAC,OAAA;EAA4B,uBAAAC,aAAA;EAC3E,uBAAAF,eAAA,aAAiB;EAEb,uBAAAmB,iBAAA,kFAAAI,WAAA;EAYF,uBAAArB,aAAA,EAAK,EACF;;;;EAhB0C,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;EAG3C,uBAAAN,UAAA;EAAA,uBAAAiB,WAAA,kBAAW;;;;;EA+Bf,uBAAApB,eAAA;EAAkE,uBAAAC,OAAA;EAAiB,uBAAAC,aAAA;;;EAAjB,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EAElE,uBAAAT,eAAA;EACE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;;;;EADE,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAkBA,uBAAAH,OAAA;;;;;;EAAA,uBAAAG,mBAAA,yGAAAc,YAAA;;;;;EAMA,uBAAAjB,OAAA;;;;EAAA,uBAAAG,mBAAA;;;;;EAGA,uBAAAH,OAAA;;;;EAAA,uBAAAG,mBAAA;;;;;EAKJ,uBAAAJ,eAAA,UAAK;EAC4C,uBAAAC,OAAA;EAA2B,uBAAAC,aAAA;EAC1E,uBAAAF,eAAA;EACE,uBAAAC,OAAA;EACF,uBAAAC,aAAA,EAAK;;;;;EAH0C,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;EAE7C,uBAAAN,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAQA,uBAAAJ,eAAA;EACE,uBAAAiB,UAAA;EACA,uBAAAhB,OAAA;EACF,uBAAAC,aAAA;;;;;EAFc,uBAAAC,UAAA;EAAA,uBAAAI,WAAA;EACZ,uBAAAJ,UAAA;EAAA,uBAAAC,mBAAA;;;;;EAGF,uBAAAJ,eAAA;EAAiD,uBAAAC,OAAA;EAE/C,uBAAAC,aAAA;;;;EAF+C,uBAAAC,UAAA;EAAA,uBAAAM,kBAAA;;;;;EA5P7D,uBAAAT,eAAA,WAGG;EAA6D,uBAAAC,OAAA;EAAC,uBAAAC,aAAA;EAC/D,uBAAAD,OAAA;EAA6B,uBAAAC,aAAA;EAG/B,uBAAAF,eAAA,aAAoF,aAC7D;EAC6C,uBAAAC,OAAA;EAAgB,uBAAAC,aAAA;EAChF,uBAAAF,eAAA,YAEC;EACkB,uBAAAC,OAAA;EAAmB,uBAAAC,aAAA,EAAO;EAE7C,uBAAAF,eAAA;EACE,uBAAAiB,UAAA,2BAA8C,8BACM;EAEpD,uBAAAZ,oBAAA;EAMA,uBAAAA,oBAAA;EAMA,uBAAAA,oBAAA;EAMF,uBAAAH,aAAA,EAAM;EAER,uBAAAe,UAAA;EACF,uBAAAf,aAAA;EAEA,uBAAAF,eAAA;EACE,uBAAAmB,iBAAA,0FAAAK,sBAAA;EA6BF,uBAAAtB,aAAA;EAEA,uBAAAF,eAAA,eASC;EACI,uBAAAC,OAAA;EAAgB,uBAAAC,aAAA;EACnB,uBAAAG,oBAAA;EAKF,uBAAAH,aAAA;EAEA,uBAAAG,oBAAA;EAkBA,uBAAAL,eAAA,eAA4C,eACL,mBACT;EAEtB,uBAAAC,OAAA;EACF,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EAIE,uBAAAC,OAAA;EACF,uBAAAC,aAAA,EAAI;EAEN,uBAAAe,UAAA;EACF,uBAAAf,aAAA;EAEA,uBAAAF,eAAA;EACE,uBAAAK,oBAAA;EAQA,uBAAAL,eAAA;EACE,uBAAAC,OAAA;EACF,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EACE,uBAAAK,oBAAA;EA0BA,uBAAAA,oBAAA;EAqBA,uBAAAL,eAAA,WAAK;EAC4C,uBAAAC,OAAA;EAA0B,uBAAAC,aAAA;EACzE,uBAAAF,eAAA;EACE,uBAAAC,OAAA;EACF,uBAAAC,aAAA,EAAK;EAEP,uBAAAF,eAAA,WAAK;EAC4C,uBAAAC,OAAA;EAA0B,uBAAAC,aAAA;EACzE,uBAAAF,eAAA;EACE,uBAAAC,OAAA;EACF,uBAAAC,aAAA,EAAK;EAEP,uBAAAF,eAAA,WAAK;EAC4C,uBAAAC,OAAA;EAA6B,uBAAAC,aAAA;EAC5E,uBAAAG,oBAAA,2EAAyD;EAO3D,uBAAAH,aAAA;EACA,uBAAAF,eAAA,WAAK;EAED,uBAAAC,OAAA;EACF,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EAQE,uBAAAK,oBAAA,iEAAuB;EAUvB,uBAAAA,oBAAA;EAGF,uBAAAH,aAAA,EAAK;EAEP,uBAAAG,oBAAA;EAQA,uBAAAL,eAAA,WAAK;EAC4C,uBAAAC,OAAA;EAA2B,uBAAAC,aAAA;EAC1E,uBAAAF,eAAA;EACE,uBAAAK,oBAAA,6EAA0B;EAU5B,uBAAAH,aAAA,EAAK;EAEP,uBAAAF,eAAA,WAAK;EAC4C,uBAAAC,OAAA;EAA4B,uBAAAC,aAAA;EAC3E,uBAAAF,eAAA;EACE,uBAAAiB,UAAA;EACA,uBAAAhB,OAAA;EACF,uBAAAC,aAAA,EAAK;EAEP,uBAAAF,eAAA,WAAK;EAC4C,uBAAAC,OAAA;EAA0B,uBAAAC,aAAA;EACzE,uBAAAF,eAAA;EACE,uBAAAC,OAAA;;EACF,uBAAAC,aAAA,EAAK;EAEP,uBAAAF,eAAA,WAAK;EAC4C,uBAAAC,OAAA;EAA0B,uBAAAC,aAAA;EACzE,uBAAAF,eAAA;EACE,uBAAAC,OAAA;;EACF,uBAAAC,aAAA,EAAK,EACD,EACH,EACC;;;;;;;;EAlRR,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA;EAKkE,uBAAAD,UAAA;EAAA,uBAAAM,kBAAA;EAI7C,uBAAAN,UAAA;EAAA,uBAAAM,kBAAA;EAGC,uBAAAN,UAAA;EAAA,uBAAAI,WAAA;EACE,uBAAAJ,UAAA;EAAA,uBAAAI,WAAA;EACJ,uBAAAJ,UAAA;EAAA,uBAAAI,WAAA;EAChB,uBAAAJ,UAAA;EAAA,uBAAAG,cAAA;EAMA,uBAAAH,UAAA;EAAA,uBAAAG,cAAA;EAMA,uBAAAH,UAAA;EAAA,uBAAAG,cAAA;EAQ+B,uBAAAH,UAAA;EAAA,uBAAAI,WAAA,oBAAgB;EAGG,uBAAAJ,UAAA;;EACtD,uBAAAA,UAAA;EAAA,uBAAAiB,WAAA,cAAO;EAiCP,uBAAAjB,UAAA;EAAA,uBAAAkB,WAAA;EAQG,uBAAAlB,UAAA;EAAA,uBAAAM,kBAAA;EACH,uBAAAN,UAAA;EAAA,uBAAAG,cAAA;EAOF,uBAAAH,UAAA;EAAA,uBAAAG,eAAA;EAsBQ,uBAAAH,UAAA;EAAA,uBAAAC,mBAAA;EAMA,uBAAAD,UAAA;EAAA,uBAAAC,mBAAA;EAGe,uBAAAD,UAAA;EAAA,uBAAAI,WAAA,oBAAgB;EAInC,uBAAAJ,UAAA;EAAA,uBAAAG,cAAA;EASE,uBAAAH,UAAA;EAAA,uBAAAC,mBAAA;EAGA,uBAAAD,UAAA;EAAA,uBAAAG,eAAA;EA0BA,uBAAAH,UAAA;EAAA,uBAAAG,cAAA;EAsBiD,uBAAAH,UAAA;EAAA,uBAAAM,kBAAA;EAE7C,uBAAAN,UAAA;EAAA,uBAAAC,mBAAA;EAI6C,uBAAAD,UAAA;EAAA,uBAAAM,kBAAA;EAE7C,uBAAAN,UAAA;EAAA,uBAAAC,mBAAA;EAI6C,uBAAAD,UAAA;EAAA,uBAAAM,kBAAA;EAC/C,uBAAAN,UAAA;EAAA,uBAAAG,eAAA;EAUE,uBAAAH,UAAA;EAAA,uBAAAC,mBAAA;EAIA,uBAAAD,UAAA;EAAA,uBAAAkB,WAAA;EAMA,uBAAAlB,UAAA;EAAA,uBAAAG,cAAA;EAUA,uBAAAH,UAAA;EAAA,uBAAAG,cAAA;EAKJ,uBAAAH,UAAA;EAAA,uBAAAG,cAAA;EASiD,uBAAAH,UAAA;EAAA,uBAAAM,kBAAA;EAE7C,uBAAAN,UAAA;EAAA,uBAAAG,cAAA;EAa6C,uBAAAH,UAAA;EAAA,uBAAAM,kBAAA;EAEjC,uBAAAN,UAAA;EAAA,uBAAAI,WAAA;EACZ,uBAAAJ,UAAA;EAAA,uBAAAC,mBAAA;EAI6C,uBAAAD,UAAA;EAAA,uBAAAM,kBAAA;EAE7C,uBAAAN,UAAA;EAAA,uBAAAC,mBAAA,4BAAAc,YAAA;EAI6C,uBAAAf,UAAA;EAAA,uBAAAM,kBAAA;EAE7C,uBAAAN,UAAA;EAAA,uBAAAC,mBAAA,4BAAAc,YAAA;;;;;EAOV,uBAAAlB,eAAA,aAAyC;EAErC,uBAAAC,OAAA;EACF,uBAAAC,aAAA;EACA,uBAAAF,eAAA;EAAkD,uBAAAC,OAAA;EAA6B,uBAAAC,aAAA,EAAI;;;;EAFjF,uBAAAC,UAAA;EAAA,uBAAAC,mBAAA,4DAAAI,gBAAA,GAAAiB,MAAA;EAEgD,uBAAAtB,UAAA;EAAA,uBAAAM,kBAAA;;;AH/QtD,IAAM,QAAQ;CAAC;CAAW;CAAY;CAAa;AAAM;AAoBnD,IAAO,kBAAP,MAAO,iBAAe;;CAEjB,KAAKiB,6BAAM;;;CAED,QAAQC,qCAAO,gCAAS;CAC1B,OAAOA,qCAAO,8BAAO,EAAE;CACrB,OAAOA,qCAAO,4BAAI;CAClB,IAAI,KAAK,KAAK;;CAEhB,WAAWC,0CAAc;EACxC,MAAM,OAAO,KAAK,KAAI;EACtB,OAAO,SAAS,QAAQ,qCAAU,IAAI;CACxC;;;CAEmB,OAAOA,0CAAe,KAAK,MAAM,KAAK,KAAK,GAAE,CAAE;;;;CAE/C,SAASA,0CAAc;EACxC,MAAM,OAAO,KAAK,KAAI;EACtB,OAAO,SAAS,UAAa,KAAK,MAAM,OAAO,KAAK,IAAI,MAAM;CAChE;;;CACmB,WAAWA,0CAAe,KAAK,MAAM,YAAY,KAAK,GAAE,CAAE;;;CAC1D,YAAYA,0CAAe,KAAK,MAAM,YAAY,KAAK,GAAE,CAAE;;;CAC3D,oBAAoBA,0CAAe,yCAAc,KAAK,SAAQ,CAAE,EAAE;;;CAClE,qBAAqBA,0CACtC,KAAK,KAAK,OAAO,yBAAyB,KAAK,kBAAiB,CAAE;;;CAGjD,UAAUA,0CAAc;EACzC,MAAM,OAAO,KAAK,KAAI;EACtB,MAAM,OAAO,KAAK,KAAI;EACtB,OAAO,QAAQ,OACX,4CAAiB,MAAM,MAAM,KAAK,SAAQ,GAAI,KAAK,MAAM,QAAQ,KAAK,SAAS,CAAC,IAChF;CACN;;;CAEmB,UAAUA,0CAAc;EACzC,MAAM,OAAO,KAAK,KAAI;EACtB,OAAO,SAAS,UAAa,qCAAU,IAAI;CAC7C;;;CAEiB,aAAaA,0CAAc;EAC1C,MAAM,UAAU,KAAK,SAAQ;EAC7B,SAAS,QAAQ,QAAQ,SAAS,GAAG,SAAS,GAAG,SAAS;GACxD,IAAI,QAAQ,MAAK,CAAE,SAAS,YAAY,OAAO,KAAK,MAAM,SAAS,QAAQ,MAAK,CAAE,OAAO;EAC3F;EACA,OAAO,KAAK,EAAE,mBAAmB;CACnC;;;;CAGmB,QAAQA,0CAAc;EACvC,MAAM,OAAO,KAAK,KAAI;EACtB,IAAI,CAAC,MAAM,OAAO;EAClB,MAAM,UAAU;GACd,oBAAoB;GACpB,UAAU;GACV,eAAe;GACf,WAAW;GACX,MAAM;GACN,UAAU;IACV,KAAK;EACP,OAAO,MAAM,KAAK,MAAM,UAAS;GAC/B,IAAI,QACF,QAAQ,UAAU,aAAa,UAAU,UAAU,YAAY;GACjE,IAAI,KAAK,WAAW,cAAc,UAAU,GAAG,QAAQ;GACvD,IAAI,KAAK,WAAW,aAAa,UAAU,GAAG,QAAQ;GACtD,IAAI,KAAK,WAAW,UAAU,UAAU,GAAG,QAAQ;GACnD,MAAM,MAAe,UAAU,aAAa,aAAa,UAAU,SAAS,WAAW;GACvF,OAAO;IAAE,OAAO,KAAK,EAAE,iBAAiB,KAAK;IAAG;GAAK;EACvD,CAAC;CACH;;;;CAGmB,UAAUA,0CAAc;EACzC,MAAM,OAAO,KAAK,KAAI;EACtB,MAAM,UAAU,MAAM;EACtB,IAAI,CAAC,SAAS,OAAO;EACrB,MAAM,OAAO,KAAK,MAAM,SAAS,QAAQ,IAAI;EAC7C,OAAO;GACL,MAAM,KAAK,EAAE,QAAQ,SAAS,SAAS,yBAAyB,0BAA0B,EACxF,MACD;GACD,IAAI,QAAQ;GACZ,QAAQ,QAAQ;GAChB,MAAM,KAAK,EAAE,KAAK,SAAQ,IAAK,6BAA6B,yBAAyB;;CAEzF;;;;CAGmB,WAAWA,0CAAc;EAC1C,MAAM,OAAO,KAAK,KAAI;EACtB,MAAM,OAAO,KAAK,KAAI;EACtB,IAAI,CAAC,QAAQ,CAAC,MAAM,OAAO;EAC3B,MAAM,WAAW,KAAK,MAAM,SAAS,KAAK,UAAU;EACpD,MAAM,OAAO,KAAK,eAAe,KAAK;EACtC,QAAQ,KAAK,QAAb;GACE,KAAK,oBACH,OAAO,KAAK,EAAE,KAAK,SAAQ,IAAK,iCAAiC,sBAAsB;GACzF,KAAK,YACH,OAAO,OACH,KAAK,EAAE,4BAA4B,IACnC,KAAK,EAAE,yBAAyB,EAAE,SAAQ,CAAE;GAClD,KAAK,eACH,OAAO,OACH,KAAK,EAAE,8BAA8B,IACrC,KAAK,EAAE,2BAA2B,EAAE,SAAQ,CAAE;GACpD,KAAK;IACH,IAAI,MAAM,OAAO,KAAK,EAAE,2BAA2B;IACnD,OAAO,KAAK,SAAQ,IAChB,KAAK,EAAE,+BAA+B,EAAE,SAAQ,CAAE,IAClD,KAAK,EAAE,uBAAuB,EAAE,SAAQ,CAAE;GAChD,KAAK,QACH,OAAO,KAAK,EAAE,qBAAqB,EAAE,SAAQ,CAAE;GACjD,KAAK,YACH,OAAO,KAAK,EAAE,yBAAyB,EAAE,OAAO,KAAK,WAAU,EAAE,CAAE;EACvE;CACF;;;;mCAnHW,kBAAe;CAAA;;QAAf;EAAe;EAAA;EAAA;EAAA;EAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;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","names":["\\u0275\\u0275elementStart","\\u0275\\u0275text","\\u0275\\u0275elementEnd","\\u0275\\u0275advance","\\u0275\\u0275textInterpolate1","\\u0275\\u0275conditionalCreate","\\u0275\\u0275conditional","\\u0275\\u0275property","\\u0275\\u0275pureFunction1","\\u0275\\u0275textInterpolate","\\u0275\\u0275textInterpolate2","\\u0275\\u0275pipeBind1","\\u0275\\u0275listener","\\u0275\\u0275restoreView","\\u0275\\u0275nextContext","\\u0275\\u0275resetView","\\u0275\\u0275reference","\\u0275\\u0275element","\\u0275\\u0275pipeBind2","\\u0275\\u0275repeaterCreate","\\u0275\\u0275repeater","\\u0275\\u0275classMap","_c0","_forTrack0","\\u0275\\u0275repeaterTrackByIndex","_c1","input","inject","computed","RouterLink","Component","task"],"ignoreList":[],"sources":["task-details-page.spec.ts","task-details-page.ts","activity-feed.ts","activity-feed.html","task-details-page.html"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\r\nimport { TaskStore } from '../../core/task-store';\r\nimport {\r\n  findButton,\r\n  loadFreshDemoData,\r\n  provideDemoData,\r\n  signInAndLoad,\r\n} from '../../testing/demo-data';\r\nimport { TaskDetailsPage } from './task-details-page';\r\n\r\ndescribe('TaskDetailsPage', () => {\r\n  beforeEach(async () => {\r\n    TestBed.configureTestingModule({ imports: [TaskDetailsPage], providers: provideDemoData() });\r\n    await loadFreshDemoData();\r\n  });\r\n\r\n  async function render(taskId: string) {\r\n    const fixture = TestBed.createComponent(TaskDetailsPage);\r\n    fixture.componentRef.setInput('id', taskId);\r\n    await fixture.whenStable();\r\n    return { fixture, root: fixture.nativeElement as HTMLElement };\r\n  }\r\n\r\n  /** The first task with status that isn't a trip: an engineer's own, when signed in as one. */\r\n  function firstTask(store: TaskStore, status: string) {\r\n    const me = store.currentUser();\r\n    const task = store\r\n      .tasks()\r\n      .find(\r\n        (item) =>\r\n          item.status === status &&\r\n          item.type !== 'trip' &&\r\n          (me?.role !== 'engineer' || item.assigneeId === me.id),\r\n      );\r\n    if (!task) throw new Error(`No ${status} task for this user in the demo data`);\r\n    return task;\r\n  }\r\n\r\n  it('lets the assigned engineer confirm a task, which waits on hold while they’re busy', async () => {\r\n    const store = await signInAndLoad('u-marawan');\r\n    const busyWith = firstTask(store, 'in-progress');\r\n    const task = firstTask(store, 'assigned');\r\n    const { fixture, root } = await render(task.id);\r\n    expect(root.textContent).toContain(\r\n      `You’re working on ${busyWith.id}, so this task will wait on hold until a Manager starts it.`,\r\n    );\r\n\r\n    findButton(root, 'Confirm receipt').click();\r\n    await vi.waitFor(() => expect(store.task(task.id)?.status).toBe('on-hold'));\r\n    await fixture.whenStable();\r\n\r\n    expect(root.textContent).toContain(`It waits on hold while ${busyWith.id} is in progress.`);\r\n    expect(root.textContent).toContain('Ask to resume');\r\n    expect(store.task(busyWith.id)?.status).toBe('in-progress');\r\n  });\r\n\r\n  it('starts the countdown right away when the engineer is free', async () => {\r\n    const admin = await signInAndLoad('u-islam');\r\n    const current = admin\r\n      .tasks()\r\n      .find((task) => task.assigneeId === 'u-marawan' && task.status === 'in-progress');\r\n    if (!current) throw new Error('No task in progress for Marawan');\r\n    await admin.hold(current.id, null);\r\n\r\n    const store = await signInAndLoad('u-marawan');\r\n    const task = firstTask(store, 'assigned');\r\n    const { fixture, root } = await render(task.id);\r\n    findButton(root, 'Confirm & start working').click();\r\n    await vi.waitFor(() => expect(store.task(task.id)?.status).toBe('in-progress'));\r\n    await fixture.whenStable();\r\n    expect(root.textContent).toContain('confirmed and started working on it');\r\n    expect(root.textContent).toContain('Mark as done');\r\n  });\r\n\r\n  it('lets an Admin approve a pending task and pick the engineer', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const task = firstTask(store, 'pending-approval');\r\n    const { fixture, root } = await render(task.id);\r\n\r\n    findButton(root, 'Approve & assign').click();\r\n    await fixture.whenStable();\r\n    const engineer = root.querySelector<HTMLSelectElement>('#approve-engineer');\r\n    if (!engineer) throw new Error('No engineer field');\r\n    engineer.value = 'u-karim';\r\n    engineer.dispatchEvent(new Event('change'));\r\n    await fixture.whenStable();\r\n    engineer.form?.requestSubmit();\r\n\r\n    await vi.waitFor(() => expect(store.task(task.id)?.status).toBe('assigned'));\r\n    expect(store.task(task.id)?.assigneeId).toBe('u-karim');\r\n    expect(store.task(task.id)?.estimateMinutes).toBe(240); // the default 4 hours\r\n  });\r\n\r\n  it('offers only the project’s engineers, and the Admin the others as well', async () => {\r\n    const pendingOn = (store: TaskStore, projectId: string) => {\r\n      const task = store\r\n        .tasks()\r\n        .find(\r\n          (item) =>\r\n            item.projectId === projectId &&\r\n            item.status === 'pending-approval' &&\r\n            item.type !== 'trip',\r\n        );\r\n      if (!task) throw new Error(`No pending task on ${projectId} in the demo data`);\r\n      return task;\r\n    };\r\n    const openApproval = async (taskId: string) => {\r\n      const { fixture, root } = await render(taskId);\r\n      findButton(root, 'Approve & assign').click();\r\n      await fixture.whenStable();\r\n      const select = root.querySelector<HTMLSelectElement>('#approve-engineer');\r\n      if (!select) throw new Error('No engineer field');\r\n      return { fixture, root, select };\r\n    };\r\n    const values = (select: HTMLSelectElement) =>\r\n      [...select.querySelectorAll('option')].map((option) => option.value).filter(Boolean);\r\n\r\n    // A Manager: TokyoMarine's engineers only, and a single engineer is picked already.\r\n    const manager = await signInAndLoad('u-islam');\r\n    const tokyo = await openApproval(pendingOn(manager, 'p-tokyo-marine').id);\r\n    expect(values(tokyo.select)).toEqual(['u-elgabry', 'u-karim']);\r\n    expect(tokyo.select.value).toBe('');\r\n    expect(tokyo.select.querySelector('optgroup')).toBeNull();\r\n    tokyo.fixture.destroy();\r\n    const uniFreight = await openApproval(pendingOn(manager, 'p-forwarding-unifreight').id);\r\n    expect(values(uniFreight.select)).toEqual(['u-marawan']);\r\n    expect(uniFreight.select.value).toBe('u-marawan');\r\n    uniFreight.fixture.destroy();\r\n\r\n    // The Admin also gets the engineers from outside the team, kept apart.\r\n    const admin = await signInAndLoad('u-admin');\r\n    const forAdmin = await openApproval(pendingOn(admin, 'p-tokyo-marine').id);\r\n    const groups = [...forAdmin.select.querySelectorAll('optgroup')].map((group) => ({\r\n      label: group.getAttribute('label'),\r\n      engineers: [...group.querySelectorAll('option')].map((option) => option.value),\r\n    }));\r\n    expect(groups).toEqual([\r\n      { label: 'TokyoMarine team', engineers: ['u-elgabry', 'u-karim'] },\r\n      { label: 'Not on the team (Admin only)', engineers: ['u-marawan'] },\r\n    ]);\r\n    expect(forAdmin.root.textContent).toContain('As the Admin, you can also choose someone');\r\n  });\r\n\r\n  it('sends a trip to Tech Support, with whoever created it picked already', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const trip = store\r\n      .tasks()\r\n      .find((task) => task.type === 'trip' && task.status === 'pending-approval');\r\n    if (!trip) throw new Error('No pending trip in the demo data');\r\n    const { fixture, root } = await render(trip.id);\r\n    // Its day, time and place are part of the details.\r\n    expect(root.textContent).toContain(store.userName(trip.createdById));\r\n\r\n    findButton(root, 'Approve & assign').click();\r\n    await fixture.whenStable();\r\n    const select = root.querySelector<HTMLSelectElement>('#approve-engineer');\r\n    if (!select) throw new Error('No assignee field');\r\n    const team = store.projectTeam(trip.projectId).techSupport.map((person) => person.id);\r\n    const values = [...select.querySelectorAll('option')].map((option) => option.value);\r\n    expect(values.filter(Boolean)).toEqual(team);\r\n    expect(select.value).toBe(trip.createdById);\r\n    expect(root.textContent).toContain('Choose who goes on this trip');\r\n\r\n    select.form?.requestSubmit();\r\n    await vi.waitFor(() => expect(store.task(trip.id)?.assigneeId).toBe(trip.createdById));\r\n  });\r\n  it('lets an Admin change the estimate when approving', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const task = firstTask(store, 'pending-approval');\r\n    const { fixture, root } = await render(task.id);\r\n\r\n    findButton(root, 'Approve & assign').click();\r\n    await fixture.whenStable();\r\n    const engineer = root.querySelector<HTMLSelectElement>('#approve-engineer');\r\n    const estimate = root.querySelector<HTMLInputElement>('#approve-estimate');\r\n    if (!engineer || !estimate) throw new Error('No engineer or estimate field');\r\n    expect(estimate.value).toBe('4');\r\n    engineer.value = 'u-elgabry';\r\n    engineer.dispatchEvent(new Event('change'));\r\n    estimate.value = '1.5';\r\n    estimate.dispatchEvent(new Event('input'));\r\n    await fixture.whenStable();\r\n    engineer.form?.requestSubmit();\r\n\r\n    await vi.waitFor(() => expect(store.task(task.id)?.estimateMinutes).toBe(90));\r\n  });\r\n\r\n  it('shows the engineer their countdown, and lets them ask to put it on hold', async () => {\r\n    const store = await signInAndLoad('u-marawan');\r\n    const running = firstTask(store, 'in-progress');\r\n    const { fixture, root } = await render(running.id);\r\n    expect(root.textContent).toMatch(/left|Over by/);\r\n    expect(root.textContent).toContain('Running');\r\n    expect(root.textContent).not.toContain('Put on hold'); // only an Admin does that\r\n\r\n    findButton(root, 'Ask to put on hold').click();\r\n    await fixture.whenStable();\r\n    const reason = root.querySelector<HTMLTextAreaElement>('#request-hold-reason');\r\n    if (!reason) throw new Error('No reason field');\r\n    reason.value = 'Waiting for the client.';\r\n    reason.dispatchEvent(new Event('input'));\r\n    await fixture.whenStable();\r\n    reason.form?.requestSubmit();\r\n\r\n    await vi.waitFor(() => expect(store.task(running.id)?.request?.type).toBe('hold'));\r\n    await fixture.whenStable();\r\n    expect(root.textContent).toContain('Marawan Ali asked to put this task on hold');\r\n    expect(root.textContent).toContain('Waiting for a Manager to decide.');\r\n    findButton(root, 'Withdraw request').click();\r\n    await vi.waitFor(() => expect(store.task(running.id)?.request).toBeNull());\r\n  });\r\n\r\n  it('lets an Admin put a task on hold, with a note, and resume it', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const task = store.tasks().find((item) => item.status === 'in-progress' && !item.request);\r\n    if (!task) throw new Error('No task in progress without a request in the demo data');\r\n    const { fixture, root } = await render(task.id);\r\n\r\n    findButton(root, 'Put on hold').click();\r\n    await fixture.whenStable();\r\n    const note = root.querySelector<HTMLTextAreaElement>('#hold-note');\r\n    if (!note) throw new Error('No note field');\r\n    note.value = 'The client asked us to wait.';\r\n    note.dispatchEvent(new Event('input'));\r\n    await fixture.whenStable();\r\n    note.form?.requestSubmit();\r\n\r\n    await vi.waitFor(() => expect(store.task(task.id)?.status).toBe('on-hold'));\r\n    await fixture.whenStable();\r\n    expect(root.textContent).toContain('Islam Tarek put it on hold');\r\n    expect(root.textContent).toContain('The client asked us to wait.');\r\n    expect(root.textContent).toContain('On hold'); // the progress step\r\n\r\n    findButton(root, 'Resume').click();\r\n    await vi.waitFor(() => expect(store.task(task.id)?.status).toBe('in-progress'));\r\n  });\r\n\r\n  it('shows the Admin an engineer’s request, to approve or decline', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const asked = store.tasks().find((task) => task.request?.type === 'resume');\r\n    if (!asked) throw new Error('No open resume request in the demo data');\r\n    const { fixture, root } = await render(asked.id);\r\n    expect(root.textContent).toContain('asked to resume work on this task');\r\n    expect(root.textContent).toContain('Approve or decline the request with the buttons above.');\r\n\r\n    findButton(root, 'Decline request').click();\r\n    await fixture.whenStable();\r\n    root.querySelector<HTMLTextAreaElement>('#decline-reason')?.form?.requestSubmit();\r\n    await vi.waitFor(() => expect(store.task(asked.id)?.request).toBeNull());\r\n    expect(store.task(asked.id)?.status).toBe('on-hold');\r\n  });\r\n\r\n  it(\"doesn't offer workflow actions to someone who can't act\", async () => {\r\n    const store = await signInAndLoad('u-blal'); // Tech Support, on their own task in progress\r\n    const task = firstTask(store, 'in-progress');\r\n    const { root } = await render(task.id);\r\n\r\n    for (const label of ['Approve & assign', 'Reject', 'Edit', 'Delete', 'Confirm & start']) {\r\n      expect(root.textContent).not.toContain(label);\r\n    }\r\n    expect(root.textContent).toContain('is working on it');\r\n  });\r\n\r\n  it(\"treats someone else's task as not found\", async () => {\r\n    const admin = await signInAndLoad('u-islam');\r\n    const othersTask = admin.tasks().find((task) => task.createdById === 'u-nasser');\r\n    if (!othersTask) throw new Error('No task by Ahmed Nasser');\r\n\r\n    await signInAndLoad('u-blal');\r\n    const { root } = await render(othersTask.id);\r\n    expect(root.textContent).toContain(`Task ${othersTask.id} was not found.`);\r\n  });\r\n\r\n  it('lets Tech Support delete their own pending task after confirming', async () => {\r\n    const store = await signInAndLoad('u-blal');\r\n    const task = firstTask(store, 'pending-approval');\r\n    const { fixture, root } = await render(task.id);\r\n\r\n    findButton(root, 'Delete').click();\r\n    await fixture.whenStable();\r\n    findButton(root, 'Delete task').click();\r\n\r\n    await vi.waitFor(() => expect(store.task(task.id)).toBeUndefined());\r\n  });\r\n\r\n  it('suggests the original engineer when approving a follow-up', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const followUp = store\r\n      .tasks()\r\n      .find((task) => task.followUpOf && task.status === 'pending-approval');\r\n    if (!followUp?.followUpOf) throw new Error('No pending follow-up in the demo data');\r\n    const originalEngineer = store.task(followUp.followUpOf.id)?.assigneeId;\r\n    const { fixture, root } = await render(followUp.id);\r\n\r\n    findButton(root, 'Approve & assign').click();\r\n    await fixture.whenStable();\r\n\r\n    expect(originalEngineer).toBeTruthy();\r\n    expect(root.querySelector<HTMLSelectElement>('#approve-engineer')?.value).toBe(\r\n      originalEngineer,\r\n    );\r\n  });\r\n\r\n  it('offers a follow-up on a Done task', async () => {\r\n    const store = await signInAndLoad('u-nasser');\r\n    const task = firstTask(store, 'done');\r\n    const { root } = await render(task.id);\r\n\r\n    const link = [...root.querySelectorAll('a')].find((item) =>\r\n      item.textContent?.includes('Create follow-up task'),\r\n    );\r\n    expect(link?.getAttribute('href')).toContain(`followUp=${task.id}`);\r\n  });\r\n});\r\n","import { Component, computed, inject, input } from '@angular/core';\r\nimport { RouterLink } from '@angular/router';\r\nimport { I18n } from '../../core/i18n/i18n';\r\nimport { Session } from '../../core/session';\r\nimport { TaskStore } from '../../core/task-store';\r\nimport { availableActions, canManage, isOverdue, openQuestions } from '../../core/task-workflow';\r\nimport { Avatar } from '../../shared/avatar';\r\nimport { PriorityBadge, StatusBadge, TypeBadge } from '../../shared/badges';\r\nimport { LocalDatePipe } from '../../shared/local-date-pipe';\r\nimport { TaskTimer } from '../../shared/task-timer';\r\nimport { TimeAgoPipe } from '../../shared/time-ago-pipe';\r\nimport { ActivityFeed } from './activity-feed';\r\nimport { TaskActions } from './task-actions';\r\n\r\ntype StepState = 'complete' | 'current' | 'upcoming' | 'rejected' | 'held';\r\nconst STEPS = ['created', 'approved', 'confirmed', 'done'] as const;\r\ntype StepKey = (typeof STEPS)[number] | 'rejected' | 'onHold';\r\n\r\n/** One task: its details, the actions the current user may take, and the activity timeline. */\r\n@Component({\r\n  selector: 'app-task-details-page',\r\n  imports: [\r\n    RouterLink,\r\n    ActivityFeed,\r\n    Avatar,\r\n    LocalDatePipe,\r\n    PriorityBadge,\r\n    StatusBadge,\r\n    TaskActions,\r\n    TaskTimer,\r\n    TimeAgoPipe,\r\n    TypeBadge,\r\n  ],\r\n  templateUrl: './task-details-page.html',\r\n})\r\nexport class TaskDetailsPage {\r\n  /** From the route (`/tasks/:id`). */\r\n  readonly id = input.required<string>();\r\n\r\n  protected readonly store = inject(TaskStore);\r\n  private readonly user = inject(Session).currentUser;\r\n  protected readonly i18n = inject(I18n);\r\n  protected readonly t = this.i18n.t;\r\n  /** A Manager or the Admin: the one who decides. */\r\n  private readonly managing = computed(() => {\r\n    const user = this.user();\r\n    return user !== null && canManage(user);\r\n  });\r\n\r\n  protected readonly task = computed(() => this.store.task(this.id()));\r\n  /** A trip (a type Tech Support do): it has a day, a time and a place. */\r\n  protected readonly isTrip = computed(() => {\r\n    const task = this.task();\r\n    return task !== undefined && this.store.doneBy(task.type) === 'tech-support';\r\n  });\r\n  protected readonly activity = computed(() => this.store.activityFor(this.id()));\r\n  protected readonly followUps = computed(() => this.store.followUpsOf(this.id()));\r\n  protected readonly openQuestionCount = computed(() => openQuestions(this.activity()).length);\r\n  protected readonly openQuestionsLabel = computed(() =>\r\n    this.i18n.plural('details.openQuestions', this.openQuestionCount()),\r\n  );\r\n\r\n  protected readonly actions = computed(() => {\r\n    const task = this.task();\r\n    const user = this.user();\r\n    return task && user\r\n      ? availableActions(task, user, this.activity(), this.store.project(task.projectId))\r\n      : [];\r\n  });\r\n\r\n  protected readonly overdue = computed(() => {\r\n    const task = this.task();\r\n    return task !== undefined && isOverdue(task);\r\n  });\r\n\r\n  private readonly rejectedBy = computed(() => {\r\n    const entries = this.activity();\r\n    for (let index = entries.length - 1; index >= 0; index--) {\r\n      if (entries[index].type === 'rejected') return this.store.userName(entries[index].actorId);\r\n    }\r\n    return this.t('details.someAdmin');\r\n  });\r\n\r\n  /** Created → Approved → Confirmed → Done, with the task's position in it. */\r\n  protected readonly steps = computed(() => {\r\n    const task = this.task();\r\n    if (!task) return [];\r\n    const reached = {\r\n      'pending-approval': 1,\r\n      assigned: 2,\r\n      'in-progress': 3,\r\n      'on-hold': 2,\r\n      done: 4,\r\n      rejected: 1,\r\n    }[task.status];\r\n    return STEPS.map((step, index) => {\r\n      let state: StepState =\r\n        index < reached ? 'complete' : index === reached ? 'current' : 'upcoming';\r\n      if (task.status === 'rejected' && index === 1) state = 'rejected';\r\n      if (task.status === 'on-hold' && index === 2) state = 'held';\r\n      if (task.status === 'done' && index === 3) state = 'complete';\r\n      const key: StepKey = state === 'rejected' ? 'rejected' : state === 'held' ? 'onHold' : step;\r\n      return { label: this.t(`details.steps.${key}`), state };\r\n    });\r\n  });\r\n\r\n  /** The engineer's open request to put the task on hold or resume it, explained. */\r\n  protected readonly request = computed(() => {\r\n    const task = this.task();\r\n    const request = task?.request;\r\n    if (!request) return null;\r\n    const name = this.store.userName(request.byId);\r\n    return {\r\n      line: this.t(request.type === 'hold' ? 'details.request.hold' : 'details.request.resume', {\r\n        name,\r\n      }),\r\n      at: request.at,\r\n      reason: request.reason,\r\n      hint: this.t(this.managing() ? 'details.request.forAdmin' : 'details.request.waiting'),\r\n    };\r\n  });\r\n\r\n  /** One sentence on what happens next, addressed to the current user when it's their turn. */\r\n  protected readonly nextStep = computed(() => {\r\n    const task = this.task();\r\n    const user = this.user();\r\n    if (!task || !user) return '';\r\n    const assignee = this.store.userName(task.assigneeId);\r\n    const mine = task.assigneeId === user.id;\r\n    switch (task.status) {\r\n      case 'pending-approval':\r\n        return this.t(this.managing() ? 'details.next.pendingForAdmin' : 'details.next.pending');\r\n      case 'assigned':\r\n        return mine\r\n          ? this.t('details.next.assignedToYou')\r\n          : this.t('details.next.assigned', { assignee });\r\n      case 'in-progress':\r\n        return mine\r\n          ? this.t('details.next.inProgressByYou')\r\n          : this.t('details.next.inProgress', { assignee });\r\n      case 'on-hold':\r\n        if (mine) return this.t('details.next.onHoldForYou');\r\n        return this.managing()\r\n          ? this.t('details.next.onHoldForAdmin', { assignee })\r\n          : this.t('details.next.onHold', { assignee });\r\n      case 'done':\r\n        return this.t('details.next.done', { assignee });\r\n      case 'rejected':\r\n        return this.t('details.next.rejected', { admin: this.rejectedBy() });\r\n    }\r\n  });\r\n}\r\n","import { Component, computed, inject, input, signal } from '@angular/core';\r\nimport { RouterLink } from '@angular/router';\r\nimport { I18n } from '../../core/i18n/i18n';\r\nimport { TranslationKey } from '../../core/i18n/translations-en';\r\nimport { Task, TaskActivity } from '../../core/models';\r\nimport { Session } from '../../core/session';\r\nimport { TaskStore } from '../../core/task-store';\r\nimport { canAnswer } from '../../core/task-workflow';\r\nimport { Avatar } from '../../shared/avatar';\r\nimport { LocalDatePipe } from '../../shared/local-date-pipe';\r\nimport { TimeAgoPipe } from '../../shared/time-ago-pipe';\r\n\r\nconst FIELD_KEYS: Partial<Record<keyof Task, TranslationKey>> = {\r\n  title: 'activity.fields.title',\r\n  description: 'activity.fields.description',\r\n  type: 'activity.fields.type',\r\n  priority: 'activity.fields.priority',\r\n  projectId: 'activity.fields.projectId',\r\n  dueDate: 'activity.fields.dueDate',\r\n  dueTime: 'activity.fields.dueTime',\r\n  location: 'activity.fields.location',\r\n};\r\n\r\n/** Marks where the person's name goes in a sentence, so the name can be shown in bold. */\r\nconst ACTOR = '\\u0000';\r\n\r\n/** Everything that happened to a task, with comments, questions and their answers. */\r\n@Component({\r\n  selector: 'app-activity-feed',\r\n  imports: [RouterLink, Avatar, LocalDatePipe, TimeAgoPipe],\r\n  templateUrl: './activity-feed.html',\r\n})\r\nexport class ActivityFeed {\r\n  readonly task = input.required<Task>();\r\n  readonly activity = input.required<readonly TaskActivity[]>();\r\n\r\n  protected readonly store = inject(TaskStore);\r\n  private readonly user = inject(Session).currentUser;\r\n  private readonly i18n = inject(I18n);\r\n  protected readonly t = this.i18n.t;\r\n\r\n  /** Answers are shown under their question instead of as separate entries. */\r\n  protected readonly entries = computed(() =>\r\n    this.activity().filter((entry) => entry.type !== 'answer'),\r\n  );\r\n\r\n  private readonly answers = computed(() => {\r\n    const byQuestion = new Map<string, TaskActivity>();\r\n    for (const entry of this.activity()) {\r\n      if (entry.type === 'answer' && entry.questionId) byQuestion.set(entry.questionId, entry);\r\n    }\r\n    return byQuestion;\r\n  });\r\n\r\n  protected readonly canAnswer = computed(() => {\r\n    const user = this.user();\r\n    return user !== null && canAnswer(this.task(), user);\r\n  });\r\n\r\n  protected readonly comment = signal('');\r\n  protected readonly answeringId = signal<string | null>(null);\r\n  protected readonly answerText = signal('');\r\n  protected readonly saving = signal(false);\r\n  protected readonly error = signal<string | null>(null);\r\n\r\n  protected answerTo(question: TaskActivity): TaskActivity | undefined {\r\n    return this.answers().get(question.id);\r\n  }\r\n\r\n  /**\r\n   * The entry as a sentence in the current language, split around the person's name. Arabic\r\n   * uses passive forms («تم … بواسطة {actor}»), so the name isn't always at the start.\r\n   */\r\n  protected sentence(entry: TaskActivity): { before: string; after: string } {\r\n    const text = this.t(this.sentenceKey(entry), {\r\n      actor: ACTOR,\r\n      assignee: this.store.userName(entry.assigneeId),\r\n      fields: this.fieldList(entry.changedFields),\r\n      task: entry.relatedTaskId ?? '',\r\n    });\r\n    const [before = '', after = ''] = text.split(ACTOR);\r\n    return { before, after };\r\n  }\r\n\r\n  protected startAnswer(question: TaskActivity): void {\r\n    this.error.set(null);\r\n    this.answerText.set('');\r\n    this.answeringId.set(question.id);\r\n  }\r\n\r\n  protected async sendAnswer(question: TaskActivity): Promise<void> {\r\n    const sent = await this.save(() =>\r\n      this.store.answer(this.task().id, question.id, this.answerText()),\r\n    );\r\n    if (sent) this.answeringId.set(null);\r\n  }\r\n\r\n  protected async addComment(): Promise<void> {\r\n    const sent = await this.save(() => this.store.comment(this.task().id, this.comment()));\r\n    if (sent) this.comment.set('');\r\n  }\r\n\r\n  private sentenceKey(entry: TaskActivity): TranslationKey {\r\n    switch (entry.type) {\r\n      case 'approved':\r\n        return entry.changedFields ? 'activity.approvedWithChanges' : 'activity.approved';\r\n      case 'confirmed':\r\n        // Confirmed while the engineer was busy with another task: it waits on hold.\r\n        return entry.relatedTaskId ? 'activity.confirmedWaiting' : 'activity.confirmed';\r\n      case 'paused':\r\n        // On hold because an Admin started the engineer on another task.\r\n        return entry.relatedTaskId ? 'activity.pausedFor' : 'activity.paused';\r\n      default:\r\n        return `activity.${entry.type}`;\r\n    }\r\n  }\r\n\r\n  private fieldList(fields: readonly (keyof Task)[] | null): string {\r\n    const labels = (fields ?? []).map((field) => {\r\n      const key = FIELD_KEYS[field];\r\n      return key ? this.t(key) : field;\r\n    });\r\n    return this.i18n.list(labels);\r\n  }\r\n\r\n  private async save(command: () => Promise<unknown>): Promise<boolean> {\r\n    this.saving.set(true);\r\n    this.error.set(null);\r\n    try {\r\n      await command();\r\n      return true;\r\n    } catch (error) {\r\n      this.error.set(this.i18n.error(error));\r\n      return false;\r\n    } finally {\r\n      this.saving.set(false);\r\n    }\r\n  }\r\n}\r\n","<section class=\"card p-6\">\n  <h2 class=\"text-sm font-semibold text-slate-900 dark:text-slate-100\">\n    {{ t('activity.title') }}\n  </h2>\n\n  <ol class=\"mt-5 space-y-5\">\n    @for (entry of entries(); track entry.id) {\n      @let line = sentence(entry);\n      <li class=\"flex gap-3\">\n        <app-avatar [name]=\"store.userName(entry.actorId)\" size=\"sm\" />\n        <div class=\"min-w-0 flex-1\">\n          <p class=\"text-sm text-slate-600 dark:text-slate-400\">\n            {{ line.before\n            }}<span class=\"font-medium text-slate-900 dark:text-slate-100\">{{\n              store.userName(entry.actorId)\n            }}</span\n            >{{ line.after }}\n            <time\n              class=\"ms-1 text-xs whitespace-nowrap text-slate-400 dark:text-slate-500\"\n              [attr.datetime]=\"entry.at\"\n              [title]=\"entry.at | localDate: 'dateTime'\"\n              >· {{ entry.at | timeAgo }}</time\n            >\n          </p>\n\n          @switch (entry.type) {\n            @case ('comment') {\n              <p\n                class=\"mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-[#161d2b] dark:text-slate-200\"\n                dir=\"auto\"\n              >\n                {{ entry.text }}\n              </p>\n            }\n            @case ('rejected') {\n              <p\n                class=\"mt-2 rounded-lg bg-rose-50 px-3 py-2 text-sm whitespace-pre-line text-rose-800 dark:bg-rose-500/12 dark:text-rose-200\"\n                dir=\"auto\"\n              >\n                {{ entry.text }}\n              </p>\n            }\n            @case ('completed') {\n              @if (entry.text) {\n                <p\n                  class=\"mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm whitespace-pre-line text-emerald-900 dark:bg-emerald-500/12 dark:text-emerald-200\"\n                  dir=\"auto\"\n                >\n                  {{ entry.text }}\n                </p>\n              }\n            }\n            @case ('follow-up') {\n              @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {\n                <a\n                  [routerLink]=\"['/tasks', entry.relatedTaskId]\"\n                  class=\"mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400\"\n                  >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a\n                >\n              }\n            }\n            @case ('paused') {\n              @if (entry.text) {\n                <p\n                  class=\"mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-[#161d2b] dark:text-slate-200\"\n                  dir=\"auto\"\n                >\n                  {{ entry.text }}\n                </p>\n              }\n              @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {\n                <a\n                  [routerLink]=\"['/tasks', entry.relatedTaskId]\"\n                  class=\"mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400\"\n                  >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a\n                >\n              }\n            }\n            @case ('hold-requested') {\n              <p\n                class=\"mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm whitespace-pre-line text-amber-900 dark:bg-amber-500/12 dark:text-amber-200\"\n                dir=\"auto\"\n              >\n                {{ entry.text }}\n              </p>\n            }\n            @case ('request-declined') {\n              @if (entry.text) {\n                <p\n                  class=\"mt-2 rounded-lg bg-rose-50 px-3 py-2 text-sm whitespace-pre-line text-rose-800 dark:bg-rose-500/12 dark:text-rose-200\"\n                  dir=\"auto\"\n                >\n                  {{ entry.text }}\n                </p>\n              }\n            }\n            @case ('question') {\n              <div\n                class=\"mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-500/30 dark:bg-amber-500/10\"\n              >\n                <p\n                  class=\"text-xs font-semibold tracking-wide text-amber-800 uppercase dark:text-amber-300\"\n                >\n                  {{ t('activity.questionLabel') }}\n                </p>\n                <p\n                  class=\"mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-200\"\n                  dir=\"auto\"\n                >\n                  {{ entry.text }}\n                </p>\n\n                @if (answerTo(entry); as answer) {\n                  @let answered = sentence(answer);\n                  <div class=\"mt-3 border-t border-amber-200 pt-3 dark:border-amber-500/25\">\n                    <p class=\"text-xs text-slate-500 dark:text-slate-400\">\n                      {{ answered.before\n                      }}<span class=\"font-medium text-slate-700 dark:text-slate-200\">{{\n                        store.userName(answer.actorId)\n                      }}</span\n                      >{{ answered.after }} · {{ answer.at | timeAgo }}\n                    </p>\n                    <p\n                      class=\"mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-200\"\n                      dir=\"auto\"\n                    >\n                      {{ answer.text }}\n                    </p>\n                  </div>\n                } @else if (!canAnswer()) {\n                  <p class=\"mt-2 text-xs font-medium text-amber-700 dark:text-amber-300\">\n                    {{ t('activity.waiting') }}\n                  </p>\n                } @else if (answeringId() === entry.id) {\n                  <form\n                    class=\"mt-3 space-y-2\"\n                    (submit)=\"$event.preventDefault(); sendAnswer(entry)\"\n                  >\n                    <label [attr.for]=\"'answer-' + entry.id\" class=\"sr-only\">{{\n                      t('activity.answerLabel')\n                    }}</label>\n                    <textarea\n                      #answerBox\n                      rows=\"3\"\n                      dir=\"auto\"\n                      class=\"field-input\"\n                      [id]=\"'answer-' + entry.id\"\n                      [placeholder]=\"t('activity.answerPlaceholder')\"\n                      [value]=\"answerText()\"\n                      (input)=\"answerText.set(answerBox.value)\"\n                    ></textarea>\n                    <div class=\"flex justify-end gap-2\">\n                      <button type=\"button\" class=\"btn-ghost\" (click)=\"answeringId.set(null)\">\n                        {{ t('common.cancel') }}\n                      </button>\n                      <button\n                        type=\"submit\"\n                        class=\"btn-primary\"\n                        [disabled]=\"saving() || !answerText().trim()\"\n                      >\n                        {{ saving() ? t('activity.sending') : t('activity.sendAnswer') }}\n                      </button>\n                    </div>\n                  </form>\n                } @else {\n                  <button type=\"button\" class=\"btn-secondary mt-3\" (click)=\"startAnswer(entry)\">\n                    {{ t('activity.reply') }}\n                  </button>\n                }\n              </div>\n            }\n          }\n        </div>\n      </li>\n    }\n  </ol>\n\n  <form\n    class=\"mt-6 border-t border-slate-100 pt-5 dark:border-slate-800/80\"\n    (submit)=\"$event.preventDefault(); addComment()\"\n  >\n    <label for=\"new-comment\" class=\"field-label\">{{ t('activity.commentLabel') }}</label>\n    <textarea\n      #commentBox\n      id=\"new-comment\"\n      rows=\"3\"\n      dir=\"auto\"\n      class=\"field-input\"\n      [placeholder]=\"t('activity.commentPlaceholder')\"\n      [value]=\"comment()\"\n      (input)=\"comment.set(commentBox.value)\"\n    ></textarea>\n    @if (error()) {\n      <p class=\"mt-2 text-sm text-rose-600 dark:text-rose-400\" role=\"alert\">{{ error() }}</p>\n    }\n    <div class=\"mt-3 flex justify-end\">\n      <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving() || !comment().trim()\">\n        {{ saving() ? t('activity.posting') : t('activity.postComment') }}\n      </button>\n    </div>\n  </form>\n</section>\n","@if (task(); as current) {\n  <a\n    routerLink=\"/tasks\"\n    class=\"inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100\"\n    ><span class=\"inline-block rtl:rotate-180\" aria-hidden=\"true\">←</span>\n    {{ t('common.backToTasks') }}</a\n  >\n\n  <div class=\"mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between\">\n    <div class=\"min-w-0\">\n      <p class=\"font-mono text-sm text-slate-500 dark:text-slate-400\">{{ current.id }}</p>\n      <h1\n        class=\"mt-1 text-2xl font-semibold tracking-tight text-balance text-slate-900 dark:text-slate-50\"\n      >\n        <span dir=\"auto\">{{ current.title }}</span>\n      </h1>\n      <div class=\"mt-3 flex flex-wrap items-center gap-2\">\n        <app-status-badge [status]=\"current.status\" />\n        <app-priority-badge [priority]=\"current.priority\" />\n        <app-type-badge [type]=\"current.type\" />\n        @if (current.followUpOf) {\n          <span\n            class=\"rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300\"\n            >{{ t('common.followUp') }}</span\n          >\n        }\n        @if (openQuestionCount() > 0) {\n          <span\n            class=\"rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300\"\n            >{{ openQuestionsLabel() }}</span\n          >\n        }\n        @if (overdue()) {\n          <span\n            class=\"rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300\"\n            >{{ t('common.overdue') }}</span\n          >\n        }\n      </div>\n    </div>\n    <app-task-actions class=\"shrink-0\" [task]=\"current\" [actions]=\"actions()\" />\n  </div>\n\n  <ol class=\"card mt-6 grid grid-cols-4 gap-2 p-4 sm:p-5\" [attr.aria-label]=\"t('details.progress')\">\n    @for (step of steps(); track $index) {\n      <li class=\"flex flex-col gap-2\">\n        <span\n          class=\"h-1.5 rounded-full\"\n          [class]=\"\n            step.state === 'complete'\n              ? 'bg-brand-600 dark:bg-sky-400'\n              : step.state === 'current'\n                ? 'bg-brand-300 dark:bg-sky-500/45'\n                : step.state === 'rejected'\n                  ? 'bg-rose-500'\n                  : step.state === 'held'\n                    ? 'bg-slate-400 dark:bg-slate-500'\n                    : 'bg-slate-200 dark:bg-slate-800'\n          \"\n        ></span>\n        <span\n          class=\"text-xs font-medium sm:text-sm\"\n          [class]=\"\n            step.state === 'upcoming'\n              ? 'text-slate-400 dark:text-slate-500'\n              : step.state === 'rejected'\n                ? 'text-rose-700 dark:text-rose-400'\n                : 'text-slate-700 dark:text-slate-200'\n          \"\n          >{{ step.label }}</span\n        >\n      </li>\n    }\n  </ol>\n\n  <div\n    class=\"mt-4 rounded-lg border px-4 py-3 text-sm\"\n    [class]=\"\n      current.status === 'rejected'\n        ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'\n        : current.status === 'done'\n          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'\n          : 'border-brand-100 bg-brand-50 text-brand-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200'\n    \"\n  >\n    <p>{{ nextStep() }}</p>\n    @if (current.status === 'rejected' && current.rejectionReason) {\n      <p class=\"mt-1 font-medium\">\n        {{ t('details.reasonLabel') }} <span dir=\"auto\">{{ current.rejectionReason }}</span>\n      </p>\n    }\n  </div>\n\n  @if (request(); as open) {\n    <div\n      class=\"mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200\"\n      role=\"status\"\n    >\n      <p class=\"font-medium\">\n        {{ open.line }}\n        <span class=\"ms-1 text-xs font-normal text-amber-700 dark:text-amber-300\"\n          >· {{ open.at | timeAgo }}</span\n        >\n      </p>\n      @if (open.reason) {\n        <p class=\"mt-1 whitespace-pre-line\" dir=\"auto\">{{ open.reason }}</p>\n      }\n      <p class=\"mt-1 text-xs text-amber-800 dark:text-amber-300/90\">{{ open.hint }}</p>\n    </div>\n  }\n\n  <div class=\"mt-6 grid gap-6 lg:grid-cols-3\">\n    <div class=\"space-y-6 lg:col-span-2\">\n      <section class=\"card p-6\">\n        <h2 class=\"text-sm font-semibold text-slate-900 dark:text-slate-100\">\n          {{ t('details.description') }}\n        </h2>\n        <p\n          class=\"mt-3 text-sm leading-6 whitespace-pre-line text-slate-700 dark:text-slate-300\"\n          dir=\"auto\"\n        >\n          {{ current.description }}\n        </p>\n      </section>\n      <app-activity-feed [task]=\"current\" [activity]=\"activity()\" />\n    </div>\n\n    <aside class=\"card h-fit p-6\">\n      @if (current.estimateMinutes !== null) {\n        <h2 class=\"text-sm font-semibold text-slate-900 dark:text-slate-100\">\n          {{ t('timer.title') }}\n        </h2>\n        <div class=\"mt-3 mb-6\">\n          <app-task-timer [task]=\"current\" [detailed]=\"true\" />\n        </div>\n      }\n      <h2 class=\"text-sm font-semibold text-slate-900 dark:text-slate-100\">\n        {{ t('details.details') }}\n      </h2>\n      <dl class=\"mt-4 space-y-4 text-sm\">\n        @if (current.followUpOf; as origin) {\n          <div>\n            <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.followUpOf') }}</dt>\n            <dd class=\"mt-0.5\">\n              @if (store.task(origin.id)) {\n                <a\n                  [routerLink]=\"['/tasks', origin.id]\"\n                  class=\"font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400\"\n                  >{{ origin.id }}</a\n                >\n              } @else {\n                <span class=\"font-mono text-xs font-medium text-slate-700 dark:text-slate-300\">{{\n                  origin.id\n                }}</span>\n              }\n              @if (origin.deleted) {\n                <span class=\"ms-1 text-xs text-slate-500 dark:text-slate-400\">{{\n                  t('details.deletedSuffix')\n                }}</span>\n              }\n              <span class=\"block font-medium text-slate-900 dark:text-slate-100\" dir=\"auto\">{{\n                origin.title\n              }}</span>\n            </dd>\n          </div>\n        }\n        @if (followUps().length > 0) {\n          <div>\n            <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.followUps') }}</dt>\n            <dd class=\"mt-1\">\n              <ul class=\"space-y-1.5\">\n                @for (followUp of followUps(); track followUp.id) {\n                  <li>\n                    <a\n                      [routerLink]=\"['/tasks', followUp.id]\"\n                      class=\"font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400\"\n                      >{{ followUp.id }}</a\n                    >\n                    <span class=\"block font-medium text-slate-900 dark:text-slate-100\" dir=\"auto\">{{\n                      followUp.title\n                    }}</span>\n                  </li>\n                }\n              </ul>\n            </dd>\n          </div>\n        }\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.project') }}</dt>\n          <dd class=\"mt-0.5 font-medium text-slate-900 dark:text-slate-100\">\n            {{ store.projectName(current.projectId) }}\n          </dd>\n        </div>\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.product') }}</dt>\n          <dd class=\"mt-0.5 font-medium text-slate-900 dark:text-slate-100\">\n            {{ store.productName(store.project(current.projectId)?.productId ?? null) }}\n          </dd>\n        </div>\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.mainClient') }}</dt>\n          @if (store.projectClient(current.projectId); as client) {\n            <dd class=\"mt-0.5 font-medium text-slate-900 dark:text-slate-100\">{{ client.name }}</dd>\n          } @else {\n            <dd class=\"mt-0.5 text-slate-500 dark:text-slate-400\">\n              {{ t('details.noMainClient') }}\n            </dd>\n          }\n        </div>\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">\n            {{ isTrip() ? t('details.date') : t('details.dueDate') }}\n          </dt>\n          <dd\n            class=\"mt-0.5 font-medium\"\n            [class]=\"\n              overdue()\n                ? 'text-rose-600 dark:text-rose-400'\n                : 'text-slate-900 dark:text-slate-100'\n            \"\n          >\n            @if (current.dueDate) {\n              <!-- A trip's day comes with its time -->\n              {{\n                isTrip()\n                  ? i18n.when(current.dueDate, current.dueTime)\n                  : (current.dueDate | localDate: 'weekday')\n              }}\n            } @else {\n              {{ t('details.noDueDate') }}\n            }\n            @if (overdue()) {\n              · {{ t('details.overdueSuffix') }}\n            }\n          </dd>\n        </div>\n        @if (current.location) {\n          <div>\n            <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.location') }}</dt>\n            <dd class=\"mt-0.5 font-medium text-slate-900 dark:text-slate-100\" dir=\"auto\">\n              {{ current.location }}\n            </dd>\n          </div>\n        }\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.engineer') }}</dt>\n          <dd class=\"mt-1 font-medium text-slate-900 dark:text-slate-100\">\n            @if (current.assigneeId) {\n              <span class=\"flex items-center gap-2\">\n                <app-avatar [name]=\"store.userName(current.assigneeId)\" size=\"sm\" />\n                {{ store.userName(current.assigneeId) }}\n              </span>\n            } @else {\n              <span class=\"text-slate-500 dark:text-slate-400\">{{\n                t('common.notAssignedYet')\n              }}</span>\n            }\n          </dd>\n        </div>\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.createdBy') }}</dt>\n          <dd class=\"mt-1 flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100\">\n            <app-avatar [name]=\"store.userName(current.createdById)\" size=\"sm\" />\n            {{ store.userName(current.createdById) }}\n          </dd>\n        </div>\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.created') }}</dt>\n          <dd class=\"mt-0.5 text-slate-900 dark:text-slate-200\">\n            {{ current.createdAt | localDate: 'dateTime' }}\n          </dd>\n        </div>\n        <div>\n          <dt class=\"text-slate-500 dark:text-slate-400\">{{ t('details.updated') }}</dt>\n          <dd class=\"mt-0.5 text-slate-900 dark:text-slate-200\">\n            {{ current.updatedAt | localDate: 'dateTime' }}\n          </dd>\n        </div>\n      </dl>\n    </aside>\n  </div>\n} @else {\n  <div class=\"card px-6 py-16 text-center\">\n    <p class=\"text-sm font-medium text-slate-900 dark:text-slate-100\">\n      {{ t('common.taskNotFound', { id: id() }) }}\n    </p>\n    <a routerLink=\"/tasks\" class=\"btn-secondary mt-4\">{{ t('common.backToTasks') }}</a>\n  </div>\n}\n"],"file":"/src/app/features/tasks/task-details-page.spec.ts"}

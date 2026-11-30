@@ -16,6 +16,7 @@ import { PortalApi } from './core/data/portal-api';
 import { I18n } from './core/i18n/i18n';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title-strategy';
 import { TaskStore } from './core/task-store';
+import { Theme } from './core/theme';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -28,9 +29,9 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     // Phase 1: demo data in the browser. The backend phase swaps in an HTTP implementation here.
     { provide: PortalApi, useClass: MockPortalApi },
-    // Before the first screen: set the page language and direction, and load the data, so
-    // guards and pages never see an empty store.
+    // Before the first screen: apply theme, set page language/direction, and load data.
     provideAppInitializer(() => {
+      inject(Theme);
       inject(I18n);
       return inject(TaskStore).load();
     }),

@@ -1,9 +1,9 @@
 <div class="flex flex-wrap items-start justify-between gap-3">
   <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
       {{ t('dashboard.title') }}
     </h1>
-    <p class="mt-1 text-sm text-slate-600">{{ t('dashboard.intro') }}</p>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ t('dashboard.intro') }}</p>
   </div>
   <!-- All the data as an Excel file, for analysis -->
   <button
@@ -30,25 +30,29 @@
   @for (stat of stats(); track stat.key) {
     <button
       type="button"
-      class="card p-4 text-start transition-colors hover:border-brand-300 hover:bg-slate-50"
+      class="card p-4 text-start transition-colors hover:border-brand-300 hover:bg-slate-50 dark:hover:border-sky-400/50 dark:hover:bg-[#161d2b]"
       (click)="openStat(stat)"
     >
       <span class="block text-3xl font-semibold tabular-nums" [class]="stat.tone">{{
         stat.count
       }}</span>
-      <span class="mt-1 block text-sm text-slate-600">{{ statLabel(stat) }}</span>
+      <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">{{
+        statLabel(stat)
+      }}</span>
     </button>
   }
 </div>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-5">
   <section class="card overflow-hidden lg:col-span-3">
-    <h2 class="px-5 pt-5 text-sm font-semibold text-slate-900">
+    <h2 class="px-5 pt-5 text-sm font-semibold text-slate-900 dark:text-slate-100">
       {{ t('dashboard.workload.title') }}
     </h2>
     <div class="mt-3 overflow-x-auto">
       <table class="min-w-full text-sm">
-        <thead class="bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase">
+        <thead
+          class="bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase dark:bg-[#161d2b]/80 dark:text-slate-400"
+        >
           <tr>
             <th scope="col" class="px-5 py-2.5 text-start">
               {{ t('dashboard.workload.engineer') }}
@@ -68,28 +72,42 @@
             </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
           @for (row of workload(); track row.person.id) {
             <tr>
               <td class="px-5 py-3">
-                <span class="flex items-center gap-2 font-medium whitespace-nowrap text-slate-900">
+                <span
+                  class="flex items-center gap-2 font-medium whitespace-nowrap text-slate-900 dark:text-slate-100"
+                >
                   <app-avatar [name]="row.person.name" size="sm" />
                   {{ row.person.name }}
-                  <span class="text-xs font-normal text-slate-500">{{
+                  <span class="text-xs font-normal text-slate-500 dark:text-slate-400">{{
                     i18n.role(row.person.role)
                   }}</span>
                 </span>
               </td>
-              <td class="px-3 py-3 text-end text-slate-700 tabular-nums">{{ row.toConfirm }}</td>
-              <td class="px-3 py-3 text-end text-slate-700 tabular-nums">{{ row.inProgress }}</td>
-              <td class="px-3 py-3 text-end text-slate-700 tabular-nums">{{ row.onHold }}</td>
+              <td class="px-3 py-3 text-end text-slate-700 tabular-nums dark:text-slate-300">
+                {{ row.toConfirm }}
+              </td>
+              <td class="px-3 py-3 text-end text-slate-700 tabular-nums dark:text-slate-300">
+                {{ row.inProgress }}
+              </td>
+              <td class="px-3 py-3 text-end text-slate-700 tabular-nums dark:text-slate-300">
+                {{ row.onHold }}
+              </td>
               <td
                 class="px-3 py-3 text-end tabular-nums"
-                [class]="row.overdue > 0 ? 'font-semibold text-rose-600' : 'text-slate-700'"
+                [class]="
+                  row.overdue > 0
+                    ? 'font-semibold text-rose-600 dark:text-rose-400'
+                    : 'text-slate-700 dark:text-slate-300'
+                "
               >
                 {{ row.overdue }}
               </td>
-              <td class="px-5 py-3 text-end text-slate-700 tabular-nums">{{ row.doneRecently }}</td>
+              <td class="px-5 py-3 text-end text-slate-700 tabular-nums dark:text-slate-300">
+                {{ row.doneRecently }}
+              </td>
             </tr>
           }
         </tbody>
@@ -99,44 +117,240 @@
 
   <section class="card p-5 lg:col-span-2">
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2 class="text-sm font-semibold text-slate-900">{{ t('dashboard.projects.title') }}</h2>
-      <a routerLink="/projects" class="text-xs font-medium text-brand-700 hover:underline">{{
-        t('dashboard.projects.all')
-      }}</a>
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        {{ t('dashboard.projects.title') }}
+      </h2>
+      <a
+        routerLink="/projects"
+        class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+        >{{ t('dashboard.projects.all') }}</a
+      >
     </div>
-    <!-- Each row opens the project's open tasks -->
-    <ul class="mt-3 space-y-1">
+    <!-- Each row button opens the project's open tasks; details link opens Project Details -->
+    <ul class="mt-3 space-y-2.5">
       @for (row of projects(); track row.project.id) {
-        <li>
+        <li class="rounded-lg border border-slate-100 p-2 dark:border-slate-800/80">
           <button
             type="button"
-            class="block w-full rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-slate-50"
+            class="block w-full rounded px-1 py-0.5 text-start transition-colors hover:bg-slate-50 dark:hover:bg-[#161d2b]"
             (click)="openProject(row.project.id)"
           >
             <span class="flex items-baseline justify-between gap-3 text-sm">
-              <span class="font-medium text-slate-900">{{ row.project.name }}</span>
-              <span class="text-xs text-slate-500">{{
+              <span class="font-medium text-slate-900 dark:text-slate-100">{{
+                row.project.name
+              }}</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">{{
                 i18n.plural('dashboard.projects.count', row.open)
               }}</span>
             </span>
-            <span class="mt-1.5 block h-2 rounded-full bg-slate-100" aria-hidden="true">
+            <span
+              class="mt-1.5 block h-2 rounded-full bg-slate-100 dark:bg-slate-800"
+              aria-hidden="true"
+            >
               <span
-                class="block h-2 rounded-full bg-brand-500"
+                class="block h-2 rounded-full bg-brand-500 dark:bg-sky-400"
                 [style.width.%]="row.percent"
               ></span>
             </span>
           </button>
+
+          <div class="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5 text-slate-500 dark:text-slate-400">
+              @if (row.project.phase) {
+                <span class="rounded bg-brand-50 px-1.5 py-0.5 font-medium text-brand-700 dark:bg-sky-500/15 dark:text-sky-300">
+                  {{ row.project.phase }}
+                </span>
+              }
+              <span>
+                {{ row.systemsText }}
+                @if (row.systems.length > 0) {
+                  ({{ row.systems.length }})
+                }
+              </span>
+              @if (row.project.targetGoLiveDate) {
+                <span
+                  class="rounded px-1.5 py-0.5 font-mono"
+                  [class]="
+                    row.goLiveUrgency === 'past'
+                      ? 'bg-rose-50 font-semibold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                      : row.goLiveUrgency === 'upcoming'
+                        ? 'bg-amber-50 font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                        : 'text-slate-600 dark:text-slate-300'
+                  "
+                >
+                  {{ row.project.targetGoLiveDate }}
+                </span>
+              }
+              @if (row.activeDelays > 0) {
+                <span class="rounded bg-rose-50 px-1.5 py-0.5 font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                  {{ i18n.plural('projects.details.activeDelaysCount', row.activeDelays) }}
+                </span>
+              }
+            </div>
+            <a
+              [routerLink]="['/projects', row.project.id]"
+              class="font-medium text-brand-700 hover:underline dark:text-sky-400"
+            >
+              {{ t('projects.viewDetails') }}
+            </a>
+          </div>
         </li>
       }
     </ul>
   </section>
 </div>
 
+<!-- Portfolio Delivery, Target Go-Lives, Active Delays & Upcoming Meetings -->
+<section class="card mt-6 p-5">
+  <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+    {{ t('dashboard.delivery.title') }}
+  </h2>
+
+  <div class="mt-4 grid gap-6 lg:grid-cols-3">
+    <!-- Upcoming Target Go-Lives -->
+    <div class="card-elevated p-4">
+      <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+        {{ t('dashboard.delivery.upcomingGoLives') }}
+      </h3>
+      @if (upcomingGoLives().length === 0) {
+        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          {{ t('dashboard.delivery.noUpcomingGoLives') }}
+        </p>
+      } @else {
+        <ul class="mt-3 space-y-2.5">
+          @for (item of upcomingGoLives(); track item.project.id) {
+            <li class="flex items-start justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <a
+                  [routerLink]="['/projects', item.project.id]"
+                  class="font-semibold text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-sky-300"
+                >
+                  {{ item.project.name }}
+                </a>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                  {{ item.project.phase || t('projects.noPhase') }} · {{ item.systemsText }}
+                </p>
+              </div>
+              <span
+                class="shrink-0 rounded px-2 py-0.5 font-mono text-[11px] font-semibold"
+                [class]="
+                  item.goLiveUrgency === 'past'
+                    ? 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                "
+              >
+                {{ item.project.targetGoLiveDate }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- Active Project Delays (Client vs Internal) -->
+    <div class="card-elevated p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+          {{ t('dashboard.delivery.activeDelays') }}
+        </h3>
+        <div class="flex gap-2 text-[11px] font-medium">
+          <span class="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            {{ t('dashboard.delivery.clientDelays') }}: {{ activeDelaysSummary().clientCount }}
+          </span>
+          <span class="rounded bg-sky-100 px-1.5 py-0.5 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300">
+            {{ t('dashboard.delivery.internalDelays') }}: {{ activeDelaysSummary().internalCount }}
+          </span>
+        </div>
+      </div>
+
+      @if (activeDelaysSummary().items.length === 0) {
+        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          {{ t('dashboard.delivery.noActiveDelays') }}
+        </p>
+      } @else {
+        <ul class="mt-3 space-y-2.5">
+          @for (delay of activeDelaysSummary().items; track delay.id) {
+            <li class="text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <a
+                  [routerLink]="['/projects', delay.projectId]"
+                  class="font-semibold text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-sky-300"
+                >
+                  {{ store.projectName(delay.projectId) }}
+                </a>
+                <span
+                  class="rounded px-1.5 py-0.5 text-[11px] font-medium"
+                  [class]="
+                    delay.source === 'client'
+                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                      : 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300'
+                  "
+                >
+                  {{ delaySourceLabel(delay.source) }}
+                </span>
+              </div>
+              <p class="mt-0.5 truncate text-[11px] text-slate-600 dark:text-slate-400" dir="auto">
+                {{ delay.reason }}
+              </p>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- Upcoming Meetings & Calendar -->
+    <div class="card-elevated p-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+          {{ t('dashboard.delivery.upcomingMeetings') }}
+        </h3>
+        <a
+          routerLink="/calendar"
+          class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+        >
+          {{ t('dashboard.delivery.openCalendar') }}
+        </a>
+      </div>
+
+      @if (upcomingMeetings().length === 0) {
+        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          {{ t('dashboard.delivery.noMeetings') }}
+        </p>
+      } @else {
+        <ul class="mt-3 space-y-2.5">
+          @for (mtg of upcomingMeetings(); track mtg.id) {
+            <li class="text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <a
+                  routerLink="/calendar"
+                  class="truncate font-semibold text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-sky-300"
+                  dir="auto"
+                >
+                  {{ mtg.title }}
+                </a>
+                <span class="shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  {{ mtg.date }} {{ mtg.time }}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                {{ mtg.projectId ? store.projectName(mtg.projectId) : t('calendar.noProject') }}
+              </p>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- People MUST remain the last <section> (expected by dashboard-page.spec.ts) -->
 <section class="card mt-6 p-5">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h2 class="text-sm font-semibold text-slate-900">{{ t('dashboard.people.title') }}</h2>
-      <p class="mt-1 text-sm text-slate-600">{{ t('dashboard.people.intro') }}</p>
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        {{ t('dashboard.people.title') }}
+      </h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ t('dashboard.people.intro') }}</p>
     </div>
     <a routerLink="/master-data/people" class="btn-secondary">{{ t('dashboard.people.manage') }}</a>
   </div>
@@ -150,10 +364,10 @@
             <li class="flex items-center gap-2.5">
               <app-avatar [name]="user.name" size="sm" />
               <span class="min-w-0">
-                <span class="block truncate text-sm font-medium text-slate-900"
+                <span class="block truncate text-sm font-medium text-slate-900 dark:text-slate-100"
                   ><span dir="auto">{{ user.name }}</span></span
                 >
-                <span class="block truncate text-xs text-slate-500"
+                <span class="block truncate text-xs text-slate-500 dark:text-slate-400"
                   ><bdi>{{ user.email }}</bdi></span
                 >
               </span>

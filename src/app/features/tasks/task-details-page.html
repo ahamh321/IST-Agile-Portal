@@ -1,15 +1,17 @@
 @if (task(); as current) {
   <a
     routerLink="/tasks"
-    class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900"
+    class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
     ><span class="inline-block rtl:rotate-180" aria-hidden="true">←</span>
     {{ t('common.backToTasks') }}</a
   >
 
   <div class="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
     <div class="min-w-0">
-      <p class="font-mono text-sm text-slate-500">{{ current.id }}</p>
-      <h1 class="mt-1 text-2xl font-semibold tracking-tight text-balance text-slate-900">
+      <p class="font-mono text-sm text-slate-500 dark:text-slate-400">{{ current.id }}</p>
+      <h1
+        class="mt-1 text-2xl font-semibold tracking-tight text-balance text-slate-900 dark:text-slate-50"
+      >
         <span dir="auto">{{ current.title }}</span>
       </h1>
       <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -17,19 +19,22 @@
         <app-priority-badge [priority]="current.priority" />
         <app-type-badge [type]="current.type" />
         @if (current.followUpOf) {
-          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">{{
-            t('common.followUp')
-          }}</span>
+          <span
+            class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >{{ t('common.followUp') }}</span
+          >
         }
         @if (openQuestionCount() > 0) {
-          <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">{{
-            openQuestionsLabel()
-          }}</span>
+          <span
+            class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+            >{{ openQuestionsLabel() }}</span
+          >
         }
         @if (overdue()) {
-          <span class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">{{
-            t('common.overdue')
-          }}</span>
+          <span
+            class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+            >{{ t('common.overdue') }}</span
+          >
         }
       </div>
     </div>
@@ -43,24 +48,24 @@
           class="h-1.5 rounded-full"
           [class]="
             step.state === 'complete'
-              ? 'bg-brand-600'
+              ? 'bg-brand-600 dark:bg-sky-400'
               : step.state === 'current'
-                ? 'bg-brand-300'
+                ? 'bg-brand-300 dark:bg-sky-500/45'
                 : step.state === 'rejected'
                   ? 'bg-rose-500'
                   : step.state === 'held'
-                    ? 'bg-slate-400'
-                    : 'bg-slate-200'
+                    ? 'bg-slate-400 dark:bg-slate-500'
+                    : 'bg-slate-200 dark:bg-slate-800'
           "
         ></span>
         <span
           class="text-xs font-medium sm:text-sm"
           [class]="
             step.state === 'upcoming'
-              ? 'text-slate-400'
+              ? 'text-slate-400 dark:text-slate-500'
               : step.state === 'rejected'
-                ? 'text-rose-700'
-                : 'text-slate-700'
+                ? 'text-rose-700 dark:text-rose-400'
+                : 'text-slate-700 dark:text-slate-200'
           "
           >{{ step.label }}</span
         >
@@ -72,10 +77,10 @@
     class="mt-4 rounded-lg border px-4 py-3 text-sm"
     [class]="
       current.status === 'rejected'
-        ? 'border-rose-200 bg-rose-50 text-rose-800'
+        ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
         : current.status === 'done'
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          : 'border-brand-100 bg-brand-50 text-brand-800'
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
+          : 'border-brand-100 bg-brand-50 text-brand-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200'
     "
   >
     <p>{{ nextStep() }}</p>
@@ -88,25 +93,32 @@
 
   @if (request(); as open) {
     <div
-      class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+      class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
       role="status"
     >
       <p class="font-medium">
         {{ open.line }}
-        <span class="ms-1 text-xs font-normal text-amber-700">· {{ open.at | timeAgo }}</span>
+        <span class="ms-1 text-xs font-normal text-amber-700 dark:text-amber-300"
+          >· {{ open.at | timeAgo }}</span
+        >
       </p>
       @if (open.reason) {
         <p class="mt-1 whitespace-pre-line" dir="auto">{{ open.reason }}</p>
       }
-      <p class="mt-1 text-xs text-amber-800">{{ open.hint }}</p>
+      <p class="mt-1 text-xs text-amber-800 dark:text-amber-300/90">{{ open.hint }}</p>
     </div>
   }
 
   <div class="mt-6 grid gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2">
       <section class="card p-6">
-        <h2 class="text-sm font-semibold text-slate-900">{{ t('details.description') }}</h2>
-        <p class="mt-3 text-sm leading-6 whitespace-pre-line text-slate-700" dir="auto">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {{ t('details.description') }}
+        </h2>
+        <p
+          class="mt-3 text-sm leading-6 whitespace-pre-line text-slate-700 dark:text-slate-300"
+          dir="auto"
+        >
           {{ current.description }}
         </p>
       </section>
@@ -115,46 +127,56 @@
 
     <aside class="card h-fit p-6">
       @if (current.estimateMinutes !== null) {
-        <h2 class="text-sm font-semibold text-slate-900">{{ t('timer.title') }}</h2>
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {{ t('timer.title') }}
+        </h2>
         <div class="mt-3 mb-6">
           <app-task-timer [task]="current" [detailed]="true" />
         </div>
       }
-      <h2 class="text-sm font-semibold text-slate-900">{{ t('details.details') }}</h2>
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        {{ t('details.details') }}
+      </h2>
       <dl class="mt-4 space-y-4 text-sm">
         @if (current.followUpOf; as origin) {
           <div>
-            <dt class="text-slate-500">{{ t('details.followUpOf') }}</dt>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.followUpOf') }}</dt>
             <dd class="mt-0.5">
               @if (store.task(origin.id)) {
                 <a
                   [routerLink]="['/tasks', origin.id]"
-                  class="font-mono text-xs font-medium text-brand-700 hover:underline"
+                  class="font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
                   >{{ origin.id }}</a
                 >
               } @else {
-                <span class="font-mono text-xs font-medium text-slate-700">{{ origin.id }}</span>
+                <span class="font-mono text-xs font-medium text-slate-700 dark:text-slate-300">{{
+                  origin.id
+                }}</span>
               }
               @if (origin.deleted) {
-                <span class="ms-1 text-xs text-slate-500">{{ t('details.deletedSuffix') }}</span>
+                <span class="ms-1 text-xs text-slate-500 dark:text-slate-400">{{
+                  t('details.deletedSuffix')
+                }}</span>
               }
-              <span class="block font-medium text-slate-900" dir="auto">{{ origin.title }}</span>
+              <span class="block font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
+                origin.title
+              }}</span>
             </dd>
           </div>
         }
         @if (followUps().length > 0) {
           <div>
-            <dt class="text-slate-500">{{ t('details.followUps') }}</dt>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.followUps') }}</dt>
             <dd class="mt-1">
               <ul class="space-y-1.5">
                 @for (followUp of followUps(); track followUp.id) {
                   <li>
                     <a
                       [routerLink]="['/tasks', followUp.id]"
-                      class="font-mono text-xs font-medium text-brand-700 hover:underline"
+                      class="font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
                       >{{ followUp.id }}</a
                     >
-                    <span class="block font-medium text-slate-900" dir="auto">{{
+                    <span class="block font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
                       followUp.title
                     }}</span>
                   </li>
@@ -164,28 +186,39 @@
           </div>
         }
         <div>
-          <dt class="text-slate-500">{{ t('details.project') }}</dt>
-          <dd class="mt-0.5 font-medium text-slate-900">
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.project') }}</dt>
+          <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
             {{ store.projectName(current.projectId) }}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-500">{{ t('details.product') }}</dt>
-          <dd class="mt-0.5 font-medium text-slate-900">
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.product') }}</dt>
+          <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
             {{ store.productName(store.project(current.projectId)?.productId ?? null) }}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-500">{{ t('details.mainClient') }}</dt>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.mainClient') }}</dt>
           @if (store.projectClient(current.projectId); as client) {
-            <dd class="mt-0.5 font-medium text-slate-900">{{ client.name }}</dd>
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">{{ client.name }}</dd>
           } @else {
-            <dd class="mt-0.5 text-slate-500">{{ t('details.noMainClient') }}</dd>
+            <dd class="mt-0.5 text-slate-500 dark:text-slate-400">
+              {{ t('details.noMainClient') }}
+            </dd>
           }
         </div>
         <div>
-          <dt class="text-slate-500">{{ isTrip() ? t('details.date') : t('details.dueDate') }}</dt>
-          <dd class="mt-0.5 font-medium" [class]="overdue() ? 'text-rose-600' : 'text-slate-900'">
+          <dt class="text-slate-500 dark:text-slate-400">
+            {{ isTrip() ? t('details.date') : t('details.dueDate') }}
+          </dt>
+          <dd
+            class="mt-0.5 font-medium"
+            [class]="
+              overdue()
+                ? 'text-rose-600 dark:text-rose-400'
+                : 'text-slate-900 dark:text-slate-100'
+            "
+          >
             @if (current.dueDate) {
               <!-- A trip's day comes with its time -->
               {{
@@ -203,44 +236,54 @@
         </div>
         @if (current.location) {
           <div>
-            <dt class="text-slate-500">{{ t('details.location') }}</dt>
-            <dd class="mt-0.5 font-medium text-slate-900" dir="auto">{{ current.location }}</dd>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.location') }}</dt>
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100" dir="auto">
+              {{ current.location }}
+            </dd>
           </div>
         }
         <div>
-          <dt class="text-slate-500">{{ t('details.engineer') }}</dt>
-          <dd class="mt-1 font-medium text-slate-900">
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.engineer') }}</dt>
+          <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">
             @if (current.assigneeId) {
               <span class="flex items-center gap-2">
                 <app-avatar [name]="store.userName(current.assigneeId)" size="sm" />
                 {{ store.userName(current.assigneeId) }}
               </span>
             } @else {
-              <span class="text-slate-500">{{ t('common.notAssignedYet') }}</span>
+              <span class="text-slate-500 dark:text-slate-400">{{
+                t('common.notAssignedYet')
+              }}</span>
             }
           </dd>
         </div>
         <div>
-          <dt class="text-slate-500">{{ t('details.createdBy') }}</dt>
-          <dd class="mt-1 flex items-center gap-2 font-medium text-slate-900">
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.createdBy') }}</dt>
+          <dd class="mt-1 flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
             <app-avatar [name]="store.userName(current.createdById)" size="sm" />
             {{ store.userName(current.createdById) }}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-500">{{ t('details.created') }}</dt>
-          <dd class="mt-0.5 text-slate-900">{{ current.createdAt | localDate: 'dateTime' }}</dd>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.created') }}</dt>
+          <dd class="mt-0.5 text-slate-900 dark:text-slate-200">
+            {{ current.createdAt | localDate: 'dateTime' }}
+          </dd>
         </div>
         <div>
-          <dt class="text-slate-500">{{ t('details.updated') }}</dt>
-          <dd class="mt-0.5 text-slate-900">{{ current.updatedAt | localDate: 'dateTime' }}</dd>
+          <dt class="text-slate-500 dark:text-slate-400">{{ t('details.updated') }}</dt>
+          <dd class="mt-0.5 text-slate-900 dark:text-slate-200">
+            {{ current.updatedAt | localDate: 'dateTime' }}
+          </dd>
         </div>
       </dl>
     </aside>
   </div>
 } @else {
   <div class="card px-6 py-16 text-center">
-    <p class="text-sm font-medium text-slate-900">{{ t('common.taskNotFound', { id: id() }) }}</p>
+    <p class="text-sm font-medium text-slate-900 dark:text-slate-100">
+      {{ t('common.taskNotFound', { id: id() }) }}
+    </p>
     <a routerLink="/tasks" class="btn-secondary mt-4">{{ t('common.backToTasks') }}</a>
   </div>
 }

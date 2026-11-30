@@ -1,0 +1,157 @@
+<div class="card overflow-hidden">
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 dark:border-slate-800/80"
+  >
+    <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      {{ monthTitle() }}
+    </h2>
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        class="btn-secondary px-2.5 py-1.5 text-xs"
+        [attr.aria-label]="t('views.prevMonth')"
+        [title]="t('views.prevMonth')"
+        (click)="shiftMonth(-1)"
+      >
+        <span class="inline-block rtl:rotate-180" aria-hidden="true">←</span>
+      </button>
+      <button type="button" class="btn-secondary px-3 py-1.5 text-xs" (click)="goToday()">
+        {{ t('views.today') }}
+      </button>
+      <button
+        type="button"
+        class="btn-secondary px-2.5 py-1.5 text-xs"
+        [attr.aria-label]="t('views.nextMonth')"
+        [title]="t('views.nextMonth')"
+        (click)="shiftMonth(1)"
+      >
+        <span class="inline-block rtl:rotate-180" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <div class="min-w-[640px]">
+      <div
+        class="grid grid-cols-7 border-b border-slate-200/80 bg-slate-50/90 text-xs font-medium text-slate-500 dark:border-slate-800/80 dark:bg-[#161d2b]/70 dark:text-slate-400"
+      >
+        @for (day of weekdayNames(); track day) {
+          <div class="px-2.5 py-2 text-center">{{ day }}</div>
+        }
+      </div>
+
+      <div class="grid grid-cols-7 divide-x divide-y divide-slate-200/70 dark:divide-slate-800/70">
+        @for (day of days(); track day.key) {
+          @let limit = isExpanded(day.key) ? day.tasks.length : 3;
+          <div
+            class="min-h-28 p-2 transition-colors"
+            [class]="
+              day.inMonth
+                ? 'bg-white dark:bg-[#111622]'
+                : 'bg-slate-50/60 text-slate-400 dark:bg-[#0b0f17]/70 dark:text-slate-600'
+            "
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span
+                class="inline-flex size-6 items-center justify-center rounded-full text-xs font-medium tabular-nums"
+                [class]="
+                  day.isToday
+                    ? 'bg-brand-600 font-semibold text-white dark:bg-sky-500 dark:text-slate-950'
+                    : day.inMonth
+                      ? 'text-slate-700 dark:text-slate-300'
+                      : 'text-slate-400 dark:text-slate-600'
+                "
+              >
+                {{ day.dayNumber }}
+              </span>
+            </div>
+
+            @if (day.tasks.length > 0) {
+              <ul class="mt-1.5 space-y-1">
+                @for (task of day.tasks.slice(0, limit); track task.id) {
+                  <li>
+                    <a
+                      [routerLink]="['/tasks', task.id]"
+                      class="flex items-center gap-1.5 rounded-md border px-1.5 py-1 text-xs transition-colors hover:border-brand-300 dark:hover:border-sky-400/50"
+                      [class]="
+                        overdue(task)
+                          ? 'border-rose-200 bg-rose-50/70 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+                          : 'border-slate-200/80 bg-slate-50/80 text-slate-800 dark:border-slate-800 dark:bg-[#161d2b] dark:text-slate-200'
+                      "
+                      [title]="task.id + ' · ' + task.title"
+                    >
+                      <span
+                        class="size-1.5 shrink-0 rounded-full"
+                        [class]="statusDot(task)"
+                        aria-hidden="true"
+                      ></span>
+                      @if (task.dueTime) {
+                        <span class="shrink-0 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                          {{ i18n.time(task.dueTime) }}
+                        </span>
+                      }
+                      <span class="truncate font-medium" dir="auto">{{ task.title }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+              @if (day.tasks.length > 3) {
+                <button
+                  type="button"
+                  class="mt-1 px-1 text-[11px] font-medium text-brand-700 hover:underline dark:text-sky-400"
+                  (click)="toggleExpanded(day.key)"
+                >
+                  {{
+                    isExpanded(day.key)
+                      ? '−'
+                      : t('views.moreCount', { count: day.tasks.length - 3 })
+                  }}
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (unscheduled().length > 0) {
+  <section class="card mt-4 p-4">
+    <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+      {{ t('views.unscheduled') }}
+      <span class="tabular-nums">· {{ unscheduled().length }}</span>
+    </h3>
+    <ul class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      @for (task of unscheduled(); track task.id) {
+        <li>
+          <a
+            [routerLink]="['/tasks', task.id]"
+            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-brand-300 dark:border-slate-800 dark:bg-[#161d2b]/70 dark:hover:border-sky-400/50"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs text-slate-500 dark:text-slate-400">{{
+                  task.id
+                }}</span>
+                <app-priority-badge [priority]="task.priority" />
+              </div>
+              <p class="mt-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100" dir="auto">
+                {{ task.title }}
+              </p>
+              <p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                {{ store.projectName(task.projectId) }}
+              </p>
+            </div>
+            <div class="flex shrink-0 flex-col items-end gap-1.5">
+              <app-status-badge [status]="task.status" />
+              @if (task.assigneeId) {
+                <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+              }
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

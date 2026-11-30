@@ -4,34 +4,36 @@
     <li>
       <a
         [routerLink]="['/tasks', task.id]"
-        class="card block p-4 transition-colors hover:border-brand-300 hover:bg-slate-50"
+        class="card block p-4 transition-colors hover:border-brand-300 hover:bg-slate-50 dark:hover:border-sky-400/50 dark:hover:bg-[#161d2b]"
       >
         <div class="flex items-center justify-between gap-3">
-          <span class="font-mono text-xs text-slate-500">{{ task.id }}</span>
+          <span class="font-mono text-xs text-slate-500 dark:text-slate-400">{{ task.id }}</span>
           <app-status-badge [status]="task.status" />
         </div>
-        <p class="mt-2 font-medium text-slate-900">
+        <p class="mt-2 font-medium text-slate-900 dark:text-slate-100">
           <span dir="auto">{{ task.title }}</span>
         </p>
-        <p class="mt-0.5 text-xs text-slate-500">{{ store.projectName(task.projectId) }}</p>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          {{ store.projectName(task.projectId) }}
+        </p>
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <app-priority-badge [priority]="task.priority" />
           <app-type-badge [type]="task.type" />
           @if (task.followUpOf) {
             <span
-              class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+              class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
               >{{ t('common.followUp') }}</span
             >
           }
           @if (hasOpenQuestion(task)) {
             <span
-              class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+              class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
               >{{ t('common.question') }}</span
             >
           }
           @if (task.request; as request) {
             <span
-              class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+              class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
               >{{
                 request.type === 'hold' ? t('common.holdRequested') : t('common.resumeRequested')
               }}</span
@@ -39,19 +41,23 @@
           }
         </div>
         <div
-          class="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs"
+          class="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800/80"
         >
           @if (task.assigneeId) {
-            <span class="flex min-w-0 items-center gap-1.5 text-slate-700">
+            <span class="flex min-w-0 items-center gap-1.5 text-slate-700 dark:text-slate-300">
               <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
               <span class="truncate">{{ store.userName(task.assigneeId) }}</span>
             </span>
           } @else {
-            <span class="text-slate-400">{{ t('common.notAssigned') }}</span>
+            <span class="text-slate-400 dark:text-slate-500">{{ t('common.notAssigned') }}</span>
           }
           <span
             class="shrink-0"
-            [class]="overdue(task) ? 'font-medium text-rose-600' : 'text-slate-500'"
+            [class]="
+              overdue(task)
+                ? 'font-medium text-rose-600 dark:text-rose-400'
+                : 'text-slate-500 dark:text-slate-400'
+            "
           >
             {{ dueLabel(task) }}
             @if (overdue(task)) {
@@ -67,8 +73,10 @@
 <!-- Tablets and up: a sortable table; double-click (or Enter) opens a task -->
 <div class="card hidden overflow-hidden md:block">
   <div class="overflow-x-auto">
-    <table class="min-w-full divide-y divide-slate-200 text-sm">
-      <thead class="bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase">
+    <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+      <thead
+        class="bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase dark:bg-[#161d2b]/80 dark:text-slate-400"
+      >
         <tr>
           <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('id')">
             <button type="button" class="sort-button" (click)="state.toggleSort('id')">
@@ -129,37 +137,43 @@
           </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 bg-white">
+      <tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-800/80 dark:bg-[#111622]">
         @for (task of tasks(); track task.id) {
           <tr
             tabindex="0"
-            class="cursor-pointer align-top transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
-            [class]="selectedId() === task.id ? 'bg-brand-50' : 'hover:bg-slate-50'"
+            class="cursor-pointer align-top transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-sky-400"
+            [class]="
+              selectedId() === task.id
+                ? 'bg-brand-50 dark:bg-sky-500/12'
+                : 'hover:bg-slate-50 dark:hover:bg-[#161d2b]'
+            "
             [title]="t('table.openHint')"
             (click)="selectedId.set(task.id)"
             (dblclick)="open(task)"
             (keydown.enter)="open(task)"
           >
-            <td class="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-500">
+            <td class="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">
               {{ task.id }}
             </td>
             <td class="min-w-64 px-4 py-3">
-              <span class="font-medium text-slate-900" dir="auto">{{ task.title }}</span>
+              <span class="font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
+                task.title
+              }}</span>
               @if (task.followUpOf) {
                 <span
-                  class="ms-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 align-middle text-xs font-medium text-slate-700"
+                  class="ms-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 align-middle text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                   >{{ t('common.followUp') }}</span
                 >
               }
               @if (hasOpenQuestion(task)) {
                 <span
-                  class="ms-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-800"
+                  class="ms-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
                   >{{ t('common.question') }}</span
                 >
               }
               @if (task.request; as request) {
                 <span
-                  class="ms-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-800"
+                  class="ms-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
                   >{{
                     request.type === 'hold'
                       ? t('common.holdRequested')
@@ -167,39 +181,46 @@
                   }}</span
                 >
               }
-              <p class="mt-0.5 text-xs text-slate-500">{{ store.projectName(task.projectId) }}</p>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {{ store.projectName(task.projectId) }}
+              </p>
             </td>
             <td class="px-4 py-3"><app-type-badge [type]="task.type" /></td>
             <td class="px-4 py-3"><app-priority-badge [priority]="task.priority" /></td>
             <td class="px-4 py-3"><app-status-badge [status]="task.status" /></td>
             <td class="px-4 py-3">
               @if (task.assigneeId) {
-                <span class="flex items-center gap-2 whitespace-nowrap">
+                <span class="flex items-center gap-2 whitespace-nowrap text-slate-800 dark:text-slate-200">
                   <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
                   {{ store.userName(task.assigneeId) }}
                 </span>
               } @else {
-                <span class="text-slate-400">{{ t('common.notAssigned') }}</span>
+                <span class="text-slate-400 dark:text-slate-500">{{ t('common.notAssigned') }}</span>
               }
             </td>
-            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-700 xl:table-cell">
+            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-700 xl:table-cell dark:text-slate-300">
               {{ store.userName(task.createdById) }}
             </td>
             <td class="px-4 py-3 whitespace-nowrap">
               @if (task.dueDate) {
-                <span [class]="overdue(task) ? 'font-medium text-rose-600' : 'text-slate-700'">{{
-                  task.dueDate | localDate
-                }}</span>
+                <span
+                  [class]="
+                    overdue(task)
+                      ? 'font-medium text-rose-600 dark:text-rose-400'
+                      : 'text-slate-700 dark:text-slate-300'
+                  "
+                  >{{ task.dueDate | localDate }}</span
+                >
                 @if (overdue(task)) {
-                  <span class="block text-xs font-medium text-rose-600">{{
+                  <span class="block text-xs font-medium text-rose-600 dark:text-rose-400">{{
                     t('common.overdue')
                   }}</span>
                 }
               } @else {
-                <span class="text-slate-400">—</span>
+                <span class="text-slate-400 dark:text-slate-500">—</span>
               }
             </td>
-            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-500 lg:table-cell">
+            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-500 lg:table-cell dark:text-slate-400">
               {{ task.createdAt | localDate }}
             </td>
           </tr>

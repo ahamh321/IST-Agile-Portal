@@ -61,7 +61,9 @@ export class TaskFilterBar {
         .projects()
         .filter(
           (project) =>
-            (productId === '' || project.productId === productId) &&
+            (productId === '' ||
+              project.productId === productId ||
+              project.systemIds.includes(productId)) &&
             (clientId === '' || project.clientId === clientId),
         ),
     );

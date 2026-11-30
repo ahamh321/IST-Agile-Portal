@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="INFO SYS TECH Software Solutions — IST">
+  <defs>
+    <linearGradient id="ring-metal" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="30%" stop-color="#cbd5e1" />
+      <stop offset="55%" stop-color="#f1f5f9" />
+      <stop offset="80%" stop-color="#94a3b8" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <radialGradient id="orange-core" cx="44%" cy="34%" r="66%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="42%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#c2410c" />
+    </radialGradient>
+    <linearGradient id="gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <path id="arc-top" d="M 38 120 A 82 82 0 0 1 202 120" />
+    <path id="arc-bottom" d="M 32 120 A 88 88 0 0 0 208 120" />
+  </defs>
+  <circle cx="120" cy="120" r="112" fill="url(#ring-metal)" stroke="#475569" stroke-width="3" />
+  <circle cx="120" cy="120" r="72" fill="url(#orange-core)" stroke="#7c2d12" stroke-width="2" />
+  <ellipse cx="120" cy="84" rx="54" ry="32" fill="url(#gloss)" />
+  <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="3.5" fill="#1e293b">
+    <textPath href="#arc-top" startOffset="50%" text-anchor="middle">INFO SYS TECH</textPath>
+  </text>
+  <text font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="2.2" fill="#334155">
+    <textPath href="#arc-bottom" startOffset="50%" text-anchor="middle">SOFTWARE SOLUTIONS</textPath>
+  </text>
+  <text x="120" y="144" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="-3" fill="#ffffff">ist</text>
+</svg>

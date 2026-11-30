@@ -1,0 +1,461 @@
+__vite_ssr_exportName__("homeUrl", () => { try { return homeUrl } catch {} });
+__vite_ssr_exportName__("BrandMark", () => { try { return BrandMark } catch {} });
+__vite_ssr_exportName__("LanguageSwitch", () => { try { return LanguageSwitch } catch {} });
+__vite_ssr_exportName__("ThemeSwitch", () => { try { return ThemeSwitch } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js", {"importedNames":["MANAGING_ROLES"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["inject"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["Router"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["ChangeDetectionStrategy","Component","input","signal"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject","input"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","inject","input"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Service","computed","signal"]});
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+const __vite_ssr_import_11__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+
+// src/app/core/auth-guards.ts
+
+
+function homeUrl(role) {
+  return __vite_ssr_import_1__.MANAGING_ROLES.includes(role) ? "/admin" : "/tasks";
+}
+
+// src/app/shared/brand-mark.ts
+
+
+function BrandMark_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = __vite_ssr_import_5__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(0, "span", 0)(1, "span", 2)(2, "img", 3);
+    __vite_ssr_import_5__.\u0275\u0275domListener("error", function BrandMark_Conditional_0_Template_img_error_2_listener() {
+      __vite_ssr_import_5__.\u0275\u0275restoreView(_r1);
+      const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext();
+      return __vite_ssr_import_5__.\u0275\u0275resetView(ctx_r1.onLogoError());
+    });
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd()();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(3, "span", 4)(4, "span", 5);
+    __vite_ssr_import_5__.\u0275\u0275text(5, "IST-Agile-Portal");
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(6, "span", 6);
+    __vite_ssr_import_5__.\u0275\u0275text(7, "INFO SYS TECH \xB7 SOFTWARE SOLUTIONS");
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd()()();
+  };
+  if (rf & 2) {
+    const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext();
+    __vite_ssr_import_5__.\u0275\u0275advance(2);
+    __vite_ssr_import_5__.\u0275\u0275domProperty("src", ctx_r1.logoSrc());
+  }
+}
+function BrandMark_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = __vite_ssr_import_5__.\u0275\u0275getCurrentView();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(0, "span", 1)(1, "span", 7)(2, "img", 8);
+    __vite_ssr_import_5__.\u0275\u0275domListener("error", function BrandMark_Conditional_1_Template_img_error_2_listener() {
+      __vite_ssr_import_5__.\u0275\u0275restoreView(_r3);
+      const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext();
+      return __vite_ssr_import_5__.\u0275\u0275resetView(ctx_r1.onLogoError());
+    });
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd()();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(3, "span", 9)(4, "span", 10);
+    __vite_ssr_import_5__.\u0275\u0275text(5, "IST-Agile-Portal");
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd();
+    __vite_ssr_import_5__.\u0275\u0275domElementStart(6, "span", 11);
+    __vite_ssr_import_5__.\u0275\u0275text(7, "Info Sys Tech");
+    __vite_ssr_import_5__.\u0275\u0275domElementEnd()()();
+  };
+  if (rf & 2) {
+    const ctx_r1 = __vite_ssr_import_5__.\u0275\u0275nextContext();
+    __vite_ssr_import_5__.\u0275\u0275advance(2);
+    __vite_ssr_import_5__.\u0275\u0275domProperty("src", ctx_r1.logoSrc());
+  }
+}
+var PRIMARY_LOGO_SRC = "/assets/aistudio/Gemini_Generated_Image_iel5ptiel5ptiel5_fb53bd18.jfif";
+var FALLBACK_LOGO_SRC = "/assets/ist-logo-fallback.svg";
+var BrandMark = class _BrandMark {
+  size = (0,__vite_ssr_import_4__.input)(
+    "sm",
+    ...ngDevMode ? [{ debugName: "size" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  logoSrc = (0,__vite_ssr_import_4__.signal)(
+    PRIMARY_LOGO_SRC,
+    ...ngDevMode ? [{ debugName: "logoSrc" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  onLogoError() {
+    if (this.logoSrc() !== FALLBACK_LOGO_SRC) {
+      this.logoSrc.set(FALLBACK_LOGO_SRC);
+    }
+  }
+  static \u0275fac = function BrandMark_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _BrandMark)();
+  };
+  static \u0275cmp = /* @__PURE__ */ __vite_ssr_import_5__.\u0275\u0275defineComponent({ type: _BrandMark, selectors: [["app-brand-mark"]], inputs: { size: [1, "size"] }, decls: 2, vars: 1, consts: [[1, "inline-flex", "flex-col", "items-center", "gap-3"], [1, "inline-flex", "shrink-0", "items-center", "gap-2.5", "whitespace-nowrap"], [1, "inline-flex", "items-center", "justify-center", "rounded-full", "bg-white", "p-1.5", "shadow-md"], ["alt", "INFO SYS TECH Software Solutions \u2014 IST logo", "width", "1024", "height", "1024", "referrerpolicy", "no-referrer", 1, "h-24", "w-24", "rounded-full", "object-contain", "sm:h-28", "sm:w-28", 3, "error", "src"], [1, "flex", "flex-col", "items-center", "gap-1", "text-center"], ["lang", "en", 1, "font-display", "text-2xl", "font-bold", "tracking-tight", "text-slate-900", "dark:text-slate-100"], ["lang", "en", 1, "text-[11px]", "font-semibold", "tracking-[0.18em]", "text-slate-500", "uppercase", "dark:text-slate-400"], [1, "inline-flex", "shrink-0", "items-center", "justify-center", "rounded-full", "bg-white", "p-0.5", "shadow-xs"], ["alt", "INFO SYS TECH Software Solutions \u2014 IST logo", "width", "1024", "height", "1024", "referrerpolicy", "no-referrer", 1, "h-9", "w-9", "rounded-full", "object-contain", "sm:h-10", "sm:w-10", 3, "error", "src"], [1, "flex", "flex-col", "leading-tight"], ["lang", "en", 1, "font-display", "text-sm", "font-bold", "tracking-tight", "text-slate-900", "dark:text-slate-100"], ["lang", "en", 1, "hidden", "text-[10px]", "font-medium", "tracking-wider", "text-slate-500", "uppercase", "sm:block", "dark:text-slate-400"]], template: function BrandMark_Template(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_5__.\u0275\u0275conditionalCreate(0, BrandMark_Conditional_0_Template, 8, 1, "span", 0)(1, BrandMark_Conditional_1_Template, 8, 1, "span", 1);
+    };
+    if (rf & 2) {
+      __vite_ssr_import_5__.\u0275\u0275conditional(ctx.size() === "lg" ? 0 : 1);
+    }
+  }, encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_5__.\u0275setClassMetadata(BrandMark, [{
+    type: __vite_ssr_import_4__.Component,
+    args: [{
+      selector: "app-brand-mark",
+      changeDetection: __vite_ssr_import_4__.ChangeDetectionStrategy.OnPush,
+      template: `
+    @if (size() === "lg") {
+      <span class="inline-flex flex-col items-center gap-3">
+        <span
+          class="inline-flex items-center justify-center rounded-full bg-white p-1.5 shadow-md"
+        >
+          <img
+            [src]="logoSrc()"
+            alt="INFO SYS TECH Software Solutions \u2014 IST logo"
+            width="1024"
+            height="1024"
+            referrerpolicy="no-referrer"
+            (error)="onLogoError()"
+            class="h-24 w-24 rounded-full object-contain sm:h-28 sm:w-28"
+          />
+        </span>
+        <span class="flex flex-col items-center gap-1 text-center">
+          <span
+            class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+            lang="en"
+            >IST-Agile-Portal</span
+          >
+          <span
+            class="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase dark:text-slate-400"
+            lang="en"
+            >INFO SYS TECH \xB7 SOFTWARE SOLUTIONS</span
+          >
+        </span>
+      </span>
+    } @else {
+      <span class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+        <span
+          class="inline-flex shrink-0 items-center justify-center rounded-full bg-white p-0.5 shadow-xs"
+        >
+          <img
+            [src]="logoSrc()"
+            alt="INFO SYS TECH Software Solutions \u2014 IST logo"
+            width="1024"
+            height="1024"
+            referrerpolicy="no-referrer"
+            (error)="onLogoError()"
+            class="h-9 w-9 rounded-full object-contain sm:h-10 sm:w-10"
+          />
+        </span>
+        <span class="flex flex-col leading-tight">
+          <span
+            class="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100"
+            lang="en"
+            >IST-Agile-Portal</span
+          >
+          <span
+            class="hidden text-[10px] font-medium tracking-wider text-slate-500 uppercase sm:block dark:text-slate-400"
+            lang="en"
+            >Info Sys Tech</span
+          >
+        </span>
+      </span>
+    }
+  `
+    }]
+  }], null, { size: [{ type: __vite_ssr_import_5__.Input, args: [{ isSignal: true, alias: "size", required: false }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_5__.\u0275setClassDebugInfo(BrandMark, { className: "BrandMark", filePath: "src/app/shared/brand-mark.ts", lineNumber: 80 });
+})();
+
+// src/app/shared/language-switch.ts
+
+
+var LanguageSwitch = class _LanguageSwitch {
+  fullWidth = (0,__vite_ssr_import_6__.input)(
+    false,
+    ...ngDevMode ? [{ debugName: "fullWidth" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  i18n = (0,__vite_ssr_import_6__.inject)((0,__vite_ssr_import_0__.I18n));
+  otherLang = (0,__vite_ssr_import_6__.computed)(
+    () => this.i18n.lang() === "ar" ? "en" : "ar",
+    ...ngDevMode ? [{ debugName: "otherLang" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  static \u0275fac = function LanguageSwitch_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _LanguageSwitch)();
+  };
+  static \u0275cmp = /* @__PURE__ */ __vite_ssr_import_7__.\u0275\u0275defineComponent({ type: _LanguageSwitch, selectors: [["app-language-switch"]], inputs: { fullWidth: [1, "fullWidth"] }, decls: 6, vars: 7, consts: [["type", "button", 1, "btn-ghost", 3, "click"], ["viewBox", "0 0 24 24", "fill", "none", "stroke", "currentColor", "stroke-width", "1.75", "aria-hidden", "true", 1, "size-4", "shrink-0"], ["cx", "12", "cy", "12", "r", "9"], ["d", "M3 12h18M12 3c2.5 2.7 3.75 5.7 3.75 9S14.5 18.3 12 21c-2.5-2.7-3.75-5.7-3.75-9S9.5 5.7 12 3Z"]], template: function LanguageSwitch_Template(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_7__.\u0275\u0275domElementStart(0, "button", 0);
+      __vite_ssr_import_7__.\u0275\u0275domListener("click", function LanguageSwitch_Template_button_click_0_listener() {
+        return ctx.i18n.toggle();
+      });
+      __vite_ssr_import_7__.\u0275\u0275namespaceSVG();
+      __vite_ssr_import_7__.\u0275\u0275domElementStart(1, "svg", 1);
+      __vite_ssr_import_7__.\u0275\u0275domElement(2, "circle", 2)(3, "path", 3);
+      __vite_ssr_import_7__.\u0275\u0275domElementEnd();
+      __vite_ssr_import_7__.\u0275\u0275namespaceHTML();
+      __vite_ssr_import_7__.\u0275\u0275domElementStart(4, "span");
+      __vite_ssr_import_7__.\u0275\u0275text(5);
+      __vite_ssr_import_7__.\u0275\u0275domElementEnd()();
+    };
+    if (rf & 2) {
+      __vite_ssr_import_7__.\u0275\u0275classMap(ctx.fullWidth() ? "w-full justify-start px-3" : "px-2.5");
+      __vite_ssr_import_7__.\u0275\u0275attribute("title", ctx.i18n.t("language.switchLabel"));
+      __vite_ssr_import_7__.\u0275\u0275advance(4);
+      __vite_ssr_import_7__.\u0275\u0275classMap(ctx.fullWidth() ? "" : "sr-only sm:not-sr-only");
+      __vite_ssr_import_7__.\u0275\u0275attribute("lang", ctx.otherLang());
+      __vite_ssr_import_7__.\u0275\u0275advance();
+      __vite_ssr_import_7__.\u0275\u0275textInterpolate(ctx.i18n.t("language.otherName"));
+    }
+  }, encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_7__.\u0275setClassMetadata(LanguageSwitch, [{
+    type: __vite_ssr_import_6__.Component,
+    args: [{
+      selector: "app-language-switch",
+      template: `
+    <button
+      type="button"
+      class="btn-ghost"
+      [class]="fullWidth() ? 'w-full justify-start px-3' : 'px-2.5'"
+      [attr.title]="i18n.t('language.switchLabel')"
+      (click)="i18n.toggle()"
+    >
+      <svg
+        class="size-4 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path
+          d="M3 12h18M12 3c2.5 2.7 3.75 5.7 3.75 9S14.5 18.3 12 21c-2.5-2.7-3.75-5.7-3.75-9S9.5 5.7 12 3Z"
+        />
+      </svg>
+      <!-- Phones show only the globe; the name stays readable for screen readers. -->
+      <span
+        [class]="fullWidth() ? '' : 'sr-only sm:not-sr-only'"
+        [attr.lang]="otherLang()"
+        >{{ i18n.t('language.otherName') }}</span
+      >
+    </button>
+  `
+    }]
+  }], null, { fullWidth: [{ type: __vite_ssr_import_7__.Input, args: [{ isSignal: true, alias: "fullWidth", required: false }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_7__.\u0275setClassDebugInfo(LanguageSwitch, { className: "LanguageSwitch", filePath: "src/app/shared/language-switch.ts", lineNumber: 37 });
+})();
+
+// src/app/shared/theme-switch.ts
+
+
+// src/app/core/theme.ts
+
+
+var THEME_STORAGE_KEY = "ist-agile-portal.theme.v1";
+var Theme = class _Theme {
+  current = (0,__vite_ssr_import_9__.signal)(
+    initialTheme(),
+    ...ngDevMode ? [{ debugName: "current" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  mode = this.current.asReadonly();
+  isDark = (0,__vite_ssr_import_9__.computed)(
+    () => this.current() === "dark",
+    ...ngDevMode ? [{ debugName: "isDark" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  constructor() {
+    applyTheme(this.current());
+  }
+  setMode(mode) {
+    this.current.set(mode);
+    applyTheme(mode);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+    }
+  }
+  toggle() {
+    this.setMode(this.current() === "dark" ? "light" : "dark");
+  }
+  static \u0275fac = function Theme_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _Theme)();
+  };
+  static \u0275prov = /* @__PURE__ */ __vite_ssr_import_10__.\u0275\u0275defineService({ token: _Theme, factory: _Theme.\u0275fac });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_10__.\u0275setClassMetadata(Theme, [{
+    type: __vite_ssr_import_9__.Service
+  }], () => [], null);
+})();
+function initialTheme() {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "dark" || stored === "light")
+      return stored;
+  } catch {
+  };
+  return "dark";
+}
+function applyTheme(mode) {
+  if (typeof document === "undefined")
+    return;
+  const root = document.documentElement;
+  root.classList.toggle("dark", mode === "dark");
+  root.dataset["theme"] = mode;
+  root.style.colorScheme = mode;
+}
+
+// src/app/shared/theme-switch.ts
+
+function ThemeSwitch_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_11__.\u0275\u0275namespaceSVG();
+    __vite_ssr_import_11__.\u0275\u0275domElementStart(0, "svg", 1);
+    __vite_ssr_import_11__.\u0275\u0275domElement(1, "circle", 3)(2, "path", 4);
+    __vite_ssr_import_11__.\u0275\u0275domElementEnd();
+  }
+}
+function ThemeSwitch_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_11__.\u0275\u0275namespaceSVG();
+    __vite_ssr_import_11__.\u0275\u0275domElementStart(0, "svg", 2);
+    __vite_ssr_import_11__.\u0275\u0275domElement(1, "path", 5);
+    __vite_ssr_import_11__.\u0275\u0275domElementEnd();
+  }
+}
+function ThemeSwitch_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_11__.\u0275\u0275domElementStart(0, "span");
+    __vite_ssr_import_11__.\u0275\u0275text(1);
+    __vite_ssr_import_11__.\u0275\u0275domElementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_11__.\u0275\u0275nextContext();
+    __vite_ssr_import_11__.\u0275\u0275advance();
+    __vite_ssr_import_11__.\u0275\u0275textInterpolate(ctx_r0.theme.isDark() ? ctx_r0.t("theme.light") : ctx_r0.t("theme.dark"));
+  }
+}
+var ThemeSwitch = class _ThemeSwitch {
+  compact = (0,__vite_ssr_import_8__.input)(
+    false,
+    ...ngDevMode ? [{ debugName: "compact" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  theme = (0,__vite_ssr_import_8__.inject)(Theme);
+  t = (0,__vite_ssr_import_8__.inject)((0,__vite_ssr_import_0__.I18n)).t;
+  static \u0275fac = function ThemeSwitch_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _ThemeSwitch)();
+  };
+  static \u0275cmp = /* @__PURE__ */ __vite_ssr_import_11__.\u0275\u0275defineComponent({ type: _ThemeSwitch, selectors: [["app-theme-switch"]], inputs: { compact: [1, "compact"] }, decls: 4, vars: 6, consts: [["type", "button", 1, "btn-ghost", 3, "click"], ["viewBox", "0 0 24 24", "fill", "none", "stroke", "currentColor", "stroke-width", "1.75", "aria-hidden", "true", 1, "size-4", "shrink-0", "text-sky-400"], ["viewBox", "0 0 24 24", "fill", "none", "stroke", "currentColor", "stroke-width", "1.75", "aria-hidden", "true", 1, "size-4", "shrink-0", "text-brand-600"], ["cx", "12", "cy", "12", "r", "4"], ["stroke-linecap", "round", "d", "M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"], ["stroke-linecap", "round", "stroke-linejoin", "round", "d", "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"]], template: function ThemeSwitch_Template(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_11__.\u0275\u0275domElementStart(0, "button", 0);
+      __vite_ssr_import_11__.\u0275\u0275domListener("click", function ThemeSwitch_Template_button_click_0_listener() {
+        return ctx.theme.toggle();
+      });
+      __vite_ssr_import_11__.\u0275\u0275conditionalCreate(1, ThemeSwitch_Conditional_1_Template, 3, 0, "svg", 1)(2, ThemeSwitch_Conditional_2_Template, 2, 0, "svg", 2);
+      __vite_ssr_import_11__.\u0275\u0275conditionalCreate(3, ThemeSwitch_Conditional_3_Template, 2, 1, "span");
+      __vite_ssr_import_11__.\u0275\u0275domElementEnd();
+    };
+    if (rf & 2) {
+      __vite_ssr_import_11__.\u0275\u0275classMap(ctx.compact() ? "px-2.5" : "w-full justify-start px-3");
+      __vite_ssr_import_11__.\u0275\u0275attribute("aria-label", ctx.theme.isDark() ? ctx.t("theme.switchToLight") : ctx.t("theme.switchToDark"))("title", ctx.theme.isDark() ? ctx.t("theme.switchToLight") : ctx.t("theme.switchToDark"));
+      __vite_ssr_import_11__.\u0275\u0275advance();
+      __vite_ssr_import_11__.\u0275\u0275conditional(ctx.theme.isDark() ? 1 : 2);
+      __vite_ssr_import_11__.\u0275\u0275advance(2);
+      __vite_ssr_import_11__.\u0275\u0275conditional(!ctx.compact() ? 3 : -1);
+    }
+  }, encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_11__.\u0275setClassMetadata(ThemeSwitch, [{
+    type: __vite_ssr_import_8__.Component,
+    args: [{
+      selector: "app-theme-switch",
+      template: `
+    <button
+      type="button"
+      class="btn-ghost"
+      [class]="compact() ? 'px-2.5' : 'w-full justify-start px-3'"
+      [attr.aria-label]="theme.isDark() ? t('theme.switchToLight') : t('theme.switchToDark')"
+      [attr.title]="theme.isDark() ? t('theme.switchToLight') : t('theme.switchToDark')"
+      (click)="theme.toggle()"
+    >
+      @if (theme.isDark()) {
+        <svg
+          class="size-4 shrink-0 text-sky-400"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path
+            stroke-linecap="round"
+            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+          />
+        </svg>
+      } @else {
+        <svg
+          class="size-4 shrink-0 text-brand-600"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
+          />
+        </svg>
+      }
+      @if (!compact()) {
+        <span>{{ theme.isDark() ? t('theme.light') : t('theme.dark') }}</span>
+      }
+    </button>
+  `
+    }]
+  }], null, { compact: [{ type: __vite_ssr_import_11__.Input, args: [{ isSignal: true, alias: "compact", required: false }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_11__.\u0275setClassDebugInfo(ThemeSwitch, { className: "ThemeSwitch", filePath: "src/app/shared/theme-switch.ts", lineNumber: 54 });
+})();
+
+
+//# debugId=60c418aa-0f52-5661-98cc-1803571fdb9e
+//# sourceMappingURL=chunk-COBMA2IR.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLUNPQk1BMklSLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiXSxbXSxbIjciLCI4IiwiOSIsIjEwIl0se30sIi9jaHVuay1MWVhDTEZVVC5qcyIsIi9jaHVuay1KMlJVUUxEQS5qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi9jb3JlLm1qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvcm91dGVyL2Zlc20yMDIyL3JvdXRlci5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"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","names":["input","inject","Component","signal","computed"],"ignoreList":[],"sources":["src/app/core/auth-guards.ts","src/app/shared/brand-mark.ts","src/app/shared/language-switch.ts","src/app/shared/theme-switch.ts","src/app/core/theme.ts"],"sourcesContent":["import { inject } from '@angular/core';\r\nimport { CanActivateFn, Router } from '@angular/router';\r\nimport { Role } from './models';\r\nimport { Session } from './session';\r\nimport { TaskStore } from './task-store';\r\nimport { MANAGING_ROLES, canEdit } from './task-workflow';\r\n\r\n/** Where each role starts after signing in: Managers and the Admin on the dashboard, others on tasks. */\r\nexport function homeUrl(role: Role): string {\r\n  return MANAGING_ROLES.includes(role) ? '/admin' : '/tasks';\r\n}\r\n\r\n/** Sends visitors who haven't signed in to the sign-in page. */\r\nexport const authGuard: CanActivateFn = () => {\r\n  const router = inject(Router);\r\n  return inject(Session).currentUser() ? true : router.createUrlTree(['/login']);\r\n};\r\n\r\n/** Only lets the given roles in; everyone else goes back to the tasks list. */\r\nexport function roleGuard(...roles: Role[]): CanActivateFn {\r\n  return () => {\r\n    const router = inject(Router);\r\n    const user = inject(Session).currentUser();\r\n    return user && roles.includes(user.role) ? true : router.createUrlTree(['/tasks']);\r\n  };\r\n}\r\n\r\n/** The edit page is only for people allowed to edit that task right now. */\r\nexport const canEditTaskGuard: CanActivateFn = (route) => {\r\n  const router = inject(Router);\r\n  const user = inject(Session).currentUser();\r\n  const id = route.paramMap.get('id');\r\n  const task = id ? inject(TaskStore).task(id) : undefined;\r\n  if (task && user && canEdit(task, user)) return true;\r\n  return router.createUrlTree(task ? ['/tasks', task.id] : ['/tasks']);\r\n};\r\n","import {\n  ChangeDetectionStrategy,\n  Component,\n  input,\n  signal,\n} from \"@angular/core\";\n\nconst PRIMARY_LOGO_SRC =\n  \"/assets/aistudio/Gemini_Generated_Image_iel5ptiel5ptiel5_fb53bd18.jfif\";\nconst FALLBACK_LOGO_SRC = \"/assets/ist-logo-fallback.svg\";\n\n/**\n * Official \"INFO SYS TECH SOFTWARE SOLUTIONS\" / \"ist\" brand emblem + IST-Agile-Portal wordmark.\n * Renders on a clean high-contrast light backing with generous padding and `object-contain` so the\n * brushed metallic outer ring and orange core remain crisp and unclipped in both Light & Dark modes.\n */\n@Component({\n  selector: \"app-brand-mark\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  template: `\n    @if (size() === \"lg\") {\n      <span class=\"inline-flex flex-col items-center gap-3\">\n        <span\n          class=\"inline-flex items-center justify-center rounded-full bg-white p-1.5 shadow-md\"\n        >\n          <img\n            [src]=\"logoSrc()\"\n            alt=\"INFO SYS TECH Software Solutions — IST logo\"\n            width=\"1024\"\n            height=\"1024\"\n            referrerpolicy=\"no-referrer\"\n            (error)=\"onLogoError()\"\n            class=\"h-24 w-24 rounded-full object-contain sm:h-28 sm:w-28\"\n          />\n        </span>\n        <span class=\"flex flex-col items-center gap-1 text-center\">\n          <span\n            class=\"font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100\"\n            lang=\"en\"\n            >IST-Agile-Portal</span\n          >\n          <span\n            class=\"text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase dark:text-slate-400\"\n            lang=\"en\"\n            >INFO SYS TECH · SOFTWARE SOLUTIONS</span\n          >\n        </span>\n      </span>\n    } @else {\n      <span class=\"inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap\">\n        <span\n          class=\"inline-flex shrink-0 items-center justify-center rounded-full bg-white p-0.5 shadow-xs\"\n        >\n          <img\n            [src]=\"logoSrc()\"\n            alt=\"INFO SYS TECH Software Solutions — IST logo\"\n            width=\"1024\"\n            height=\"1024\"\n            referrerpolicy=\"no-referrer\"\n            (error)=\"onLogoError()\"\n            class=\"h-9 w-9 rounded-full object-contain sm:h-10 sm:w-10\"\n          />\n        </span>\n        <span class=\"flex flex-col leading-tight\">\n          <span\n            class=\"font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100\"\n            lang=\"en\"\n            >IST-Agile-Portal</span\n          >\n          <span\n            class=\"hidden text-[10px] font-medium tracking-wider text-slate-500 uppercase sm:block dark:text-slate-400\"\n            lang=\"en\"\n            >Info Sys Tech</span\n          >\n        </span>\n      </span>\n    }\n  `,\n})\nexport class BrandMark {\n  readonly size = input<\"sm\" | \"lg\">(\"sm\");\n  protected readonly logoSrc = signal(PRIMARY_LOGO_SRC);\n\n  protected onLogoError(): void {\n    if (this.logoSrc() !== FALLBACK_LOGO_SRC) {\n      this.logoSrc.set(FALLBACK_LOGO_SRC);\n    }\n  }\n}\n","import { Component, computed, inject, input } from '@angular/core';\r\nimport { I18n } from '../core/i18n/i18n';\r\n\r\n/** Shows the other language's name (\"العربية\" / \"English\"); clicking switches to it. */\r\n@Component({\r\n  selector: 'app-language-switch',\r\n  template: `\r\n    <button\r\n      type=\"button\"\r\n      class=\"btn-ghost\"\r\n      [class]=\"fullWidth() ? 'w-full justify-start px-3' : 'px-2.5'\"\r\n      [attr.title]=\"i18n.t('language.switchLabel')\"\r\n      (click)=\"i18n.toggle()\"\r\n    >\r\n      <svg\r\n        class=\"size-4 shrink-0\"\r\n        viewBox=\"0 0 24 24\"\r\n        fill=\"none\"\r\n        stroke=\"currentColor\"\r\n        stroke-width=\"1.75\"\r\n        aria-hidden=\"true\"\r\n      >\r\n        <circle cx=\"12\" cy=\"12\" r=\"9\" />\r\n        <path\r\n          d=\"M3 12h18M12 3c2.5 2.7 3.75 5.7 3.75 9S14.5 18.3 12 21c-2.5-2.7-3.75-5.7-3.75-9S9.5 5.7 12 3Z\"\r\n        />\r\n      </svg>\r\n      <!-- Phones show only the globe; the name stays readable for screen readers. -->\r\n      <span\r\n        [class]=\"fullWidth() ? '' : 'sr-only sm:not-sr-only'\"\r\n        [attr.lang]=\"otherLang()\"\r\n        >{{ i18n.t('language.otherName') }}</span\r\n      >\r\n    </button>\r\n  `,\r\n})\r\nexport class LanguageSwitch {\r\n  readonly fullWidth = input(false);\r\n  protected readonly i18n = inject(I18n);\r\n  protected readonly otherLang = computed(() => (this.i18n.lang() === 'ar' ? 'en' : 'ar'));\r\n}\r\n","import { Component, inject, input } from '@angular/core';\nimport { I18n } from '../core/i18n/i18n';\nimport { Theme } from '../core/theme';\n\n/** Instant Light / Dark mode toggle button. */\n@Component({\n  selector: 'app-theme-switch',\n  template: `\n    <button\n      type=\"button\"\n      class=\"btn-ghost\"\n      [class]=\"compact() ? 'px-2.5' : 'w-full justify-start px-3'\"\n      [attr.aria-label]=\"theme.isDark() ? t('theme.switchToLight') : t('theme.switchToDark')\"\n      [attr.title]=\"theme.isDark() ? t('theme.switchToLight') : t('theme.switchToDark')\"\n      (click)=\"theme.toggle()\"\n    >\n      @if (theme.isDark()) {\n        <svg\n          class=\"size-4 shrink-0 text-sky-400\"\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          stroke-width=\"1.75\"\n          aria-hidden=\"true\"\n        >\n          <circle cx=\"12\" cy=\"12\" r=\"4\" />\n          <path\n            stroke-linecap=\"round\"\n            d=\"M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41\"\n          />\n        </svg>\n      } @else {\n        <svg\n          class=\"size-4 shrink-0 text-brand-600\"\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          stroke-width=\"1.75\"\n          aria-hidden=\"true\"\n        >\n          <path\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z\"\n          />\n        </svg>\n      }\n      @if (!compact()) {\n        <span>{{ theme.isDark() ? t('theme.light') : t('theme.dark') }}</span>\n      }\n    </button>\n  `,\n})\nexport class ThemeSwitch {\n  readonly compact = input(false);\n  protected readonly theme = inject(Theme);\n  protected readonly t = inject(I18n).t;\n}\n","import { Service, computed, signal } from '@angular/core';\n\nexport type ThemeMode = 'dark' | 'light';\n\nconst THEME_STORAGE_KEY = 'ist-agile-portal.theme.v1';\n\n/**\n * First-class dual theme controller (Dark & Light modes). Persists the user's preference and\n * synchronizes the `.dark` class and `data-theme` attribute on `<html>` immediately.\n */\n@Service()\nexport class Theme {\n  private readonly current = signal<ThemeMode>(initialTheme());\n\n  readonly mode = this.current.asReadonly();\n  readonly isDark = computed(() => this.current() === 'dark');\n\n  constructor() {\n    applyTheme(this.current());\n  }\n\n  setMode(mode: ThemeMode): void {\n    this.current.set(mode);\n    applyTheme(mode);\n    try {\n      localStorage.setItem(THEME_STORAGE_KEY, mode);\n    } catch {\n      // Storage unavailable: keep the choice for this session only.\n    }\n  }\n\n  toggle(): void {\n    this.setMode(this.current() === 'dark' ? 'light' : 'dark');\n  }\n}\n\nfunction initialTheme(): ThemeMode {\n  try {\n    const stored = localStorage.getItem(THEME_STORAGE_KEY);\n    if (stored === 'dark' || stored === 'light') return stored;\n  } catch {\n    // Fall through to default.\n  }\n  return 'dark';\n}\n\nfunction applyTheme(mode: ThemeMode): void {\n  if (typeof document === 'undefined') return;\n  const root = document.documentElement;\n  root.classList.toggle('dark', mode === 'dark');\n  root.dataset['theme'] = mode;\n  root.style.colorScheme = mode;\n}\n"],"file":"/chunk-COBMA2IR.js"}

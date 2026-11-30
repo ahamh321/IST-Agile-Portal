@@ -1,0 +1,2248 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["Session","TaskStore","loadFreshDemoData","provideDemoData","signInAndLoad"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js", {"importedNames":["taskNumber"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js");
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js");
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js", {"importedNames":["canManage"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/chunk-XM33MVBP.js");
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js", {"importedNames":["__spreadProps","__spreadValues"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","effect","inject","input","signal","untracked"]});
+const __vite_ssr_import_11__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/rxjs-interop.mjs", {"importedNames":["toSignal"]});
+const __vite_ssr_import_12__ = await __vite_ssr_import__("/node_modules/@angular/forms/fesm2022/forms.mjs", {"importedNames":["NonNullableFormBuilder","ReactiveFormsModule","Validators"]});
+const __vite_ssr_import_13__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["Router","RouterLink"]});
+const __vite_ssr_import_14__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+const __vite_ssr_import_15__ = await __vite_ssr_import__("/node_modules/@angular/forms/fesm2022/forms.mjs");
+
+
+
+
+
+
+
+
+
+// src/app/features/tasks/task-form-page.spec.ts
+
+// src/app/features/tasks/task-form-page.ts
+
+
+
+
+
+
+var _c0 = (a0) => ({ id: a0 });
+var _c1 = (a0) => ({ project: a0 });
+var _forTrack0 = ($index, $item) => $item.id;
+function TaskFormPage_Conditional_8_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.introEdit"), " ");
+	}
+}
+function TaskFormPage_Conditional_9_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.introAdmin"), " ");
+	}
+}
+function TaskFormPage_Conditional_10_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.introSupport"), " ");
+	}
+}
+function TaskFormPage_Conditional_11_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "div", 7);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementStart(2, "span", 10);
+		__vite_ssr_import_14__.ɵɵtext(3);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const editedOrigin_r2 = ctx;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext();
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.followUpOf", __vite_ssr_import_14__.ɵɵpureFunction1(2, _c0, editedOrigin_r2.id)), " ");
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(editedOrigin_r2.title);
+	}
+}
+function TaskFormPage_Conditional_12_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "div", 8)(1, "p", 11);
+		__vite_ssr_import_14__.ɵɵtext(2);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext();
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("common.taskNotFound", __vite_ssr_import_14__.ɵɵpureFunction1(1, _c0, ctx_r0.id() ?? "")), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_3_For_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 48);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const task_r8 = ctx.$implicit;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(5);
+		__vite_ssr_import_14__.ɵɵproperty("value", task_r8.id)("selected", ctx_r0.followUpId() === task_r8.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate2(" ", task_r8.id, " · ", task_r8.title, " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_3_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r6 = __vite_ssr_import_14__.ɵɵgetCurrentView();
+		__vite_ssr_import_14__.ɵɵelementStart(0, "select", 46, 1);
+		__vite_ssr_import_14__.ɵɵlistener("change", function TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_3_Template_select_change_0_listener() {
+			__vite_ssr_import_14__.ɵɵrestoreView(_r6);
+			const followsUp_r7 = __vite_ssr_import_14__.ɵɵreference(1);
+			const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+			return __vite_ssr_import_14__.ɵɵresetView(ctx_r0.chooseOriginal(followsUp_r7.value));
+		});
+		__vite_ssr_import_14__.ɵɵelementStart(2, "option", 47);
+		__vite_ssr_import_14__.ɵɵtext(3);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(4, TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_3_For_5_Template, 2, 4, "option", 48, _forTrack0);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵproperty("selected", ctx_r0.followUpId() === "");
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.chooseDoneTask"), " ");
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.doneTasks());
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_4_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 44);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.noDoneTasks"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 24);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.followUpError"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 45);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementStart(2, "span", 49);
+		__vite_ssr_import_14__.ɵɵtext(3);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const original_r9 = ctx;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.followUpOf", __vite_ssr_import_14__.ɵɵpureFunction1(2, _c0, original_r9.id)), " ");
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(original_r9.title);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "div", 41)(1, "label", 42);
+		__vite_ssr_import_14__.ɵɵtext(2);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(3, TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_3_Template, 6, 2, "select", 43)(4, TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_4_Template, 2, 1, "p", 44);
+		__vite_ssr_import_14__.ɵɵconditionalCreate(5, TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_5_Template, 2, 1, "p", 24);
+		__vite_ssr_import_14__.ɵɵconditionalCreate(6, TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Conditional_6_Template, 4, 4, "p", 45);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		let tmp_7_0;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.followsUp"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.doneTasks().length > 0 ? 3 : 4);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.followUpMissing() ? 5 : -1);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional((tmp_7_0 = ctx_r0.origin()) ? 6 : -1, tmp_7_0);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_1_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r4 = __vite_ssr_import_14__.ɵɵgetCurrentView();
+		__vite_ssr_import_14__.ɵɵelementStart(0, "div", 13)(1, "label", 37)(2, "input", 38, 0);
+		__vite_ssr_import_14__.ɵɵlistener("change", function TaskFormPage_Conditional_13_Conditional_1_Template_input_change_2_listener() {
+			__vite_ssr_import_14__.ɵɵrestoreView(_r4);
+			const followUpBox_r5 = __vite_ssr_import_14__.ɵɵreference(3);
+			const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+			return __vite_ssr_import_14__.ɵɵresetView(ctx_r0.setFollowUp(followUpBox_r5.checked));
+		});
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(4, "span")(5, "span", 39);
+		__vite_ssr_import_14__.ɵɵtext(6);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(7, "span", 40);
+		__vite_ssr_import_14__.ɵɵtext(8);
+		__vite_ssr_import_14__.ɵɵelementEnd()()();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(9, TaskFormPage_Conditional_13_Conditional_1_Conditional_9_Template, 7, 4, "div", 41);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵproperty("checked", ctx_r0.isFollowUp());
+		__vite_ssr_import_14__.ɵɵadvance(4);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.isFollowUp"));
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.isFollowUpHint"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.isFollowUp() ? 9 : -1);
+	}
+}
+function TaskFormPage_Conditional_13_For_12_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 19);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const client_r10 = ctx.$implicit;
+		__vite_ssr_import_14__.ɵɵproperty("value", client_r10.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(client_r10.name);
+	}
+}
+function TaskFormPage_Conditional_13_For_22_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 19);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const project_r11 = ctx.$implicit;
+		__vite_ssr_import_14__.ɵɵproperty("value", project_r11.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(project_r11.name);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_23_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 24);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.projectError"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_24_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 20);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.projectInfo());
+	}
+}
+function TaskFormPage_Conditional_13_For_30_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 19);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const option_r12 = ctx.$implicit;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵproperty("value", option_r12.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.store.labelName(option_r12));
+	}
+}
+function TaskFormPage_Conditional_13_For_36_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 19);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const option_r13 = ctx.$implicit;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵproperty("value", option_r13.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.store.labelName(option_r13));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_37_Conditional_4_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 24);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.dateError"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_37_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "div")(1, "label", 50);
+		__vite_ssr_import_14__.ɵɵtext(2);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(3, "input", 51);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(4, TaskFormPage_Conditional_13_Conditional_37_Conditional_4_Template, 2, 1, "p", 24);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(5, "div")(6, "label", 52);
+		__vite_ssr_import_14__.ɵɵtext(7);
+		__vite_ssr_import_14__.ɵɵelementStart(8, "span", 16);
+		__vite_ssr_import_14__.ɵɵtext(9);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵelementStart(10, "input", 53);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵelementStart(11, "div", 54)(12, "label", 55);
+		__vite_ssr_import_14__.ɵɵtext(13);
+		__vite_ssr_import_14__.ɵɵelementStart(14, "span", 16);
+		__vite_ssr_import_14__.ɵɵtext(15);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵelementStart(16, "input", 56);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.date"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.showError(ctx_r0.form.controls.dueDate) ? 4 : -1);
+		__vite_ssr_import_14__.ɵɵadvance(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1("", ctx_r0.t("form.time"), " ");
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("common.optional"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1("", ctx_r0.t("form.location"), " ");
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("common.optional"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵproperty("placeholder", ctx_r0.t("form.locationPlaceholder"));
+		__vite_ssr_import_14__.ɵɵcontrol();
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_38_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "div")(1, "label", 50);
+		__vite_ssr_import_14__.ɵɵtext(2);
+		__vite_ssr_import_14__.ɵɵelementStart(3, "span", 16);
+		__vite_ssr_import_14__.ɵɵtext(4);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵelementStart(5, "input", 51);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1("", ctx_r0.t("form.dueDate"), " ");
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("common.optional"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.chooseProjectFirst"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.chooseTechSupport"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.chooseEngineer"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_8_Conditional_0_For_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 19);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const engineer_r14 = ctx.$implicit;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(5);
+		__vite_ssr_import_14__.ɵɵproperty("value", engineer_r14.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.engineerLabel(engineer_r14.id, engineer_r14.name), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_8_Conditional_0_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "optgroup", 62);
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(1, TaskFormPage_Conditional_13_Conditional_39_Conditional_8_Conditional_0_For_2_Template, 2, 2, "option", 19, _forTrack0);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵproperty("label", ctx_r0.t("actions.teamEngineers", __vite_ssr_import_14__.ɵɵpureFunction1(1, _c1, ctx_r0.chosenProjectName())));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.engineerChoices().team);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_8_For_3_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 19);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const engineer_r15 = ctx.$implicit;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵproperty("value", engineer_r15.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.engineerLabel(engineer_r15.id, engineer_r15.name), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_8_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵconditionalCreate(0, TaskFormPage_Conditional_13_Conditional_39_Conditional_8_Conditional_0_Template, 3, 3, "optgroup", 62);
+		__vite_ssr_import_14__.ɵɵelementStart(1, "optgroup", 62);
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(2, TaskFormPage_Conditional_13_Conditional_39_Conditional_8_For_3_Template, 2, 2, "option", 19, _forTrack0);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.engineerChoices().team.length > 0 ? 0 : -1);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵproperty("label", ctx_r0.t("actions.otherEngineers"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.engineerChoices().others);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_9_For_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "option", 19);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const engineer_r16 = ctx.$implicit;
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵproperty("value", engineer_r16.id);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.engineerLabel(engineer_r16.id, engineer_r16.name), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_9_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(0, TaskFormPage_Conditional_13_Conditional_39_Conditional_9_For_1_Template, 2, 2, "option", 19, _forTrack0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.engineerChoices().team);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_10_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 24);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.engineerError"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_11_Conditional_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "a", 63);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(4);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("actions.addEngineers"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_11_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 59);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵconditionalCreate(2, TaskFormPage_Conditional_13_Conditional_39_Conditional_11_Conditional_2_Template, 2, 1, "a", 63);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t(ctx_r0.isTrip() ? "actions.noTeamTechSupport" : "actions.noTeamEngineers", __vite_ssr_import_14__.ɵɵpureFunction1(2, _c1, ctx_r0.chosenProjectName())), " ");
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.engineerChoices().others.length === 0 ? 2 : -1);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_12_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 20);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("actions.adminBypass"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Conditional_17_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 24);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(3);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.estimateError"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_39_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "div")(1, "label", 57);
+		__vite_ssr_import_14__.ɵɵtext(2);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(3, "select", 58);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementStart(4, "option", 23);
+		__vite_ssr_import_14__.ɵɵconditionalCreate(5, TaskFormPage_Conditional_13_Conditional_39_Conditional_5_Template, 1, 1)(6, TaskFormPage_Conditional_13_Conditional_39_Conditional_6_Template, 1, 1)(7, TaskFormPage_Conditional_13_Conditional_39_Conditional_7_Template, 1, 1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(8, TaskFormPage_Conditional_13_Conditional_39_Conditional_8_Template, 4, 2)(9, TaskFormPage_Conditional_13_Conditional_39_Conditional_9_Template, 2, 0);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(10, TaskFormPage_Conditional_13_Conditional_39_Conditional_10_Template, 2, 1, "p", 24)(11, TaskFormPage_Conditional_13_Conditional_39_Conditional_11_Template, 3, 4, "p", 59)(12, TaskFormPage_Conditional_13_Conditional_39_Conditional_12_Template, 2, 1, "p", 20);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(13, "div")(14, "label", 60);
+		__vite_ssr_import_14__.ɵɵtext(15);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(16, "input", 61);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(17, TaskFormPage_Conditional_13_Conditional_39_Conditional_17_Template, 2, 1, "p", 24);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.engineer"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵconditional(!ctx_r0.chosenProject() ? 5 : ctx_r0.isTrip() ? 6 : 7);
+		__vite_ssr_import_14__.ɵɵadvance(3);
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.engineerChoices().others.length > 0 ? 8 : 9);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.showError(ctx_r0.form.controls.assigneeId) ? 10 : ctx_r0.chosenProject() && ctx_r0.engineerChoices().team.length === 0 ? 11 : ctx_r0.engineerChoices().others.length > 0 ? 12 : -1);
+		__vite_ssr_import_14__.ɵɵadvance(5);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.estimate"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.showError(ctx_r0.form.controls.estimateHours) ? 17 : -1);
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_44_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 24);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.titleError"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_49_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 24);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.descriptionError"));
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_50_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵelementStart(0, "p", 33);
+		__vite_ssr_import_14__.ɵɵtext(1);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.error(), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_55_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.saving"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_56_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.save"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_57_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.createAndAssign"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Conditional_58_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_14__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.submit"), " ");
+	}
+}
+function TaskFormPage_Conditional_13_Template(rf, ctx) {
+	if (rf & 1) {
+		const _r3 = __vite_ssr_import_14__.ɵɵgetCurrentView();
+		__vite_ssr_import_14__.ɵɵelementStart(0, "form", 12);
+		__vite_ssr_import_14__.ɵɵlistener("ngSubmit", function TaskFormPage_Conditional_13_Template_form_ngSubmit_0_listener() {
+			__vite_ssr_import_14__.ɵɵrestoreView(_r3);
+			const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext();
+			return __vite_ssr_import_14__.ɵɵresetView(ctx_r0.save());
+		});
+		__vite_ssr_import_14__.ɵɵconditionalCreate(1, TaskFormPage_Conditional_13_Conditional_1_Template, 10, 4, "div", 13);
+		__vite_ssr_import_14__.ɵɵelementStart(2, "div", 14)(3, "div")(4, "label", 15);
+		__vite_ssr_import_14__.ɵɵtext(5);
+		__vite_ssr_import_14__.ɵɵelementStart(6, "span", 16);
+		__vite_ssr_import_14__.ɵɵtext(7);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵelementStart(8, "select", 17);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementStart(9, "option", 18);
+		__vite_ssr_import_14__.ɵɵtext(10);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(11, TaskFormPage_Conditional_13_For_12_Template, 2, 2, "option", 19, _forTrack0);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(13, "p", 20);
+		__vite_ssr_import_14__.ɵɵtext(14);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵelementStart(15, "div")(16, "label", 21);
+		__vite_ssr_import_14__.ɵɵtext(17);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(18, "select", 22);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementStart(19, "option", 23);
+		__vite_ssr_import_14__.ɵɵtext(20);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(21, TaskFormPage_Conditional_13_For_22_Template, 2, 2, "option", 19, _forTrack0);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(23, TaskFormPage_Conditional_13_Conditional_23_Template, 2, 1, "p", 24)(24, TaskFormPage_Conditional_13_Conditional_24_Template, 2, 1, "p", 20);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(25, "div")(26, "label", 25);
+		__vite_ssr_import_14__.ɵɵtext(27);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(28, "select", 26);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(29, TaskFormPage_Conditional_13_For_30_Template, 2, 2, "option", 19, _forTrack0);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵelementStart(31, "div")(32, "label", 27);
+		__vite_ssr_import_14__.ɵɵtext(33);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(34, "select", 28);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵrepeaterCreate(35, TaskFormPage_Conditional_13_For_36_Template, 2, 2, "option", 19, _forTrack0);
+		__vite_ssr_import_14__.ɵɵelementEnd()();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(37, TaskFormPage_Conditional_13_Conditional_37_Template, 17, 7)(38, TaskFormPage_Conditional_13_Conditional_38_Template, 6, 2, "div");
+		__vite_ssr_import_14__.ɵɵconditionalCreate(39, TaskFormPage_Conditional_13_Conditional_39_Template, 18, 6);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(40, "div")(41, "label", 29);
+		__vite_ssr_import_14__.ɵɵtext(42);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(43, "input", 30);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(44, TaskFormPage_Conditional_13_Conditional_44_Template, 2, 1, "p", 24);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(45, "div")(46, "label", 31);
+		__vite_ssr_import_14__.ɵɵtext(47);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(48, "textarea", 32);
+		__vite_ssr_import_14__.ɵɵcontrolCreate();
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(49, TaskFormPage_Conditional_13_Conditional_49_Template, 2, 1, "p", 24);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵconditionalCreate(50, TaskFormPage_Conditional_13_Conditional_50_Template, 2, 1, "p", 33);
+		__vite_ssr_import_14__.ɵɵelementStart(51, "div", 34)(52, "a", 35);
+		__vite_ssr_import_14__.ɵɵtext(53);
+		__vite_ssr_import_14__.ɵɵelementEnd();
+		__vite_ssr_import_14__.ɵɵelementStart(54, "button", 36);
+		__vite_ssr_import_14__.ɵɵconditionalCreate(55, TaskFormPage_Conditional_13_Conditional_55_Template, 1, 1)(56, TaskFormPage_Conditional_13_Conditional_56_Template, 1, 1)(57, TaskFormPage_Conditional_13_Conditional_57_Template, 1, 1)(58, TaskFormPage_Conditional_13_Conditional_58_Template, 1, 1);
+		__vite_ssr_import_14__.ɵɵelementEnd()()();
+	};
+	if (rf & 2) {
+		const ctx_r0 = __vite_ssr_import_14__.ɵɵnextContext();
+		__vite_ssr_import_14__.ɵɵproperty("formGroup", ctx_r0.form);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(!ctx_r0.isEdit() ? 1 : -1);
+		__vite_ssr_import_14__.ɵɵadvance(4);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1("", ctx_r0.t("form.mainClient"), " ");
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("common.optional"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.allMainClients"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.clientOptions());
+		__vite_ssr_import_14__.ɵɵadvance(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx_r0.t("form.mainClientHint"), " ");
+		__vite_ssr_import_14__.ɵɵadvance(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.project"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.chooseProject"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.projectOptions());
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.showError(ctx_r0.form.controls.projectId) ? 23 : ctx_r0.projectInfo() ? 24 : -1);
+		__vite_ssr_import_14__.ɵɵadvance(4);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.type"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.typeOptions());
+		__vite_ssr_import_14__.ɵɵadvance(4);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.priority"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵrepeater(ctx_r0.priorityOptions());
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.isTrip() ? 37 : 38);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.needsEngineer() ? 39 : -1);
+		__vite_ssr_import_14__.ɵɵadvance(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.title"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵproperty("placeholder", ctx_r0.t("form.titlePlaceholder"));
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.showError(ctx_r0.form.controls.title) ? 44 : -1);
+		__vite_ssr_import_14__.ɵɵadvance(3);
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("form.description"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵproperty("placeholder", ctx_r0.t("form.descriptionPlaceholder"));
+		__vite_ssr_import_14__.ɵɵcontrol();
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.showError(ctx_r0.form.controls.description) ? 49 : -1);
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.error() ? 50 : -1);
+		__vite_ssr_import_14__.ɵɵadvance(2);
+		__vite_ssr_import_14__.ɵɵproperty("routerLink", ctx_r0.cancelLink());
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵtextInterpolate(ctx_r0.t("common.cancel"));
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵproperty("disabled", ctx_r0.saving());
+		__vite_ssr_import_14__.ɵɵadvance();
+		__vite_ssr_import_14__.ɵɵconditional(ctx_r0.saving() ? 55 : ctx_r0.isEdit() ? 56 : ctx_r0.needsEngineer() ? 57 : 58);
+	}
+}
+var TaskFormPage = class _TaskFormPage {
+	/** From the route when editing; undefined when creating. */
+	id = (0,__vite_ssr_import_10__.input)(...ngDevMode ? [void 0, { debugName: "id" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** From the `?followUp=` query parameter: start as a follow-up of this Done task. */
+	followUp = (0,__vite_ssr_import_10__.input)(...ngDevMode ? [void 0, { debugName: "followUp" }] : 
+	/* istanbul ignore next */
+	[]);
+	router = (0,__vite_ssr_import_10__.inject)((0,__vite_ssr_import_13__.Router));
+	store = (0,__vite_ssr_import_10__.inject)((0,__vite_ssr_import_0__.TaskStore));
+	user = (0,__vite_ssr_import_10__.inject)((0,__vite_ssr_import_0__.Session)).currentUser;
+	fb = (0,__vite_ssr_import_10__.inject)((0,__vite_ssr_import_12__.NonNullableFormBuilder));
+	i18n = (0,__vite_ssr_import_10__.inject)((0,__vite_ssr_import_4__.I18n));
+	t = this.i18n.t;
+	isEdit = (0,__vite_ssr_import_10__.computed)(() => this.id() !== void 0, ...ngDevMode ? [{ debugName: "isEdit" }] : 
+	/* istanbul ignore next */
+	[]);
+	existing = (0,__vite_ssr_import_10__.computed)(() => {
+		const id = this.id();
+		return id ? this.store.task(id) : void 0;
+	}, ...ngDevMode ? [{ debugName: "existing" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** Tasks created by an Admin skip approval, so the Admin picks the engineer here. */
+	needsEngineer = (0,__vite_ssr_import_10__.computed)(() => {
+		const user = this.user();
+		return !this.isEdit() && user !== null && (0,__vite_ssr_import_6__.canManage)(user);
+	}, ...ngDevMode ? [{ debugName: "needsEngineer" }] : 
+	/* istanbul ignore next */
+	[]);
+	// Master data to choose from: the active entries, plus whatever the edited task already has
+	// (it may have been archived since). An assigned task keeps its assignee, so it can only change
+	// to a type done by the same people (engineers, or Tech Support for trips).
+	typeOptions = (0,__vite_ssr_import_10__.computed)(() => {
+		const existing = this.existing();
+		const keepDoneBy = existing?.assigneeId ? this.store.doneBy(existing.type) : null;
+		return this.store.taskTypes().filter((type) => type.active || type.id === existing?.type).filter((type) => keepDoneBy === null || type.doneBy === keepDoneBy);
+	}, ...ngDevMode ? [{ debugName: "typeOptions" }] : 
+	/* istanbul ignore next */
+	[]);
+	priorityOptions = (0,__vite_ssr_import_10__.computed)(() => {
+		const current = this.existing()?.priority;
+		return this.store.priorities().filter((priority) => priority.active || priority.id === current);
+	}, ...ngDevMode ? [{ debugName: "priorityOptions" }] : 
+	/* istanbul ignore next */
+	[]);
+	// Follow-up
+	isFollowUp = (0,__vite_ssr_import_10__.signal)(false, ...ngDevMode ? [{ debugName: "isFollowUp" }] : 
+	/* istanbul ignore next */
+	[]);
+	followUpId = (0,__vite_ssr_import_10__.signal)("", ...ngDevMode ? [{ debugName: "followUpId" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** The Done tasks the user can see, newest first. */
+	doneTasks = (0,__vite_ssr_import_10__.computed)(() => this.store.tasks().filter((task) => task.status === "done").sort((a, b) => (0,__vite_ssr_import_1__.taskNumber)(b.id) - (0,__vite_ssr_import_1__.taskNumber)(a.id)), ...ngDevMode ? [{ debugName: "doneTasks" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** The Done task this new task follows up, once one is chosen. */
+	origin = (0,__vite_ssr_import_10__.computed)(() => {
+		if (this.isEdit() || !this.isFollowUp()) return void 0;
+		const task = this.store.task(this.followUpId());
+		return task?.status === "done" ? task : void 0;
+	}, ...ngDevMode ? [{ debugName: "origin" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** New tasks start with the first type, and the default priority and estimate (Settings). */
+	form = this.fb.group({
+		title: ["", [__vite_ssr_import_12__.Validators.required, __vite_ssr_import_12__.Validators.maxLength(120)]],
+		description: ["", [__vite_ssr_import_12__.Validators.required, __vite_ssr_import_12__.Validators.maxLength(4e3)]],
+		type: [this.store.activeTaskTypes()[0]?.id ?? "", __vite_ssr_import_12__.Validators.required],
+		priority: [this.store.settings().defaultPriorityId, __vite_ssr_import_12__.Validators.required],
+		/** Only narrows the project list: a task stores its project, and the project its client. */
+		mainClientId: [""],
+		projectId: ["", __vite_ssr_import_12__.Validators.required],
+		/** The due date; for a trip, the day it happens (required then). */
+		dueDate: [""],
+		/** Trips only: the time and the place. */
+		dueTime: [""],
+		location: ["", __vite_ssr_import_12__.Validators.maxLength(120)],
+		assigneeId: [""],
+		/** Admin only: the estimate in hours; the engineer's countdown starts from it. */
+		estimateHours: this.fb.control(this.store.settings().defaultEstimateMinutes / 60, [__vite_ssr_import_12__.Validators.min(.5), __vite_ssr_import_12__.Validators.max(200)])
+	});
+	chosenClient = (0,__vite_ssr_import_11__.toSignal)(this.form.controls.mainClientId.valueChanges, { initialValue: "" });
+	chosenProject = (0,__vite_ssr_import_11__.toSignal)(this.form.controls.projectId.valueChanges, { initialValue: "" });
+	chosenProjectName = (0,__vite_ssr_import_10__.computed)(() => this.store.projectName(this.chosenProject()), ...ngDevMode ? [{ debugName: "chosenProjectName" }] : 
+	/* istanbul ignore next */
+	[]);
+	chosenType = (0,__vite_ssr_import_11__.toSignal)(this.form.controls.type.valueChanges, { initialValue: this.form.controls.type.value });
+	/** A trip, or another type Tech Support do: it has a day, a time and a place. */
+	isTrip = (0,__vite_ssr_import_10__.computed)(() => this.store.doneBy(this.chosenType()) === "tech-support", ...ngDevMode ? [{ debugName: "isTrip" }] : 
+	/* istanbul ignore next */
+	[]);
+	/**
+	* Who an Admin's new task can go to: the chosen project's team, engineers or (for a trip) Tech
+	* Support; the Admin account may also pick people from outside it. Nobody until a project is
+	* chosen.
+	*/
+	engineerChoices = (0,__vite_ssr_import_10__.computed)(() => {
+		const projectId = this.chosenProject();
+		const type = this.chosenType();
+		if (!projectId) return {
+			doneBy: this.store.doneBy(type),
+			team: [],
+			others: []
+		};
+		return this.store.assigneeChoices({
+			type,
+			projectId,
+			createdById: this.user()?.id ?? null
+		});
+	}, ...ngDevMode ? [{ debugName: "engineerChoices" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** Active projects (plus the edited task's own), only the chosen main client's if one is. */
+	projectOptions = (0,__vite_ssr_import_10__.computed)(() => {
+		const current = this.existing()?.projectId;
+		const client = this.chosenClient();
+		return this.store.projects().filter((project) => project.active || project.id === current).filter((project) => client === "" || project.clientId === client).sort((a, b) => a.name.localeCompare(b.name));
+	}, ...ngDevMode ? [{ debugName: "projectOptions" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** Active main clients, plus the chosen project's own (it may have been archived since). */
+	clientOptions = (0,__vite_ssr_import_10__.computed)(() => {
+		const kept = this.store.project(this.chosenProject())?.clientId;
+		return this.store.clients().filter((client) => client.active || client.id === kept).sort((a, b) => a.name.localeCompare(b.name));
+	}, ...ngDevMode ? [{ debugName: "clientOptions" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** What the chosen project is: "Product: Fleet · Main client: Eagle Trans". */
+	projectInfo = (0,__vite_ssr_import_10__.computed)(() => {
+		const project = this.store.project(this.chosenProject());
+		if (!project) return "";
+		const systems = this.store.projectSystems(project);
+		const product = systems.length > 0 ? systems.map((system) => system.name).join(", ") : this.store.productName(project.productId);
+		const client = this.store.projectClient(project.id);
+		return client ? this.t("form.projectInfoClient", {
+			product,
+			client: client.name
+		}) : this.t("form.projectInfo", { product });
+	}, ...ngDevMode ? [{ debugName: "projectInfo" }] : 
+	/* istanbul ignore next */
+	[]);
+	saving = (0,__vite_ssr_import_10__.signal)(false, ...ngDevMode ? [{ debugName: "saving" }] : 
+	/* istanbul ignore next */
+	[]);
+	submitted = (0,__vite_ssr_import_10__.signal)(false, ...ngDevMode ? [{ debugName: "submitted" }] : 
+	/* istanbul ignore next */
+	[]);
+	error = (0,__vite_ssr_import_10__.signal)(null, ...ngDevMode ? [{ debugName: "error" }] : 
+	/* istanbul ignore next */
+	[]);
+	followUpMissing = (0,__vite_ssr_import_10__.computed)(() => this.submitted() && this.isFollowUp() && !this.origin(), ...ngDevMode ? [{ debugName: "followUpMissing" }] : 
+	/* istanbul ignore next */
+	[]);
+	constructor() {
+		(0,__vite_ssr_import_10__.effect)(() => {
+			const id = this.id();
+			const task = id ? (0,__vite_ssr_import_10__.untracked)(() => this.store.task(id)) : void 0;
+			if (!task) return;
+			this.form.reset({
+				title: task.title,
+				description: task.description,
+				type: task.type,
+				priority: task.priority,
+				mainClientId: "",
+				projectId: task.projectId,
+				dueDate: task.dueDate ?? "",
+				dueTime: task.dueTime ?? "",
+				location: task.location ?? "",
+				assigneeId: "",
+				estimateHours: (task.estimateMinutes ?? (0,__vite_ssr_import_10__.untracked)(this.store.settings).defaultEstimateMinutes) / 60
+			});
+		});
+		(0,__vite_ssr_import_10__.effect)(() => {
+			const id = this.followUp();
+			if (!id || this.isEdit()) return;
+			(0,__vite_ssr_import_10__.untracked)(() => {
+				this.isFollowUp.set(true);
+				this.chooseOriginal(id);
+			});
+		});
+		(0,__vite_ssr_import_10__.effect)(() => {
+			const engineer = this.form.controls.assigneeId;
+			engineer.setValidators(this.needsEngineer() ? __vite_ssr_import_12__.Validators.required : null);
+			engineer.updateValueAndValidity();
+		});
+		(0,__vite_ssr_import_10__.effect)(() => {
+			const date = this.form.controls.dueDate;
+			date.setValidators(this.isTrip() ? __vite_ssr_import_12__.Validators.required : null);
+			date.updateValueAndValidity();
+		});
+		(0,__vite_ssr_import_10__.effect)(() => {
+			if (!this.needsEngineer()) return;
+			const { team, others } = this.engineerChoices();
+			const engineer = this.form.controls.assigneeId;
+			if (engineer.value && ![...team, ...others].some((item) => item.id === engineer.value)) {
+				engineer.setValue("");
+			};
+			if (!engineer.value && team.length === 1) engineer.setValue(team[0].id);
+		});
+		(0,__vite_ssr_import_10__.effect)(() => {
+			const client = this.chosenClient();
+			const projectId = this.form.controls.projectId;
+			const project = (0,__vite_ssr_import_10__.untracked)(() => this.store.project(projectId.value));
+			if (client && project && project.clientId !== client) projectId.setValue("");
+		});
+	}
+	setFollowUp(on) {
+		this.isFollowUp.set(on);
+		if (!on) this.followUpId.set("");
+	}
+	/** Picks the task being followed up and starts from its details (all still editable). */
+	chooseOriginal(id) {
+		this.followUpId.set(id);
+		const original = this.store.task(id);
+		if (!original) return;
+		const { title, assigneeId } = this.form.controls;
+		const { type, priority } = this.form.controls;
+		const keepIfActive = (list, id2) => list.find((item) => item.id === id2 && item.active)?.id;
+		const project = this.store.activeProjects().find((item) => item.id === original.projectId);
+		const engineer = this.store.engineers().find((item) => item.id === original.assigneeId);
+		this.form.patchValue({
+			title: title.value.trim() ? title.value : this.t("form.followUpTitle", { title: original.title }).slice(0, 120),
+			type: keepIfActive(this.store.taskTypes(), original.type) ?? type.value,
+			priority: keepIfActive(this.store.priorities(), original.priority) ?? priority.value,
+			// The same project, so the list shows every project again.
+			mainClientId: "",
+			projectId: project?.id ?? "",
+			// An Admin's follow-up goes straight to an engineer: suggest whoever did the original (if
+			// they're still on the project's team, which the effect above checks).
+			assigneeId: this.needsEngineer() && !assigneeId.value ? engineer?.id ?? "" : assigneeId.value
+		});
+	}
+	showError(control) {
+		return control.invalid && (control.touched || this.submitted());
+	}
+	engineerLabel(engineerId, name) {
+		const active = this.store.activeTaskCounts().get(engineerId) ?? 0;
+		return this.i18n.plural("actions.engineerOption", active, { name });
+	}
+	cancelLink() {
+		const back = this.id() ?? this.followUp();
+		return back ? ["/tasks", back] : ["/tasks"];
+	}
+	async save() {
+		this.submitted.set(true);
+		if (this.form.invalid || this.isFollowUp() && !this.origin()) {
+			this.form.markAllAsTouched();
+			return;
+		};
+		const value = this.form.getRawValue();
+		const fields = {
+			title: value.title,
+			description: value.description,
+			type: value.type,
+			priority: value.priority,
+			projectId: value.projectId,
+			dueDate: value.dueDate || null,
+			// Kept for trips only (the API drops them for the other types).
+			dueTime: value.dueTime || null,
+			location: value.location || null
+		};
+		this.saving.set(true);
+		this.error.set(null);
+		try {
+			const id = this.id();
+			const task = id ? await this.store.updateTask(id, fields) : await this.store.createTask((0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fields), {
+				assigneeId: value.assigneeId || null,
+				estimateMinutes: this.needsEngineer() ? Number(value.estimateHours) * 60 : null,
+				followUpOf: this.origin()?.id ?? null
+			}));
+			await this.router.navigate(["/tasks", task.id]);
+		} catch (error) {
+			this.error.set(this.i18n.error(error));
+		} finally {
+			this.saving.set(false);
+		}
+	}
+	static ɵfac = function TaskFormPage_Factory(__ngFactoryType__) {
+		return new (__ngFactoryType__ || _TaskFormPage)();
+	};
+	static ɵcmp = /* @__PURE__ */ __vite_ssr_import_14__.ɵɵdefineComponent({
+		type: _TaskFormPage,
+		selectors: [["app-task-form-page"]],
+		inputs: {
+			id: [1, "id"],
+			followUp: [1, "followUp"]
+		},
+		decls: 14,
+		vars: 8,
+		consts: [
+			["followUpBox", ""],
+			["followsUp", ""],
+			[
+				1,
+				"mx-auto",
+				"max-w-3xl"
+			],
+			[
+				1,
+				"inline-flex",
+				"items-center",
+				"gap-1",
+				"text-sm",
+				"font-medium",
+				"text-slate-500",
+				"transition-colors",
+				"hover:text-slate-900",
+				"dark:text-slate-400",
+				"dark:hover:text-slate-100",
+				3,
+				"routerLink"
+			],
+			[
+				"aria-hidden",
+				"true",
+				1,
+				"inline-block",
+				"rtl:rotate-180"
+			],
+			[
+				1,
+				"mt-4",
+				"text-2xl",
+				"font-semibold",
+				"tracking-tight",
+				"text-slate-900",
+				"dark:text-slate-50"
+			],
+			[
+				1,
+				"mt-1",
+				"text-sm",
+				"text-slate-600",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-4",
+				"rounded-lg",
+				"border",
+				"border-brand-100",
+				"bg-brand-50",
+				"px-4",
+				"py-3",
+				"text-sm",
+				"text-brand-800",
+				"dark:border-sky-500/25",
+				"dark:bg-sky-500/10",
+				"dark:text-sky-200"
+			],
+			[
+				1,
+				"card",
+				"mt-6",
+				"px-6",
+				"py-16",
+				"text-center"
+			],
+			[
+				1,
+				"card",
+				"mt-6",
+				"space-y-6",
+				"p-4",
+				"sm:p-6",
+				3,
+				"formGroup"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"font-medium"
+			],
+			[
+				1,
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"card",
+				"mt-6",
+				"space-y-6",
+				"p-4",
+				"sm:p-6",
+				3,
+				"ngSubmit",
+				"formGroup"
+			],
+			[
+				1,
+				"rounded-lg",
+				"border",
+				"border-slate-200",
+				"p-4",
+				"dark:border-slate-800",
+				"dark:bg-[#0f141f]"
+			],
+			[
+				1,
+				"grid",
+				"gap-6",
+				"sm:grid-cols-2"
+			],
+			[
+				"for",
+				"task-main-client",
+				1,
+				"field-label"
+			],
+			[
+				1,
+				"font-normal",
+				"text-slate-400",
+				"dark:text-slate-500"
+			],
+			[
+				"id",
+				"task-main-client",
+				"formControlName",
+				"mainClientId",
+				1,
+				"field-input"
+			],
+			["value", ""],
+			[3, "value"],
+			[
+				1,
+				"mt-1.5",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				"for",
+				"task-project",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-project",
+				"formControlName",
+				"projectId",
+				1,
+				"field-input"
+			],
+			[
+				"value",
+				"",
+				"disabled",
+				""
+			],
+			[1, "field-error"],
+			[
+				"for",
+				"task-type",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-type",
+				"formControlName",
+				"type",
+				1,
+				"field-input"
+			],
+			[
+				"for",
+				"task-priority",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-priority",
+				"formControlName",
+				"priority",
+				1,
+				"field-input"
+			],
+			[
+				"for",
+				"task-title",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-title",
+				"dir",
+				"auto",
+				"formControlName",
+				"title",
+				"autocomplete",
+				"off",
+				1,
+				"field-input",
+				3,
+				"placeholder"
+			],
+			[
+				"for",
+				"task-description",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-description",
+				"rows",
+				"6",
+				"dir",
+				"auto",
+				"formControlName",
+				"description",
+				1,
+				"field-input",
+				3,
+				"placeholder"
+			],
+			[
+				"role",
+				"alert",
+				1,
+				"rounded-lg",
+				"bg-rose-50",
+				"px-3",
+				"py-2",
+				"text-sm",
+				"text-rose-700",
+				"dark:bg-rose-500/12",
+				"dark:text-rose-300"
+			],
+			[
+				1,
+				"flex",
+				"flex-wrap",
+				"justify-end",
+				"gap-3",
+				"border-t",
+				"border-slate-100",
+				"pt-6",
+				"dark:border-slate-800/80"
+			],
+			[
+				1,
+				"btn-secondary",
+				3,
+				"routerLink"
+			],
+			[
+				"type",
+				"submit",
+				1,
+				"btn-primary",
+				3,
+				"disabled"
+			],
+			[
+				1,
+				"flex",
+				"items-start",
+				"gap-3"
+			],
+			[
+				"id",
+				"task-is-follow-up",
+				"type",
+				"checkbox",
+				1,
+				"mt-0.5",
+				"size-4",
+				"shrink-0",
+				"accent-brand-600",
+				"dark:accent-sky-400",
+				3,
+				"change",
+				"checked"
+			],
+			[
+				1,
+				"block",
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"block",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[1, "mt-4"],
+			[
+				"for",
+				"task-follows-up",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-follows-up",
+				1,
+				"field-input"
+			],
+			[
+				1,
+				"text-sm",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-2",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				"id",
+				"task-follows-up",
+				1,
+				"field-input",
+				3,
+				"change"
+			],
+			[
+				"value",
+				"",
+				"disabled",
+				"",
+				3,
+				"selected"
+			],
+			[
+				3,
+				"value",
+				"selected"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"font-medium",
+				"text-slate-700",
+				"dark:text-slate-200"
+			],
+			[
+				"for",
+				"task-due",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-due",
+				"type",
+				"date",
+				"formControlName",
+				"dueDate",
+				1,
+				"field-input"
+			],
+			[
+				"for",
+				"task-time",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-time",
+				"type",
+				"time",
+				"formControlName",
+				"dueTime",
+				1,
+				"field-input"
+			],
+			[1, "sm:col-span-2"],
+			[
+				"for",
+				"task-location",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-location",
+				"dir",
+				"auto",
+				"autocomplete",
+				"off",
+				"formControlName",
+				"location",
+				1,
+				"field-input",
+				3,
+				"placeholder"
+			],
+			[
+				"for",
+				"task-engineer",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-engineer",
+				"formControlName",
+				"assigneeId",
+				1,
+				"field-input"
+			],
+			[
+				1,
+				"mt-1.5",
+				"text-xs",
+				"text-amber-700",
+				"dark:text-amber-300"
+			],
+			[
+				"for",
+				"task-estimate",
+				1,
+				"field-label"
+			],
+			[
+				"id",
+				"task-estimate",
+				"type",
+				"number",
+				"min",
+				"0.5",
+				"max",
+				"200",
+				"step",
+				"0.5",
+				"inputmode",
+				"decimal",
+				"formControlName",
+				"estimateHours",
+				1,
+				"field-input"
+			],
+			[3, "label"],
+			[
+				"routerLink",
+				"/master-data/projects",
+				1,
+				"font-medium",
+				"underline"
+			]
+		],
+		template: function TaskFormPage_Template(rf, ctx) {
+			if (rf & 1) {
+				__vite_ssr_import_14__.ɵɵelementStart(0, "div", 2)(1, "a", 3)(2, "span", 4);
+				__vite_ssr_import_14__.ɵɵtext(3, "←");
+				__vite_ssr_import_14__.ɵɵelementEnd();
+				__vite_ssr_import_14__.ɵɵtext(4);
+				__vite_ssr_import_14__.ɵɵelementEnd();
+				__vite_ssr_import_14__.ɵɵelementStart(5, "h1", 5);
+				__vite_ssr_import_14__.ɵɵtext(6);
+				__vite_ssr_import_14__.ɵɵelementEnd();
+				__vite_ssr_import_14__.ɵɵelementStart(7, "p", 6);
+				__vite_ssr_import_14__.ɵɵconditionalCreate(8, TaskFormPage_Conditional_8_Template, 1, 1)(9, TaskFormPage_Conditional_9_Template, 1, 1)(10, TaskFormPage_Conditional_10_Template, 1, 1);
+				__vite_ssr_import_14__.ɵɵelementEnd();
+				__vite_ssr_import_14__.ɵɵconditionalCreate(11, TaskFormPage_Conditional_11_Template, 4, 4, "div", 7);
+				__vite_ssr_import_14__.ɵɵconditionalCreate(12, TaskFormPage_Conditional_12_Template, 3, 3, "div", 8)(13, TaskFormPage_Conditional_13_Template, 59, 24, "form", 9);
+				__vite_ssr_import_14__.ɵɵelementEnd();
+			};
+			if (rf & 2) {
+				let tmp_4_0;
+				__vite_ssr_import_14__.ɵɵadvance();
+				__vite_ssr_import_14__.ɵɵproperty("routerLink", ctx.cancelLink());
+				__vite_ssr_import_14__.ɵɵadvance(3);
+				__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx.isEdit() || ctx.followUp() ? ctx.t("form.backToTask") : ctx.t("common.backToTasks"));
+				__vite_ssr_import_14__.ɵɵadvance(2);
+				__vite_ssr_import_14__.ɵɵtextInterpolate1(" ", ctx.isEdit() ? ctx.t("form.editTitle", __vite_ssr_import_14__.ɵɵpureFunction1(6, _c0, ctx.id() ?? "")) : ctx.t("form.newTitle"), " ");
+				__vite_ssr_import_14__.ɵɵadvance(2);
+				__vite_ssr_import_14__.ɵɵconditional(ctx.isEdit() ? 8 : ctx.needsEngineer() ? 9 : 10);
+				__vite_ssr_import_14__.ɵɵadvance(3);
+				__vite_ssr_import_14__.ɵɵconditional((tmp_4_0 = ctx.existing()?.followUpOf) ? 11 : -1, tmp_4_0);
+				__vite_ssr_import_14__.ɵɵadvance();
+				__vite_ssr_import_14__.ɵɵconditional(ctx.isEdit() && !ctx.existing() ? 12 : 13);
+			}
+		},
+		dependencies: [
+			__vite_ssr_import_12__.ReactiveFormsModule,
+			__vite_ssr_import_15__.ɵNgNoValidate,
+			__vite_ssr_import_15__.NgSelectOption,
+			__vite_ssr_import_15__.ɵNgSelectMultipleOption,
+			__vite_ssr_import_15__.DefaultValueAccessor,
+			__vite_ssr_import_15__.NumberValueAccessor,
+			__vite_ssr_import_15__.SelectControlValueAccessor,
+			__vite_ssr_import_15__.NgControlStatus,
+			__vite_ssr_import_15__.NgControlStatusGroup,
+			__vite_ssr_import_15__.MinValidator,
+			__vite_ssr_import_15__.MaxValidator,
+			__vite_ssr_import_15__.FormGroupDirective,
+			__vite_ssr_import_15__.FormControlName,
+			__vite_ssr_import_13__.RouterLink
+		],
+		encapsulation: 2
+	});
+};
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_14__.ɵsetClassMetadata(TaskFormPage, [{
+		type: __vite_ssr_import_10__.Component,
+		args: [{
+			selector: "app-task-form-page",
+			imports: [__vite_ssr_import_12__.ReactiveFormsModule, __vite_ssr_import_13__.RouterLink],
+			template: `<div class="mx-auto max-w-3xl">
+  <a
+    [routerLink]="cancelLink()"
+    class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+    ><span class="inline-block rtl:rotate-180" aria-hidden="true">\u2190</span>
+    {{ isEdit() || followUp() ? t('form.backToTask') : t('common.backToTasks') }}</a
+  >
+
+  <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+    {{ isEdit() ? t('form.editTitle', { id: id() ?? '' }) : t('form.newTitle') }}
+  </h1>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+    @if (isEdit()) {
+      {{ t('form.introEdit') }}
+    } @else if (needsEngineer()) {
+      {{ t('form.introAdmin') }}
+    } @else {
+      {{ t('form.introSupport') }}
+    }
+  </p>
+
+  @if (existing()?.followUpOf; as editedOrigin) {
+    <div
+      class="mt-4 rounded-lg border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200"
+    >
+      {{ t('form.followUpOf', { id: editedOrigin.id }) }}
+      <span class="font-medium" dir="auto">{{ editedOrigin.title }}</span>
+    </div>
+  }
+
+  @if (isEdit() && !existing()) {
+    <div class="card mt-6 px-6 py-16 text-center">
+      <p class="text-sm font-medium text-slate-900 dark:text-slate-100">
+        {{ t('common.taskNotFound', { id: id() ?? '' }) }}
+      </p>
+    </div>
+  } @else {
+    <!-- The company and project first, then the type and priority; the title and description last -->
+    <form class="card mt-6 space-y-6 p-4 sm:p-6" [formGroup]="form" (ngSubmit)="save()">
+      @if (!isEdit()) {
+        <div class="rounded-lg border border-slate-200 p-4 dark:border-slate-800 dark:bg-[#0f141f]">
+          <label class="flex items-start gap-3">
+            <input
+              #followUpBox
+              id="task-is-follow-up"
+              type="checkbox"
+              class="mt-0.5 size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
+              [checked]="isFollowUp()"
+              (change)="setFollowUp(followUpBox.checked)"
+            />
+            <span>
+              <span class="block text-sm font-medium text-slate-900 dark:text-slate-100">{{
+                t('form.isFollowUp')
+              }}</span>
+              <span class="block text-xs text-slate-500 dark:text-slate-400">{{
+                t('form.isFollowUpHint')
+              }}</span>
+            </span>
+          </label>
+
+          @if (isFollowUp()) {
+            <div class="mt-4">
+              <label for="task-follows-up" class="field-label">{{ t('form.followsUp') }}</label>
+              @if (doneTasks().length > 0) {
+                <select
+                  #followsUp
+                  id="task-follows-up"
+                  class="field-input"
+                  (change)="chooseOriginal(followsUp.value)"
+                >
+                  <option value="" disabled [selected]="followUpId() === ''">
+                    {{ t('form.chooseDoneTask') }}
+                  </option>
+                  @for (task of doneTasks(); track task.id) {
+                    <option [value]="task.id" [selected]="followUpId() === task.id">
+                      {{ task.id }} \xB7 {{ task.title }}
+                    </option>
+                  }
+                </select>
+              } @else {
+                <p class="text-sm text-slate-500 dark:text-slate-400">{{ t('form.noDoneTasks') }}</p>
+              }
+              @if (followUpMissing()) {
+                <p class="field-error">{{ t('form.followUpError') }}</p>
+              }
+              @if (origin(); as original) {
+                <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  {{ t('form.followUpOf', { id: original.id }) }}
+                  <span class="font-medium text-slate-700 dark:text-slate-200" dir="auto">{{
+                    original.title
+                  }}</span>
+                </p>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label for="task-main-client" class="field-label"
+            >{{ t('form.mainClient') }}
+            <span class="font-normal text-slate-400 dark:text-slate-500">{{
+              t('common.optional')
+            }}</span></label
+          >
+          <select id="task-main-client" class="field-input" formControlName="mainClientId">
+            <option value="">{{ t('form.allMainClients') }}</option>
+            @for (client of clientOptions(); track client.id) {
+              <option [value]="client.id">{{ client.name }}</option>
+            }
+          </select>
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ t('form.mainClientHint') }}
+          </p>
+        </div>
+
+        <div>
+          <label for="task-project" class="field-label">{{ t('form.project') }}</label>
+          <select id="task-project" class="field-input" formControlName="projectId">
+            <option value="" disabled>{{ t('form.chooseProject') }}</option>
+            @for (project of projectOptions(); track project.id) {
+              <option [value]="project.id">{{ project.name }}</option>
+            }
+          </select>
+          @if (showError(form.controls.projectId)) {
+            <p class="field-error">{{ t('form.projectError') }}</p>
+          } @else if (projectInfo()) {
+            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ projectInfo() }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="task-type" class="field-label">{{ t('form.type') }}</label>
+          <select id="task-type" class="field-input" formControlName="type">
+            @for (option of typeOptions(); track option.id) {
+              <option [value]="option.id">{{ store.labelName(option) }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="task-priority" class="field-label">{{ t('form.priority') }}</label>
+          <select id="task-priority" class="field-input" formControlName="priority">
+            @for (option of priorityOptions(); track option.id) {
+              <option [value]="option.id">{{ store.labelName(option) }}</option>
+            }
+          </select>
+        </div>
+
+        @if (isTrip()) {
+          <!-- A trip happens on a day, maybe at a set time and somewhere other than the client's -->
+          <div>
+            <label for="task-due" class="field-label">{{ t('form.date') }}</label>
+            <input id="task-due" type="date" class="field-input" formControlName="dueDate" />
+            @if (showError(form.controls.dueDate)) {
+              <p class="field-error">{{ t('form.dateError') }}</p>
+            }
+          </div>
+          <div>
+            <label for="task-time" class="field-label"
+              >{{ t('form.time') }}
+              <span class="font-normal text-slate-400 dark:text-slate-500">{{
+                t('common.optional')
+              }}</span></label
+            >
+            <input id="task-time" type="time" class="field-input" formControlName="dueTime" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="task-location" class="field-label"
+              >{{ t('form.location') }}
+              <span class="font-normal text-slate-400 dark:text-slate-500">{{
+                t('common.optional')
+              }}</span></label
+            >
+            <input
+              id="task-location"
+              dir="auto"
+              autocomplete="off"
+              class="field-input"
+              formControlName="location"
+              [placeholder]="t('form.locationPlaceholder')"
+            />
+          </div>
+        } @else {
+          <div>
+            <label for="task-due" class="field-label"
+              >{{ t('form.dueDate') }}
+              <span class="font-normal text-slate-400 dark:text-slate-500">{{
+                t('common.optional')
+              }}</span></label
+            >
+            <input id="task-due" type="date" class="field-input" formControlName="dueDate" />
+          </div>
+        }
+
+        @if (needsEngineer()) {
+          <div>
+            <label for="task-engineer" class="field-label">{{ t('form.engineer') }}</label>
+            <!-- Only the chosen project's team (engineers, or Tech Support for a trip); the Admin
+                 also gets everyone else with that role. -->
+            <select id="task-engineer" class="field-input" formControlName="assigneeId">
+              <option value="" disabled>
+                @if (!chosenProject()) {
+                  {{ t('form.chooseProjectFirst') }}
+                } @else if (isTrip()) {
+                  {{ t('form.chooseTechSupport') }}
+                } @else {
+                  {{ t('form.chooseEngineer') }}
+                }
+              </option>
+              @if (engineerChoices().others.length > 0) {
+                @if (engineerChoices().team.length > 0) {
+                  <optgroup [label]="t('actions.teamEngineers', { project: chosenProjectName() })">
+                    @for (engineer of engineerChoices().team; track engineer.id) {
+                      <option [value]="engineer.id">
+                        {{ engineerLabel(engineer.id, engineer.name) }}
+                      </option>
+                    }
+                  </optgroup>
+                }
+                <optgroup [label]="t('actions.otherEngineers')">
+                  @for (engineer of engineerChoices().others; track engineer.id) {
+                    <option [value]="engineer.id">
+                      {{ engineerLabel(engineer.id, engineer.name) }}
+                    </option>
+                  }
+                </optgroup>
+              } @else {
+                @for (engineer of engineerChoices().team; track engineer.id) {
+                  <option [value]="engineer.id">
+                    {{ engineerLabel(engineer.id, engineer.name) }}
+                  </option>
+                }
+              }
+            </select>
+            @if (showError(form.controls.assigneeId)) {
+              <p class="field-error">{{ t('form.engineerError') }}</p>
+            } @else if (chosenProject() && engineerChoices().team.length === 0) {
+              <p class="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
+                {{
+                  t(isTrip() ? 'actions.noTeamTechSupport' : 'actions.noTeamEngineers', {
+                    project: chosenProjectName(),
+                  })
+                }}
+                @if (engineerChoices().others.length === 0) {
+                  <a routerLink="/master-data/projects" class="font-medium underline">{{
+                    t('actions.addEngineers')
+                  }}</a>
+                }
+              </p>
+            } @else if (engineerChoices().others.length > 0) {
+              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                {{ t('actions.adminBypass') }}
+              </p>
+            }
+          </div>
+          <div>
+            <label for="task-estimate" class="field-label">{{ t('form.estimate') }}</label>
+            <input
+              id="task-estimate"
+              type="number"
+              min="0.5"
+              max="200"
+              step="0.5"
+              inputmode="decimal"
+              class="field-input"
+              formControlName="estimateHours"
+            />
+            @if (showError(form.controls.estimateHours)) {
+              <p class="field-error">{{ t('form.estimateError') }}</p>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <label for="task-title" class="field-label">{{ t('form.title') }}</label>
+        <input
+          id="task-title"
+          dir="auto"
+          class="field-input"
+          formControlName="title"
+          autocomplete="off"
+          [placeholder]="t('form.titlePlaceholder')"
+        />
+        @if (showError(form.controls.title)) {
+          <p class="field-error">{{ t('form.titleError') }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="task-description" class="field-label">{{ t('form.description') }}</label>
+        <textarea
+          id="task-description"
+          rows="6"
+          dir="auto"
+          class="field-input"
+          formControlName="description"
+          [placeholder]="t('form.descriptionPlaceholder')"
+        ></textarea>
+        @if (showError(form.controls.description)) {
+          <p class="field-error">{{ t('form.descriptionError') }}</p>
+        }
+      </div>
+
+      @if (error()) {
+        <p
+          class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
+          role="alert"
+        >
+          {{ error() }}
+        </p>
+      }
+
+      <div
+        class="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-6 dark:border-slate-800/80"
+      >
+        <a [routerLink]="cancelLink()" class="btn-secondary">{{ t('common.cancel') }}</a>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            {{ t('form.saving') }}
+          } @else if (isEdit()) {
+            {{ t('form.save') }}
+          } @else if (needsEngineer()) {
+            {{ t('form.createAndAssign') }}
+          } @else {
+            {{ t('form.submit') }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>
+`
+		}]
+	}], () => [], {
+		id: [{
+			type: __vite_ssr_import_14__.Input,
+			args: [{
+				isSignal: true,
+				alias: "id",
+				required: false
+			}]
+		}],
+		followUp: [{
+			type: __vite_ssr_import_14__.Input,
+			args: [{
+				isSignal: true,
+				alias: "followUp",
+				required: false
+			}]
+		}]
+	});
+})();
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_14__.ɵsetClassDebugInfo(TaskFormPage, {
+		className: "TaskFormPage",
+		filePath: "src/app/features/tasks/task-form-page.ts",
+		lineNumber: 28
+	});
+})();
+// src/app/features/tasks/task-form-page.spec.ts
+describe("TaskFormPage", () => {
+	beforeEach(async () => {
+		__vite_ssr_import_9__.TestBed.configureTestingModule({
+			imports: [TaskFormPage],
+			providers: (0,__vite_ssr_import_0__.provideDemoData)()
+		});
+		await (0,__vite_ssr_import_0__.loadFreshDemoData)();
+	});
+	async function render(followUp) {
+		const fixture = __vite_ssr_import_9__.TestBed.createComponent(TaskFormPage);
+		if (followUp) fixture.componentRef.setInput("followUp", followUp);
+		await fixture.whenStable();
+		return {
+			fixture,
+			root: fixture.nativeElement
+		};
+	}
+	async function firstDoneTask(userId) {
+		const store = await (0,__vite_ssr_import_0__.signInAndLoad)(userId);
+		const done = store.tasks().find((task) => task.status === "done");
+		if (!done) throw new Error(`No done task for ${userId}`);
+		return done;
+	}
+	it("makes Tech Support choose the done task when ticking \"follow-up\"", async () => {
+		const done = await firstDoneTask("u-nasser");
+		const { fixture, root } = await render();
+		const box = root.querySelector("#task-is-follow-up");
+		if (!box) throw new Error("No follow-up checkbox");
+		box.checked = true;
+		box.dispatchEvent(new Event("change"));
+		await fixture.whenStable();
+		root.querySelector("form")?.requestSubmit();
+		await fixture.whenStable();
+		expect(root.textContent).toContain("Please choose the task this follows up.");
+		const select = root.querySelector("#task-follows-up");
+		if (!select) throw new Error("No \"Follows up\" field");
+		select.value = done.id;
+		select.dispatchEvent(new Event("change"));
+		await fixture.whenStable();
+		expect(root.querySelector("#task-title")?.value).toBe(`Follow-up: ${done.title}`.slice(0, 120));
+		expect(root.querySelector("#task-project")?.value).toBe(done.projectId);
+		expect(root.textContent).not.toContain("Please choose the task this follows up.");
+	});
+	it("starts as a follow-up when opened from a Done task", async () => {
+		const done = await firstDoneTask("u-nasser");
+		const { root } = await render(done.id);
+		expect(root.querySelector("#task-is-follow-up")?.checked).toBe(true);
+		expect(root.querySelector("#task-follows-up")?.value).toBe(done.id);
+		expect(root.textContent).toContain(`Follow-up of ${done.id}:`);
+	});
+	it("gives an Admin’s follow-up to the engineer who did the original", async () => {
+		const done = await firstDoneTask("u-islam");
+		const { root } = await render(done.id);
+		expect(root.querySelector("#task-engineer")?.value).toBe(done.assigneeId);
+	});
+	it("lets an Admin set the estimate of a task they assign straight away", async () => {
+		const store = await (0,__vite_ssr_import_0__.signInAndLoad)("u-islam");
+		const { fixture, root } = await render();
+		const set = (selector, value, event = "input") => {
+			const field = root.querySelector(selector);
+			if (!field) throw new Error(`No ${selector}`);
+			field.value = value;
+			field.dispatchEvent(new Event(event));
+		};
+		expect(root.querySelector("#task-estimate")?.value).toBe("4");
+		set("#task-title", "Export trips to Excel");
+		set("#task-description", "The fleet manager wants the monthly trips as a spreadsheet.");
+		set("#task-project", "p-fleet-egyco", "change");
+		await fixture.whenStable();
+		set("#task-engineer", "u-elgabry", "change");
+		set("#task-estimate", "0");
+		await fixture.whenStable();
+		root.querySelector("form")?.requestSubmit();
+		await fixture.whenStable();
+		expect(root.textContent).toContain(__vite_ssr_import_9__.TestBed.inject((0,__vite_ssr_import_4__.I18n)).t("form.estimateError"));
+		set("#task-estimate", "6");
+		await fixture.whenStable();
+		root.querySelector("form")?.requestSubmit();
+		await vi.waitFor(() => expect(store.tasks().find((task) => task.title === "Export trips to Excel")).toMatchObject({
+			status: "assigned",
+			assigneeId: "u-elgabry",
+			estimateMinutes: 360
+		}));
+	});
+	it("offers a Manager only the chosen project’s engineers, and picks the only one", async () => {
+		await (0,__vite_ssr_import_0__.signInAndLoad)("u-islam");
+		const { fixture, root } = await render();
+		const project = root.querySelector("#task-project");
+		const engineer = () => root.querySelector("#task-engineer");
+		const engineers = () => [...root.querySelectorAll("#task-engineer option")].map((item) => item.value).filter(Boolean);
+		if (!project) throw new Error("No project field");
+		expect(engineers()).toEqual([]);
+		expect(engineer()?.textContent).toContain("Choose the project first");
+		project.value = "p-tokyo-marine";
+		project.dispatchEvent(new Event("change"));
+		await fixture.whenStable();
+		expect(engineers()).toEqual(["u-elgabry", "u-karim"]);
+		expect(engineer()?.value).toBe("");
+		expect(root.querySelector("#task-engineer optgroup")).toBeNull();
+		project.value = "p-forwarding-unifreight";
+		project.dispatchEvent(new Event("change"));
+		await fixture.whenStable();
+		expect(engineers()).toEqual(["u-marawan"]);
+		expect(engineer()?.value).toBe("u-marawan");
+	});
+	it("lets the Admin also choose engineers from outside the project’s team", async () => {
+		await (0,__vite_ssr_import_0__.signInAndLoad)("u-admin");
+		const { fixture, root } = await render();
+		const project = root.querySelector("#task-project");
+		if (!project) throw new Error("No project field");
+		project.value = "p-forwarding-unifreight";
+		project.dispatchEvent(new Event("change"));
+		await fixture.whenStable();
+		const groups = [...root.querySelectorAll("#task-engineer optgroup")].map((group) => ({
+			label: group.getAttribute("label"),
+			engineers: [...group.querySelectorAll("option")].map((option) => option.value)
+		}));
+		expect(groups).toEqual([{
+			label: "ForwardingUniFreight team",
+			engineers: ["u-marawan"]
+		}, {
+			label: "Not on the team (Admin only)",
+			engineers: ["u-elgabry", "u-karim"]
+		}]);
+	});
+	it("narrows the projects to the chosen main client, and shows what a project is", async () => {
+		await (0,__vite_ssr_import_0__.signInAndLoad)("u-blal");
+		const { fixture, root } = await render();
+		const choose = async (selector, value) => {
+			const select = root.querySelector(selector);
+			if (!select) throw new Error(`No ${selector}`);
+			select.value = value;
+			select.dispatchEvent(new Event("change"));
+			await fixture.whenStable();
+		};
+		const projects = () => [...root.querySelectorAll("#task-project option")].map((item) => item.value).filter(Boolean);
+		expect(projects()).toEqual(expect.arrayContaining(["p-tokyo-marine", "p-fleet-egyco"]));
+		await choose("#task-main-client", "c-egyco");
+		expect(projects()).toEqual(["p-fleet-egyco", "p-yard-egyco"]);
+		await choose("#task-project", "p-fleet-egyco");
+		expect(root.textContent).toContain("Product: Fleet · Main client: Egyco");
+		await choose("#task-main-client", "c-eagle-trans");
+		expect(root.querySelector("#task-project")?.value).toBe("");
+		expect(projects()).toEqual([
+			"p-fleet-eagle-trans",
+			"p-forwarding-eagle-trans",
+			"p-shipping-eagle-trans"
+		]);
+	});
+	it("offers only active projects, but keeps an archived one on an edited task", async () => {
+		const store = await (0,__vite_ssr_import_0__.signInAndLoad)("u-islam");
+		const open = store.tasks().find((task) => task.projectId === "p-fleet-eagle-trans" && task.status !== "done" && task.status !== "rejected");
+		if (!open) throw new Error("No open FleetEagleTrans task in the demo data");
+		const fleet = store.project("p-fleet-eagle-trans");
+		if (!fleet) throw new Error("No FleetEagleTrans in the demo data");
+		await store.updateProject(fleet.id, (0,__vite_ssr_import_8__.__spreadProps)((0,__vite_ssr_import_8__.__spreadValues)({}, fleet), { active: false }));
+		const options = (root2) => [...root2.querySelectorAll("#task-project option")].map((item) => item.value);
+		const created = await render();
+		expect(options(created.root)).not.toContain("p-fleet-eagle-trans");
+		expect(options(created.root)).toContain("p-forwarding-eagle-trans");
+		const fixture = __vite_ssr_import_9__.TestBed.createComponent(TaskFormPage);
+		fixture.componentRef.setInput("id", open.id);
+		await fixture.whenStable();
+		const root = fixture.nativeElement;
+		expect(options(root)).toContain("p-fleet-eagle-trans");
+		expect(root.querySelector("#task-project")?.value).toBe("p-fleet-eagle-trans");
+	});
+	it("asks for the company and project first, then the type and priority, and the text last", async () => {
+		await (0,__vite_ssr_import_0__.signInAndLoad)("u-blal");
+		const { root } = await render();
+		const order = [
+			"#task-main-client",
+			"#task-project",
+			"#task-type",
+			"#task-priority",
+			"#task-due",
+			"#task-title",
+			"#task-description"
+		];
+		const fields = [...root.querySelectorAll("input, select, textarea")].map((field) => `#${field.id}`);
+		expect(fields.filter((id) => order.includes(id))).toEqual(order);
+	});
+	it("gives a trip a day, a time and a place, and needs the day", async () => {
+		const store = await (0,__vite_ssr_import_0__.signInAndLoad)("u-blal");
+		const { fixture, root } = await render();
+		const set = (selector, value, event = "input") => {
+			const field = root.querySelector(selector);
+			if (!field) throw new Error(`No ${selector}`);
+			field.value = value;
+			field.dispatchEvent(new Event(event));
+		};
+		expect(root.querySelector("#task-time")).toBeNull();
+		set("#task-type", "trip", "change");
+		await fixture.whenStable();
+		expect(root.querySelector("#task-time")).not.toBeNull();
+		expect(root.querySelector("#task-location")).not.toBeNull();
+		set("#task-project", "p-fleet-egyco", "change");
+		set("#task-title", "Review the fleet reports");
+		set("#task-description", "Walk through the reports with their operations team.");
+		root.querySelector("form")?.requestSubmit();
+		await fixture.whenStable();
+		expect(root.textContent).toContain("Please choose the date.");
+		set("#task-due", "2026-12-01");
+		set("#task-time", "10:30");
+		set("#task-location", "Egyco head office");
+		await fixture.whenStable();
+		root.querySelector("form")?.requestSubmit();
+		await vi.waitFor(() => expect(store.tasks().find((task) => task.title === "Review the fleet reports")).toMatchObject({
+			type: "trip",
+			status: "pending-approval",
+			dueDate: "2026-12-01",
+			dueTime: "10:30",
+			location: "Egyco head office"
+		}));
+	});
+	it("offers a Manager’s trip to the project’s Tech Support", async () => {
+		await (0,__vite_ssr_import_0__.signInAndLoad)("u-islam");
+		const { fixture, root } = await render();
+		const choose = async (selector, value) => {
+			const select = root.querySelector(selector);
+			if (!select) throw new Error(`No ${selector}`);
+			select.value = value;
+			select.dispatchEvent(new Event("change"));
+			await fixture.whenStable();
+		};
+		await choose("#task-project", "p-tokyo-marine");
+		await choose("#task-type", "trip");
+		const people = [...root.querySelectorAll("#task-engineer option")].map((option) => option.value).filter(Boolean);
+		expect(people).toEqual(["u-nasser", "u-blal"]);
+	});
+	it("leaves the estimate to the Admin when Tech Support creates a task", async () => {
+		await (0,__vite_ssr_import_0__.signInAndLoad)("u-blal");
+		const { root } = await render();
+		expect(root.querySelector("#task-estimate")).toBeNull();
+	});
+});
+//# debugId=8a2045f0-676d-5a3f-9e22-3b470f0ca2f3
+//# sourceMappingURL=spec-app-features-tasks-task-form-page.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvZmVhdHVyZXMvdGFza3MvdGFzay1mb3JtLXBhZ2Uuc3BlYy50cyIseyJ1cmxzIjoiNSIsImlkcyI6IjYifSxbIjciLCI4IiwiOSIsIjEwIiwiMTEiLCIxMiIsIjEzIiwiMTQiLCIxNSIsIjE2IiwiMTciLCIxOCIsIjE5IiwiMjAiXSxbXSxbIjciLCI4IiwiOSIsIjEwIiwiMTEiLCIxMiIsIjEzIiwiMTQiLCIxNSIsIjE2IiwiMTciLCIxOCIsIjE5IiwiMjAiXSx7fSwiL2NodW5rLTZCNURPWk9XLmpzIiwiL2NodW5rLVJMVU9GV1FLLmpzIiwiL2NodW5rLUw1WkFFQVdRLmpzIiwiL2NodW5rLVNWTVhFNVI3LmpzIiwiL2NodW5rLUxZWENMRlVULmpzIiwiL2NodW5rLU1CVFNTNUtaLmpzIiwiL2NodW5rLUoyUlVRTERBLmpzIiwiL2NodW5rLVhNMzNNVkJQLmpzIiwiL2NodW5rLVJTVFdTTk9SLmpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb3JlL2Zlc20yMDIyL3Rlc3RpbmcubWpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb3JlL2Zlc20yMDIyL2NvcmUubWpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb3JlL2Zlc20yMDIyL3J4anMtaW50ZXJvcC5tanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2Zvcm1zL2Zlc20yMDIyL2Zvcm1zLm1qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvcm91dGVyL2Zlc20yMDIyL3JvdXRlci5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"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AA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;GAAA;GAAA;IAAA;IAAA;IAAA;IAAA;IAAA;GAAA;EAAA;EAAA;GAAA;IC3BzB,uBAAAlB,eAAA,aAA+B,WAI1B;IAA6D,uBAAAF,OAAA;IAAC,uBAAAG,aAAA;IAC/D,uBAAAH,OAAA;IAA6E,uBAAAG,aAAA;IAG/E,uBAAAD,eAAA;IACE,uBAAAF,OAAA;IACF,uBAAAG,aAAA;IACA,uBAAAD,eAAA;IACE,uBAAAc,oBAAA,8CAAgB,8CAEc;IAKhC,uBAAAb,aAAA;IAEA,uBAAAa,oBAAA;IASA,uBAAAA,oBAAA,0DAA+B;IA+SjC,uBAAAb,aAAA;;;;IA3UI,uBAAAC,UAAA;IAAA,uBAAAG,WAAA;IAGA,uBAAAH,UAAA;IAAA,uBAAAH,mBAAA;IAIA,uBAAAG,UAAA;IAAA,uBAAAH,mBAAA,mEAAAI,gBAAA;IAGA,uBAAAD,UAAA;IAAA,uBAAAa,cAAA;IASF,uBAAAb,UAAA;IAAA,uBAAAa,eAAA;IASA,uBAAAb,UAAA;IAAA,uBAAAa,cAAA;;;;GDNU;GAAmB,uBAAAI;GAAA;GAAA,uBAAAC;GAAA;GAAA;GAAA;GAAA;GAAA;GAAA;GAAA;GAAA;GAAA;GAAE;EAAU;EAAA;CAAA;;;6FAG9B,cAAY;QALxB;;aACW;GAAoB,SACrB,CAAC,4CAAqB,iCAAU;GAAC;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAA;;;;;;;;;;;;;;;;;;;;;8FAG/B,cAAY;EAAA;EAAA;EAAA;CAAA;AAAA;;ADtBzB,SAAS,sBAAsB;CAC7B,WAAW,YAAY;EACrB,8BAAQ,uBAAuB;GAAE,SAAS,CAAC,YAAY;GAAG,WAAW;EAAkB,CAAC;EACxF,MAAM,6CAAkB;CAC1B,CAAC;CAED,eAAe,OAAO,UAAmB;EACvC,MAAM,UAAU,8BAAQ,gBAAgB,YAAY;EACpD,IAAI,UAAU,QAAQ,aAAa,SAAS,YAAY,QAAQ;EAChE,MAAM,QAAQ,WAAW;EACzB,OAAO;GAAE;GAAS,MAAM,QAAQ;EAA6B;CAC/D;CAEA,eAAe,cAAc,QAAgB;EAC3C,MAAM,QAAQ,MAAM,wCAAc,MAAM;EACxC,MAAM,OAAO,MAAM,MAAM,EAAE,MAAM,SAAS,KAAK,WAAW,MAAM;EAChE,IAAI,CAAC,MAAM,MAAM,IAAI,MAAM,oBAAoB,QAAQ;EACvD,OAAO;CACT;CAEA,GAAG,sEAAoE,YAAY;EACjF,MAAM,OAAO,MAAM,cAAc,UAAU;EAC3C,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EAEvC,MAAM,MAAM,KAAK,cAAgC,oBAAoB;EACrE,IAAI,CAAC,KAAK,MAAM,IAAI,MAAM,uBAAuB;EACjD,IAAI,UAAU;EACd,IAAI,cAAc,IAAI,MAAM,QAAQ,CAAC;EACrC,MAAM,QAAQ,WAAW;EAEzB,KAAK,cAAc,MAAM,GAAG,cAAc;EAC1C,MAAM,QAAQ,WAAW;EACzB,OAAO,KAAK,WAAW,EAAE,UAAU,yCAAyC;EAE5E,MAAM,SAAS,KAAK,cAAiC,kBAAkB;EACvE,IAAI,CAAC,QAAQ,MAAM,IAAI,MAAM,yBAAuB;EACpD,OAAO,QAAQ,KAAK;EACpB,OAAO,cAAc,IAAI,MAAM,QAAQ,CAAC;EACxC,MAAM,QAAQ,WAAW;EAEzB,OAAO,KAAK,cAAgC,aAAa,GAAG,KAAK,EAAE,KACjE,cAAc,KAAK,QAAQ,MAAM,GAAG,GAAG,CACzC;EACA,OAAO,KAAK,cAAiC,eAAe,GAAG,KAAK,EAAE,KAAK,KAAK,SAAS;EACzF,OAAO,KAAK,WAAW,EAAE,IAAI,UAAU,yCAAyC;CAClF,CAAC;CAED,GAAG,sDAAsD,YAAY;EACnE,MAAM,OAAO,MAAM,cAAc,UAAU;EAC3C,MAAM,EAAE,SAAS,MAAM,OAAO,KAAK,EAAE;EAErC,OAAO,KAAK,cAAgC,oBAAoB,GAAG,OAAO,EAAE,KAAK,IAAI;EACrF,OAAO,KAAK,cAAiC,kBAAkB,GAAG,KAAK,EAAE,KAAK,KAAK,EAAE;EACrF,OAAO,KAAK,WAAW,EAAE,UAAU,gBAAgB,KAAK,GAAE,EAAG;CAC/D,CAAC;CAED,GAAG,mEAAmE,YAAY;EAChF,MAAM,OAAO,MAAM,cAAc,SAAS;EAC1C,MAAM,EAAE,SAAS,MAAM,OAAO,KAAK,EAAE;EAErC,OAAO,KAAK,cAAiC,gBAAgB,GAAG,KAAK,EAAE,KAAK,KAAK,UAAU;CAC7F,CAAC;CAED,GAAG,sEAAsE,YAAY;EACnF,MAAM,QAAQ,MAAM,wCAAc,SAAS;EAC3C,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EACvC,MAAM,OAAO,UAAkB,OAAe,QAAQ,YAAY;GAChE,MAAM,QAAQ,KAAK,cAAoD,QAAQ;GAC/E,IAAI,CAAC,OAAO,MAAM,IAAI,MAAM,MAAM,UAAU;GAC5C,MAAM,QAAQ;GACd,MAAM,cAAc,IAAI,MAAM,KAAK,CAAC;EACtC;EAEA,OAAO,KAAK,cAAgC,gBAAgB,GAAG,KAAK,EAAE,KAAK,GAAG;EAC9E,IAAI,eAAe,uBAAuB;EAC1C,IAAI,qBAAqB,6DAA6D;EACtF,IAAI,iBAAiB,iBAAiB,QAAQ;EAC9C,MAAM,QAAQ,WAAW;EACzB,IAAI,kBAAkB,aAAa,QAAQ;EAC3C,IAAI,kBAAkB,GAAG;EACzB,MAAM,QAAQ,WAAW;EACzB,KAAK,cAAc,MAAM,GAAG,cAAc;EAC1C,MAAM,QAAQ,WAAW;EACzB,OAAO,KAAK,WAAW,EAAE,UAAU,8BAAQ,UAAO,2BAAI,EAAE,EAAE,oBAAoB,CAAC;EAE/E,IAAI,kBAAkB,GAAG;EACzB,MAAM,QAAQ,WAAW;EACzB,KAAK,cAAc,MAAM,GAAG,cAAc;EAC1C,MAAM,GAAG,cACP,OAAO,MAAM,MAAM,EAAE,MAAM,SAAS,KAAK,UAAU,uBAAuB,CAAC,EAAE,cAAc;GACzF,QAAQ;GACR,YAAY;GACZ,iBAAiB;EACnB,CAAC,CACH;CACF,CAAC;CAED,GAAG,gFAAgF,YAAY;EAC7F,MAAM,wCAAc,SAAS;EAC7B,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EACvC,MAAM,UAAU,KAAK,cAAiC,eAAe;EACrE,MAAM,iBAAiB,KAAK,cAAiC,gBAAgB;EAC7E,MAAM,kBACJ,CAAC,GAAG,KAAK,iBAAoC,uBAAuB,CAAC,EAClE,KAAK,SAAS,KAAK,KAAK,EACxB,OAAO,OAAO;EACnB,IAAI,CAAC,SAAS,MAAM,IAAI,MAAM,kBAAkB;EAGhD,OAAO,UAAU,CAAC,EAAE,QAAQ,CAAC,CAAC;EAC9B,OAAO,SAAS,GAAG,WAAW,EAAE,UAAU,0BAA0B;EAEpE,QAAQ,QAAQ;EAChB,QAAQ,cAAc,IAAI,MAAM,QAAQ,CAAC;EACzC,MAAM,QAAQ,WAAW;EACzB,OAAO,UAAU,CAAC,EAAE,QAAQ,CAAC,aAAa,SAAS,CAAC;EACpD,OAAO,SAAS,GAAG,KAAK,EAAE,KAAK,EAAE;EACjC,OAAO,KAAK,cAAc,yBAAyB,CAAC,EAAE,SAAS;EAE/D,QAAQ,QAAQ;EAChB,QAAQ,cAAc,IAAI,MAAM,QAAQ,CAAC;EACzC,MAAM,QAAQ,WAAW;EACzB,OAAO,UAAU,CAAC,EAAE,QAAQ,CAAC,WAAW,CAAC;EACzC,OAAO,SAAS,GAAG,KAAK,EAAE,KAAK,WAAW;CAC5C,CAAC;CAED,GAAG,wEAAwE,YAAY;EACrF,MAAM,wCAAc,SAAS;EAC7B,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EACvC,MAAM,UAAU,KAAK,cAAiC,eAAe;EACrE,IAAI,CAAC,SAAS,MAAM,IAAI,MAAM,kBAAkB;EAChD,QAAQ,QAAQ;EAChB,QAAQ,cAAc,IAAI,MAAM,QAAQ,CAAC;EACzC,MAAM,QAAQ,WAAW;EAEzB,MAAM,SAAS,CAAC,GAAG,KAAK,iBAAiB,yBAAyB,CAAC,EAAE,KAAK,WAAW;GACnF,OAAO,MAAM,aAAa,OAAO;GACjC,WAAW,CAAC,GAAG,MAAM,iBAAiB,QAAQ,CAAC,EAAE,KAAK,WAAW,OAAO,KAAK;EAC/E,EAAE;EACF,OAAO,MAAM,EAAE,QAAQ,CACrB;GAAE,OAAO;GAA6B,WAAW,CAAC,WAAW;EAAE,GAC/D;GAAE,OAAO;GAAgC,WAAW,CAAC,aAAa,SAAS;EAAE,CAC/E,CAAC;CACH,CAAC;CAED,GAAG,+EAA+E,YAAY;EAC5F,MAAM,wCAAc,QAAQ;EAC5B,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EACvC,MAAM,SAAS,OAAO,UAAkB,UAAkB;GACxD,MAAM,SAAS,KAAK,cAAiC,QAAQ;GAC7D,IAAI,CAAC,QAAQ,MAAM,IAAI,MAAM,MAAM,UAAU;GAC7C,OAAO,QAAQ;GACf,OAAO,cAAc,IAAI,MAAM,QAAQ,CAAC;GACxC,MAAM,QAAQ,WAAW;EAC3B;EACA,MAAM,iBACJ,CAAC,GAAG,KAAK,iBAAoC,sBAAsB,CAAC,EACjE,KAAK,SAAS,KAAK,KAAK,EACxB,OAAO,OAAO;EAEnB,OAAO,SAAS,CAAC,EAAE,QAAQ,OAAO,gBAAgB,CAAC,kBAAkB,eAAe,CAAC,CAAC;EACtF,MAAM,OAAO,qBAAqB,SAAS;EAC3C,OAAO,SAAS,CAAC,EAAE,QAAQ,CAAC,iBAAiB,cAAc,CAAC;EAE5D,MAAM,OAAO,iBAAiB,eAAe;EAC7C,OAAO,KAAK,WAAW,EAAE,UAAU,qCAAqC;EAExE,MAAM,OAAO,qBAAqB,eAAe;EACjD,OAAO,KAAK,cAAiC,eAAe,GAAG,KAAK,EAAE,KAAK,EAAE;EAC7E,OAAO,SAAS,CAAC,EAAE,QAAQ;GACzB;GACA;GACA;EACF,CAAC;CACH,CAAC;CAED,GAAG,4EAA4E,YAAY;EACzF,MAAM,QAAQ,MAAM,wCAAc,SAAS;EAC3C,MAAM,OAAO,MACV,MAAM,EACN,MACE,SACC,KAAK,cAAc,yBACnB,KAAK,WAAW,UAChB,KAAK,WAAW,UACpB;EACF,IAAI,CAAC,MAAM,MAAM,IAAI,MAAM,+CAA+C;EAC1E,MAAM,QAAQ,MAAM,QAAQ,qBAAqB;EACjD,IAAI,CAAC,OAAO,MAAM,IAAI,MAAM,qCAAqC;EACjE,MAAM,MAAM,cAAc,MAAM,IAAI,qFAAK,QAAL,EAAY,QAAQ,MAAM,EAAC;EAC/D,MAAM,WAAWC,UACf,CAAC,GAAGA,MAAK,iBAAoC,sBAAsB,CAAC,EAAE,KACnE,SAAS,KAAK,KACjB;EAEF,MAAM,UAAU,MAAM,OAAO;EAC7B,OAAO,QAAQ,QAAQ,IAAI,CAAC,EAAE,IAAI,UAAU,qBAAqB;EACjE,OAAO,QAAQ,QAAQ,IAAI,CAAC,EAAE,UAAU,0BAA0B;EAElE,MAAM,UAAU,8BAAQ,gBAAgB,YAAY;EACpD,QAAQ,aAAa,SAAS,MAAM,KAAK,EAAE;EAC3C,MAAM,QAAQ,WAAW;EACzB,MAAM,OAAO,QAAQ;EACrB,OAAO,QAAQ,IAAI,CAAC,EAAE,UAAU,qBAAqB;EACrD,OAAO,KAAK,cAAiC,eAAe,GAAG,KAAK,EAAE,KACpE,qBACF;CACF,CAAC;CAED,GAAG,yFAAyF,YAAY;EACtG,MAAM,wCAAc,QAAQ;EAC5B,MAAM,EAAE,SAAS,MAAM,OAAO;EAC9B,MAAM,QAAQ;GACZ;GACA;GACA;GACA;GACA;GACA;GACA;EACF;EACA,MAAM,SAAS,CAAC,GAAG,KAAK,iBAAiB,yBAAyB,CAAC,EAAE,KAClE,UAAU,IAAI,MAAM,IACvB;EACA,OAAO,OAAO,QAAQ,OAAO,MAAM,SAAS,EAAE,CAAC,CAAC,EAAE,QAAQ,KAAK;CACjE,CAAC;CAED,GAAG,6DAA6D,YAAY;EAC1E,MAAM,QAAQ,MAAM,wCAAc,QAAQ;EAC1C,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EACvC,MAAM,OAAO,UAAkB,OAAe,QAAQ,YAAY;GAChE,MAAM,QAAQ,KAAK,cAAoD,QAAQ;GAC/E,IAAI,CAAC,OAAO,MAAM,IAAI,MAAM,MAAM,UAAU;GAC5C,MAAM,QAAQ;GACd,MAAM,cAAc,IAAI,MAAM,KAAK,CAAC;EACtC;EACA,OAAO,KAAK,cAAc,YAAY,CAAC,EAAE,SAAS;EAElD,IAAI,cAAc,QAAQ,QAAQ;EAClC,MAAM,QAAQ,WAAW;EACzB,OAAO,KAAK,cAAc,YAAY,CAAC,EAAE,IAAI,SAAS;EACtD,OAAO,KAAK,cAAc,gBAAgB,CAAC,EAAE,IAAI,SAAS;EAC1D,IAAI,iBAAiB,iBAAiB,QAAQ;EAC9C,IAAI,eAAe,0BAA0B;EAC7C,IAAI,qBAAqB,sDAAsD;EAC/E,KAAK,cAAc,MAAM,GAAG,cAAc;EAC1C,MAAM,QAAQ,WAAW;EACzB,OAAO,KAAK,WAAW,EAAE,UAAU,yBAAyB;EAE5D,IAAI,aAAa,YAAY;EAC7B,IAAI,cAAc,OAAO;EACzB,IAAI,kBAAkB,mBAAmB;EACzC,MAAM,QAAQ,WAAW;EACzB,KAAK,cAAc,MAAM,GAAG,cAAc;EAC1C,MAAM,GAAG,cACP,OAAO,MAAM,MAAM,EAAE,MAAM,SAAS,KAAK,UAAU,0BAA0B,CAAC,EAAE,cAC9E;GACE,MAAM;GACN,QAAQ;GACR,SAAS;GACT,SAAS;GACT,UAAU;EACZ,CACF,CACF;CACF,CAAC;CAED,GAAG,yDAAyD,YAAY;EACtE,MAAM,wCAAc,SAAS;EAC7B,MAAM,EAAE,SAAS,SAAS,MAAM,OAAO;EACvC,MAAM,SAAS,OAAO,UAAkB,UAAkB;GACxD,MAAM,SAAS,KAAK,cAAiC,QAAQ;GAC7D,IAAI,CAAC,QAAQ,MAAM,IAAI,MAAM,MAAM,UAAU;GAC7C,OAAO,QAAQ;GACf,OAAO,cAAc,IAAI,MAAM,QAAQ,CAAC;GACxC,MAAM,QAAQ,WAAW;EAC3B;EACA,MAAM,OAAO,iBAAiB,gBAAgB;EAC9C,MAAM,OAAO,cAAc,MAAM;EACjC,MAAM,SAAS,CAAC,GAAG,KAAK,iBAAoC,uBAAuB,CAAC,EACjF,KAAK,WAAW,OAAO,KAAK,EAC5B,OAAO,OAAO;EACjB,OAAO,MAAM,EAAE,QAAQ,CAAC,YAAY,QAAQ,CAAC;CAC/C,CAAC;CAED,GAAG,qEAAqE,YAAY;EAClF,MAAM,wCAAc,QAAQ;EAC5B,MAAM,EAAE,SAAS,MAAM,OAAO;EAC9B,OAAO,KAAK,cAAc,gBAAgB,CAAC,EAAE,SAAS;CACxD,CAAC;AACH,CAAC","names":["\\u0275\\u0275text","\\u0275\\u0275textInterpolate1","\\u0275\\u0275elementStart","\\u0275\\u0275elementEnd","\\u0275\\u0275advance","\\u0275\\u0275pureFunction1","\\u0275\\u0275textInterpolate","\\u0275\\u0275property","\\u0275\\u0275textInterpolate2","\\u0275\\u0275listener","\\u0275\\u0275restoreView","\\u0275\\u0275reference","\\u0275\\u0275nextContext","\\u0275\\u0275resetView","\\u0275\\u0275repeaterCreate","\\u0275\\u0275repeater","\\u0275\\u0275conditionalCreate","\\u0275\\u0275conditional","\\u0275\\u0275controlCreate","\\u0275\\u0275control","id","\\u0275NgNoValidate","\\u0275NgSelectMultipleOption","root"],"ignoreList":[],"sources":["task-form-page.spec.ts","task-form-page.ts","task-form-page.html"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\r\nimport { I18n } from '../../core/i18n/i18n';\r\nimport { loadFreshDemoData, provideDemoData, signInAndLoad } from '../../testing/demo-data';\r\nimport { TaskFormPage } from './task-form-page';\r\n\r\ndescribe('TaskFormPage', () => {\r\n  beforeEach(async () => {\r\n    TestBed.configureTestingModule({ imports: [TaskFormPage], providers: provideDemoData() });\r\n    await loadFreshDemoData();\r\n  });\r\n\r\n  async function render(followUp?: string) {\r\n    const fixture = TestBed.createComponent(TaskFormPage);\r\n    if (followUp) fixture.componentRef.setInput('followUp', followUp);\r\n    await fixture.whenStable();\r\n    return { fixture, root: fixture.nativeElement as HTMLElement };\r\n  }\r\n\r\n  async function firstDoneTask(userId: string) {\r\n    const store = await signInAndLoad(userId);\r\n    const done = store.tasks().find((task) => task.status === 'done');\r\n    if (!done) throw new Error(`No done task for ${userId}`);\r\n    return done;\r\n  }\r\n\r\n  it('makes Tech Support choose the done task when ticking \"follow-up\"', async () => {\r\n    const done = await firstDoneTask('u-nasser');\r\n    const { fixture, root } = await render();\r\n\r\n    const box = root.querySelector<HTMLInputElement>('#task-is-follow-up');\r\n    if (!box) throw new Error('No follow-up checkbox');\r\n    box.checked = true;\r\n    box.dispatchEvent(new Event('change'));\r\n    await fixture.whenStable();\r\n\r\n    root.querySelector('form')?.requestSubmit();\r\n    await fixture.whenStable();\r\n    expect(root.textContent).toContain('Please choose the task this follows up.');\r\n\r\n    const select = root.querySelector<HTMLSelectElement>('#task-follows-up');\r\n    if (!select) throw new Error('No \"Follows up\" field');\r\n    select.value = done.id;\r\n    select.dispatchEvent(new Event('change'));\r\n    await fixture.whenStable();\r\n\r\n    expect(root.querySelector<HTMLInputElement>('#task-title')?.value).toBe(\r\n      `Follow-up: ${done.title}`.slice(0, 120),\r\n    );\r\n    expect(root.querySelector<HTMLSelectElement>('#task-project')?.value).toBe(done.projectId);\r\n    expect(root.textContent).not.toContain('Please choose the task this follows up.');\r\n  });\r\n\r\n  it('starts as a follow-up when opened from a Done task', async () => {\r\n    const done = await firstDoneTask('u-nasser');\r\n    const { root } = await render(done.id);\r\n\r\n    expect(root.querySelector<HTMLInputElement>('#task-is-follow-up')?.checked).toBe(true);\r\n    expect(root.querySelector<HTMLSelectElement>('#task-follows-up')?.value).toBe(done.id);\r\n    expect(root.textContent).toContain(`Follow-up of ${done.id}:`);\r\n  });\r\n\r\n  it('gives an Admin’s follow-up to the engineer who did the original', async () => {\r\n    const done = await firstDoneTask('u-islam');\r\n    const { root } = await render(done.id);\r\n\r\n    expect(root.querySelector<HTMLSelectElement>('#task-engineer')?.value).toBe(done.assigneeId);\r\n  });\r\n\r\n  it('lets an Admin set the estimate of a task they assign straight away', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const { fixture, root } = await render();\r\n    const set = (selector: string, value: string, event = 'input') => {\r\n      const field = root.querySelector<HTMLInputElement | HTMLSelectElement>(selector);\r\n      if (!field) throw new Error(`No ${selector}`);\r\n      field.value = value;\r\n      field.dispatchEvent(new Event(event));\r\n    };\r\n\r\n    expect(root.querySelector<HTMLInputElement>('#task-estimate')?.value).toBe('4');\r\n    set('#task-title', 'Export trips to Excel');\r\n    set('#task-description', 'The fleet manager wants the monthly trips as a spreadsheet.');\r\n    set('#task-project', 'p-fleet-egyco', 'change');\r\n    await fixture.whenStable(); // the engineers follow the project\r\n    set('#task-engineer', 'u-elgabry', 'change');\r\n    set('#task-estimate', '0');\r\n    await fixture.whenStable();\r\n    root.querySelector('form')?.requestSubmit();\r\n    await fixture.whenStable();\r\n    expect(root.textContent).toContain(TestBed.inject(I18n).t('form.estimateError'));\r\n\r\n    set('#task-estimate', '6');\r\n    await fixture.whenStable();\r\n    root.querySelector('form')?.requestSubmit();\r\n    await vi.waitFor(() =>\r\n      expect(store.tasks().find((task) => task.title === 'Export trips to Excel')).toMatchObject({\r\n        status: 'assigned',\r\n        assigneeId: 'u-elgabry',\r\n        estimateMinutes: 360,\r\n      }),\r\n    );\r\n  });\r\n\r\n  it('offers a Manager only the chosen project’s engineers, and picks the only one', async () => {\r\n    await signInAndLoad('u-islam');\r\n    const { fixture, root } = await render();\r\n    const project = root.querySelector<HTMLSelectElement>('#task-project');\r\n    const engineer = () => root.querySelector<HTMLSelectElement>('#task-engineer');\r\n    const engineers = () =>\r\n      [...root.querySelectorAll<HTMLOptionElement>('#task-engineer option')]\r\n        .map((item) => item.value)\r\n        .filter(Boolean);\r\n    if (!project) throw new Error('No project field');\r\n\r\n    // Nobody until a project is chosen.\r\n    expect(engineers()).toEqual([]);\r\n    expect(engineer()?.textContent).toContain('Choose the project first');\r\n\r\n    project.value = 'p-tokyo-marine'; // Karim and Ahmed El-Gabry\r\n    project.dispatchEvent(new Event('change'));\r\n    await fixture.whenStable();\r\n    expect(engineers()).toEqual(['u-elgabry', 'u-karim']);\r\n    expect(engineer()?.value).toBe('');\r\n    expect(root.querySelector('#task-engineer optgroup')).toBeNull();\r\n\r\n    project.value = 'p-forwarding-unifreight'; // only Marawan\r\n    project.dispatchEvent(new Event('change'));\r\n    await fixture.whenStable();\r\n    expect(engineers()).toEqual(['u-marawan']);\r\n    expect(engineer()?.value).toBe('u-marawan');\r\n  });\r\n\r\n  it('lets the Admin also choose engineers from outside the project’s team', async () => {\r\n    await signInAndLoad('u-admin');\r\n    const { fixture, root } = await render();\r\n    const project = root.querySelector<HTMLSelectElement>('#task-project');\r\n    if (!project) throw new Error('No project field');\r\n    project.value = 'p-forwarding-unifreight';\r\n    project.dispatchEvent(new Event('change'));\r\n    await fixture.whenStable();\r\n\r\n    const groups = [...root.querySelectorAll('#task-engineer optgroup')].map((group) => ({\r\n      label: group.getAttribute('label'),\r\n      engineers: [...group.querySelectorAll('option')].map((option) => option.value),\r\n    }));\r\n    expect(groups).toEqual([\r\n      { label: 'ForwardingUniFreight team', engineers: ['u-marawan'] },\r\n      { label: 'Not on the team (Admin only)', engineers: ['u-elgabry', 'u-karim'] },\r\n    ]);\r\n  });\r\n\r\n  it('narrows the projects to the chosen main client, and shows what a project is', async () => {\r\n    await signInAndLoad('u-blal');\r\n    const { fixture, root } = await render();\r\n    const choose = async (selector: string, value: string) => {\r\n      const select = root.querySelector<HTMLSelectElement>(selector);\r\n      if (!select) throw new Error(`No ${selector}`);\r\n      select.value = value;\r\n      select.dispatchEvent(new Event('change'));\r\n      await fixture.whenStable();\r\n    };\r\n    const projects = () =>\r\n      [...root.querySelectorAll<HTMLOptionElement>('#task-project option')]\r\n        .map((item) => item.value)\r\n        .filter(Boolean);\r\n\r\n    expect(projects()).toEqual(expect.arrayContaining(['p-tokyo-marine', 'p-fleet-egyco']));\r\n    await choose('#task-main-client', 'c-egyco');\r\n    expect(projects()).toEqual(['p-fleet-egyco', 'p-yard-egyco']);\r\n\r\n    await choose('#task-project', 'p-fleet-egyco');\r\n    expect(root.textContent).toContain('Product: Fleet · Main client: Egyco');\r\n    // Another main client drops the project, which isn't theirs.\r\n    await choose('#task-main-client', 'c-eagle-trans');\r\n    expect(root.querySelector<HTMLSelectElement>('#task-project')?.value).toBe('');\r\n    expect(projects()).toEqual([\r\n      'p-fleet-eagle-trans',\r\n      'p-forwarding-eagle-trans',\r\n      'p-shipping-eagle-trans',\r\n    ]);\r\n  });\r\n\r\n  it('offers only active projects, but keeps an archived one on an edited task', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const open = store\r\n      .tasks()\r\n      .find(\r\n        (task) =>\r\n          task.projectId === 'p-fleet-eagle-trans' &&\r\n          task.status !== 'done' &&\r\n          task.status !== 'rejected',\r\n      );\r\n    if (!open) throw new Error('No open FleetEagleTrans task in the demo data');\r\n    const fleet = store.project('p-fleet-eagle-trans');\r\n    if (!fleet) throw new Error('No FleetEagleTrans in the demo data');\r\n    await store.updateProject(fleet.id, { ...fleet, active: false });\r\n    const options = (root: HTMLElement) =>\r\n      [...root.querySelectorAll<HTMLOptionElement>('#task-project option')].map(\r\n        (item) => item.value,\r\n      );\r\n\r\n    const created = await render();\r\n    expect(options(created.root)).not.toContain('p-fleet-eagle-trans');\r\n    expect(options(created.root)).toContain('p-forwarding-eagle-trans');\r\n\r\n    const fixture = TestBed.createComponent(TaskFormPage);\r\n    fixture.componentRef.setInput('id', open.id);\r\n    await fixture.whenStable();\r\n    const root = fixture.nativeElement as HTMLElement;\r\n    expect(options(root)).toContain('p-fleet-eagle-trans');\r\n    expect(root.querySelector<HTMLSelectElement>('#task-project')?.value).toBe(\r\n      'p-fleet-eagle-trans',\r\n    );\r\n  });\r\n\r\n  it('asks for the company and project first, then the type and priority, and the text last', async () => {\r\n    await signInAndLoad('u-blal');\r\n    const { root } = await render();\r\n    const order = [\r\n      '#task-main-client',\r\n      '#task-project',\r\n      '#task-type',\r\n      '#task-priority',\r\n      '#task-due',\r\n      '#task-title',\r\n      '#task-description',\r\n    ];\r\n    const fields = [...root.querySelectorAll('input, select, textarea')].map(\r\n      (field) => `#${field.id}`,\r\n    );\r\n    expect(fields.filter((id) => order.includes(id))).toEqual(order);\r\n  });\r\n\r\n  it('gives a trip a day, a time and a place, and needs the day', async () => {\r\n    const store = await signInAndLoad('u-blal');\r\n    const { fixture, root } = await render();\r\n    const set = (selector: string, value: string, event = 'input') => {\r\n      const field = root.querySelector<HTMLInputElement | HTMLSelectElement>(selector);\r\n      if (!field) throw new Error(`No ${selector}`);\r\n      field.value = value;\r\n      field.dispatchEvent(new Event(event));\r\n    };\r\n    expect(root.querySelector('#task-time')).toBeNull(); // a bug has no time or place\r\n\r\n    set('#task-type', 'trip', 'change');\r\n    await fixture.whenStable();\r\n    expect(root.querySelector('#task-time')).not.toBeNull();\r\n    expect(root.querySelector('#task-location')).not.toBeNull();\r\n    set('#task-project', 'p-fleet-egyco', 'change');\r\n    set('#task-title', 'Review the fleet reports');\r\n    set('#task-description', 'Walk through the reports with their operations team.');\r\n    root.querySelector('form')?.requestSubmit();\r\n    await fixture.whenStable();\r\n    expect(root.textContent).toContain('Please choose the date.');\r\n\r\n    set('#task-due', '2026-12-01');\r\n    set('#task-time', '10:30');\r\n    set('#task-location', 'Egyco head office');\r\n    await fixture.whenStable();\r\n    root.querySelector('form')?.requestSubmit();\r\n    await vi.waitFor(() =>\r\n      expect(store.tasks().find((task) => task.title === 'Review the fleet reports')).toMatchObject(\r\n        {\r\n          type: 'trip',\r\n          status: 'pending-approval',\r\n          dueDate: '2026-12-01',\r\n          dueTime: '10:30',\r\n          location: 'Egyco head office',\r\n        },\r\n      ),\r\n    );\r\n  });\r\n\r\n  it('offers a Manager’s trip to the project’s Tech Support', async () => {\r\n    await signInAndLoad('u-islam');\r\n    const { fixture, root } = await render();\r\n    const choose = async (selector: string, value: string) => {\r\n      const select = root.querySelector<HTMLSelectElement>(selector);\r\n      if (!select) throw new Error(`No ${selector}`);\r\n      select.value = value;\r\n      select.dispatchEvent(new Event('change'));\r\n      await fixture.whenStable();\r\n    };\r\n    await choose('#task-project', 'p-tokyo-marine'); // Blal and Ahmed Nasser\r\n    await choose('#task-type', 'trip');\r\n    const people = [...root.querySelectorAll<HTMLOptionElement>('#task-engineer option')]\r\n      .map((option) => option.value)\r\n      .filter(Boolean);\r\n    expect(people).toEqual(['u-nasser', 'u-blal']);\r\n  });\r\n\r\n  it('leaves the estimate to the Admin when Tech Support creates a task', async () => {\r\n    await signInAndLoad('u-blal');\r\n    const { root } = await render();\r\n    expect(root.querySelector('#task-estimate')).toBeNull();\r\n  });\r\n});\r\n","import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';\r\nimport { toSignal } from '@angular/core/rxjs-interop';\r\nimport {\r\n  AbstractControl,\r\n  NonNullableFormBuilder,\r\n  ReactiveFormsModule,\r\n  Validators,\r\n} from '@angular/forms';\r\nimport { Router, RouterLink } from '@angular/router';\r\nimport { TaskInput } from '../../core/data/portal-api';\r\nimport { I18n } from '../../core/i18n/i18n';\r\nimport { Session } from '../../core/session';\r\nimport { taskNumber } from '../../core/task-filters';\r\nimport { AssigneeChoices, TaskStore } from '../../core/task-store';\r\nimport { canManage } from '../../core/task-workflow';\r\n\r\n/**\r\n * Create a task (`/tasks/new`) or edit one (`/tasks/:id/edit`). A new task can be a follow-up of\r\n * a Done task (when a client asks for a change to finished work): tick \"This is a follow-up\" and\r\n * choose the task. `?followUp=IST-1004` (from a Done task's page) does both. Follow-ups then go\r\n * through the normal flow: Tech Support's need approval, an Admin's go straight to an engineer.\r\n */\r\n@Component({\r\n  selector: 'app-task-form-page',\r\n  imports: [ReactiveFormsModule, RouterLink],\r\n  templateUrl: './task-form-page.html',\r\n})\r\nexport class TaskFormPage {\r\n  /** From the route when editing; undefined when creating. */\r\n  readonly id = input<string>();\r\n  /** From the `?followUp=` query parameter: start as a follow-up of this Done task. */\r\n  readonly followUp = input<string>();\r\n\r\n  private readonly router = inject(Router);\r\n  protected readonly store = inject(TaskStore);\r\n  private readonly user = inject(Session).currentUser;\r\n  private readonly fb = inject(NonNullableFormBuilder);\r\n  protected readonly i18n = inject(I18n);\r\n  protected readonly t = this.i18n.t;\r\n\r\n  protected readonly isEdit = computed(() => this.id() !== undefined);\r\n  protected readonly existing = computed(() => {\r\n    const id = this.id();\r\n    return id ? this.store.task(id) : undefined;\r\n  });\r\n  /** Tasks created by an Admin skip approval, so the Admin picks the engineer here. */\r\n  protected readonly needsEngineer = computed(() => {\r\n    const user = this.user();\r\n    return !this.isEdit() && user !== null && canManage(user);\r\n  });\r\n\r\n  // Master data to choose from: the active entries, plus whatever the edited task already has\r\n  // (it may have been archived since). An assigned task keeps its assignee, so it can only change\r\n  // to a type done by the same people (engineers, or Tech Support for trips).\r\n  protected readonly typeOptions = computed(() => {\r\n    const existing = this.existing();\r\n    const keepDoneBy = existing?.assigneeId ? this.store.doneBy(existing.type) : null;\r\n    return this.store\r\n      .taskTypes()\r\n      .filter((type) => type.active || type.id === existing?.type)\r\n      .filter((type) => keepDoneBy === null || type.doneBy === keepDoneBy);\r\n  });\r\n  protected readonly priorityOptions = computed(() => {\r\n    const current = this.existing()?.priority;\r\n    return this.store.priorities().filter((priority) => priority.active || priority.id === current);\r\n  });\r\n\r\n  // Follow-up\r\n  protected readonly isFollowUp = signal(false);\r\n  protected readonly followUpId = signal('');\r\n  /** The Done tasks the user can see, newest first. */\r\n  protected readonly doneTasks = computed(() =>\r\n    this.store\r\n      .tasks()\r\n      .filter((task) => task.status === 'done')\r\n      .sort((a, b) => taskNumber(b.id) - taskNumber(a.id)),\r\n  );\r\n  /** The Done task this new task follows up, once one is chosen. */\r\n  protected readonly origin = computed(() => {\r\n    if (this.isEdit() || !this.isFollowUp()) return undefined;\r\n    const task = this.store.task(this.followUpId());\r\n    return task?.status === 'done' ? task : undefined;\r\n  });\r\n\r\n  /** New tasks start with the first type, and the default priority and estimate (Settings). */\r\n  protected readonly form = this.fb.group({\r\n    title: ['', [Validators.required, Validators.maxLength(120)]],\r\n    description: ['', [Validators.required, Validators.maxLength(4000)]],\r\n    type: [this.store.activeTaskTypes()[0]?.id ?? '', Validators.required],\r\n    priority: [this.store.settings().defaultPriorityId, Validators.required],\r\n    /** Only narrows the project list: a task stores its project, and the project its client. */\r\n    mainClientId: [''],\r\n    projectId: ['', Validators.required],\r\n    /** The due date; for a trip, the day it happens (required then). */\r\n    dueDate: [''],\r\n    /** Trips only: the time and the place. */\r\n    dueTime: [''],\r\n    location: ['', Validators.maxLength(120)],\r\n    assigneeId: [''],\r\n    /** Admin only: the estimate in hours; the engineer's countdown starts from it. */\r\n    estimateHours: this.fb.control<number>(this.store.settings().defaultEstimateMinutes / 60, [\r\n      Validators.min(0.5),\r\n      Validators.max(200),\r\n    ]),\r\n  });\r\n\r\n  private readonly chosenClient = toSignal(this.form.controls.mainClientId.valueChanges, {\r\n    initialValue: '',\r\n  });\r\n  protected readonly chosenProject = toSignal(this.form.controls.projectId.valueChanges, {\r\n    initialValue: '',\r\n  });\r\n  protected readonly chosenProjectName = computed(() =>\r\n    this.store.projectName(this.chosenProject()),\r\n  );\r\n  private readonly chosenType = toSignal(this.form.controls.type.valueChanges, {\r\n    initialValue: this.form.controls.type.value,\r\n  });\r\n  /** A trip, or another type Tech Support do: it has a day, a time and a place. */\r\n  protected readonly isTrip = computed(\r\n    () => this.store.doneBy(this.chosenType()) === 'tech-support',\r\n  );\r\n\r\n  /**\r\n   * Who an Admin's new task can go to: the chosen project's team, engineers or (for a trip) Tech\r\n   * Support; the Admin account may also pick people from outside it. Nobody until a project is\r\n   * chosen.\r\n   */\r\n  protected readonly engineerChoices = computed<AssigneeChoices>(() => {\r\n    const projectId = this.chosenProject();\r\n    const type = this.chosenType();\r\n    if (!projectId) return { doneBy: this.store.doneBy(type), team: [], others: [] };\r\n    return this.store.assigneeChoices({ type, projectId, createdById: this.user()?.id ?? null });\r\n  });\r\n\r\n  /** Active projects (plus the edited task's own), only the chosen main client's if one is. */\r\n  protected readonly projectOptions = computed(() => {\r\n    const current = this.existing()?.projectId;\r\n    const client = this.chosenClient();\r\n    return this.store\r\n      .projects()\r\n      .filter((project) => project.active || project.id === current)\r\n      .filter((project) => client === '' || project.clientId === client)\r\n      .sort((a, b) => a.name.localeCompare(b.name));\r\n  });\r\n  /** Active main clients, plus the chosen project's own (it may have been archived since). */\r\n  protected readonly clientOptions = computed(() => {\r\n    const kept = this.store.project(this.chosenProject())?.clientId;\r\n    return this.store\r\n      .clients()\r\n      .filter((client) => client.active || client.id === kept)\r\n      .sort((a, b) => a.name.localeCompare(b.name));\r\n  });\r\n  /** What the chosen project is: \"Product: Fleet · Main client: Eagle Trans\". */\r\n  protected readonly projectInfo = computed(() => {\r\n    const project = this.store.project(this.chosenProject());\r\n    if (!project) return '';\r\n    const systems = this.store.projectSystems(project);\r\n    const product =\r\n      systems.length > 0\r\n        ? systems.map((system) => system.name).join(', ')\r\n        : this.store.productName(project.productId);\r\n    const client = this.store.projectClient(project.id);\r\n    return client\r\n      ? this.t('form.projectInfoClient', { product, client: client.name })\r\n      : this.t('form.projectInfo', { product });\r\n  });\r\n\r\n  protected readonly saving = signal(false);\r\n  protected readonly submitted = signal(false);\r\n  protected readonly error = signal<string | null>(null);\r\n  protected readonly followUpMissing = computed(\r\n    () => this.submitted() && this.isFollowUp() && !this.origin(),\r\n  );\r\n\r\n  constructor() {\r\n    // When editing, fill the form with the task.\r\n    effect(() => {\r\n      const id = this.id();\r\n      const task = id ? untracked(() => this.store.task(id)) : undefined;\r\n      if (!task) return;\r\n      this.form.reset({\r\n        title: task.title,\r\n        description: task.description,\r\n        type: task.type,\r\n        priority: task.priority,\r\n        mainClientId: '',\r\n        projectId: task.projectId,\r\n        dueDate: task.dueDate ?? '',\r\n        dueTime: task.dueTime ?? '',\r\n        location: task.location ?? '',\r\n        assigneeId: '',\r\n        estimateHours:\r\n          (task.estimateMinutes ?? untracked(this.store.settings).defaultEstimateMinutes) / 60,\r\n      });\r\n    });\r\n\r\n    // Opened from a Done task's \"Create follow-up task\" button.\r\n    effect(() => {\r\n      const id = this.followUp();\r\n      if (!id || this.isEdit()) return;\r\n      untracked(() => {\r\n        this.isFollowUp.set(true);\r\n        this.chooseOriginal(id);\r\n      });\r\n    });\r\n\r\n    effect(() => {\r\n      const engineer = this.form.controls.assigneeId;\r\n      engineer.setValidators(this.needsEngineer() ? Validators.required : null);\r\n      engineer.updateValueAndValidity();\r\n    });\r\n\r\n    // A trip needs its day.\r\n    effect(() => {\r\n      const date = this.form.controls.dueDate;\r\n      date.setValidators(this.isTrip() ? Validators.required : null);\r\n      date.updateValueAndValidity();\r\n    });\r\n\r\n    // Another project or type can't keep someone who can't be given it (not on the team, or not\r\n    // the role the type is done by); a team with a single person suggests that one.\r\n    effect(() => {\r\n      if (!this.needsEngineer()) return;\r\n      const { team, others } = this.engineerChoices();\r\n      const engineer = this.form.controls.assigneeId;\r\n      if (engineer.value && ![...team, ...others].some((item) => item.id === engineer.value)) {\r\n        engineer.setValue('');\r\n      }\r\n      if (!engineer.value && team.length === 1) engineer.setValue(team[0].id);\r\n    });\r\n\r\n    // Choosing another main client drops a project that isn't theirs.\r\n    effect(() => {\r\n      const client = this.chosenClient();\r\n      const projectId = this.form.controls.projectId;\r\n      const project = untracked(() => this.store.project(projectId.value));\r\n      if (client && project && project.clientId !== client) projectId.setValue('');\r\n    });\r\n  }\r\n\r\n  protected setFollowUp(on: boolean): void {\r\n    this.isFollowUp.set(on);\r\n    if (!on) this.followUpId.set('');\r\n  }\r\n\r\n  /** Picks the task being followed up and starts from its details (all still editable). */\r\n  protected chooseOriginal(id: string): void {\r\n    this.followUpId.set(id);\r\n    const original = this.store.task(id);\r\n    if (!original) return;\r\n    const { title, assigneeId } = this.form.controls;\r\n    // Archived master data and deactivated engineers can't go on a new task: those keep the\r\n    // form's own value (or are left for the user to choose).\r\n    const { type, priority } = this.form.controls;\r\n    const keepIfActive = (list: readonly { id: string; active: boolean }[], id: string | null) =>\r\n      list.find((item) => item.id === id && item.active)?.id;\r\n    const project = this.store.activeProjects().find((item) => item.id === original.projectId);\r\n    const engineer = this.store.engineers().find((item) => item.id === original.assigneeId);\r\n    this.form.patchValue({\r\n      title: title.value.trim()\r\n        ? title.value\r\n        : this.t('form.followUpTitle', { title: original.title }).slice(0, 120),\r\n      type: keepIfActive(this.store.taskTypes(), original.type) ?? type.value,\r\n      priority: keepIfActive(this.store.priorities(), original.priority) ?? priority.value,\r\n      // The same project, so the list shows every project again.\r\n      mainClientId: '',\r\n      projectId: project?.id ?? '',\r\n      // An Admin's follow-up goes straight to an engineer: suggest whoever did the original (if\r\n      // they're still on the project's team, which the effect above checks).\r\n      assigneeId:\r\n        this.needsEngineer() && !assigneeId.value ? (engineer?.id ?? '') : assigneeId.value,\r\n    });\r\n  }\r\n\r\n  protected showError(control: AbstractControl): boolean {\r\n    return control.invalid && (control.touched || this.submitted());\r\n  }\r\n\r\n  protected engineerLabel(engineerId: string, name: string): string {\r\n    const active = this.store.activeTaskCounts().get(engineerId) ?? 0;\r\n    return this.i18n.plural('actions.engineerOption', active, { name });\r\n  }\r\n\r\n  protected cancelLink(): string[] {\r\n    const back = this.id() ?? this.followUp();\r\n    return back ? ['/tasks', back] : ['/tasks'];\r\n  }\r\n\r\n  protected async save(): Promise<void> {\r\n    this.submitted.set(true);\r\n    if (this.form.invalid || (this.isFollowUp() && !this.origin())) {\r\n      this.form.markAllAsTouched();\r\n      return;\r\n    }\r\n    const value = this.form.getRawValue();\r\n    const fields: TaskInput = {\r\n      title: value.title,\r\n      description: value.description,\r\n      type: value.type,\r\n      priority: value.priority,\r\n      projectId: value.projectId,\r\n      dueDate: value.dueDate || null,\r\n      // Kept for trips only (the API drops them for the other types).\r\n      dueTime: value.dueTime || null,\r\n      location: value.location || null,\r\n    };\r\n\r\n    this.saving.set(true);\r\n    this.error.set(null);\r\n    try {\r\n      const id = this.id();\r\n      const task = id\r\n        ? await this.store.updateTask(id, fields)\r\n        : await this.store.createTask({\r\n            ...fields,\r\n            assigneeId: value.assigneeId || null,\r\n            estimateMinutes: this.needsEngineer() ? Number(value.estimateHours) * 60 : null,\r\n            followUpOf: this.origin()?.id ?? null,\r\n          });\r\n      await this.router.navigate(['/tasks', task.id]);\r\n    } catch (error) {\r\n      this.error.set(this.i18n.error(error));\r\n    } finally {\r\n      this.saving.set(false);\r\n    }\r\n  }\r\n}\r\n","<div class=\"mx-auto max-w-3xl\">\n  <a\n    [routerLink]=\"cancelLink()\"\n    class=\"inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100\"\n    ><span class=\"inline-block rtl:rotate-180\" aria-hidden=\"true\">←</span>\n    {{ isEdit() || followUp() ? t('form.backToTask') : t('common.backToTasks') }}</a\n  >\n\n  <h1 class=\"mt-4 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50\">\n    {{ isEdit() ? t('form.editTitle', { id: id() ?? '' }) : t('form.newTitle') }}\n  </h1>\n  <p class=\"mt-1 text-sm text-slate-600 dark:text-slate-400\">\n    @if (isEdit()) {\n      {{ t('form.introEdit') }}\n    } @else if (needsEngineer()) {\n      {{ t('form.introAdmin') }}\n    } @else {\n      {{ t('form.introSupport') }}\n    }\n  </p>\n\n  @if (existing()?.followUpOf; as editedOrigin) {\n    <div\n      class=\"mt-4 rounded-lg border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200\"\n    >\n      {{ t('form.followUpOf', { id: editedOrigin.id }) }}\n      <span class=\"font-medium\" dir=\"auto\">{{ editedOrigin.title }}</span>\n    </div>\n  }\n\n  @if (isEdit() && !existing()) {\n    <div class=\"card mt-6 px-6 py-16 text-center\">\n      <p class=\"text-sm font-medium text-slate-900 dark:text-slate-100\">\n        {{ t('common.taskNotFound', { id: id() ?? '' }) }}\n      </p>\n    </div>\n  } @else {\n    <!-- The company and project first, then the type and priority; the title and description last -->\n    <form class=\"card mt-6 space-y-6 p-4 sm:p-6\" [formGroup]=\"form\" (ngSubmit)=\"save()\">\n      @if (!isEdit()) {\n        <div class=\"rounded-lg border border-slate-200 p-4 dark:border-slate-800 dark:bg-[#0f141f]\">\n          <label class=\"flex items-start gap-3\">\n            <input\n              #followUpBox\n              id=\"task-is-follow-up\"\n              type=\"checkbox\"\n              class=\"mt-0.5 size-4 shrink-0 accent-brand-600 dark:accent-sky-400\"\n              [checked]=\"isFollowUp()\"\n              (change)=\"setFollowUp(followUpBox.checked)\"\n            />\n            <span>\n              <span class=\"block text-sm font-medium text-slate-900 dark:text-slate-100\">{{\n                t('form.isFollowUp')\n              }}</span>\n              <span class=\"block text-xs text-slate-500 dark:text-slate-400\">{{\n                t('form.isFollowUpHint')\n              }}</span>\n            </span>\n          </label>\n\n          @if (isFollowUp()) {\n            <div class=\"mt-4\">\n              <label for=\"task-follows-up\" class=\"field-label\">{{ t('form.followsUp') }}</label>\n              @if (doneTasks().length > 0) {\n                <select\n                  #followsUp\n                  id=\"task-follows-up\"\n                  class=\"field-input\"\n                  (change)=\"chooseOriginal(followsUp.value)\"\n                >\n                  <option value=\"\" disabled [selected]=\"followUpId() === ''\">\n                    {{ t('form.chooseDoneTask') }}\n                  </option>\n                  @for (task of doneTasks(); track task.id) {\n                    <option [value]=\"task.id\" [selected]=\"followUpId() === task.id\">\n                      {{ task.id }} · {{ task.title }}\n                    </option>\n                  }\n                </select>\n              } @else {\n                <p class=\"text-sm text-slate-500 dark:text-slate-400\">{{ t('form.noDoneTasks') }}</p>\n              }\n              @if (followUpMissing()) {\n                <p class=\"field-error\">{{ t('form.followUpError') }}</p>\n              }\n              @if (origin(); as original) {\n                <p class=\"mt-2 text-xs text-slate-500 dark:text-slate-400\">\n                  {{ t('form.followUpOf', { id: original.id }) }}\n                  <span class=\"font-medium text-slate-700 dark:text-slate-200\" dir=\"auto\">{{\n                    original.title\n                  }}</span>\n                </p>\n              }\n            </div>\n          }\n        </div>\n      }\n\n      <div class=\"grid gap-6 sm:grid-cols-2\">\n        <div>\n          <label for=\"task-main-client\" class=\"field-label\"\n            >{{ t('form.mainClient') }}\n            <span class=\"font-normal text-slate-400 dark:text-slate-500\">{{\n              t('common.optional')\n            }}</span></label\n          >\n          <select id=\"task-main-client\" class=\"field-input\" formControlName=\"mainClientId\">\n            <option value=\"\">{{ t('form.allMainClients') }}</option>\n            @for (client of clientOptions(); track client.id) {\n              <option [value]=\"client.id\">{{ client.name }}</option>\n            }\n          </select>\n          <p class=\"mt-1.5 text-xs text-slate-500 dark:text-slate-400\">\n            {{ t('form.mainClientHint') }}\n          </p>\n        </div>\n\n        <div>\n          <label for=\"task-project\" class=\"field-label\">{{ t('form.project') }}</label>\n          <select id=\"task-project\" class=\"field-input\" formControlName=\"projectId\">\n            <option value=\"\" disabled>{{ t('form.chooseProject') }}</option>\n            @for (project of projectOptions(); track project.id) {\n              <option [value]=\"project.id\">{{ project.name }}</option>\n            }\n          </select>\n          @if (showError(form.controls.projectId)) {\n            <p class=\"field-error\">{{ t('form.projectError') }}</p>\n          } @else if (projectInfo()) {\n            <p class=\"mt-1.5 text-xs text-slate-500 dark:text-slate-400\">{{ projectInfo() }}</p>\n          }\n        </div>\n\n        <div>\n          <label for=\"task-type\" class=\"field-label\">{{ t('form.type') }}</label>\n          <select id=\"task-type\" class=\"field-input\" formControlName=\"type\">\n            @for (option of typeOptions(); track option.id) {\n              <option [value]=\"option.id\">{{ store.labelName(option) }}</option>\n            }\n          </select>\n        </div>\n\n        <div>\n          <label for=\"task-priority\" class=\"field-label\">{{ t('form.priority') }}</label>\n          <select id=\"task-priority\" class=\"field-input\" formControlName=\"priority\">\n            @for (option of priorityOptions(); track option.id) {\n              <option [value]=\"option.id\">{{ store.labelName(option) }}</option>\n            }\n          </select>\n        </div>\n\n        @if (isTrip()) {\n          <!-- A trip happens on a day, maybe at a set time and somewhere other than the client's -->\n          <div>\n            <label for=\"task-due\" class=\"field-label\">{{ t('form.date') }}</label>\n            <input id=\"task-due\" type=\"date\" class=\"field-input\" formControlName=\"dueDate\" />\n            @if (showError(form.controls.dueDate)) {\n              <p class=\"field-error\">{{ t('form.dateError') }}</p>\n            }\n          </div>\n          <div>\n            <label for=\"task-time\" class=\"field-label\"\n              >{{ t('form.time') }}\n              <span class=\"font-normal text-slate-400 dark:text-slate-500\">{{\n                t('common.optional')\n              }}</span></label\n            >\n            <input id=\"task-time\" type=\"time\" class=\"field-input\" formControlName=\"dueTime\" />\n          </div>\n          <div class=\"sm:col-span-2\">\n            <label for=\"task-location\" class=\"field-label\"\n              >{{ t('form.location') }}\n              <span class=\"font-normal text-slate-400 dark:text-slate-500\">{{\n                t('common.optional')\n              }}</span></label\n            >\n            <input\n              id=\"task-location\"\n              dir=\"auto\"\n              autocomplete=\"off\"\n              class=\"field-input\"\n              formControlName=\"location\"\n              [placeholder]=\"t('form.locationPlaceholder')\"\n            />\n          </div>\n        } @else {\n          <div>\n            <label for=\"task-due\" class=\"field-label\"\n              >{{ t('form.dueDate') }}\n              <span class=\"font-normal text-slate-400 dark:text-slate-500\">{{\n                t('common.optional')\n              }}</span></label\n            >\n            <input id=\"task-due\" type=\"date\" class=\"field-input\" formControlName=\"dueDate\" />\n          </div>\n        }\n\n        @if (needsEngineer()) {\n          <div>\n            <label for=\"task-engineer\" class=\"field-label\">{{ t('form.engineer') }}</label>\n            <!-- Only the chosen project's team (engineers, or Tech Support for a trip); the Admin\n                 also gets everyone else with that role. -->\n            <select id=\"task-engineer\" class=\"field-input\" formControlName=\"assigneeId\">\n              <option value=\"\" disabled>\n                @if (!chosenProject()) {\n                  {{ t('form.chooseProjectFirst') }}\n                } @else if (isTrip()) {\n                  {{ t('form.chooseTechSupport') }}\n                } @else {\n                  {{ t('form.chooseEngineer') }}\n                }\n              </option>\n              @if (engineerChoices().others.length > 0) {\n                @if (engineerChoices().team.length > 0) {\n                  <optgroup [label]=\"t('actions.teamEngineers', { project: chosenProjectName() })\">\n                    @for (engineer of engineerChoices().team; track engineer.id) {\n                      <option [value]=\"engineer.id\">\n                        {{ engineerLabel(engineer.id, engineer.name) }}\n                      </option>\n                    }\n                  </optgroup>\n                }\n                <optgroup [label]=\"t('actions.otherEngineers')\">\n                  @for (engineer of engineerChoices().others; track engineer.id) {\n                    <option [value]=\"engineer.id\">\n                      {{ engineerLabel(engineer.id, engineer.name) }}\n                    </option>\n                  }\n                </optgroup>\n              } @else {\n                @for (engineer of engineerChoices().team; track engineer.id) {\n                  <option [value]=\"engineer.id\">\n                    {{ engineerLabel(engineer.id, engineer.name) }}\n                  </option>\n                }\n              }\n            </select>\n            @if (showError(form.controls.assigneeId)) {\n              <p class=\"field-error\">{{ t('form.engineerError') }}</p>\n            } @else if (chosenProject() && engineerChoices().team.length === 0) {\n              <p class=\"mt-1.5 text-xs text-amber-700 dark:text-amber-300\">\n                {{\n                  t(isTrip() ? 'actions.noTeamTechSupport' : 'actions.noTeamEngineers', {\n                    project: chosenProjectName(),\n                  })\n                }}\n                @if (engineerChoices().others.length === 0) {\n                  <a routerLink=\"/master-data/projects\" class=\"font-medium underline\">{{\n                    t('actions.addEngineers')\n                  }}</a>\n                }\n              </p>\n            } @else if (engineerChoices().others.length > 0) {\n              <p class=\"mt-1.5 text-xs text-slate-500 dark:text-slate-400\">\n                {{ t('actions.adminBypass') }}\n              </p>\n            }\n          </div>\n          <div>\n            <label for=\"task-estimate\" class=\"field-label\">{{ t('form.estimate') }}</label>\n            <input\n              id=\"task-estimate\"\n              type=\"number\"\n              min=\"0.5\"\n              max=\"200\"\n              step=\"0.5\"\n              inputmode=\"decimal\"\n              class=\"field-input\"\n              formControlName=\"estimateHours\"\n            />\n            @if (showError(form.controls.estimateHours)) {\n              <p class=\"field-error\">{{ t('form.estimateError') }}</p>\n            }\n          </div>\n        }\n      </div>\n\n      <div>\n        <label for=\"task-title\" class=\"field-label\">{{ t('form.title') }}</label>\n        <input\n          id=\"task-title\"\n          dir=\"auto\"\n          class=\"field-input\"\n          formControlName=\"title\"\n          autocomplete=\"off\"\n          [placeholder]=\"t('form.titlePlaceholder')\"\n        />\n        @if (showError(form.controls.title)) {\n          <p class=\"field-error\">{{ t('form.titleError') }}</p>\n        }\n      </div>\n\n      <div>\n        <label for=\"task-description\" class=\"field-label\">{{ t('form.description') }}</label>\n        <textarea\n          id=\"task-description\"\n          rows=\"6\"\n          dir=\"auto\"\n          class=\"field-input\"\n          formControlName=\"description\"\n          [placeholder]=\"t('form.descriptionPlaceholder')\"\n        ></textarea>\n        @if (showError(form.controls.description)) {\n          <p class=\"field-error\">{{ t('form.descriptionError') }}</p>\n        }\n      </div>\n\n      @if (error()) {\n        <p\n          class=\"rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/12 dark:text-rose-300\"\n          role=\"alert\"\n        >\n          {{ error() }}\n        </p>\n      }\n\n      <div\n        class=\"flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-6 dark:border-slate-800/80\"\n      >\n        <a [routerLink]=\"cancelLink()\" class=\"btn-secondary\">{{ t('common.cancel') }}</a>\n        <button type=\"submit\" class=\"btn-primary\" [disabled]=\"saving()\">\n          @if (saving()) {\n            {{ t('form.saving') }}\n          } @else if (isEdit()) {\n            {{ t('form.save') }}\n          } @else if (needsEngineer()) {\n            {{ t('form.createAndAssign') }}\n          } @else {\n            {{ t('form.submit') }}\n          }\n        </button>\n      </div>\n    </form>\n  }\n</div>\n"],"file":"/src/app/features/tasks/task-form-page.spec.ts"}

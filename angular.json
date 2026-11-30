@@ -61,6 +61,11 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "host": "0.0.0.0",
+            "port": 3000,
+            "allowedHosts": true
+          },
           "configurations": {
             "production": {
               "buildTarget": "IST-Agile-Portal:build:production"

@@ -1,0 +1,327 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js", {"importedNames":["EMPTY_FILTERS","QUEUES","applyFilters","countActiveFilters","sortTasks"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-XM33MVBP.js");
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js", {"importedNames":["__spreadProps","__spreadValues"]});
+
+
+
+// src/app/core/task-filters.spec.ts
+function task(overrides) {
+	return (0,__vite_ssr_import_2__.__spreadValues)({
+		id: "IST-1001",
+		title: "Task",
+		description: "",
+		type: "bug",
+		priority: "medium",
+		projectId: "p-1",
+		dueDate: null,
+		dueTime: null,
+		location: null,
+		status: "pending-approval",
+		createdById: "ts-1",
+		assigneeId: null,
+		rejectionReason: null,
+		followUpOf: null,
+		estimateMinutes: null,
+		workedMinutes: 0,
+		workStartedAt: null,
+		request: null,
+		createdAt: "2026-03-10T10:00:00",
+		updatedAt: "2026-03-10T10:00:00"
+	}, overrides);
+}
+var tasks = [
+	task({
+		id: "IST-1001",
+		title: "Login page typo",
+		priority: "low",
+		createdAt: "2026-03-01T10:00:00"
+	}),
+	task({
+		id: "IST-1002",
+		title: "Invoice export",
+		type: "feature",
+		priority: "critical",
+		status: "assigned",
+		assigneeId: "en-1",
+		projectId: "p-2",
+		dueDate: "2026-03-20",
+		createdAt: "2026-03-05T10:00:00"
+	}),
+	task({
+		id: "IST-1010",
+		title: "Map is blank",
+		priority: "high",
+		status: "in-progress",
+		assigneeId: "en-2",
+		dueDate: "2026-03-15",
+		createdById: "ts-2",
+		createdAt: "2026-03-09T10:00:00"
+	}),
+	task({
+		id: "IST-1011",
+		title: "Old report fix",
+		status: "done",
+		assigneeId: "en-1",
+		createdAt: "2026-03-02T10:00:00"
+	})
+];
+var ids = (list) => list.map((item) => item.id);
+var projects = /* @__PURE__ */ new Map([["p-1", {
+	id: "p-1",
+	name: "FleetNautic",
+	productId: "pr-fleet",
+	systemIds: ["pr-fleet"],
+	clientId: null,
+	memberIds: [],
+	phase: null,
+	targetGoLiveDate: null,
+	active: true
+}], ["p-2", {
+	id: "p-2",
+	name: "ForwardingEagle",
+	productId: "pr-forwarding",
+	systemIds: ["pr-forwarding"],
+	clientId: "c-1",
+	memberIds: [],
+	phase: null,
+	targetGoLiveDate: null,
+	active: true
+}]]);
+describe("applyFilters", () => {
+	it("hides Done tasks by default", () => {
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, (0,__vite_ssr_import_0__.EMPTY_FILTERS), projects))).toEqual([
+			"IST-1001",
+			"IST-1002",
+			"IST-1010"
+		]);
+		expect((0,__vite_ssr_import_0__.countActiveFilters)((0,__vite_ssr_import_0__.EMPTY_FILTERS))).toBe(0);
+	});
+	it("shows Done tasks when asked for, or when filtering by the Done status", () => {
+		expect((0,__vite_ssr_import_0__.applyFilters)(tasks, (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), { showDone: "yes" }), projects)).toHaveLength(4);
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), { status: "done" }), projects))).toEqual(["IST-1011"]);
+		expect((0,__vite_ssr_import_0__.countActiveFilters)((0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), { showDone: "yes" }))).toBe(1);
+	});
+	it("searches the ID and the title, ignoring case", () => {
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), { search: "ist-1010" }), projects))).toEqual(["IST-1010"]);
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), { search: "INVOICE" }), projects))).toEqual(["IST-1002"]);
+	});
+	it("combines filters", () => {
+		const filters = (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), {
+			projectId: "p-1",
+			assigneeId: "en-2"
+		});
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, filters, projects))).toEqual(["IST-1010"]);
+		expect((0,__vite_ssr_import_0__.countActiveFilters)(filters)).toBe(2);
+	});
+	it("filters by product and main client through the task’s project", () => {
+		const byProduct = (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), { productId: "pr-fleet" });
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, byProduct, projects))).toEqual(["IST-1001", "IST-1010"]);
+		const byClient = (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), { clientId: "c-1" });
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, byClient, projects))).toEqual(["IST-1002"]);
+		const none = (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), {
+			productId: "pr-fleet",
+			clientId: "c-1"
+		});
+		expect((0,__vite_ssr_import_0__.applyFilters)(tasks, none, projects)).toEqual([]);
+	});
+	it("includes both ends of the created-date range", () => {
+		const filters = (0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, (0,__vite_ssr_import_0__.EMPTY_FILTERS)), {
+			createdFrom: "2026-03-05",
+			createdTo: "2026-03-09"
+		});
+		expect(ids((0,__vite_ssr_import_0__.applyFilters)(tasks, filters, projects))).toEqual(["IST-1002", "IST-1010"]);
+	});
+});
+describe("queues", () => {
+	const engineer = {
+		id: "en-1",
+		name: "Eli",
+		email: "e@x",
+		role: "engineer",
+		active: true
+	};
+	const support = {
+		id: "ts-2",
+		name: "Theo",
+		email: "t@x",
+		role: "tech-support",
+		active: true
+	};
+	const context = (user) => ({
+		user,
+		openQuestionTaskIds: /* @__PURE__ */ new Set(["IST-1010"]),
+		myProjectIds: /* @__PURE__ */ new Set(["p-2"])
+	});
+	const queue = (id, user) => ids(tasks.filter((item) => __vite_ssr_import_0__.QUEUES[id].matches(item, context(user))));
+	it("gives the Admin the pending tasks and the ones with open questions", () => {
+		expect(queue("awaiting-approval", support)).toEqual(["IST-1001"]);
+		expect(queue("open-questions", support)).toEqual(["IST-1010"]);
+	});
+	it("gives Tech Support their own requests and their own unanswered questions", () => {
+		expect(queue("my-requests", support)).toEqual(["IST-1010"]);
+		expect(queue("needs-my-answer", support)).toEqual(["IST-1010"]);
+	});
+	it("gives an engineer only their own tasks", () => {
+		expect(queue("to-confirm", engineer)).toEqual(["IST-1002"]);
+		expect(queue("my-in-progress", engineer)).toEqual([]);
+		expect(queue("my-tasks", engineer)).toEqual(["IST-1002", "IST-1011"]);
+	});
+	it("gives everyone on a project’s team all of its tasks, whoever has them", () => {
+		expect(queue("my-projects", engineer)).toEqual(["IST-1002"]);
+		expect(queue("my-projects", support)).toEqual(["IST-1002"]);
+	});
+});
+describe("sortTasks", () => {
+	const open = tasks.slice(0, 3);
+	function context(overrides = {}) {
+		return (0,__vite_ssr_import_2__.__spreadValues)({
+			priorityLevels: () => /* @__PURE__ */ new Map(),
+			lastActivityAt: () => /* @__PURE__ */ new Map(),
+			typeName: (id) => id,
+			projectName: (id) => id,
+			userName: (id) => id
+		}, overrides);
+	}
+	it("sorts IDs by number, not as text", () => {
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(open, {
+			column: "id",
+			direction: "desc"
+		}, context()))).toEqual([
+			"IST-1010",
+			"IST-1002",
+			"IST-1001"
+		]);
+	});
+	it("sorts priorities by their level (master data), not by name", () => {
+		const levels = /* @__PURE__ */ new Map([
+			["low", 1],
+			["medium", 2],
+			["high", 3],
+			["critical", 4]
+		]);
+		const byLevel = context({ priorityLevels: () => levels });
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(open, {
+			column: "priority",
+			direction: "desc"
+		}, byLevel))).toEqual([
+			"IST-1002",
+			"IST-1010",
+			"IST-1001"
+		]);
+		levels.set("low", 9);
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(open, {
+			column: "priority",
+			direction: "desc"
+		}, byLevel))[0]).toBe("IST-1001");
+	});
+	it("keeps tasks without a due date last in both directions", () => {
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(open, {
+			column: "dueDate",
+			direction: "asc"
+		}, context()))).toEqual([
+			"IST-1010",
+			"IST-1002",
+			"IST-1001"
+		]);
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(open, {
+			column: "dueDate",
+			direction: "desc"
+		}, context()))).toEqual([
+			"IST-1002",
+			"IST-1010",
+			"IST-1001"
+		]);
+	});
+	it("orders the trips of the same day by their time", () => {
+		const day = [
+			task({
+				id: "IST-2001",
+				dueDate: "2026-04-01",
+				dueTime: "14:00"
+			}),
+			task({
+				id: "IST-2002",
+				dueDate: "2026-04-01",
+				dueTime: "09:30"
+			}),
+			task({
+				id: "IST-2003",
+				dueDate: "2026-03-31"
+			})
+		];
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(day, {
+			column: "dueDate",
+			direction: "asc"
+		}, context()))).toEqual([
+			"IST-2003",
+			"IST-2002",
+			"IST-2001"
+		]);
+	});
+	it("sorts by the names the list shows, not by ids", () => {
+		const people = {
+			"en-1": "Zeinab",
+			"en-2": "Adam",
+			"ts-1": "Sara",
+			"ts-2": "Omar"
+		};
+		const names = context({
+			projectName: (id) => id === "p-2" ? "Alpha" : "Zulu",
+			typeName: (id) => id === "bug" ? "Bug" : "Feature",
+			userName: (id) => people[id] ?? id
+		});
+		const sorted = (column) => ids((0,__vite_ssr_import_0__.sortTasks)(open, {
+			column,
+			direction: "asc"
+		}, names));
+		expect(sorted("project")).toEqual([
+			"IST-1002",
+			"IST-1010",
+			"IST-1001"
+		]);
+		expect(sorted("type")).toEqual([
+			"IST-1010",
+			"IST-1001",
+			"IST-1002"
+		]);
+		expect(sorted("assignee")).toEqual([
+			"IST-1010",
+			"IST-1002",
+			"IST-1001"
+		]);
+		expect(sorted("createdBy")).toEqual([
+			"IST-1010",
+			"IST-1002",
+			"IST-1001"
+		]);
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(open, {
+			column: "assignee",
+			direction: "desc"
+		}, names))).toEqual([
+			"IST-1002",
+			"IST-1010",
+			"IST-1001"
+		]);
+	});
+	it("sorts by the latest activity, such as a comment, or else by the last change", () => {
+		const recent = context({ lastActivityAt: () => /* @__PURE__ */ new Map([["IST-1001", "2026-03-12T08:00:00"], ["IST-1002", "2026-03-04T10:00:00"]]) });
+		const list = [
+			open[0],
+			(0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, open[1]), { updatedAt: "2026-03-11T10:00:00" }),
+			(0,__vite_ssr_import_2__.__spreadProps)((0,__vite_ssr_import_2__.__spreadValues)({}, open[2]), { updatedAt: "2026-03-10T09:00:00" })
+		];
+		expect(ids((0,__vite_ssr_import_0__.sortTasks)(list, {
+			column: "lastActivity",
+			direction: "desc"
+		}, recent))).toEqual([
+			"IST-1001",
+			"IST-1002",
+			"IST-1010"
+		]);
+	});
+});
+//# debugId=df70d91d-7a86-5a94-aef0-25da71a7891e
+//# sourceMappingURL=spec-app-core-task-filters.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvY29yZS90YXNrLWZpbHRlcnMuc3BlYy50cyIseyJ1cmxzIjoiNSIsImlkcyI6IjYifSxbIjciLCI4IiwiOSJdLFtdLFsiNyIsIjgiLCI5Il0se30sIi9jaHVuay1STFVPRldRSy5qcyIsIi9jaHVuay1YTTMzTVZCUC5qcyIsIi9jaHVuay1SU1RXU05PUi5qcyJd
+//# vitestSourceMap={"version":3,"mappings":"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","names":[],"ignoreList":[],"sources":["task-filters.spec.ts"],"sourcesContent":["import { Project, Task, User } from './models';\r\nimport {\r\n  EMPTY_FILTERS,\r\n  QUEUES,\r\n  QueueContext,\r\n  SortContext,\r\n  applyFilters,\r\n  countActiveFilters,\r\n  sortTasks,\r\n} from './task-filters';\r\n\r\nfunction task(overrides: Partial<Task>): Task {\r\n  return {\r\n    id: 'IST-1001',\r\n    title: 'Task',\r\n    description: '',\r\n    type: 'bug',\r\n    priority: 'medium',\r\n    projectId: 'p-1',\r\n    dueDate: null,\r\n    dueTime: null,\r\n    location: null,\r\n    status: 'pending-approval',\r\n    createdById: 'ts-1',\r\n    assigneeId: null,\r\n    rejectionReason: null,\r\n    followUpOf: null,\r\n    estimateMinutes: null,\r\n    workedMinutes: 0,\r\n    workStartedAt: null,\r\n    request: null,\r\n    createdAt: '2026-03-10T10:00:00',\r\n    updatedAt: '2026-03-10T10:00:00',\r\n    ...overrides,\r\n  };\r\n}\r\n\r\nconst tasks: Task[] = [\r\n  task({\r\n    id: 'IST-1001',\r\n    title: 'Login page typo',\r\n    priority: 'low',\r\n    createdAt: '2026-03-01T10:00:00',\r\n  }),\r\n  task({\r\n    id: 'IST-1002',\r\n    title: 'Invoice export',\r\n    type: 'feature',\r\n    priority: 'critical',\r\n    status: 'assigned',\r\n    assigneeId: 'en-1',\r\n    projectId: 'p-2',\r\n    dueDate: '2026-03-20',\r\n    createdAt: '2026-03-05T10:00:00',\r\n  }),\r\n  task({\r\n    id: 'IST-1010',\r\n    title: 'Map is blank',\r\n    priority: 'high',\r\n    status: 'in-progress',\r\n    assigneeId: 'en-2',\r\n    dueDate: '2026-03-15',\r\n    createdById: 'ts-2',\r\n    createdAt: '2026-03-09T10:00:00',\r\n  }),\r\n  task({\r\n    id: 'IST-1011',\r\n    title: 'Old report fix',\r\n    status: 'done',\r\n    assigneeId: 'en-1',\r\n    createdAt: '2026-03-02T10:00:00',\r\n  }),\r\n];\r\n\r\nconst ids = (list: Task[]) => list.map((item) => item.id);\r\n\r\n/** p-1 is Fleet for a company with no main client; p-2 is Forwarding for main client c-1. */\r\nconst projects: ReadonlyMap<string, Project> = new Map([\r\n  [\r\n    'p-1',\r\n    {\r\n      id: 'p-1',\r\n      name: 'FleetNautic',\r\n      productId: 'pr-fleet',\r\n      systemIds: ['pr-fleet'],\r\n      clientId: null,\r\n      memberIds: [],\r\n      phase: null,\r\n      targetGoLiveDate: null,\r\n      active: true,\r\n    },\r\n  ],\r\n  [\r\n    'p-2',\r\n    {\r\n      id: 'p-2',\r\n      name: 'ForwardingEagle',\r\n      productId: 'pr-forwarding',\r\n      systemIds: ['pr-forwarding'],\r\n      clientId: 'c-1',\r\n      memberIds: [],\r\n      phase: null,\r\n      targetGoLiveDate: null,\r\n      active: true,\r\n    },\r\n  ],\r\n]);\r\n\r\ndescribe('applyFilters', () => {\r\n  it('hides Done tasks by default', () => {\r\n    expect(ids(applyFilters(tasks, EMPTY_FILTERS, projects))).toEqual([\r\n      'IST-1001',\r\n      'IST-1002',\r\n      'IST-1010',\r\n    ]);\r\n    expect(countActiveFilters(EMPTY_FILTERS)).toBe(0);\r\n  });\r\n\r\n  it('shows Done tasks when asked for, or when filtering by the Done status', () => {\r\n    expect(applyFilters(tasks, { ...EMPTY_FILTERS, showDone: 'yes' }, projects)).toHaveLength(4);\r\n    expect(ids(applyFilters(tasks, { ...EMPTY_FILTERS, status: 'done' }, projects))).toEqual([\r\n      'IST-1011',\r\n    ]);\r\n    expect(countActiveFilters({ ...EMPTY_FILTERS, showDone: 'yes' })).toBe(1);\r\n  });\r\n\r\n  it('searches the ID and the title, ignoring case', () => {\r\n    expect(ids(applyFilters(tasks, { ...EMPTY_FILTERS, search: 'ist-1010' }, projects))).toEqual([\r\n      'IST-1010',\r\n    ]);\r\n    expect(ids(applyFilters(tasks, { ...EMPTY_FILTERS, search: 'INVOICE' }, projects))).toEqual([\r\n      'IST-1002',\r\n    ]);\r\n  });\r\n\r\n  it('combines filters', () => {\r\n    const filters = { ...EMPTY_FILTERS, projectId: 'p-1', assigneeId: 'en-2' };\r\n    expect(ids(applyFilters(tasks, filters, projects))).toEqual(['IST-1010']);\r\n    expect(countActiveFilters(filters)).toBe(2);\r\n  });\r\n\r\n  it('filters by product and main client through the task’s project', () => {\r\n    const byProduct = { ...EMPTY_FILTERS, productId: 'pr-fleet' };\r\n    expect(ids(applyFilters(tasks, byProduct, projects))).toEqual(['IST-1001', 'IST-1010']);\r\n    const byClient = { ...EMPTY_FILTERS, clientId: 'c-1' };\r\n    expect(ids(applyFilters(tasks, byClient, projects))).toEqual(['IST-1002']);\r\n    const none = { ...EMPTY_FILTERS, productId: 'pr-fleet', clientId: 'c-1' };\r\n    expect(applyFilters(tasks, none, projects)).toEqual([]);\r\n  });\r\n\r\n  it('includes both ends of the created-date range', () => {\r\n    const filters = { ...EMPTY_FILTERS, createdFrom: '2026-03-05', createdTo: '2026-03-09' };\r\n    expect(ids(applyFilters(tasks, filters, projects))).toEqual(['IST-1002', 'IST-1010']);\r\n  });\r\n});\r\n\r\ndescribe('queues', () => {\r\n  const engineer: User = { id: 'en-1', name: 'Eli', email: 'e@x', role: 'engineer', active: true };\r\n  const support: User = {\r\n    id: 'ts-2',\r\n    name: 'Theo',\r\n    email: 't@x',\r\n    role: 'tech-support',\r\n    active: true,\r\n  };\r\n  /** Both are on p-2's team. */\r\n  const context = (user: User): QueueContext => ({\r\n    user,\r\n    openQuestionTaskIds: new Set(['IST-1010']),\r\n    myProjectIds: new Set(['p-2']),\r\n  });\r\n  const queue = (id: keyof typeof QUEUES, user: User) =>\r\n    ids(tasks.filter((item) => QUEUES[id].matches(item, context(user))));\r\n\r\n  it('gives the Admin the pending tasks and the ones with open questions', () => {\r\n    expect(queue('awaiting-approval', support)).toEqual(['IST-1001']);\r\n    expect(queue('open-questions', support)).toEqual(['IST-1010']);\r\n  });\r\n\r\n  it('gives Tech Support their own requests and their own unanswered questions', () => {\r\n    expect(queue('my-requests', support)).toEqual(['IST-1010']);\r\n    expect(queue('needs-my-answer', support)).toEqual(['IST-1010']);\r\n  });\r\n\r\n  it('gives an engineer only their own tasks', () => {\r\n    expect(queue('to-confirm', engineer)).toEqual(['IST-1002']);\r\n    expect(queue('my-in-progress', engineer)).toEqual([]);\r\n    expect(queue('my-tasks', engineer)).toEqual(['IST-1002', 'IST-1011']);\r\n  });\r\n\r\n  it('gives everyone on a project’s team all of its tasks, whoever has them', () => {\r\n    expect(queue('my-projects', engineer)).toEqual(['IST-1002']);\r\n    expect(queue('my-projects', support)).toEqual(['IST-1002']);\r\n  });\r\n});\r\n\r\ndescribe('sortTasks', () => {\r\n  const open = tasks.slice(0, 3);\r\n\r\n  /** No master data: every name is its id. */\r\n  function context(overrides: Partial<SortContext> = {}): SortContext {\r\n    return {\r\n      priorityLevels: () => new Map(),\r\n      lastActivityAt: () => new Map(),\r\n      typeName: (id) => id,\r\n      projectName: (id) => id,\r\n      userName: (id) => id,\r\n      ...overrides,\r\n    };\r\n  }\r\n\r\n  it('sorts IDs by number, not as text', () => {\r\n    expect(ids(sortTasks(open, { column: 'id', direction: 'desc' }, context()))).toEqual([\r\n      'IST-1010',\r\n      'IST-1002',\r\n      'IST-1001',\r\n    ]);\r\n  });\r\n\r\n  it('sorts priorities by their level (master data), not by name', () => {\r\n    const levels = new Map([\r\n      ['low', 1],\r\n      ['medium', 2],\r\n      ['high', 3],\r\n      ['critical', 4],\r\n    ]);\r\n    const byLevel = context({ priorityLevels: () => levels });\r\n    expect(ids(sortTasks(open, { column: 'priority', direction: 'desc' }, byLevel))).toEqual([\r\n      'IST-1002',\r\n      'IST-1010',\r\n      'IST-1001',\r\n    ]);\r\n    // An Admin reordered them: Low is now the most urgent.\r\n    levels.set('low', 9);\r\n    expect(ids(sortTasks(open, { column: 'priority', direction: 'desc' }, byLevel))[0]).toBe(\r\n      'IST-1001',\r\n    );\r\n  });\r\n\r\n  it('keeps tasks without a due date last in both directions', () => {\r\n    expect(ids(sortTasks(open, { column: 'dueDate', direction: 'asc' }, context()))).toEqual([\r\n      'IST-1010',\r\n      'IST-1002',\r\n      'IST-1001',\r\n    ]);\r\n    expect(ids(sortTasks(open, { column: 'dueDate', direction: 'desc' }, context()))).toEqual([\r\n      'IST-1002',\r\n      'IST-1010',\r\n      'IST-1001',\r\n    ]);\r\n  });\r\n\r\n  it('orders the trips of the same day by their time', () => {\r\n    const day = [\r\n      task({ id: 'IST-2001', dueDate: '2026-04-01', dueTime: '14:00' }),\r\n      task({ id: 'IST-2002', dueDate: '2026-04-01', dueTime: '09:30' }),\r\n      task({ id: 'IST-2003', dueDate: '2026-03-31' }),\r\n    ];\r\n    expect(ids(sortTasks(day, { column: 'dueDate', direction: 'asc' }, context()))).toEqual([\r\n      'IST-2003',\r\n      'IST-2002',\r\n      'IST-2001',\r\n    ]);\r\n  });\r\n\r\n  it('sorts by the names the list shows, not by ids', () => {\r\n    const people: Record<string, string> = {\r\n      'en-1': 'Zeinab',\r\n      'en-2': 'Adam',\r\n      'ts-1': 'Sara',\r\n      'ts-2': 'Omar',\r\n    };\r\n    const names = context({\r\n      projectName: (id) => (id === 'p-2' ? 'Alpha' : 'Zulu'),\r\n      typeName: (id) => (id === 'bug' ? 'Bug' : 'Feature'),\r\n      userName: (id) => people[id] ?? id,\r\n    });\r\n    const sorted = (column: 'project' | 'type' | 'assignee' | 'createdBy') =>\r\n      ids(sortTasks(open, { column, direction: 'asc' }, names));\r\n\r\n    // Ties keep the newest first.\r\n    expect(sorted('project')).toEqual(['IST-1002', 'IST-1010', 'IST-1001']);\r\n    expect(sorted('type')).toEqual(['IST-1010', 'IST-1001', 'IST-1002']);\r\n    expect(sorted('assignee')).toEqual(['IST-1010', 'IST-1002', 'IST-1001']); // unassigned last\r\n    expect(sorted('createdBy')).toEqual(['IST-1010', 'IST-1002', 'IST-1001']);\r\n    expect(ids(sortTasks(open, { column: 'assignee', direction: 'desc' }, names))).toEqual([\r\n      'IST-1002',\r\n      'IST-1010',\r\n      'IST-1001',\r\n    ]);\r\n  });\r\n\r\n  it('sorts by the latest activity, such as a comment, or else by the last change', () => {\r\n    const recent = context({\r\n      lastActivityAt: () =>\r\n        new Map([\r\n          ['IST-1001', '2026-03-12T08:00:00'], // a comment, after the last change\r\n          ['IST-1002', '2026-03-04T10:00:00'], // older than its last change (below)\r\n        ]),\r\n    });\r\n    const list = [\r\n      open[0],\r\n      { ...open[1], updatedAt: '2026-03-11T10:00:00' },\r\n      { ...open[2], updatedAt: '2026-03-10T09:00:00' },\r\n    ];\r\n    expect(ids(sortTasks(list, { column: 'lastActivity', direction: 'desc' }, recent))).toEqual([\r\n      'IST-1001',\r\n      'IST-1002',\r\n      'IST-1010',\r\n    ]);\r\n  });\r\n});\r\n"],"file":"/src/app/core/task-filters.spec.ts"}

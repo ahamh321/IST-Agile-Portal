@@ -1,0 +1,88 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["AR","EN","I18n","PortalApiError"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-XM33MVBP.js");
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js");
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+
+
+
+// src/app/core/i18n/i18n.spec.ts
+
+function entries(node, prefix = "") {
+	if (typeof node === "string") return [[prefix, node]];
+	return Object.entries(node).flatMap(([key, value]) => {
+		const path = prefix ? `${prefix}.${key}` : key;
+		const isPlural = typeof value === "object" && value !== null && "other" in value;
+		return isPlural ? Object.entries(value).map(([form, text]) => [`${path}#${form}`, text]) : entries(value, path);
+	});
+}
+var placeholders = (text) => new Set(text.match(/\{\w+\}/g) ?? []);
+describe("I18n", () => {
+	beforeEach(() => localStorage.clear());
+	afterEach(() => vi.restoreAllMocks());
+	it("starts in English and switches the whole page to Arabic, right to left", () => {
+		const i18n = __vite_ssr_import_3__.TestBed.inject((0,__vite_ssr_import_0__.I18n));
+		expect(i18n.lang()).toBe("en");
+		expect(document.documentElement.dir).toBe("ltr");
+		i18n.setLang("ar");
+		expect(i18n.t("nav.tasks")).toBe("المهام");
+		expect(document.documentElement.dir).toBe("rtl");
+		expect(document.documentElement.lang).toBe("ar");
+		expect(localStorage.getItem("ist-agile-portal.lang.v1")).toBe("ar");
+	});
+	it("follows the browser language on the first visit", () => {
+		vi.spyOn(navigator, "language", "get").mockReturnValue("ar-EG");
+		expect(__vite_ssr_import_3__.TestBed.inject((0,__vite_ssr_import_0__.I18n)).lang()).toBe("ar");
+	});
+	it("fills in placeholders", () => {
+		const i18n = __vite_ssr_import_3__.TestBed.inject((0,__vite_ssr_import_0__.I18n));
+		expect(i18n.t("common.taskNotFound", { id: "IST-1004" })).toBe("Task IST-1004 was not found.");
+	});
+	it("uses all six Arabic plural forms", () => {
+		const i18n = __vite_ssr_import_3__.TestBed.inject((0,__vite_ssr_import_0__.I18n));
+		i18n.setLang("ar");
+		const forms = [
+			1,
+			2,
+			3,
+			11,
+			100
+		].map((count) => i18n.plural("details.openQuestions", count));
+		expect(forms).toEqual([
+			"سؤال مفتوح واحد",
+			"سؤالان مفتوحان",
+			"3 أسئلة مفتوحة",
+			"11 سؤالًا مفتوحًا",
+			"100 سؤال مفتوح"
+		]);
+	});
+	it("formats dates in Arabic with Western digits and the Gregorian calendar", () => {
+		const i18n = __vite_ssr_import_3__.TestBed.inject((0,__vite_ssr_import_0__.I18n));
+		i18n.setLang("ar");
+		const date = i18n.date("2026-11-08");
+		expect(date).toContain("2026");
+		expect(date).toContain("نوفمبر");
+		expect(date).not.toMatch(/[٠-٩]/);
+	});
+	it("turns API error codes into messages in the current language", () => {
+		const i18n = __vite_ssr_import_3__.TestBed.inject((0,__vite_ssr_import_0__.I18n));
+		const error = new __vite_ssr_import_0__.PortalApiError("already-assigned", { name: "Lina Park" });
+		expect(i18n.error(error)).toBe("This task is already assigned to Lina Park.");
+		i18n.setLang("ar");
+		expect(i18n.error(error)).toBe("هذه المهمة مُسندة بالفعل إلى Lina Park.");
+		expect(i18n.error(new Error("boom"))).toBe("حدث خطأ ما. يرجى المحاولة مرة أخرى.");
+	});
+	it("has every English text in Arabic, with the same placeholders", () => {
+		const arabic = new Map(entries((0,__vite_ssr_import_0__.AR)));
+		for (const [key, english] of entries((0,__vite_ssr_import_0__.EN))) {
+			if (key.includes("#") && !key.endsWith("#other")) continue;
+			const translated = arabic.get(key);
+			expect(translated, key).toBeTruthy();
+			expect(placeholders(translated ?? ""), key).toEqual(placeholders(english));
+		}
+	});
+});
+//# debugId=85e97b4b-49c3-5d59-a488-e2162cd55697
+//# sourceMappingURL=spec-app-core-i18n-i18n.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvY29yZS9pMThuL2kxOG4uc3BlYy50cyIseyJ1cmxzIjoiNSIsImlkcyI6IjYifSxbIjciLCI4IiwiOSIsIjEwIl0sW10sWyI3IiwiOCIsIjkiLCIxMCJdLHt9LCIvY2h1bmstTFlYQ0xGVVQuanMiLCIvY2h1bmstWE0zM01WQlAuanMiLCIvY2h1bmstUlNUV1NOT1IuanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvdGVzdGluZy5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;AAAA;;;;;;AAOA,SAAS,QAAQ,MAAe,SAAS,IAAwB;CAC/D,IAAI,OAAO,SAAS,UAAU,OAAO,CAAC,CAAC,QAAQ,IAAI,CAAC;CACpD,OAAO,OAAO,QAAQ,IAA+B,EAAE,SAAS,CAAC,KAAK,WAAW;EAC/E,MAAM,OAAO,SAAS,GAAG,OAAM,GAAI,QAAQ;EAC3C,MAAM,WAAW,OAAO,UAAU,YAAY,UAAU,QAAQ,WAAW;EAC3E,OAAO,WACH,OAAO,QAAQ,KAA+B,EAAE,KAAK,CAAC,MAAM,UAA4B,CACtF,GAAG,KAAI,GAAI,QACX,IACF,CAAC,IACD,QAAQ,OAAO,IAAI;CACzB,CAAC;AACH;AAEA,IAAM,gBAAgB,SAAiB,IAAI,IAAI,KAAK,MAAM,UAAU,KAAK,CAAC,CAAC;AAE3E,SAAS,cAAc;CACrB,iBAAiB,aAAa,MAAM,CAAC;CACrC,gBAAgB,GAAG,gBAAgB,CAAC;CAEpC,GAAG,gFAAgF;EACjF,MAAM,OAAO,8BAAQ,UAAO,2BAAI;EAChC,OAAO,KAAK,KAAK,CAAC,EAAE,KAAK,IAAI;EAC7B,OAAO,SAAS,gBAAgB,GAAG,EAAE,KAAK,KAAK;EAE/C,KAAK,QAAQ,IAAI;EACjB,OAAO,KAAK,EAAE,WAAW,CAAC,EAAE,KAAK,QAAQ;EACzC,OAAO,SAAS,gBAAgB,GAAG,EAAE,KAAK,KAAK;EAC/C,OAAO,SAAS,gBAAgB,IAAI,EAAE,KAAK,IAAI;EAC/C,OAAO,aAAa,QAAQ,0BAA0B,CAAC,EAAE,KAAK,IAAI;CACpE,CAAC;CAED,GAAG,yDAAyD;EAC1D,GAAG,MAAM,WAAW,YAAY,KAAK,EAAE,gBAAgB,OAAO;EAC9D,OAAO,8BAAQ,UAAO,2BAAI,EAAE,KAAK,CAAC,EAAE,KAAK,IAAI;CAC/C,CAAC;CAED,GAAG,+BAA+B;EAChC,MAAM,OAAO,8BAAQ,UAAO,2BAAI;EAChC,OAAO,KAAK,EAAE,uBAAuB,EAAE,IAAI,WAAW,CAAC,CAAC,EAAE,KAAK,8BAA8B;CAC/F,CAAC;CAED,GAAG,0CAA0C;EAC3C,MAAM,OAAO,8BAAQ,UAAO,2BAAI;EAChC,KAAK,QAAQ,IAAI;EACjB,MAAM,QAAQ;GAAC;GAAG;GAAG;GAAG;GAAI;EAAG,EAAE,KAAK,UAAU,KAAK,OAAO,yBAAyB,KAAK,CAAC;EAC3F,OAAO,KAAK,EAAE,QAAQ;GACpB;GACA;GACA;GACA;GACA;EACF,CAAC;CACH,CAAC;CAED,GAAG,gFAAgF;EACjF,MAAM,OAAO,8BAAQ,UAAO,2BAAI;EAChC,KAAK,QAAQ,IAAI;EACjB,MAAM,OAAO,KAAK,KAAK,YAAY;EACnC,OAAO,IAAI,EAAE,UAAU,MAAM;EAC7B,OAAO,IAAI,EAAE,UAAU,QAAQ;EAC/B,OAAO,IAAI,EAAE,IAAI,QAAQ,OAAO;CAClC,CAAC;CAED,GAAG,qEAAqE;EACtE,MAAM,OAAO,8BAAQ,UAAO,2BAAI;EAChC,MAAM,QAAQ,IAAI,qCAAe,oBAAoB,EAAE,MAAM,YAAY,CAAC;EAC1E,OAAO,KAAK,MAAM,KAAK,CAAC,EAAE,KAAK,6CAA6C;EAC5E,KAAK,QAAQ,IAAI;EACjB,OAAO,KAAK,MAAM,KAAK,CAAC,EAAE,KAAK,yCAAyC;EACxE,OAAO,KAAK,MAAM,IAAI,MAAM,MAAM,CAAC,CAAC,EAAE,KAAK,qCAAqC;CAClF,CAAC;CAED,GAAG,sEAAsE;EACvE,MAAM,SAAS,IAAI,IAAI,WAAQ,yBAAE,CAAC;EAClC,WAAW,CAAC,KAAK,YAAY,WAAQ,yBAAE,GAAG;GACxC,IAAI,IAAI,SAAS,GAAG,KAAK,CAAC,IAAI,SAAS,QAAQ,GAAG;GAClD,MAAM,aAAa,OAAO,IAAI,GAAG;GACjC,OAAO,YAAY,GAAG,EAAE,WAAW;GACnC,OAAO,aAAa,cAAc,EAAE,GAAG,GAAG,EAAE,QAAQ,aAAa,OAAO,CAAC;EAC3E;CACF,CAAC;AACH,CAAC","names":[],"ignoreList":[],"sources":["i18n.spec.ts"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\r\nimport { PortalApiError } from '../data/portal-api';\r\nimport { I18n } from './i18n';\r\nimport { AR } from './translations-ar';\r\nimport { EN } from './translations-en';\r\n\r\n/** Every entry as [key, text]; plural forms become 'key#form'. */\r\nfunction entries(node: unknown, prefix = ''): [string, string][] {\r\n  if (typeof node === 'string') return [[prefix, node]];\r\n  return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) => {\r\n    const path = prefix ? `${prefix}.${key}` : key;\r\n    const isPlural = typeof value === 'object' && value !== null && 'other' in value;\r\n    return isPlural\r\n      ? Object.entries(value as Record<string, string>).map(([form, text]): [string, string] => [\r\n          `${path}#${form}`,\r\n          text,\r\n        ])\r\n      : entries(value, path);\r\n  });\r\n}\r\n\r\nconst placeholders = (text: string) => new Set(text.match(/\\{\\w+\\}/g) ?? []);\r\n\r\ndescribe('I18n', () => {\r\n  beforeEach(() => localStorage.clear());\r\n  afterEach(() => vi.restoreAllMocks());\r\n\r\n  it('starts in English and switches the whole page to Arabic, right to left', () => {\r\n    const i18n = TestBed.inject(I18n);\r\n    expect(i18n.lang()).toBe('en');\r\n    expect(document.documentElement.dir).toBe('ltr');\r\n\r\n    i18n.setLang('ar');\r\n    expect(i18n.t('nav.tasks')).toBe('المهام');\r\n    expect(document.documentElement.dir).toBe('rtl');\r\n    expect(document.documentElement.lang).toBe('ar');\r\n    expect(localStorage.getItem('ist-agile-portal.lang.v1')).toBe('ar');\r\n  });\r\n\r\n  it('follows the browser language on the first visit', () => {\r\n    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ar-EG');\r\n    expect(TestBed.inject(I18n).lang()).toBe('ar');\r\n  });\r\n\r\n  it('fills in placeholders', () => {\r\n    const i18n = TestBed.inject(I18n);\r\n    expect(i18n.t('common.taskNotFound', { id: 'IST-1004' })).toBe('Task IST-1004 was not found.');\r\n  });\r\n\r\n  it('uses all six Arabic plural forms', () => {\r\n    const i18n = TestBed.inject(I18n);\r\n    i18n.setLang('ar');\r\n    const forms = [1, 2, 3, 11, 100].map((count) => i18n.plural('details.openQuestions', count));\r\n    expect(forms).toEqual([\r\n      'سؤال مفتوح واحد',\r\n      'سؤالان مفتوحان',\r\n      '3 أسئلة مفتوحة',\r\n      '11 سؤالًا مفتوحًا',\r\n      '100 سؤال مفتوح',\r\n    ]);\r\n  });\r\n\r\n  it('formats dates in Arabic with Western digits and the Gregorian calendar', () => {\r\n    const i18n = TestBed.inject(I18n);\r\n    i18n.setLang('ar');\r\n    const date = i18n.date('2026-11-08');\r\n    expect(date).toContain('2026');\r\n    expect(date).toContain('نوفمبر');\r\n    expect(date).not.toMatch(/[٠-٩]/);\r\n  });\r\n\r\n  it('turns API error codes into messages in the current language', () => {\r\n    const i18n = TestBed.inject(I18n);\r\n    const error = new PortalApiError('already-assigned', { name: 'Lina Park' });\r\n    expect(i18n.error(error)).toBe('This task is already assigned to Lina Park.');\r\n    i18n.setLang('ar');\r\n    expect(i18n.error(error)).toBe('هذه المهمة مُسندة بالفعل إلى Lina Park.');\r\n    expect(i18n.error(new Error('boom'))).toBe('حدث خطأ ما. يرجى المحاولة مرة أخرى.');\r\n  });\r\n\r\n  it('has every English text in Arabic, with the same placeholders', () => {\r\n    const arabic = new Map(entries(AR));\r\n    for (const [key, english] of entries(EN)) {\r\n      if (key.includes('#') && !key.endsWith('#other')) continue; // English-only plural forms\r\n      const translated = arabic.get(key);\r\n      expect(translated, key).toBeTruthy();\r\n      expect(placeholders(translated ?? ''), key).toEqual(placeholders(english));\r\n    }\r\n  });\r\n});\r\n"],"file":"/src/app/core/i18n/i18n.spec.ts"}

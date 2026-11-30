@@ -1,0 +1,148 @@
+__vite_ssr_exportName__("Modal", () => { try { return Modal } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","effect","input","model","viewChild"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+// src/app/shared/modal.ts
+
+
+var _c0 = ["dialog"];
+var _c1 = ["*"];
+function Modal_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    __vite_ssr_import_1__.\u0275\u0275domElementStart(0, "p", 4);
+    __vite_ssr_import_1__.\u0275\u0275text(1);
+    __vite_ssr_import_1__.\u0275\u0275domElementEnd();
+  };
+  if (rf & 2) {
+    const ctx_r0 = __vite_ssr_import_1__.\u0275\u0275nextContext();
+    __vite_ssr_import_1__.\u0275\u0275advance();
+    __vite_ssr_import_1__.\u0275\u0275textInterpolate(ctx_r0.description());
+  }
+}
+var nextId = 0;
+var Modal = class _Modal {
+  heading = __vite_ssr_import_0__.input.required(
+    ...ngDevMode ? [{ debugName: "heading" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  description = (0,__vite_ssr_import_0__.input)(
+    ...ngDevMode ? [void 0, { debugName: "description" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  open = (0,__vite_ssr_import_0__.model)(
+    false,
+    ...ngDevMode ? [{ debugName: "open" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  titleId = `modal-title-${nextId++}`;
+  dialog = __vite_ssr_import_0__.viewChild.required(
+    "dialog",
+    ...ngDevMode ? [{ debugName: "dialog" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  constructor() {
+    (0,__vite_ssr_import_0__.effect)(() => {
+      const dialog = this.dialog().nativeElement;
+      const shown = dialog.hasAttribute("open");
+      if (this.open() && !shown) {
+        if (typeof dialog.showModal === "function")
+          dialog.showModal();
+        else
+          dialog.setAttribute("open", "");
+      } else if (!this.open() && shown) {
+        if (typeof dialog.close === "function")
+          dialog.close();
+        else
+          dialog.removeAttribute("open");
+      }
+    });
+  }
+  /** Clicks on the dimmed area outside the content land on the <dialog> itself. */
+  closeOnBackdrop(event) {
+    if (event.target === this.dialog().nativeElement)
+      this.open.set(false);
+  }
+  static \u0275fac = function Modal_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _Modal)();
+  };
+  static \u0275cmp = /* @__PURE__ */ __vite_ssr_import_1__.\u0275\u0275defineComponent({ type: _Modal, selectors: [["app-modal"]], viewQuery: function Modal_Query(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_1__.\u0275\u0275viewQuerySignal(ctx.dialog, _c0, 5);
+    };
+    if (rf & 2) {
+      __vite_ssr_import_1__.\u0275\u0275queryAdvance();
+    }
+  }, inputs: { heading: [1, "heading"], description: [1, "description"], open: [1, "open"] }, outputs: { open: "openChange" }, ngContentSelectors: _c1, decls: 8, vars: 4, consts: [["dialog", ""], [1, "m-auto", "w-[calc(100%-2rem)]", "max-w-lg", "rounded-2xl", "border", "border-slate-200", "bg-white", "p-0", "text-slate-900", "shadow-2xl", "backdrop:bg-slate-950/55", "dark:border-slate-800", "dark:bg-[#111622]", "dark:text-slate-100", "dark:backdrop:bg-black/70", 3, "close", "click"], [1, "p-6"], [1, "font-display", "text-lg", "font-semibold", "text-slate-900", "dark:text-slate-100", 3, "id"], [1, "mt-1", "text-sm", "text-slate-500", "dark:text-slate-400"], [1, "mt-5"]], template: function Modal_Template(rf, ctx) {
+    if (rf & 1) {
+      __vite_ssr_import_1__.\u0275\u0275projectionDef();
+      __vite_ssr_import_1__.\u0275\u0275domElementStart(0, "dialog", 1, 0);
+      __vite_ssr_import_1__.\u0275\u0275domListener("close", function Modal_Template_dialog_close_0_listener() {
+        return ctx.open.set(false);
+      })("click", function Modal_Template_dialog_click_0_listener($event) {
+        return ctx.closeOnBackdrop($event);
+      });
+      __vite_ssr_import_1__.\u0275\u0275domElementStart(2, "div", 2)(3, "h2", 3);
+      __vite_ssr_import_1__.\u0275\u0275text(4);
+      __vite_ssr_import_1__.\u0275\u0275domElementEnd();
+      __vite_ssr_import_1__.\u0275\u0275conditionalCreate(5, Modal_Conditional_5_Template, 2, 1, "p", 4);
+      __vite_ssr_import_1__.\u0275\u0275domElementStart(6, "div", 5);
+      __vite_ssr_import_1__.\u0275\u0275projection(7);
+      __vite_ssr_import_1__.\u0275\u0275domElementEnd()()();
+    };
+    if (rf & 2) {
+      __vite_ssr_import_1__.\u0275\u0275attribute("aria-labelledby", ctx.titleId);
+      __vite_ssr_import_1__.\u0275\u0275advance(3);
+      __vite_ssr_import_1__.\u0275\u0275domProperty("id", ctx.titleId);
+      __vite_ssr_import_1__.\u0275\u0275advance();
+      __vite_ssr_import_1__.\u0275\u0275textInterpolate1(" ", ctx.heading(), " ");
+      __vite_ssr_import_1__.\u0275\u0275advance();
+      __vite_ssr_import_1__.\u0275\u0275conditional(ctx.description() ? 5 : -1);
+    }
+  }, encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_1__.\u0275setClassMetadata(Modal, [{
+    type: __vite_ssr_import_0__.Component,
+    args: [{
+      selector: "app-modal",
+      template: `
+    <dialog
+      #dialog
+      class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/55 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-100 dark:backdrop:bg-black/70"
+      [attr.aria-labelledby]="titleId"
+      (close)="open.set(false)"
+      (click)="closeOnBackdrop($event)"
+    >
+      <div class="p-6">
+        <h2 [id]="titleId" class="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
+          {{ heading() }}
+        </h2>
+        @if (description()) {
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ description() }}</p>
+        }
+        <div class="mt-5">
+          <ng-content />
+        </div>
+      </div>
+    </dialog>
+  `
+    }]
+  }], () => [], { heading: [{ type: __vite_ssr_import_1__.Input, args: [{ isSignal: true, alias: "heading", required: true }] }], description: [{ type: __vite_ssr_import_1__.Input, args: [{ isSignal: true, alias: "description", required: false }] }], open: [{ type: __vite_ssr_import_1__.Input, args: [{ isSignal: true, alias: "open", required: false }] }, { type: __vite_ssr_import_1__.Output, args: ["openChange"] }], dialog: [{ type: __vite_ssr_import_1__.ViewChild, args: ["dialog", { isSignal: true }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_1__.\u0275setClassDebugInfo(Modal, { className: "Modal", filePath: "src/app/shared/modal.ts", lineNumber: 33 });
+})();
+
+
+//# debugId=3e155cc5-1f16-5072-8404-e90a7c3a0cbb
+//# sourceMappingURL=chunk-XAT6LWDV.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLVhBVDZMV0RWLmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyJdLFtdLFsiNyJdLHt9LCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvY29yZS5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;AAAA;;;;;;;;;AAuBU;AAA2D;AAAmB;;;;AAAnB;AAAA;;;AArBrE,IAAI,SAAS;AA8BP,IAAO,QAAP,MAAO,OAAK;EACP,UAAU,4BAAM;;;;;;EAChB,cAAc;AAAA;;;;;EACd,OAAO;AAAA,IAAM;;;;;;EAEH,UAAU,eAAe,QAAQ;EACnC,SAAS,gCAAU;IAAwC;;;;;;EAE5E;AACE,qCAAO,MAAK;AACV,YAAM,SAAS,KAAK,OAAM,EAAG;AAC7B,YAAM,QAAQ,OAAO,aAAa,MAAM;AAExC,UAAI,KAAK,KAAI,KAAM,CAAC,OAAO;AACzB,YAAI,OAAO,OAAO,cAAc;AAAY,iBAAO,UAAS;;AACvD,iBAAO,aAAa,QAAQ,EAAE;MACrC,WAAW,CAAC,KAAK,KAAI,KAAM,OAAO;AAChC,YAAI,OAAO,OAAO,UAAU;AAAY,iBAAO,MAAK;;AAC/C,iBAAO,gBAAgB,MAAM;MACpC;IACF,CAAC;EACH;;EAGU,gBAAgB,OAAwB;AAChD,QAAI,MAAM,WAAW,KAAK,OAAM,EAAG;AAAe,WAAK,KAAK,IAAI,KAAK;EACvE;;qCA1BW,QAAK;EAAA;+FAAL,QAAK;AAAA;;;;;;;;;AArBd;AAIE;AAAA,eAAS,aAAS,KAAK;MAAC,GAAC;AAAA,eAChB;MAAuB;AAEhC,qEAAiB;AAEb;AACF;AACA;AAGA;AACE;AACF,wDAAM,EACF;;;;AATA;AAAA;AACF;AAAA;AAEF;AAAA;;;;;kGAUK,OAAK;UAxBjB;WAAU;MACT,UAAU;MACV,UAAU;;;;;;;;;;;;;;;;;;;;;KAqBX;6dAO6E,UAAQ;AAAA;;mGANzE,OAAK;AAAA","names":[],"ignoreList":[],"sources":["src/app/shared/modal.ts"],"sourcesContent":["import { Component, ElementRef, effect, input, model, viewChild } from '@angular/core';\n\nlet nextId = 0;\n\n/**\n * A dialog built on the browser's native <dialog>: focus stays inside, Esc closes it, and the\n * backdrop dims the page. Bind `[(open)]` to show or hide it; the content is projected.\n */\n@Component({\n  selector: 'app-modal',\n  template: `\n    <dialog\n      #dialog\n      class=\"m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/55 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-100 dark:backdrop:bg-black/70\"\n      [attr.aria-labelledby]=\"titleId\"\n      (close)=\"open.set(false)\"\n      (click)=\"closeOnBackdrop($event)\"\n    >\n      <div class=\"p-6\">\n        <h2 [id]=\"titleId\" class=\"font-display text-lg font-semibold text-slate-900 dark:text-slate-100\">\n          {{ heading() }}\n        </h2>\n        @if (description()) {\n          <p class=\"mt-1 text-sm text-slate-500 dark:text-slate-400\">{{ description() }}</p>\n        }\n        <div class=\"mt-5\">\n          <ng-content />\n        </div>\n      </div>\n    </dialog>\n  `,\n})\nexport class Modal {\n  readonly heading = input.required<string>();\n  readonly description = input<string>();\n  readonly open = model(false);\n\n  protected readonly titleId = `modal-title-${nextId++}`;\n  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');\n\n  constructor() {\n    effect(() => {\n      const dialog = this.dialog().nativeElement;\n      const shown = dialog.hasAttribute('open');\n      // jsdom (unit tests) has no showModal()/close(), so fall back to the attribute.\n      if (this.open() && !shown) {\n        if (typeof dialog.showModal === 'function') dialog.showModal();\n        else dialog.setAttribute('open', '');\n      } else if (!this.open() && shown) {\n        if (typeof dialog.close === 'function') dialog.close();\n        else dialog.removeAttribute('open');\n      }\n    });\n  }\n\n  /** Clicks on the dimmed area outside the content land on the <dialog> itself. */\n  protected closeOnBackdrop(event: MouseEvent): void {\n    if (event.target === this.dialog().nativeElement) this.open.set(false);\n  }\n}\n"],"file":"/chunk-XAT6LWDV.js"}

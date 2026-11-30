@@ -25,6 +25,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'calendar',
+        data: titled('titles.calendar'),
+        loadComponent: () => import('./features/calendar/calendar-page').then((m) => m.CalendarPage),
+      },
+      {
         path: 'master-data',
         canActivate: [roleGuard(...MANAGING_ROLES)],
         children: [
@@ -50,6 +55,23 @@ export const routes: Routes = [
         canActivate: [roleGuard(...MANAGING_ROLES)],
         loadComponent: () =>
           import('./features/projects/projects-page').then((m) => m.ProjectsPage),
+      },
+      {
+        path: 'projects/:id',
+        data: titled('titles.projectDetails'),
+        loadComponent: () =>
+          import('./features/projects/project-details-page').then((m) => m.ProjectDetailsPage),
+      },
+      {
+        path: 'sops',
+        data: titled('titles.sops'),
+        loadComponent: () => import('./features/sops/sops-page').then((m) => m.SopsPage),
+      },
+      {
+        path: 'requirements',
+        data: titled('titles.requirements'),
+        loadComponent: () =>
+          import('./features/requirements/requirements-page').then((m) => m.RequirementsPage),
       },
       {
         path: 'tasks',

@@ -1,0 +1,30 @@
+__vite_ssr_exportName__("DEFAULT_ESTIMATE_MINUTES", () => { try { return DEFAULT_ESTIMATE_MINUTES } catch {} });
+__vite_ssr_exportName__("MAX_ESTIMATE_MINUTES", () => { try { return MAX_ESTIMATE_MINUTES } catch {} });
+__vite_ssr_exportName__("isTimerRunning", () => { try { return isTimerRunning } catch {} });
+__vite_ssr_exportName__("workedMinutes", () => { try { return workedMinutes } catch {} });
+__vite_ssr_exportName__("remainingMinutes", () => { try { return remainingMinutes } catch {} });
+__vite_ssr_exportName__("percentUsed", () => { try { return percentUsed } catch {} });
+// src/app/core/time-tracking.ts
+var DEFAULT_ESTIMATE_MINUTES = 240;
+var MAX_ESTIMATE_MINUTES = 200 * 60;
+function isTimerRunning(task) {
+  return task.workStartedAt !== null;
+}
+function workedMinutes(task, now) {
+  const running = task.workStartedAt ? Math.max(0, (now - Date.parse(task.workStartedAt)) / 6e4) : 0;
+  return task.workedMinutes + running;
+}
+function remainingMinutes(task, now) {
+  return task.estimateMinutes === null ? null : task.estimateMinutes - workedMinutes(task, now);
+}
+function percentUsed(task, now) {
+  if (!task.estimateMinutes) return 0;
+  return Math.min(100, Math.round(workedMinutes(task, now) / task.estimateMinutes * 100));
+}
+
+
+//# debugId=0c1100dc-94d8-5b64-87fa-d1d631a62e69
+//# sourceMappingURL=chunk-SVMXE5R7.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L2NodW5rLVNWTVhFNVI3LmpzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFtdLFtdLFtdLHt9XQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;;;;;AAGO,IAAM,2BAA2B;AAGjC,IAAM,uBAAuB,MAAM;AAGnC,SAAS,eAAe,MAAqB;AAClD,SAAO,KAAK,kBAAkB;AAChC;AAGO,SAAS,cAAc,MAAY,KAAqB;AAC7D,QAAM,UAAU,KAAK,gBACjB,KAAK,IAAI,IAAI,MAAM,KAAK,MAAM,KAAK,aAAa,KAAK,GAAM,IAC3D;AACJ,SAAO,KAAK,gBAAgB;AAC9B;AAGO,SAAS,iBAAiB,MAAY,KAA4B;AACvE,SAAO,KAAK,oBAAoB,OAAO,OAAO,KAAK,kBAAkB,cAAc,MAAM,GAAG;AAC9F;AAGO,SAAS,YAAY,MAAY,KAAqB;AAC3D,MAAI,CAAC,KAAK,gBAAiB,QAAO;AAClC,SAAO,KAAK,IAAI,KAAK,KAAK,MAAO,cAAc,MAAM,GAAG,IAAI,KAAK,kBAAmB,GAAG,CAAC;AAC1F","names":[],"ignoreList":[],"sources":["src/app/core/time-tracking.ts"],"sourcesContent":["import { Task } from './models';\r\n\r\n/** A task's estimate when the Admin doesn't change it: 4 hours. */\r\nexport const DEFAULT_ESTIMATE_MINUTES = 240;\r\n\r\n/** Longest estimate allowed: 200 hours. */\r\nexport const MAX_ESTIMATE_MINUTES = 200 * 60;\r\n\r\n/** The timer runs from \"Confirm & start working\" (or \"Resume\") until \"Pause\" or \"Mark as done\". */\r\nexport function isTimerRunning(task: Task): boolean {\r\n  return task.workStartedAt !== null;\r\n}\r\n\r\n/** Minutes worked so far, including the current run. `now` is in milliseconds. */\r\nexport function workedMinutes(task: Task, now: number): number {\r\n  const running = task.workStartedAt\r\n    ? Math.max(0, (now - Date.parse(task.workStartedAt)) / 60_000)\r\n    : 0;\r\n  return task.workedMinutes + running;\r\n}\r\n\r\n/** Minutes left of the estimate; negative once it's over. Null without an estimate. */\r\nexport function remainingMinutes(task: Task, now: number): number | null {\r\n  return task.estimateMinutes === null ? null : task.estimateMinutes - workedMinutes(task, now);\r\n}\r\n\r\n/** How much of the estimate is used, 0–100 (capped). */\r\nexport function percentUsed(task: Task, now: number): number {\r\n  if (!task.estimateMinutes) return 0;\r\n  return Math.min(100, Math.round((workedMinutes(task, now) / task.estimateMinutes) * 100));\r\n}\r\n"],"file":"/chunk-SVMXE5R7.js"}

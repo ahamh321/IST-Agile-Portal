@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { addDays, dateKeyOf, toDateKey, todayKey } from '../../core/dates';
 import { DataExport } from '../../core/export/data-export';
 import { I18n } from '../../core/i18n/i18n';
-import { Task } from '../../core/models';
+import { DelaySource, Product, Project, Task } from '../../core/models';
 import { QueueId, TaskFilters, TaskSort } from '../../core/task-filters';
 import { ROLES } from '../../core/task-meta';
 import { TaskStore } from '../../core/task-store';
@@ -31,10 +31,23 @@ interface Stat {
   opens: { queue: QueueId; filters?: Partial<TaskFilters>; sort?: TaskSort };
 }
 
+type GoLiveUrgency = 'none' | 'past' | 'upcoming' | 'scheduled';
+
+interface DashboardProjectRow {
+  project: Project;
+  open: number;
+  percent: number;
+  systems: Product[];
+  systemsText: string;
+  goLiveUrgency: GoLiveUrgency;
+  daysToGoLive: number | null;
+  activeDelays: number;
+}
+
 /**
  * Managers and the Admin: every task at a glance, everyone's workload (engineers, and Tech
- * Support with their trips), the open tasks per project, and the people in the portal. Master
- * data is edited on its own page. "Export to Excel" downloads all the data for analysis.
+ * Support with their trips), project delivery metadata (current phase, associated systems + count,
+ * target go-live dates, active client/internal delays, upcoming meetings), and people in the portal.
  */
 @Component({
   selector: 'app-dashboard-page',
@@ -59,50 +72,50 @@ export class DashboardPage {
       {
         key: 'awaitingApproval',
         count: count((task) => task.status === 'pending-approval'),
-        tone: 'text-amber-700',
+        tone: 'text-amber-700 dark:text-amber-400',
         opens: { queue: 'awaiting-approval' },
       },
       {
         key: 'requests',
         count: count((task) => task.request !== null),
-        tone: 'text-amber-700',
+        tone: 'text-amber-700 dark:text-amber-400',
         opens: { queue: 'requests' },
       },
       {
         key: 'waitingConfirmation',
         count: count((task) => task.status === 'assigned'),
-        tone: 'text-sky-700',
+        tone: 'text-sky-700 dark:text-sky-400',
         opens: { queue: 'all', filters: { status: 'assigned' } },
       },
       {
         key: 'inProgress',
         count: count((task) => task.status === 'in-progress'),
-        tone: 'text-indigo-700',
+        tone: 'text-blue-700 dark:text-blue-400',
         opens: { queue: 'all', filters: { status: 'in-progress' } },
       },
       {
         key: 'onHold',
         count: count((task) => task.status === 'on-hold'),
-        tone: 'text-slate-700',
+        tone: 'text-slate-700 dark:text-slate-300',
         opens: { queue: 'all', filters: { status: 'on-hold' } },
       },
       {
         key: 'overdue',
         count: count((task) => isOverdue(task, this.today)),
-        tone: 'text-rose-700',
+        tone: 'text-rose-700 dark:text-rose-400',
         // Soonest due first, so the overdue ones come first.
         opens: { queue: 'all', sort: { column: 'dueDate', direction: 'asc' } },
       },
       {
         key: 'openQuestions',
         count: this.store.openQuestionTaskIds().size,
-        tone: 'text-amber-700',
+        tone: 'text-amber-700 dark:text-amber-400',
         opens: { queue: 'open-questions' },
       },
       {
         key: 'doneRecently',
         count: count((task) => this.doneRecently(task)),
-        tone: 'text-emerald-700',
+        tone: 'text-emerald-700 dark:text-emerald-400',
         opens: { queue: 'all', filters: { status: 'done' } },
       },
     ];
@@ -127,8 +140,8 @@ export class DashboardPage {
   });
 
   /** Active projects, and archived ones only while they still have open tasks; busiest first. */
-  protected readonly projects = computed(() => {
-    const rows = this.store
+  protected readonly projects = computed<DashboardProjectRow[]>(() => {
+    const base = this.store
       .projects()
       .map((project) => ({
         project,
@@ -137,9 +150,57 @@ export class DashboardPage {
       }))
       .filter((row) => row.project.active || row.open > 0)
       .sort((a, b) => b.open - a.open || a.project.name.localeCompare(b.project.name));
-    const most = Math.max(1, ...rows.map((row) => row.open));
-    return rows.map((row) => ({ ...row, percent: Math.round((row.open / most) * 100) }));
+    const most = Math.max(1, ...base.map((row) => row.open));
+    return base.map((row) => {
+      const systems = this.store.projectSystems(row.project);
+      const goLive = classifyGoLive(row.project.targetGoLiveDate, this.today);
+      return {
+        ...row,
+        percent: Math.round((row.open / most) * 100),
+        systems,
+        systemsText:
+          systems.length > 0 ? systems.map((s) => s.name).join(', ') : this.t('projects.noSystems'),
+        goLiveUrgency: goLive.urgency,
+        daysToGoLive: goLive.days,
+        activeDelays: this.store.activeProjectDelays(row.project.id).length,
+      };
+    });
   });
+
+  /** Projects with upcoming (within 45 days) or past-due target go-live dates. */
+  protected readonly upcomingGoLives = computed(() =>
+    this.projects()
+      .filter(
+        (row) =>
+          row.project.active &&
+          row.project.targetGoLiveDate !== null &&
+          row.daysToGoLive !== null &&
+          row.daysToGoLive <= 45,
+      )
+      .sort((a, b) => (a.daysToGoLive ?? 0) - (b.daysToGoLive ?? 0)),
+  );
+
+  /** Active delays across active projects, grouped with client/internal counts. */
+  protected readonly activeDelaysSummary = computed(() => {
+    const active = this.store
+      .delays()
+      .filter((delay) => delay.actualResolutionDate === null)
+      .sort((a, b) => b.startDate.localeCompare(a.startDate));
+    return {
+      clientCount: active.filter((d) => d.source === 'client').length,
+      internalCount: active.filter((d) => d.source === 'internal').length,
+      items: active.slice(0, 6),
+    };
+  });
+
+  /** Upcoming meetings sorted soonest first, automatically synced with CalendarPage. */
+  protected readonly upcomingMeetings = computed(() =>
+    this.store
+      .meetings()
+      .filter((m) => m.status !== 'cancelled' && m.status !== 'completed' && m.date >= this.today)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
+      .slice(0, 6),
+  );
 
   /** Who can sign in now; the Master data page also lists the deactivated. */
   protected readonly people = computed(() =>
@@ -158,6 +219,10 @@ export class DashboardPage {
     void this.router.navigateByUrl('/tasks');
   }
 
+  protected delaySourceLabel(source: DelaySource): string {
+    return this.t(`delays.sources.${source}`);
+  }
+
   protected exportData(): void {
     this.dataExport.download();
   }
@@ -172,4 +237,17 @@ export class DashboardPage {
   private doneRecently(task: Task): boolean {
     return task.status === 'done' && dateKeyOf(task.updatedAt) >= this.thirtyDaysAgo;
   }
+}
+
+function classifyGoLive(
+  dateKey: string | null,
+  today: string,
+): { urgency: GoLiveUrgency; days: number | null } {
+  if (!dateKey) return { urgency: 'none', days: null };
+  const targetMs = new Date(`${dateKey}T00:00:00`).getTime();
+  const todayMs = new Date(`${today}T00:00:00`).getTime();
+  const days = Math.round((targetMs - todayMs) / 86_400_000);
+  if (days < 0) return { urgency: 'past', days };
+  if (days <= 30) return { urgency: 'upcoming', days };
+  return { urgency: 'scheduled', days };
 }

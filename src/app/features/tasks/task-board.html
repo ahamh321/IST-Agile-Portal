@@ -1,0 +1,128 @@
+<div class="flex gap-4 overflow-x-auto pb-3">
+  @for (column of columns(); track column.status) {
+    <section
+      class="flex w-76 shrink-0 flex-col rounded-xl border transition-colors"
+      [class]="
+        dragOverStatus() === column.status
+          ? 'border-brand-500 bg-brand-50/40 dark:border-sky-400/70 dark:bg-sky-500/8'
+          : 'border-slate-200/80 bg-slate-100/70 dark:border-slate-800/80 dark:bg-[#0f141f]'
+      "
+      [attr.aria-label]="column.label"
+      (dragover)="onDragOver($event, column.status)"
+      (dragleave)="onDragLeave(column.status)"
+      (drop)="onDrop($event, column.status)"
+    >
+      <header
+        class="flex items-center justify-between gap-2 border-b border-slate-200/70 px-3.5 py-3 dark:border-slate-800/70"
+      >
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="size-2 shrink-0 rounded-full" [class]="column.dot" aria-hidden="true"></span>
+          <h2 class="truncate text-xs font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-200">
+            {{ column.label }}
+          </h2>
+        </div>
+        <span
+          class="rounded-md bg-white px-2 py-0.5 font-mono text-xs font-medium text-slate-600 ring-1 ring-slate-200/80 ring-inset tabular-nums dark:bg-[#161d2b] dark:text-slate-300 dark:ring-slate-700/70"
+        >
+          {{ column.tasks.length }}
+        </span>
+      </header>
+
+      <div class="flex flex-1 flex-col gap-2.5 p-2.5">
+        @if (column.tasks.length === 0) {
+          <p
+            class="rounded-lg border border-dashed border-slate-200/90 px-3 py-8 text-center text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500"
+          >
+            {{ t('views.emptyColumn') }}
+          </p>
+        } @else {
+          @for (task of column.tasks; track task.id) {
+            <article
+              draggable="true"
+              class="group rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs transition-all hover:border-brand-300 hover:shadow-sm dark:border-slate-800 dark:bg-[#111622] dark:hover:border-sky-400/50 dark:hover:bg-[#161d2b]"
+              [class]="draggingId() === task.id ? 'opacity-50' : ''"
+              (dragstart)="onDragStart($event, task)"
+              (dragend)="onDragEnd()"
+            >
+              <a [routerLink]="['/tasks', task.id]" class="block focus-visible:outline-none">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs text-slate-500 dark:text-slate-400">
+                    {{ task.id }}
+                  </span>
+                  <div class="flex items-center gap-1.5 text-[11px]">
+                    @if (hasOpenQuestion(task)) {
+                      <span class="font-medium text-amber-700 dark:text-amber-300">
+                        {{ t('common.question') }}
+                      </span>
+                    }
+                    @if (task.request; as req) {
+                      <span class="font-medium text-amber-700 dark:text-amber-300">
+                        {{
+                          req.type === 'hold'
+                            ? t('common.holdRequested')
+                            : t('common.resumeRequested')
+                        }}
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <h3
+                  class="mt-1.5 line-clamp-2 text-sm font-medium text-slate-900 transition-colors group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-sky-300"
+                  dir="auto"
+                >
+                  {{ task.title }}
+                </h3>
+
+                <p class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                  {{ store.projectName(task.projectId) }}
+                  @if (task.dueDate) {
+                    ·
+                    <span
+                      [class]="
+                        overdue(task) ? 'font-medium text-rose-600 dark:text-rose-400' : ''
+                      "
+                    >
+                      {{ task.dueDate | localDate }}
+                    </span>
+                  }
+                </p>
+
+                <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <app-priority-badge [priority]="task.priority" />
+                  <app-type-badge [type]="task.type" />
+                </div>
+              </a>
+
+              <footer
+                class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs dark:border-slate-800/80"
+              >
+                @if (task.assigneeId) {
+                  <span class="flex min-w-0 items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                    <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+                    <span class="truncate">{{ store.userName(task.assigneeId) }}</span>
+                  </span>
+                } @else {
+                  <span class="text-slate-400 dark:text-slate-500">{{
+                    t('common.notAssigned')
+                  }}</span>
+                }
+
+                @if (quickAction(task); as quick) {
+                  <button
+                    type="button"
+                    class="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50 dark:border-slate-700 dark:bg-[#161d2b] dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:bg-sky-500/15 dark:hover:text-sky-300"
+                    [disabled]="busyId() === task.id"
+                    (click)="runQuickAction($event, task, quick.action)"
+                  >
+                    {{ quick.label }}
+                  </button>
+                }
+              </footer>
+            </article>
+          }
+        }
+      </div>
+    </section>
+  }
+</div>

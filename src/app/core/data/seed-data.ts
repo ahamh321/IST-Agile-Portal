@@ -2,12 +2,16 @@ import { addDays, startOfDay, toDateKey } from '../dates';
 import {
   ActivityType,
   Client,
+  Meeting,
   Notification,
   PortalSettings,
   Priority,
   Product,
   Project,
+  ProjectDelay,
+  Requirement,
   Role,
+  Sop,
   Task,
   TaskActivity,
   TaskType,
@@ -20,6 +24,16 @@ import { PortalData } from './portal-api';
 // Demo data for the prototype: IST's team, products, projects and main clients (the project
 // names follow the project folders in TFS). Emails are placeholders. About a third of the tasks
 // are written in Arabic, so both kinds of text show up in both layouts.
+
+export const DEFAULT_PROJECT_PHASES: string[] = [
+  'Discovery',
+  'Gap Analysis',
+  'Configuration',
+  'Integration & Testing',
+  'UAT',
+  'Go-Live Preparation',
+  'Live Support',
+];
 
 export const DEMO_USERS: User[] = [
   person('u-blal', 'Blal Eid', 'blal.eid', 'tech-support'),
@@ -64,6 +78,75 @@ const ISLAM = 'u-islam'; // Manager: approves the demo tasks and trips
 const MARAWAN = 'u-marawan';
 const KARIM = 'u-karim';
 const ELGABRY = 'u-elgabry';
+
+interface ProjectMetaSeed {
+  systemIds?: string[];
+  phase: string;
+  goLiveDaysOffset: number;
+}
+
+const PROJECT_META: Record<string, ProjectMetaSeed> = {
+  'p-forwarding-eagle-trans': {
+    systemIds: ['pr-forwarding', 'pr-shipping'],
+    phase: 'UAT',
+    goLiveDaysOffset: 12,
+  },
+  'p-fleet-eagle-trans': {
+    systemIds: ['pr-fleet', 'pr-forwarding', 'pr-yard'],
+    phase: 'Go-Live Preparation',
+    goLiveDaysOffset: 6,
+  },
+  'p-shipping-eagle-trans': {
+    systemIds: ['pr-shipping'],
+    phase: 'Live Support',
+    goLiveDaysOffset: -18,
+  },
+  'p-fleet-egyco': {
+    systemIds: ['pr-fleet'],
+    phase: 'Integration & Testing',
+    goLiveDaysOffset: 24,
+  },
+  'p-yard-egyco': {
+    systemIds: ['pr-yard'],
+    phase: 'Gap Analysis',
+    goLiveDaysOffset: 42,
+  },
+  'p-elmisrea-fleet': {
+    systemIds: ['pr-fleet'],
+    phase: 'UAT',
+    goLiveDaysOffset: -4,
+  },
+  'p-forwarding-nautic': {
+    systemIds: ['pr-forwarding'],
+    phase: 'Live Support',
+    goLiveDaysOffset: -30,
+  },
+  'p-forwarding-new-trans': {
+    systemIds: ['pr-forwarding'],
+    phase: 'Configuration',
+    goLiveDaysOffset: 19,
+  },
+  'p-forwarding-unifreight': {
+    systemIds: ['pr-forwarding'],
+    phase: 'UAT',
+    goLiveDaysOffset: 9,
+  },
+  'p-forwarding-logistic-web': {
+    systemIds: ['pr-forwarding'],
+    phase: 'Gap Analysis',
+    goLiveDaysOffset: 38,
+  },
+  'p-forwarding-clearance': {
+    systemIds: ['pr-forwarding'],
+    phase: 'Discovery',
+    goLiveDaysOffset: 55,
+  },
+  'p-tokyo-marine': {
+    systemIds: ['pr-shipping', 'pr-forwarding'],
+    phase: 'Go-Live Preparation',
+    goLiveDaysOffset: 15,
+  },
+};
 
 /**
  * One product at one company, named like the project folders in TFS, with its team: Tech Support
@@ -110,7 +193,19 @@ function project(
   clientId: string | null,
   memberIds: string[],
 ): Project {
-  return { id, name, productId, clientId, memberIds, active: true };
+  const meta = PROJECT_META[id];
+  const systemIds = meta?.systemIds ?? [productId];
+  return {
+    id,
+    name,
+    productId,
+    systemIds,
+    clientId,
+    memberIds,
+    phase: meta?.phase ?? 'Discovery',
+    targetGoLiveDate: meta ? toDateKey(addDays(startOfDay(new Date()), meta.goLiveDaysOffset)) : null,
+    active: true,
+  };
 }
 
 /** Engineers do every type except Trip: Tech Support's visits to clients, the only one for now. */
@@ -905,14 +1000,23 @@ export function createStartingData(): PortalData {
   return {
     users: DEMO_USERS.map((user) => ({ ...user })),
     products: DEMO_PRODUCTS.map((product) => ({ ...product })),
-    projects: DEMO_PROJECTS.map((project) => ({ ...project, memberIds: [] })),
+    projects: DEMO_PROJECTS.map((project) => ({
+      ...project,
+      systemIds: [...project.systemIds],
+      memberIds: [],
+    })),
     clients: DEMO_CLIENTS.map((client) => ({ ...client })),
     taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),
     priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
     settings: { ...DEMO_SETTINGS },
+    phases: [...DEFAULT_PROJECT_PHASES],
     tasks: [],
     activity: [],
     notifications: [],
+    sops: [],
+    meetings: [],
+    requirements: [],
+    delays: [],
   };
 }
 
@@ -1159,18 +1263,331 @@ export function createSeedData(now: Date = new Date()): PortalData {
     for (const notification of newest) notification.readAt = null;
   }
 
+  const projects = DEMO_PROJECTS.map((item) => {
+    const meta = PROJECT_META[item.id];
+    return {
+      ...item,
+      systemIds: [...item.systemIds],
+      memberIds: [...item.memberIds],
+      targetGoLiveDate: meta ? toDateKey(addDays(today, meta.goLiveDaysOffset)) : item.targetGoLiveDate,
+    };
+  });
+
   return {
     users: DEMO_USERS.map((user) => ({ ...user })),
     products: DEMO_PRODUCTS.map((product) => ({ ...product })),
-    projects: DEMO_PROJECTS.map((project) => ({ ...project, memberIds: [...project.memberIds] })),
+    projects,
     clients: DEMO_CLIENTS.map((client) => ({ ...client })),
     taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),
     priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
     settings: { ...DEMO_SETTINGS },
+    phases: [...DEFAULT_PROJECT_PHASES],
     tasks,
     activity,
     notifications,
+    sops: seedSops(nowMs),
+    meetings: seedMeetings(today, nowMs),
+    requirements: seedRequirements(nowMs),
+    delays: seedDelays(today, nowMs),
   };
+}
+
+function seedSops(nowMs: number): Sop[] {
+  const twoDaysAgo = iso(nowMs - 2 * DAY);
+  const fiveDaysAgo = iso(nowMs - 5 * DAY);
+  const yesterday = iso(nowMs - DAY);
+  return [
+    {
+      id: 'sop-go-live',
+      title: 'Production Go-Live Readiness Checklist',
+      description:
+        'Standard verification steps required before cutting over any Forwarding or Fleet client environment.',
+      projectId: FLEET_EAGLE_TRANS,
+      version: 2,
+      status: 'approved',
+      steps: [
+        {
+          id: 'step-gl-1',
+          order: 1,
+          title: 'Verify database backup and rollback snapshot',
+          description: 'Confirm automated snapshot exists and restore script is tested.',
+          note: 'Client IT confirmed backup window at 22:00 CLT.',
+          completed: true,
+        },
+        {
+          id: 'step-gl-2',
+          order: 2,
+          title: 'Validate SSL certificates and custom domains',
+          description: 'Check expiry and SAN coverage across web and driver API endpoints.',
+          note: 'Renewed wildcard cert covers portal + driver sync.',
+          completed: true,
+        },
+        {
+          id: 'step-gl-3',
+          order: 3,
+          title: 'Obtain client UAT sign-off confirmation',
+          description: 'Archive signed UAT protocol from operations lead.',
+          note: 'Pending final signature on multi-stop dispatch test.',
+          completed: false,
+        },
+      ],
+      createdById: BLAL,
+      updatedById: ISLAM,
+      approvedById: ISLAM,
+      approvedAt: yesterday,
+      rejectionReason: null,
+      revisions: [
+        {
+          version: 1,
+          updatedAt: fiveDaysAgo,
+          updatedById: BLAL,
+          summary: 'Initial go-live checklist draft',
+          status: 'draft',
+        },
+        {
+          version: 2,
+          updatedAt: yesterday,
+          updatedById: ISLAM,
+          summary: 'Added SSL verification and approved checklist',
+          status: 'approved',
+        },
+      ],
+      createdAt: fiveDaysAgo,
+      updatedAt: yesterday,
+    },
+    {
+      id: 'sop-uat-handover',
+      title: 'UAT Environment Handover & Defect Triage',
+      description:
+        'Procedure for delivering UAT builds to client super-users and logging gap items.',
+      projectId: TOKYO_MARINE,
+      version: 1,
+      status: 'pending-approval',
+      steps: [
+        {
+          id: 'step-uat-1',
+          order: 1,
+          title: 'Seed anonymized master shipment records',
+          description: 'Import sample containers, vessels, and tariff templates.',
+          note: 'Use latest Q4 port tariff sheet.',
+          completed: true,
+        },
+        {
+          id: 'step-uat-2',
+          order: 2,
+          title: 'Conduct 60-minute key user walkthrough',
+          description: 'Walk through booking confirmation, manifests, and invoicing.',
+          note: 'Scheduled with Tokyo Marine ops coordinator.',
+          completed: false,
+        },
+      ],
+      createdById: NASSER,
+      updatedById: NASSER,
+      approvedById: null,
+      approvedAt: null,
+      rejectionReason: null,
+      revisions: [
+        {
+          version: 1,
+          updatedAt: twoDaysAgo,
+          updatedById: NASSER,
+          summary: 'Submitted UAT handover SOP for Manager approval',
+          status: 'pending-approval',
+        },
+      ],
+      createdAt: twoDaysAgo,
+      updatedAt: twoDaysAgo,
+    },
+    {
+      id: 'sop-gps-onboarding',
+      title: 'GPS Hardware & Driver App Onboarding',
+      description: 'Field steps for binding vehicle telematics trackers and mobile credentials.',
+      projectId: FLEET_EGYCO,
+      version: 1,
+      status: 'draft',
+      steps: [
+        {
+          id: 'step-gps-1',
+          order: 1,
+          title: 'Register IMEI numbers against fleet plate numbers',
+          description: 'Upload vehicle mapping sheet before field activation.',
+          note: 'Check older Samsung Android 11 devices for photo upload cap.',
+          completed: false,
+        },
+      ],
+      createdById: BLAL,
+      updatedById: BLAL,
+      approvedById: null,
+      approvedAt: null,
+      rejectionReason: null,
+      revisions: [
+        {
+          version: 1,
+          updatedAt: yesterday,
+          updatedById: BLAL,
+          summary: 'Draft created for Egyco fleet rollout',
+          status: 'draft',
+        },
+      ],
+      createdAt: yesterday,
+      updatedAt: yesterday,
+    },
+  ];
+}
+
+function seedMeetings(today: Date, nowMs: number): Meeting[] {
+  const created = iso(nowMs - 3 * DAY);
+  return [
+    {
+      id: 'mtg-101',
+      title: 'FleetEagleTrans Go-Live Cutover Review',
+      description: 'Review open blockers, SOP checklist, and hardware readiness with Eagle Trans.',
+      date: toDateKey(today),
+      time: '11:00',
+      projectId: FLEET_EAGLE_TRANS,
+      assigneeIds: [ISLAM, BLAL, KARIM, ELGABRY],
+      location: 'Microsoft Teams / Conference Room A',
+      status: 'scheduled',
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created,
+    },
+    {
+      id: 'mtg-102',
+      title: 'TokyoMarine UAT Defect Triage',
+      description: 'Prioritize container sync 401 issue and long address PDF fix before go-live.',
+      date: toDateKey(addDays(today, 2)),
+      time: '14:00',
+      projectId: TOKYO_MARINE,
+      assigneeIds: [ISLAM, NASSER, KARIM],
+      location: 'Zoom Call',
+      status: 'scheduled',
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created,
+    },
+    {
+      id: 'mtg-103',
+      title: 'FleetEgyco Route Multi-Stop Workshop',
+      description: 'Confirm drop-order sequencing rules for Egyco dispatchers.',
+      date: toDateKey(addDays(today, 4)),
+      time: '10:30',
+      projectId: FLEET_EGYCO,
+      assigneeIds: [BLAL, MARAWAN],
+      location: 'Egyco HQ, 6th of October City',
+      status: 'scheduled',
+      createdById: BLAL,
+      createdAt: created,
+      updatedAt: created,
+    },
+    {
+      id: 'mtg-104',
+      title: 'UniFreight Audit Invoices Sign-off',
+      description: 'Confirm historical invoice visibility in production portal.',
+      date: toDateKey(addDays(today, -1)),
+      time: '15:00',
+      projectId: FORWARDING_UNIFREIGHT,
+      assigneeIds: [NASSER, MARAWAN],
+      location: 'Online',
+      status: 'completed',
+      createdById: NASSER,
+      createdAt: created,
+      updatedAt: created,
+    },
+  ];
+}
+
+function seedRequirements(nowMs: number): Requirement[] {
+  const created = iso(nowMs - 4 * DAY);
+  return [
+    {
+      id: 'req-101',
+      projectId: FLEET_EAGLE_TRANS,
+      code: 'REQ-FLT-01',
+      title: 'Live GPS truck position refresh under 30 seconds',
+      description: 'Dispatchers must see truck coordinates and ignition status refresh automatically.',
+      module: 'Fleet',
+      priority: 'High',
+      status: 'approved',
+      source: 'manual',
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created,
+    },
+    {
+      id: 'req-102',
+      projectId: FLEET_EAGLE_TRANS,
+      code: 'REQ-FLT-02',
+      title: 'Driver name column on trip cost report',
+      description: 'Display assigned driver full name in trip cost export and summary grid.',
+      module: 'Fleet',
+      priority: 'Medium',
+      status: 'in-progress',
+      source: 'excel',
+      createdById: BLAL,
+      createdAt: created,
+      updatedAt: created,
+    },
+    {
+      id: 'req-103',
+      projectId: TOKYO_MARINE,
+      code: 'REQ-SHP-01',
+      title: 'Automated shipping line EDI container sync',
+      description: 'Sync gate-in, gate-out, and arrival milestones every 15 minutes.',
+      module: 'Shipping',
+      priority: 'Critical',
+      status: 'in-progress',
+      source: 'excel',
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created,
+    },
+  ];
+}
+
+function seedDelays(today: Date, nowMs: number): ProjectDelay[] {
+  const created = iso(nowMs - 3 * DAY);
+  return [
+    {
+      id: 'dly-101',
+      projectId: FLEET_EAGLE_TRANS,
+      source: 'client',
+      reason: 'Waiting for Eagle Trans operations sign-off on multi-stop order rules',
+      startDate: toDateKey(addDays(today, -5)),
+      expectedResolutionDate: toDateKey(addDays(today, 3)),
+      actualResolutionDate: null,
+      notes: 'Follow up with Fleet Manager during cutover review meeting.',
+      createdById: BLAL,
+      createdAt: created,
+      updatedAt: created,
+    },
+    {
+      id: 'dly-102',
+      projectId: TOKYO_MARINE,
+      source: 'client',
+      reason: 'Shipping line API credentials expired; waiting for renewed key from client IT',
+      startDate: toDateKey(addDays(today, -3)),
+      expectedResolutionDate: toDateKey(addDays(today, 2)),
+      actualResolutionDate: null,
+      notes: 'Karim confirmed 401 Unauthorized on sandbox and production sync.',
+      createdById: ISLAM,
+      createdAt: created,
+      updatedAt: created,
+    },
+    {
+      id: 'dly-103',
+      projectId: FLEET_EGYCO,
+      source: 'internal',
+      reason: 'Android 11 proof-of-delivery image compression hotfix in QA',
+      startDate: toDateKey(addDays(today, -7)),
+      expectedResolutionDate: toDateKey(addDays(today, -2)),
+      actualResolutionDate: toDateKey(addDays(today, -1)),
+      notes: 'Compression patch verified on Galaxy A12 emulator.',
+      createdById: MARAWAN,
+      createdAt: created,
+      updatedAt: created,
+    },
+  ];
 }
 
 function iso(ms: number): string {

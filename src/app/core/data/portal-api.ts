@@ -1,13 +1,21 @@
 import { ErrorCode } from '../i18n/translations-en';
 import {
   Client,
+  DelaySource,
   LabelColor,
+  Meeting,
+  MeetingStatus,
   Notification,
   PortalSettings,
   Priority,
   Product,
   Project,
+  ProjectDelay,
+  Requirement,
+  RequirementStatus,
   Role,
+  Sop,
+  SopStatus,
   Task,
   TaskActivity,
   TaskType,
@@ -26,11 +34,21 @@ export interface PortalData {
   taskTypes: TaskType[];
   priorities: Priority[];
   settings: PortalSettings;
+  /** Configurable project phases (e.g. Discovery, Gap Analysis, UAT, Go-Live Preparation). */
+  phases: string[];
   // The user's own work, plus their projects' tasks (see canSee in task-workflow.ts).
   tasks: Task[];
   activity: TaskActivity[];
   /** The signed-in user's own notifications, newest first. */
   notifications: Notification[];
+  /** Dynamic SOPs and their approval state. */
+  sops: Sop[];
+  /** Scheduled meetings and user assignments. */
+  meetings: Meeting[];
+  /** Project requirements (manual and Excel-imported). */
+  requirements: Requirement[];
+  /** Active and resolved project delays (client vs internal). */
+  delays: ProjectDelay[];
 }
 
 /** The editable fields of a task. */
@@ -87,13 +105,19 @@ export interface NamedItemInput extends NewNamedItemInput {
   active: boolean;
 }
 
-/** A new project: an IST product at a company, linked to its main client if it has one. */
+/**
+ * A new project. Only `name` is required; product/systems, main client, team, phase, and
+ * target go-live date are all optional and can be added or edited later.
+ */
 export interface NewProjectInput {
   name: string;
-  productId: string;
-  clientId: string | null;
+  productId?: string | null;
+  systemIds?: string[];
+  clientId?: string | null;
   /** Its team: active Tech Support members and engineers (see Project.memberIds). */
-  memberIds: string[];
+  memberIds?: string[];
+  phase?: string | null;
+  targetGoLiveDate?: string | null;
 }
 
 export interface ProjectInput extends NewProjectInput {
@@ -134,6 +158,67 @@ export interface TaskChange {
   others: Task[];
 }
 
+export interface SopStepInput {
+  id?: string;
+  title: string;
+  description: string;
+  note: string;
+  completed: boolean;
+}
+
+export interface SopInput {
+  title: string;
+  description: string;
+  projectId: string | null;
+  steps: SopStepInput[];
+  /** Optional status when saving (e.g. 'draft' | 'pending-approval' | 'approved'). */
+  status?: SopStatus;
+  /** Summary of changes recorded in revision history. */
+  revisionSummary?: string;
+}
+
+export interface MeetingInput {
+  title: string;
+  description: string;
+  date: string;
+  time: string;
+  projectId: string | null;
+  assigneeIds: string[];
+  location: string | null;
+  status?: MeetingStatus;
+}
+
+export interface RequirementInput {
+  projectId: string;
+  code: string;
+  title: string;
+  description: string;
+  module: string;
+  priority: string;
+  status: RequirementStatus;
+}
+
+export interface RequirementImportItem {
+  code: string;
+  title: string;
+  description: string;
+  module: string;
+  priority: string;
+  status: RequirementStatus;
+}
+
+export interface DelayInput {
+  projectId: string;
+  source: DelaySource;
+  reason: string;
+  startDate: string;
+  expectedResolutionDate: string | null;
+  actualResolutionDate: string | null;
+  notes: string;
+}
+
+export type TrackerTaskStatus = 'pending' | 'in-progress' | 'completed';
+
 /**
  * The only boundary between the screens and the data source. Phase 1 binds MockPortalApi
  * (browser storage) in app.config.ts; the backend phase replaces that one line with an
@@ -163,6 +248,8 @@ export abstract class PortalApi {
   abstract updateProject(projectId: string, input: ProjectInput): Promise<Project>;
   /** Only projects no task uses. */
   abstract deleteProject(projectId: string): Promise<void>;
+  /** Adds a configurable project phase to the master list. */
+  abstract addProjectPhase(name: string): Promise<string[]>;
   /** Main clients; deleting one needs no project to use it. */
   abstract createClient(input: NewNamedItemInput): Promise<Client>;
   abstract updateClient(clientId: string, input: NamedItemInput): Promise<Client>;
@@ -211,6 +298,35 @@ export abstract class PortalApi {
   abstract comment(taskId: string, text: string): Promise<TaskChange>;
   abstract ask(taskId: string, question: string): Promise<TaskChange>;
   abstract answer(taskId: string, questionId: string, text: string): Promise<TaskChange>;
+  /** Calendar/Tracker quick status transition (Pending / In Progress / Completed). */
+  abstract setTrackerTaskStatus(taskId: string, status: TrackerTaskStatus): Promise<TaskChange>;
+
+  // SOP & Approvals (Req 2)
+  abstract createSop(input: SopInput): Promise<Sop>;
+  abstract updateSop(sopId: string, input: SopInput): Promise<Sop>;
+  abstract submitSop(sopId: string): Promise<Sop>;
+  abstract approveSop(sopId: string): Promise<Sop>;
+  abstract rejectSop(sopId: string, reason: string): Promise<Sop>;
+  abstract deleteSop(sopId: string): Promise<void>;
+
+  // Meetings (Req 3)
+  abstract createMeeting(input: MeetingInput): Promise<Meeting>;
+  abstract updateMeeting(meetingId: string, input: MeetingInput): Promise<Meeting>;
+  abstract deleteMeeting(meetingId: string): Promise<void>;
+
+  // Requirements & Excel Import (Req 7)
+  abstract createRequirement(input: RequirementInput): Promise<Requirement>;
+  abstract importRequirements(
+    projectId: string,
+    items: readonly RequirementImportItem[],
+  ): Promise<Requirement[]>;
+  abstract updateRequirement(requirementId: string, input: RequirementInput): Promise<Requirement>;
+  abstract deleteRequirement(requirementId: string): Promise<void>;
+
+  // Project Delays (Req 8)
+  abstract createDelay(input: DelayInput): Promise<ProjectDelay>;
+  abstract updateDelay(delayId: string, input: DelayInput): Promise<ProjectDelay>;
+  abstract deleteDelay(delayId: string): Promise<void>;
 
   /** Marks the signed-in user's notifications as read: the given ids, or all of them. */
   abstract markNotificationsRead(ids: readonly string[] | 'all'): Promise<void>;

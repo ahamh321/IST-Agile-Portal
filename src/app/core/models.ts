@@ -25,21 +25,29 @@ export interface Product {
 }
 
 /**
- * One IST product at one company, named after both: FleetEagleTrans, ForwardingNautic… Tasks
- * belong to a project. A company with several projects has a main client that links them.
+ * One IST project at one company, named after its company and/or systems. Tasks belong to a
+ * project. A company with several projects can link to a main client.
+ * Non-essential fields (systems/product, client, team, phase, target go-live date) are optional
+ * on creation and can be added or updated later.
  */
 export interface Project {
   id: string;
   name: string;
-  /** Which IST product it is. */
-  productId: string;
-  /** The main client, when the company has several projects; null when it has just this one. */
+  /** Primary IST system/product id (optional; synced with systemIds[0] for backward compatibility). */
+  productId: string | null;
+  /** Multiple IST systems/products associated with this project. */
+  systemIds: string[];
+  /** The main client, when the company has several projects; null when none is set. */
   clientId: string | null;
   /**
    * The team: the Tech Support members and engineers responsible for the project. They see all of
    * its tasks, and only its engineers can be given them (the Admin can bypass that).
    */
   memberIds: string[];
+  /** Current dynamic project phase (e.g. "Gap Analysis", "UAT", "Go-Live Preparation"). */
+  phase: string | null;
+  /** Target go-live date ('yyyy-mm-dd'), editable by authorized users. */
+  targetGoLiveDate: string | null;
   /** False once archived: it stays on its tasks, but can't be chosen for new ones. */
   active: boolean;
 }
@@ -245,3 +253,106 @@ export interface Notification {
   at: string; // ISO date-time
   readAt: string | null;
 }
+
+// --- SOP & Approvals (Req 2) ---
+
+export type SopStatus = 'draft' | 'pending-approval' | 'approved' | 'rejected';
+
+export interface SopStep {
+  id: string;
+  order: number;
+  title: string;
+  description: string;
+  /** Separate note/comment specific to this SOP line. */
+  note: string;
+  completed: boolean;
+}
+
+export interface SopRevision {
+  version: number;
+  updatedAt: string; // ISO date-time
+  updatedById: string;
+  summary: string;
+  status: SopStatus;
+}
+
+export interface Sop {
+  id: string;
+  title: string;
+  description: string;
+  projectId: string | null;
+  /** Latest version number, incremented when saved/updated. */
+  version: number;
+  status: SopStatus;
+  steps: SopStep[];
+  createdById: string;
+  updatedById: string;
+  approvedById: string | null;
+  approvedAt: string | null;
+  rejectionReason: string | null;
+  revisions: SopRevision[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Meetings & Calendar Tracker (Req 3) ---
+
+export type MeetingStatus = 'scheduled' | 'in-progress' | 'completed' | 'cancelled';
+
+export interface Meeting {
+  id: string;
+  title: string;
+  description: string;
+  /** 'yyyy-mm-dd' */
+  date: string;
+  /** 'HH:mm' */
+  time: string;
+  projectId: string | null;
+  assigneeIds: string[];
+  location: string | null;
+  status: MeetingStatus;
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Requirements & Excel Upload (Req 7) ---
+
+export type RequirementStatus = 'draft' | 'approved' | 'in-progress' | 'completed';
+
+export interface Requirement {
+  id: string;
+  projectId: string;
+  code: string;
+  title: string;
+  description: string;
+  module: string;
+  priority: string;
+  status: RequirementStatus;
+  source: 'manual' | 'excel';
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Project Delay Tracking (Req 8) ---
+
+export type DelaySource = 'client' | 'internal';
+
+export interface ProjectDelay {
+  id: string;
+  projectId: string;
+  source: DelaySource;
+  reason: string;
+  /** 'yyyy-mm-dd' */
+  startDate: string;
+  /** 'yyyy-mm-dd' | null */
+  expectedResolutionDate: string | null;
+  /** 'yyyy-mm-dd' | null; null indicates an active delay, non-null indicates resolved. */
+  actualResolutionDate: string | null;
+  notes: string;
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+}
+

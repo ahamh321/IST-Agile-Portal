@@ -1,0 +1,292 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-246Z6TPM.js", {"importedNames":["DataExport","exportFileName"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["loadFreshDemoData","provideDemoData","signInAndLoad"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js", {"importedNames":["taskNumber"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js");
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js");
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-T4GU6M7O.js", {"importedNames":["readXlsx","xmlPart"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/chunk-EPKQQKRU.js", {"importedNames":["XLSX_MIME_TYPE","timeOfDay"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js");
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/chunk-XM33MVBP.js", {"importedNames":["parseDateValue"]});
+const __vite_ssr_import_11__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js");
+const __vite_ssr_import_12__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+
+
+
+
+
+
+
+
+
+
+
+
+// src/app/core/export/data-export.spec.ts
+
+function records(sheet) {
+	return sheet.rows.map((row) => Object.fromEntries(sheet.columns.map((column, index) => [column.header, row[index] ?? null])));
+}
+function sheetNamed(sheets, name) {
+	const sheet = sheets.find((candidate) => candidate.name === name);
+	if (!sheet) throw new Error(`There is no "${name}" sheet.`);
+	return records(sheet);
+}
+function taskTitled(store, start) {
+	const task = store.tasks().find((candidate) => candidate.title.startsWith(start));
+	if (!task) throw new Error(`There is no task "${start}\u2026".`);
+	return task;
+}
+async function captureDownload(download) {
+	const createObjectURL = vi.fn((_blob) => "blob:export");
+	const revokeObjectURL = vi.fn((_url) => void 0);
+	Object.assign(URL, {
+		createObjectURL,
+		revokeObjectURL
+	});
+	const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+	vi.useFakeTimers({ toFake: ["setTimeout"] });
+	try {
+		download();
+		expect(click).toHaveBeenCalledOnce();
+		const link = click.mock.contexts[0];
+		expect(link.href).toBe("blob:export");
+		expect(link.isConnected).toBe(false);
+		const blob = createObjectURL.mock.calls[0][0];
+		expect(revokeObjectURL).not.toHaveBeenCalled();
+		vi.runAllTimers();
+		expect(revokeObjectURL).toHaveBeenCalledWith("blob:export");
+		return {
+			name: link.download,
+			type: blob.type,
+			files: (0,__vite_ssr_import_5__.readXlsx)(new Uint8Array(await blob.arrayBuffer()))
+		};
+	} finally {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+	}
+}
+describe("DataExport", () => {
+	beforeEach(async () => {
+		__vite_ssr_import_12__.TestBed.configureTestingModule({ providers: (0,__vite_ssr_import_1__.provideDemoData)() });
+		await (0,__vite_ssr_import_1__.loadFreshDemoData)();
+	});
+	it("writes a sheet for the tasks, their activity and each kind of master data", async () => {
+		await (0,__vite_ssr_import_1__.signInAndLoad)("u-islam");
+		const sheets = __vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_0__.DataExport)).sheets();
+		expect(sheets.map((sheet) => sheet.name)).toEqual([
+			"Tasks",
+			"Activity",
+			"People",
+			"Projects",
+			"Products",
+			"Main clients",
+			"Task types",
+			"Priorities"
+		]);
+		for (const sheet of sheets) {
+			for (const row of sheet.rows) expect(row).toHaveLength(sheet.columns.length);
+		}
+	});
+	it("gives each task a row, with names, dates and hours ready to filter and pivot", async () => {
+		const store = await (0,__vite_ssr_import_1__.signInAndLoad)("u-islam");
+		const now = /* @__PURE__ */ new Date();
+		const tasks = sheetNamed(__vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_0__.DataExport)).sheets(now), "Tasks");
+		expect(tasks.map((row) => row["ID"])).toEqual(store.tasks().map((task) => task.id).sort((a, b) => (0,__vite_ssr_import_2__.taskNumber)(a) - (0,__vite_ssr_import_2__.taskNumber)(b)));
+		expect(tasks).toHaveLength(37);
+		const trip = taskTitled(store, "Review the new fleet reports");
+		const tripRow = tasks.find((row) => row["ID"] === trip.id);
+		expect(tripRow).toMatchObject({
+			Title: trip.title,
+			Status: "Assigned",
+			Type: "Trip",
+			Priority: "Medium",
+			Project: "FleetEgyco",
+			Product: "Fleet",
+			"Main client": "Egyco",
+			"Created by": "Blal Eid",
+			"Assigned to": "Blal Eid",
+			"Created on": new Date(trip.createdAt),
+			"Confirmed on": null,
+			"Done on": null,
+			"Due date": (0,__vite_ssr_import_10__.parseDateValue)(trip.dueDate ?? ""),
+			"Due time": (0,__vite_ssr_import_6__.timeOfDay)("10:00"),
+			Location: "Egyco head office, 6th of October City",
+			Overdue: "No",
+			"Estimate (hours)": 4,
+			"Worked (hours)": null,
+			"Open request": null,
+			"Open questions": 0,
+			Description: trip.description
+		});
+		const approval = store.activityFor(trip.id).find((entry) => entry.type === "approved");
+		expect(tripRow?.["Approved on"]).toEqual(new Date(approval?.at ?? ""));
+		const done = store.tasks().find((task) => task.status === "done" && task.workedMinutes > 0);
+		const doneRow = tasks.find((row) => row["ID"] === done?.id);
+		const completed = store.activityFor(done?.id ?? "").find((e) => e.type === "completed");
+		expect(doneRow?.["Status"]).toBe("Done");
+		expect(doneRow?.["Done on"]).toEqual(new Date(completed?.at ?? ""));
+		expect(doneRow?.["Confirmed on"]).toBeInstanceOf(Date);
+		expect(doneRow?.["Worked (hours)"]).toBe(Math.round(done?.workedMinutes ?? 0) / 60);
+		const followUp = store.tasks().find((task) => task.followUpOf);
+		expect(tasks.find((row) => row["ID"] === followUp?.id)?.["Follow-up of"]).toBe(followUp?.followUpOf?.id);
+		const rejected = store.tasks().find((task) => task.status === "rejected");
+		expect(tasks.find((row) => row["ID"] === rejected?.id)?.["Rejection reason"]).toBe(rejected?.rejectionReason);
+		const requests = tasks.filter((row) => row["Open request"] !== null);
+		expect(requests.map((row) => row["Open request"]).sort()).toEqual(store.tasks().filter((task) => task.request).map((task) => task.request?.type === "hold" ? "Hold requested" : "Resume requested").sort());
+		expect(tasks.filter((row) => Number(row["Open questions"]) > 0)).toHaveLength(store.openQuestionTaskIds().size);
+		expect(tasks.filter((row) => row["Overdue"] === "Yes").length).toBeGreaterThan(0);
+	});
+	it("lists every activity entry, oldest first, with who did what", async () => {
+		const store = await (0,__vite_ssr_import_1__.signInAndLoad)("u-islam");
+		const activity = sheetNamed(__vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_0__.DataExport)).sheets(), "Activity");
+		expect(activity).toHaveLength(store.activity().length);
+		const times = activity.map((row) => row["Date and time"].getTime());
+		expect(times).toEqual([...times].sort((a, b) => a - b));
+		const trip = taskTitled(store, "Review the new fleet reports");
+		expect(activity.filter((row) => row["Task"] === trip.id)).toEqual([
+			expect.objectContaining({
+				"Task title": trip.title,
+				Project: "FleetEgyco",
+				Event: "Created",
+				By: "Blal Eid"
+			}),
+			expect.objectContaining({
+				Event: "Approved",
+				By: "Islam Tarek",
+				"Assigned to": "Blal Eid"
+			}),
+			expect.objectContaining({
+				Event: "Comment",
+				By: "Islam Tarek",
+				Text: "Please bring the new contract draft as well."
+			})
+		]);
+		expect(activity.every((row) => typeof row["Event"] === "string" && row["Event"] !== "")).toBe(true);
+	});
+	it("adds the people, the project teams and the master data lists", async () => {
+		await (0,__vite_ssr_import_1__.signInAndLoad)("u-islam");
+		const sheets = __vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_0__.DataExport)).sheets();
+		const people = sheetNamed(sheets, "People");
+		expect(sheets.find((sheet) => sheet.name === "People")?.columns.map((c) => c.header)).toEqual([
+			"Name",
+			"Email",
+			"Role",
+			"Active",
+			"Projects"
+		]);
+		expect(people).toHaveLength(7);
+		expect(people.find((row) => row["Name"] === "Blal Eid")).toMatchObject({
+			Email: "blal.eid@ist.example",
+			Role: "Tech Support",
+			Active: "Yes"
+		});
+		expect(String(people.find((row) => row["Name"] === "Blal Eid")?.["Projects"])).toContain("FleetEgyco");
+		expect(people.find((row) => row["Name"] === "Islam Tarek")?.["Projects"]).toBeNull();
+		expect(sheetNamed(sheets, "Projects").find((row) => row["Name"] === "FleetEgyco")).toEqual({
+			Name: "FleetEgyco",
+			Product: "Fleet",
+			"Main client": "Egyco",
+			Active: "Yes",
+			"Tech Support": "Blal Eid",
+			Engineers: "Ahmed El-Gabry, Marawan Ali"
+		});
+		expect(sheetNamed(sheets, "Products").find((row) => row["Name"] === "Fleet")).toEqual({
+			Name: "Fleet",
+			Active: "Yes",
+			Projects: "ElmisreaFleet, FleetEagleTrans, FleetEgyco"
+		});
+		expect(sheetNamed(sheets, "Main clients").find((row) => row["Name"] === "Egyco")).toEqual({
+			Name: "Egyco",
+			Active: "Yes",
+			Projects: "FleetEgyco, YardEgyco"
+		});
+		expect(sheetNamed(sheets, "Task types").find((row) => row["Name (English)"] === "Trip")).toEqual({
+			"Name (English)": "Trip",
+			"Name (Arabic)": "زيارة",
+			"Done by": "Tech Support",
+			Active: "Yes"
+		});
+		expect(sheetNamed(sheets, "Priorities").map((row) => [
+			row["Level"],
+			row["Name (English)"],
+			row["Default"]
+		])).toEqual([
+			[
+				4,
+				"Critical",
+				"No"
+			],
+			[
+				3,
+				"High",
+				"No"
+			],
+			[
+				2,
+				"Medium",
+				"Yes"
+			],
+			[
+				1,
+				"Low",
+				"No"
+			]
+		]);
+	});
+	it("writes the headers and values in Arabic when the portal is in Arabic", async () => {
+		const store = await (0,__vite_ssr_import_1__.signInAndLoad)("u-islam");
+		__vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_7__.I18n)).setLang("ar");
+		const sheets = __vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_0__.DataExport)).sheets();
+		expect(sheets.map((sheet) => sheet.name)).toEqual([
+			"المهام",
+			"سجل النشاط",
+			"المستخدمون",
+			"المشاريع",
+			"المنتجات",
+			"العملاء الرئيسيون",
+			"أنواع المهام",
+			"الأولويات"
+		]);
+		const trip = taskTitled(store, "Review the new fleet reports");
+		expect(sheetNamed(sheets, "المهام").find((row) => row["الرقم"] === trip.id)).toMatchObject({
+			الحالة: "مُسندة",
+			النوع: "زيارة",
+			الأولوية: "متوسطة",
+			متأخرة: "لا"
+		});
+		expect(sheetNamed(sheets, "سجل النشاط").find((row) => row["المهمة"] === trip.id)).toMatchObject({ الحدث: "إنشاء" });
+	});
+	it("downloads the workbook as an .xlsx file named after when it was exported", async () => {
+		await (0,__vite_ssr_import_1__.signInAndLoad)("u-islam");
+		const exporter = __vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_0__.DataExport));
+		const saved = await captureDownload(() => exporter.download(new Date(2026, 10, 9, 14, 30)));
+		expect(saved.name).toBe("IST-Agile-Portal-2026-11-09-1430.xlsx");
+		expect(saved.type).toBe((0,__vite_ssr_import_6__.XLSX_MIME_TYPE));
+		expect(saved.files.get("docProps/core.xml")).toContain("<dc:creator>Islam Tarek</dc:creator>");
+		const workbook = (0,__vite_ssr_import_5__.xmlPart)(saved.files, "xl/workbook.xml");
+		expect(workbook.getElementsByTagName("sheet")).toHaveLength(8);
+		const tasks = (0,__vite_ssr_import_5__.xmlPart)(saved.files, "xl/worksheets/sheet1.xml");
+		expect(tasks.getElementsByTagName("row")).toHaveLength(38);
+		expect(tasks.getElementsByTagName("sheetView")[0].hasAttribute("rightToLeft")).toBe(false);
+	});
+	it("downloads right-to-left sheets in Arabic", async () => {
+		await (0,__vite_ssr_import_1__.signInAndLoad)("u-islam");
+		__vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_7__.I18n)).setLang("ar");
+		const exporter = __vite_ssr_import_12__.TestBed.inject((0,__vite_ssr_import_0__.DataExport));
+		const saved = await captureDownload(() => exporter.download());
+		const tasks = (0,__vite_ssr_import_5__.xmlPart)(saved.files, "xl/worksheets/sheet1.xml");
+		expect(tasks.getElementsByTagName("sheetView")[0].getAttribute("rightToLeft")).toBe("1");
+		const names = (0,__vite_ssr_import_5__.xmlPart)(saved.files, "xl/workbook.xml").getElementsByTagName("sheet");
+		expect(names[0].getAttribute("name")).toBe("المهام");
+	});
+	it("names the file after the local date and time", () => {
+		expect((0,__vite_ssr_import_0__.exportFileName)(new Date(2026, 0, 5, 9, 7))).toBe("IST-Agile-Portal-2026-01-05-0907.xlsx");
+	});
+});
+//# debugId=7a2e164b-c200-5673-afbe-88c9abf8bfae
+//# sourceMappingURL=spec-app-core-export-data-export.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvY29yZS9leHBvcnQvZGF0YS1leHBvcnQuc3BlYy50cyIseyJ1cmxzIjoiNSIsImlkcyI6IjYifSxbIjciLCI4IiwiOSIsIjEwIiwiMTEiLCIxMiIsIjEzIiwiMTQiLCIxNSIsIjE2IiwiMTciLCIxOCIsIjE5Il0sW10sWyI3IiwiOCIsIjkiLCIxMCIsIjExIiwiMTIiLCIxMyIsIjE0IiwiMTUiLCIxNiIsIjE3IiwiMTgiLCIxOSJdLHt9LCIvY2h1bmstMjQ2WjZUUE0uanMiLCIvY2h1bmstNkI1RE9aT1cuanMiLCIvY2h1bmstUkxVT0ZXUUsuanMiLCIvY2h1bmstTDVaQUVBV1EuanMiLCIvY2h1bmstU1ZNWEU1UjcuanMiLCIvY2h1bmstVDRHVTZNN08uanMiLCIvY2h1bmstRVBLUVFLUlUuanMiLCIvY2h1bmstTFlYQ0xGVVQuanMiLCIvY2h1bmstTUJUU1M1S1ouanMiLCIvY2h1bmstSjJSVVFMREEuanMiLCIvY2h1bmstWE0zM01WQlAuanMiLCIvY2h1bmstUlNUV1NOT1IuanMiLCIvbm9kZV9tb2R1bGVzL0Bhbmd1bGFyL2NvcmUvZmVzbTIwMjIvdGVzdGluZy5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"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","names":["\\u0627\\u0644\\u062D\\u0627\\u0644\\u0629","\\u0627\\u0644\\u0646\\u0648\\u0639","\\u0627\\u0644\\u0623\\u0648\\u0644\\u0648\\u064A\\u0629","\\u0645\\u062A\\u0623\\u062E\\u0631\\u0629","\\u0627\\u0644\\u062D\\u062F\\u062B"],"ignoreList":[],"sources":["data-export.spec.ts"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\r\nimport { loadFreshDemoData, provideDemoData, signInAndLoad } from '../../testing/demo-data';\r\nimport { readXlsx, xmlPart } from '../../testing/xlsx-files';\r\nimport { parseDateValue } from '../dates';\r\nimport { I18n } from '../i18n/i18n';\r\nimport { Task } from '../models';\r\nimport { taskNumber } from '../task-filters';\r\nimport { TaskStore } from '../task-store';\r\nimport { DataExport, exportFileName } from './data-export';\r\nimport { CellValue, Sheet, XLSX_MIME_TYPE, timeOfDay } from './xlsx';\r\n\r\n/** A sheet's rows as objects keyed by header, for readable checks. */\r\nfunction records(sheet: Sheet): Record<string, CellValue>[] {\r\n  return sheet.rows.map((row) =>\r\n    Object.fromEntries(sheet.columns.map((column, index) => [column.header, row[index] ?? null])),\r\n  );\r\n}\r\n\r\nfunction sheetNamed(sheets: readonly Sheet[], name: string): Record<string, CellValue>[] {\r\n  const sheet = sheets.find((candidate) => candidate.name === name);\r\n  if (!sheet) throw new Error(`There is no \"${name}\" sheet.`);\r\n  return records(sheet);\r\n}\r\n\r\nfunction taskTitled(store: TaskStore, start: string): Task {\r\n  const task = store.tasks().find((candidate) => candidate.title.startsWith(start));\r\n  if (!task) throw new Error(`There is no task \"${start}…\".`);\r\n  return task;\r\n}\r\n\r\n/** Runs `download` with the browser's file saving stubbed, and returns what it saved. */\r\nasync function captureDownload(download: () => void) {\r\n  const createObjectURL = vi.fn((_blob: Blob) => 'blob:export');\r\n  const revokeObjectURL = vi.fn((_url: string) => undefined);\r\n  // jsdom has neither, so the stubs are simply added.\r\n  Object.assign(URL, { createObjectURL, revokeObjectURL });\r\n  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});\r\n  vi.useFakeTimers({ toFake: ['setTimeout'] });\r\n  try {\r\n    download();\r\n    expect(click).toHaveBeenCalledOnce();\r\n    const link = click.mock.contexts[0] as HTMLAnchorElement;\r\n    expect(link.href).toBe('blob:export');\r\n    expect(link.isConnected).toBe(false);\r\n    const blob = createObjectURL.mock.calls[0][0];\r\n    // The URL is let go of later, once the browser has the file.\r\n    expect(revokeObjectURL).not.toHaveBeenCalled();\r\n    vi.runAllTimers();\r\n    expect(revokeObjectURL).toHaveBeenCalledWith('blob:export');\r\n    return {\r\n      name: link.download,\r\n      type: blob.type,\r\n      files: readXlsx(new Uint8Array(await blob.arrayBuffer())),\r\n    };\r\n  } finally {\r\n    vi.useRealTimers();\r\n    vi.restoreAllMocks();\r\n  }\r\n}\r\n\r\ndescribe('DataExport', () => {\r\n  beforeEach(async () => {\r\n    TestBed.configureTestingModule({ providers: provideDemoData() });\r\n    await loadFreshDemoData();\r\n  });\r\n\r\n  it('writes a sheet for the tasks, their activity and each kind of master data', async () => {\r\n    await signInAndLoad('u-islam');\r\n    const sheets = TestBed.inject(DataExport).sheets();\r\n    expect(sheets.map((sheet) => sheet.name)).toEqual([\r\n      'Tasks',\r\n      'Activity',\r\n      'People',\r\n      'Projects',\r\n      'Products',\r\n      'Main clients',\r\n      'Task types',\r\n      'Priorities',\r\n    ]);\r\n    // Every row has a cell for each column.\r\n    for (const sheet of sheets) {\r\n      for (const row of sheet.rows) expect(row).toHaveLength(sheet.columns.length);\r\n    }\r\n  });\r\n\r\n  it('gives each task a row, with names, dates and hours ready to filter and pivot', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const now = new Date();\r\n    const tasks = sheetNamed(TestBed.inject(DataExport).sheets(now), 'Tasks');\r\n\r\n    // Everything a Manager sees, oldest first.\r\n    expect(tasks.map((row) => row['ID'])).toEqual(\r\n      store\r\n        .tasks()\r\n        .map((task) => task.id)\r\n        .sort((a, b) => taskNumber(a) - taskNumber(b)),\r\n    );\r\n    expect(tasks).toHaveLength(37);\r\n\r\n    // A trip: its product and main client come through the project.\r\n    const trip = taskTitled(store, 'Review the new fleet reports');\r\n    const tripRow = tasks.find((row) => row['ID'] === trip.id);\r\n    expect(tripRow).toMatchObject({\r\n      Title: trip.title,\r\n      Status: 'Assigned',\r\n      Type: 'Trip',\r\n      Priority: 'Medium',\r\n      Project: 'FleetEgyco',\r\n      Product: 'Fleet',\r\n      'Main client': 'Egyco',\r\n      'Created by': 'Blal Eid',\r\n      'Assigned to': 'Blal Eid',\r\n      'Created on': new Date(trip.createdAt),\r\n      'Confirmed on': null,\r\n      'Done on': null,\r\n      'Due date': parseDateValue(trip.dueDate ?? ''),\r\n      'Due time': timeOfDay('10:00'),\r\n      Location: 'Egyco head office, 6th of October City',\r\n      Overdue: 'No',\r\n      'Estimate (hours)': 4,\r\n      'Worked (hours)': null,\r\n      'Open request': null,\r\n      'Open questions': 0,\r\n      Description: trip.description,\r\n    });\r\n    const approval = store.activityFor(trip.id).find((entry) => entry.type === 'approved');\r\n    expect(tripRow?.['Approved on']).toEqual(new Date(approval?.at ?? ''));\r\n\r\n    // A done task: when each step happened, and the time it took.\r\n    const done = store.tasks().find((task) => task.status === 'done' && task.workedMinutes > 0);\r\n    const doneRow = tasks.find((row) => row['ID'] === done?.id);\r\n    const completed = store.activityFor(done?.id ?? '').find((e) => e.type === 'completed');\r\n    expect(doneRow?.['Status']).toBe('Done');\r\n    expect(doneRow?.['Done on']).toEqual(new Date(completed?.at ?? ''));\r\n    expect(doneRow?.['Confirmed on']).toBeInstanceOf(Date);\r\n    expect(doneRow?.['Worked (hours)']).toBe(Math.round(done?.workedMinutes ?? 0) / 60);\r\n\r\n    // The columns that point at something else.\r\n    const followUp = store.tasks().find((task) => task.followUpOf);\r\n    expect(tasks.find((row) => row['ID'] === followUp?.id)?.['Follow-up of']).toBe(\r\n      followUp?.followUpOf?.id,\r\n    );\r\n    const rejected = store.tasks().find((task) => task.status === 'rejected');\r\n    expect(tasks.find((row) => row['ID'] === rejected?.id)?.['Rejection reason']).toBe(\r\n      rejected?.rejectionReason,\r\n    );\r\n    const requests = tasks.filter((row) => row['Open request'] !== null);\r\n    expect(requests.map((row) => row['Open request']).sort()).toEqual(\r\n      store\r\n        .tasks()\r\n        .filter((task) => task.request)\r\n        .map((task) => (task.request?.type === 'hold' ? 'Hold requested' : 'Resume requested'))\r\n        .sort(),\r\n    );\r\n    expect(tasks.filter((row) => Number(row['Open questions']) > 0)).toHaveLength(\r\n      store.openQuestionTaskIds().size,\r\n    );\r\n    expect(tasks.filter((row) => row['Overdue'] === 'Yes').length).toBeGreaterThan(0);\r\n  });\r\n\r\n  it('lists every activity entry, oldest first, with who did what', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    const activity = sheetNamed(TestBed.inject(DataExport).sheets(), 'Activity');\r\n\r\n    expect(activity).toHaveLength(store.activity().length);\r\n    const times = activity.map((row) => (row['Date and time'] as Date).getTime());\r\n    expect(times).toEqual([...times].sort((a, b) => a - b));\r\n\r\n    const trip = taskTitled(store, 'Review the new fleet reports');\r\n    expect(activity.filter((row) => row['Task'] === trip.id)).toEqual([\r\n      expect.objectContaining({\r\n        'Task title': trip.title,\r\n        Project: 'FleetEgyco',\r\n        Event: 'Created',\r\n        By: 'Blal Eid',\r\n      }),\r\n      expect.objectContaining({ Event: 'Approved', By: 'Islam Tarek', 'Assigned to': 'Blal Eid' }),\r\n      expect.objectContaining({\r\n        Event: 'Comment',\r\n        By: 'Islam Tarek',\r\n        Text: 'Please bring the new contract draft as well.',\r\n      }),\r\n    ]);\r\n    // Every kind of entry has an event name.\r\n    expect(activity.every((row) => typeof row['Event'] === 'string' && row['Event'] !== '')).toBe(\r\n      true,\r\n    );\r\n  });\r\n\r\n  it('adds the people, the project teams and the master data lists', async () => {\r\n    await signInAndLoad('u-islam');\r\n    const sheets = TestBed.inject(DataExport).sheets();\r\n\r\n    const people = sheetNamed(sheets, 'People');\r\n    expect(sheets.find((sheet) => sheet.name === 'People')?.columns.map((c) => c.header)).toEqual([\r\n      'Name',\r\n      'Email',\r\n      'Role',\r\n      'Active',\r\n      'Projects',\r\n    ]);\r\n    expect(people).toHaveLength(7);\r\n    expect(people.find((row) => row['Name'] === 'Blal Eid')).toMatchObject({\r\n      Email: 'blal.eid@ist.example',\r\n      Role: 'Tech Support',\r\n      Active: 'Yes',\r\n    });\r\n    expect(String(people.find((row) => row['Name'] === 'Blal Eid')?.['Projects'])).toContain(\r\n      'FleetEgyco',\r\n    );\r\n    // Managers aren't on teams.\r\n    expect(people.find((row) => row['Name'] === 'Islam Tarek')?.['Projects']).toBeNull();\r\n\r\n    expect(sheetNamed(sheets, 'Projects').find((row) => row['Name'] === 'FleetEgyco')).toEqual({\r\n      Name: 'FleetEgyco',\r\n      Product: 'Fleet',\r\n      'Main client': 'Egyco',\r\n      Active: 'Yes',\r\n      'Tech Support': 'Blal Eid',\r\n      Engineers: 'Ahmed El-Gabry, Marawan Ali',\r\n    });\r\n    expect(sheetNamed(sheets, 'Products').find((row) => row['Name'] === 'Fleet')).toEqual({\r\n      Name: 'Fleet',\r\n      Active: 'Yes',\r\n      Projects: 'ElmisreaFleet, FleetEagleTrans, FleetEgyco',\r\n    });\r\n    expect(sheetNamed(sheets, 'Main clients').find((row) => row['Name'] === 'Egyco')).toEqual({\r\n      Name: 'Egyco',\r\n      Active: 'Yes',\r\n      Projects: 'FleetEgyco, YardEgyco',\r\n    });\r\n    expect(\r\n      sheetNamed(sheets, 'Task types').find((row) => row['Name (English)'] === 'Trip'),\r\n    ).toEqual({\r\n      'Name (English)': 'Trip',\r\n      'Name (Arabic)': 'زيارة',\r\n      'Done by': 'Tech Support',\r\n      Active: 'Yes',\r\n    });\r\n    // Most urgent first; Medium is the default.\r\n    expect(\r\n      sheetNamed(sheets, 'Priorities').map((row) => [\r\n        row['Level'],\r\n        row['Name (English)'],\r\n        row['Default'],\r\n      ]),\r\n    ).toEqual([\r\n      [4, 'Critical', 'No'],\r\n      [3, 'High', 'No'],\r\n      [2, 'Medium', 'Yes'],\r\n      [1, 'Low', 'No'],\r\n    ]);\r\n  });\r\n\r\n  it('writes the headers and values in Arabic when the portal is in Arabic', async () => {\r\n    const store = await signInAndLoad('u-islam');\r\n    TestBed.inject(I18n).setLang('ar');\r\n    const sheets = TestBed.inject(DataExport).sheets();\r\n\r\n    expect(sheets.map((sheet) => sheet.name)).toEqual([\r\n      'المهام',\r\n      'سجل النشاط',\r\n      'المستخدمون',\r\n      'المشاريع',\r\n      'المنتجات',\r\n      'العملاء الرئيسيون',\r\n      'أنواع المهام',\r\n      'الأولويات',\r\n    ]);\r\n    const trip = taskTitled(store, 'Review the new fleet reports');\r\n    expect(sheetNamed(sheets, 'المهام').find((row) => row['الرقم'] === trip.id)).toMatchObject({\r\n      الحالة: 'مُسندة',\r\n      النوع: 'زيارة',\r\n      الأولوية: 'متوسطة',\r\n      متأخرة: 'لا',\r\n    });\r\n    expect(sheetNamed(sheets, 'سجل النشاط').find((row) => row['المهمة'] === trip.id)).toMatchObject(\r\n      { الحدث: 'إنشاء' },\r\n    );\r\n  });\r\n\r\n  it('downloads the workbook as an .xlsx file named after when it was exported', async () => {\r\n    await signInAndLoad('u-islam');\r\n    const exporter = TestBed.inject(DataExport);\r\n\r\n    const saved = await captureDownload(() => exporter.download(new Date(2026, 10, 9, 14, 30)));\r\n\r\n    expect(saved.name).toBe('IST-Agile-Portal-2026-11-09-1430.xlsx');\r\n    expect(saved.type).toBe(XLSX_MIME_TYPE);\r\n    expect(saved.files.get('docProps/core.xml')).toContain('<dc:creator>Islam Tarek</dc:creator>');\r\n    const workbook = xmlPart(saved.files, 'xl/workbook.xml');\r\n    expect(workbook.getElementsByTagName('sheet')).toHaveLength(8);\r\n    const tasks = xmlPart(saved.files, 'xl/worksheets/sheet1.xml');\r\n    expect(tasks.getElementsByTagName('row')).toHaveLength(38); // the header and 37 tasks\r\n    expect(tasks.getElementsByTagName('sheetView')[0].hasAttribute('rightToLeft')).toBe(false);\r\n  });\r\n\r\n  it('downloads right-to-left sheets in Arabic', async () => {\r\n    await signInAndLoad('u-islam');\r\n    TestBed.inject(I18n).setLang('ar');\r\n    const exporter = TestBed.inject(DataExport);\r\n\r\n    const saved = await captureDownload(() => exporter.download());\r\n\r\n    const tasks = xmlPart(saved.files, 'xl/worksheets/sheet1.xml');\r\n    expect(tasks.getElementsByTagName('sheetView')[0].getAttribute('rightToLeft')).toBe('1');\r\n    const names = xmlPart(saved.files, 'xl/workbook.xml').getElementsByTagName('sheet');\r\n    expect(names[0].getAttribute('name')).toBe('المهام');\r\n  });\r\n\r\n  it('names the file after the local date and time', () => {\r\n    expect(exportFileName(new Date(2026, 0, 5, 9, 7))).toBe(\r\n      'IST-Agile-Portal-2026-01-05-0907.xlsx',\r\n    );\r\n  });\r\n});\r\n"],"file":"/src/app/core/export/data-export.spec.ts"}

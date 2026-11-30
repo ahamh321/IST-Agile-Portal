@@ -1,0 +1,717 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1
+      class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+    >
+      {{ t('calendar.title') }}
+    </h1>
+    <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+      {{ t('calendar.intro') }}
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    @if (canAddTask()) {
+    <button type="button" class="btn-secondary" (click)="startQuickTask()">
+      <span aria-hidden="true">+</span> {{ t('calendar.addTask') }}
+    </button>
+    }
+    <button type="button" class="btn-primary" (click)="startNewMeeting()">
+      <span aria-hidden="true">+</span> {{ t('calendar.addMeeting') }}
+    </button>
+  </div>
+</div>
+
+@if (bannerMessage()) {
+<p
+  class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/12 dark:text-emerald-200"
+  role="status"
+>
+  {{ bannerMessage() }}
+</p>
+} @if (bannerError()) {
+<p
+  class="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
+  role="alert"
+>
+  {{ bannerError() }}
+</p>
+}
+
+<!-- Toolbar: Scope + Month Navigation -->
+<div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
+  <div class="flex items-center gap-2">
+    <button
+      type="button"
+      class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+      [class]="
+        scope() === 'mine'
+          ? 'bg-brand-600 text-white dark:bg-sky-500 dark:text-slate-950'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#161d2b] dark:text-slate-300'
+      "
+      (click)="scope.set('mine')"
+    >
+      {{ t('calendar.myCalendar') }}
+    </button>
+    @if (isManager()) {
+    <button
+      type="button"
+      class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+      [class]="
+          scope() === 'team'
+            ? 'bg-brand-600 text-white dark:bg-sky-500 dark:text-slate-950'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#161d2b] dark:text-slate-300'
+        "
+      (click)="scope.set('team')"
+    >
+      {{ t('calendar.teamCalendar') }}
+    </button>
+    }
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button
+      type="button"
+      class="btn-secondary px-2.5 py-1.5 text-xs"
+      (click)="prevMonth()"
+    >
+      {{ t('views.prevMonth') }}
+    </button>
+    <span
+      class="min-w-36 text-center text-sm font-semibold text-slate-900 dark:text-slate-100"
+    >
+      {{ monthTitle() }}
+    </span>
+    <button
+      type="button"
+      class="btn-secondary px-2.5 py-1.5 text-xs"
+      (click)="nextMonth()"
+    >
+      {{ t('views.nextMonth') }}
+    </button>
+    <button
+      type="button"
+      class="btn-ghost px-2.5 py-1.5 text-xs"
+      (click)="goToday()"
+    >
+      {{ t('views.today') }}
+    </button>
+  </div>
+</div>
+
+<!-- Calendar + Day Agenda Split -->
+<div class="mt-4 grid gap-6 lg:grid-cols-12">
+  <!-- Monthly Grid -->
+  <section class="card overflow-hidden lg:col-span-8">
+    <div
+      class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#161d2b]"
+    >
+      @for (dayName of weekdayHeaders(); track dayName) {
+      <div
+        class="py-2 text-center text-xs font-semibold text-slate-500 uppercase dark:text-slate-400"
+      >
+        {{ dayName }}
+      </div>
+      }
+    </div>
+
+    <div
+      class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/80"
+    >
+      @for (cell of calendarGrid(); track cell.dateKey) {
+      <button
+        type="button"
+        class="flex min-h-24 flex-col items-stretch p-1.5 text-start transition-colors hover:bg-slate-50 dark:hover:bg-[#161d2b]/70"
+        [class]="
+            selectedDate() === cell.dateKey
+              ? 'bg-brand-50/80 ring-2 ring-inset ring-brand-500 dark:bg-sky-500/12 dark:ring-sky-400'
+              : cell.inMonth
+                ? ''
+                : 'bg-slate-50/60 text-slate-400 dark:bg-[#0b0f17]/50 dark:text-slate-600'
+          "
+        (click)="selectDay(cell.dateKey)"
+      >
+        <span
+          class="inline-flex size-6 items-center justify-center self-end rounded-full text-xs font-semibold tabular-nums"
+          [class]="
+              cell.isToday
+                ? 'bg-brand-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                : cell.inMonth
+                  ? 'text-slate-800 dark:text-slate-200'
+                  : 'text-slate-400 dark:text-slate-600'
+            "
+        >
+          {{ cell.dayNumber }}
+        </span>
+
+        <div class="mt-1 space-y-1">
+          @for (mtg of cell.meetings.slice(0, 2); track mtg.id) {
+          <span
+            class="block truncate rounded bg-sky-100 px-1.5 py-0.5 text-[11px] font-medium text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
+          >
+            {{ mtg.time }} {{ mtg.title }}
+          </span>
+          } @for (task of cell.tasks.slice(0, 2); track task.id) {
+          <span
+            class="block truncate rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-200"
+          >
+            {{ task.id }}: {{ task.title }}
+          </span>
+          } @if (cell.meetings.length + cell.tasks.length > 4) {
+          <span
+            class="block px-1 text-[10px] font-medium text-slate-500 dark:text-slate-400"
+          >
+            {{ t('views.moreCount', { count: cell.meetings.length +
+            cell.tasks.length - 4 }) }}
+          </span>
+          }
+        </div>
+      </button>
+      }
+    </div>
+  </section>
+
+  <!-- Selected Day Agenda Panel -->
+  <aside class="card flex flex-col p-5 lg:col-span-4">
+    <div class="border-b border-slate-100 pb-3 dark:border-slate-800/80">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        {{ t('calendar.agendaFor', { date: selectedDateLabel() }) }}
+      </h2>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        {{ i18n.plural('calendar.upcomingCount', dayMeetings().length +
+        dayTasks().length) }}
+      </p>
+    </div>
+
+    @if (dayMeetings().length === 0 && dayTasks().length === 0) {
+    <p class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+      {{ t('calendar.noItemsOnDay') }}
+    </p>
+    } @else {
+    <div class="mt-4 space-y-5">
+      @if (dayMeetings().length > 0) {
+      <div>
+        <h3
+          class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+        >
+          {{ t('calendar.meetings') }} ({{ dayMeetings().length }})
+        </h3>
+        <ul class="mt-2 space-y-2">
+          @for (mtg of dayMeetings(); track mtg.id) {
+          <li class="card-elevated p-3">
+            <div class="flex items-start justify-between gap-2">
+              <button
+                type="button"
+                class="text-start font-medium text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-sky-300"
+                (click)="openMeetingDetails(mtg)"
+              >
+                <span class="block text-sm" dir="auto">{{ mtg.title }}</span>
+                <span
+                  class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400"
+                >
+                  {{ mtg.time }} @if (mtg.projectId) { · {{
+                  store.projectName(mtg.projectId) }} } @if (mtg.location) { ·
+                  {{ mtg.location }} }
+                </span>
+              </button>
+              <span
+                class="shrink-0 rounded bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:bg-sky-500/20 dark:text-sky-200"
+              >
+                {{ meetingStatusLabel(mtg.status) }}
+              </span>
+            </div>
+          </li>
+          }
+        </ul>
+      </div>
+      } @if (dayTasks().length > 0) {
+      <div>
+        <h3
+          class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+        >
+          {{ t('calendar.tasks') }} ({{ dayTasks().length }})
+        </h3>
+        <ul class="mt-2 space-y-2">
+          @for (task of dayTasks(); track task.id) {
+          <li class="card-elevated space-y-2 p-3">
+            <div class="flex items-start justify-between gap-2">
+              <a
+                [routerLink]="['/tasks', task.id]"
+                class="min-w-0 flex-1 hover:text-brand-700 dark:hover:text-sky-300"
+              >
+                <span
+                  class="block font-mono text-xs text-slate-500 dark:text-slate-400"
+                >
+                  {{ task.id }} · {{ store.projectName(task.projectId) }}
+                </span>
+                <span
+                  class="block text-sm font-medium text-slate-900 dark:text-slate-100"
+                  dir="auto"
+                >
+                  {{ task.title }}
+                </span>
+              </a>
+              <app-priority-badge [priority]="task.priority" />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <app-status-badge [status]="task.status" />
+              @if (canChangeTaskStatus(task)) {
+              <select
+                #trackerStatusSelect
+                [attr.aria-label]="t('calendar.quickStatus')"
+                class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-700 dark:bg-[#0b0f17] dark:text-slate-200"
+                (change)="onTaskStatusChange(task, trackerStatusSelect.value)"
+              >
+                <option
+                  value="pending"
+                  [selected]="trackerValue(task) === 'pending'"
+                >
+                  {{ t('calendar.taskStatus.pending') }}
+                </option>
+                <option
+                  value="in-progress"
+                  [selected]="trackerValue(task) === 'in-progress'"
+                >
+                  {{ t('calendar.taskStatus.in-progress') }}
+                </option>
+                <option
+                  value="completed"
+                  [selected]="trackerValue(task) === 'completed'"
+                >
+                  {{ t('calendar.taskStatus.completed') }}
+                </option>
+              </select>
+              }
+            </div>
+          </li>
+          }
+        </ul>
+      </div>
+      }
+    </div>
+    }
+  </aside>
+</div>
+
+<!-- Meeting Details Modal -->
+@if (detailMeeting(); as mtg) {
+<app-modal
+  [heading]="t('calendar.meetingDetails')"
+  [open]="true"
+  (openChange)="detailMeeting.set(null)"
+>
+  <div class="space-y-4">
+    <div>
+      <h3
+        class="text-base font-semibold text-slate-900 dark:text-slate-100"
+        dir="auto"
+      >
+        {{ mtg.title }}
+      </h3>
+      @if (mtg.description) {
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" dir="auto">
+        {{ mtg.description }}
+      </p>
+      }
+    </div>
+
+    <dl
+      class="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-xs dark:bg-[#161d2b]"
+    >
+      <div>
+        <dt class="text-slate-500 dark:text-slate-400">
+          {{ t('calendar.meetingDate') }}
+        </dt>
+        <dd
+          class="mt-0.5 font-mono font-medium text-slate-900 dark:text-slate-100"
+        >
+          {{ mtg.date }} · {{ mtg.time }}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-slate-500 dark:text-slate-400">
+          {{ t('calendar.meetingStatus') }}
+        </dt>
+        <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+          {{ meetingStatusLabel(mtg.status) }}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-slate-500 dark:text-slate-400">
+          {{ t('calendar.meetingProject') }}
+        </dt>
+        <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+          {{ mtg.projectId ? store.projectName(mtg.projectId) :
+          t('calendar.noProject') }}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-slate-500 dark:text-slate-400">
+          {{ t('calendar.meetingLocation') }}
+        </dt>
+        <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+          {{ mtg.location || '—' }}
+        </dd>
+      </div>
+    </dl>
+
+    <div>
+      <p
+        class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400"
+      >
+        {{ t('calendar.assignedUsers') }}
+      </p>
+      <div class="mt-2 flex flex-wrap gap-2">
+        @for (uid of mtg.assigneeIds; track uid) {
+        <span
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs dark:border-slate-700"
+        >
+          <app-avatar [name]="store.userName(uid)" size="sm" />
+          {{ store.userName(uid) }}
+        </span>
+        }
+      </div>
+    </div>
+
+    <div
+      class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800"
+    >
+      @if (canDeleteMeeting(mtg)) {
+      <button
+        type="button"
+        class="btn-ghost me-auto text-rose-600 dark:text-rose-400"
+        (click)="deleteMeeting(mtg.id)"
+      >
+        {{ t('calendar.deleteMeeting') }}
+      </button>
+      }
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="detailMeeting.set(null)"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      @if (canEditMeeting(mtg)) {
+      <button type="button" class="btn-primary" (click)="startEditMeeting(mtg)">
+        {{ t('calendar.editMeeting') }}
+      </button>
+      }
+    </div>
+  </div>
+</app-modal>
+}
+
+<!-- Add / Edit Meeting Modal -->
+@if (meetingFormOpen()) {
+<app-modal
+  [heading]="editingMeeting() ? t('calendar.editMeeting') : t('calendar.addMeeting')"
+  [(open)]="meetingFormOpen"
+>
+  <form class="space-y-4" (submit)="$event.preventDefault(); saveMeeting()">
+    <div>
+      <label for="mtg-title" class="field-label"
+        >{{ t('calendar.meetingTitle') }}</label
+      >
+      <input
+        #mTitle
+        id="mtg-title"
+        dir="auto"
+        class="field-input"
+        [value]="mtgTitle()"
+        (input)="mtgTitle.set(mTitle.value)"
+      />
+    </div>
+
+    <div>
+      <label for="mtg-desc" class="field-label"
+        >{{ t('calendar.meetingDescription') }}</label
+      >
+      <textarea
+        #mDesc
+        id="mtg-desc"
+        rows="2"
+        dir="auto"
+        class="field-input"
+        [value]="mtgDescription()"
+        (input)="mtgDescription.set(mDesc.value)"
+      ></textarea>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="mtg-date" class="field-label"
+          >{{ t('calendar.meetingDate') }}</label
+        >
+        <input
+          #mDate
+          id="mtg-date"
+          type="date"
+          class="field-input"
+          [value]="mtgDate()"
+          (input)="mtgDate.set(mDate.value)"
+        />
+      </div>
+      <div>
+        <label for="mtg-time" class="field-label"
+          >{{ t('calendar.meetingTime') }}</label
+        >
+        <input
+          #mTime
+          id="mtg-time"
+          type="time"
+          class="field-input"
+          [value]="mtgTime()"
+          (input)="mtgTime.set(mTime.value)"
+        />
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="mtg-project" class="field-label"
+          >{{ t('calendar.meetingProject') }}</label
+        >
+        <select
+          #mProj
+          id="mtg-project"
+          class="field-input"
+          (change)="mtgProjectId.set(mProj.value)"
+        >
+          <option value="" [selected]="mtgProjectId() === ''">
+            {{ t('calendar.noProject') }}
+          </option>
+          @for (proj of projects(); track proj.id) {
+          <option [value]="proj.id" [selected]="mtgProjectId() === proj.id">
+            {{ proj.name }}
+          </option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="mtg-location" class="field-label"
+          >{{ t('calendar.meetingLocation') }}</label
+        >
+        <input
+          #mLoc
+          id="mtg-location"
+          dir="auto"
+          class="field-input"
+          [value]="mtgLocation()"
+          (input)="mtgLocation.set(mLoc.value)"
+        />
+      </div>
+    </div>
+
+    @if (editingMeeting()) {
+    <div>
+      <label for="mtg-status" class="field-label"
+        >{{ t('calendar.meetingStatus') }}</label
+      >
+      <select
+        #mStatus
+        id="mtg-status"
+        class="field-input"
+        (change)="setMeetingStatusValue(mStatus.value)"
+      >
+        <option value="scheduled" [selected]="mtgStatus() === 'scheduled'">
+          {{ t('calendar.statuses.scheduled') }}
+        </option>
+        <option value="in-progress" [selected]="mtgStatus() === 'in-progress'">
+          {{ t('calendar.statuses.in-progress') }}
+        </option>
+        <option value="completed" [selected]="mtgStatus() === 'completed'">
+          {{ t('calendar.statuses.completed') }}
+        </option>
+        <option value="cancelled" [selected]="mtgStatus() === 'cancelled'">
+          {{ t('calendar.statuses.cancelled') }}
+        </option>
+      </select>
+    </div>
+    }
+
+    <fieldset>
+      <legend class="field-label">{{ t('calendar.assignedUsers') }}</legend>
+      <div class="mt-2 grid max-h-36 grid-cols-2 gap-1.5 overflow-y-auto">
+        @for (user of activeUsers(); track user.id) {
+        <label
+          class="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-slate-50 dark:hover:bg-[#161d2b]"
+        >
+          <input
+            #uBox
+            type="checkbox"
+            class="size-3.5 accent-brand-600 dark:accent-sky-400"
+            [checked]="mtgAssignees().has(user.id)"
+            (change)="toggleMeetingAssignee(user.id, uBox.checked)"
+          />
+          <span class="truncate text-slate-800 dark:text-slate-200"
+            >{{ user.name }}</span
+          >
+        </label>
+        }
+      </div>
+    </fieldset>
+
+    @if (mtgError()) {
+    <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">
+      {{ mtgError() }}
+    </p>
+    }
+
+    <div class="flex justify-end gap-3 pt-2">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="meetingFormOpen.set(false)"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button type="submit" class="btn-primary" [disabled]="savingMeeting()">
+        {{ savingMeeting() ? t('masterData.saving') : t('calendar.saveMeeting')
+        }}
+      </button>
+    </div>
+  </form>
+</app-modal>
+}
+
+<!-- Quick Add Task Modal -->
+@if (taskModalOpen()) {
+<app-modal [heading]="t('calendar.createTaskTitle')" [(open)]="taskModalOpen">
+  <form class="space-y-4" (submit)="$event.preventDefault(); saveQuickTask()">
+    <div>
+      <label for="qtask-title" class="field-label">{{ t('form.title') }}</label>
+      <input
+        #qtTitle
+        id="qtask-title"
+        dir="auto"
+        class="field-input"
+        [value]="taskTitle()"
+        (input)="taskTitle.set(qtTitle.value)"
+      />
+    </div>
+
+    <div>
+      <label for="qtask-desc" class="field-label"
+        >{{ t('form.description') }}</label
+      >
+      <textarea
+        #qtDesc
+        id="qtask-desc"
+        rows="2"
+        dir="auto"
+        class="field-input"
+        [value]="taskDescription()"
+        (input)="taskDescription.set(qtDesc.value)"
+      ></textarea>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="qtask-proj" class="field-label"
+          >{{ t('form.project') }}</label
+        >
+        <select
+          #qtProj
+          id="qtask-proj"
+          class="field-input"
+          (change)="taskProjectId.set(qtProj.value)"
+        >
+          @for (proj of projects(); track proj.id) {
+          <option [value]="proj.id" [selected]="taskProjectId() === proj.id">
+            {{ proj.name }}
+          </option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="qtask-date" class="field-label"
+          >{{ t('form.dueDate') }}</label
+        >
+        <input
+          #qtDate
+          id="qtask-date"
+          type="date"
+          class="field-input"
+          [value]="taskDueDate()"
+          (input)="taskDueDate.set(qtDate.value)"
+        />
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="qtask-type" class="field-label">{{ t('form.type') }}</label>
+        <select
+          #qtType
+          id="qtask-type"
+          class="field-input"
+          (change)="taskTypeId.set(qtType.value)"
+        >
+          @for (tp of taskTypes(); track tp.id) {
+          <option [value]="tp.id" [selected]="taskTypeId() === tp.id">
+            {{ store.labelName(tp) }}
+          </option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="qtask-prio" class="field-label"
+          >{{ t('form.priority') }}</label
+        >
+        <select
+          #qtPrio
+          id="qtask-prio"
+          class="field-input"
+          (change)="taskPriorityId.set(qtPrio.value)"
+        >
+          @for (pr of priorities(); track pr.id) {
+          <option [value]="pr.id" [selected]="taskPriorityId() === pr.id">
+            {{ store.labelName(pr) }}
+          </option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (isManager()) {
+    <div>
+      <label for="qtask-assignee" class="field-label"
+        >{{ t('form.engineer') }}</label
+      >
+      <select
+        #qtAss
+        id="qtask-assignee"
+        class="field-input"
+        (change)="taskAssigneeId.set(qtAss.value)"
+      >
+        @for (person of quickTaskAssignees(); track person.id) {
+        <option [value]="person.id" [selected]="taskAssigneeId() === person.id">
+          {{ person.name }}
+        </option>
+        }
+      </select>
+    </div>
+    } @if (taskError()) {
+    <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">
+      {{ taskError() }}
+    </p>
+    }
+
+    <div class="flex justify-end gap-3 pt-2">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="taskModalOpen.set(false)"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button type="submit" class="btn-primary" [disabled]="savingTask()">
+        {{ savingTask() ? t('form.saving') : isManager() ?
+        t('form.createAndAssign') : t('form.submit') }}
+      </button>
+    </div>
+  </form>
+</app-modal>
+}

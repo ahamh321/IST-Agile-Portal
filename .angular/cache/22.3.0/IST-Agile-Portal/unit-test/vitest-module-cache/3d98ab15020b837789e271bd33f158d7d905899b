@@ -1,0 +1,1339 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-4ZHJCW72.js", {"importedNames":["TaskActions"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/chunk-XAT6LWDV.js");
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/chunk-XLP3PL2U.js", {"importedNames":["Clock","TaskTimer"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/chunk-43URNYSL.js", {"importedNames":["StatusBadge"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/chunk-UVFLIB3Y.js", {"importedNames":["Avatar"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/chunk-6B5DOZOW.js", {"importedNames":["Session","TaskStore","findButton","loadFreshDemoData","provideDemoData","signInAndLoad"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/chunk-RLUOFWQK.js", {"importedNames":["taskNumber"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/chunk-L5ZAEAWQ.js");
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/chunk-SVMXE5R7.js", {"importedNames":["isTimerRunning","remainingMinutes"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/chunk-LYXCLFUT.js", {"importedNames":["I18n"]});
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/chunk-MBTSS5KZ.js");
+const __vite_ssr_import_11__ = await __vite_ssr_import__("/chunk-J2RUQLDA.js", {"importedNames":["WORK_ACTIONS","availableActions","canManage","isFinal","openQuestions"]});
+const __vite_ssr_import_12__ = await __vite_ssr_import__("/chunk-XM33MVBP.js");
+const __vite_ssr_import_13__ = await __vite_ssr_import__("/chunk-RSTWSNOR.js");
+const __vite_ssr_import_14__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+const __vite_ssr_import_15__ = await __vite_ssr_import__("/node_modules/@angular/common/fesm2022/common.mjs", {"importedNames":["NgTemplateOutlet"]});
+const __vite_ssr_import_16__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["Component","computed","inject"]});
+const __vite_ssr_import_17__ = await __vite_ssr_import__("/node_modules/@angular/router/fesm2022/router.mjs", {"importedNames":["RouterLink"]});
+const __vite_ssr_import_18__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// src/app/features/tracking/tracking-page.spec.ts
+
+// src/app/features/tracking/tracking-page.ts
+
+
+
+
+var _c0 = (a0) => ["/tasks", a0];
+var _c1 = (a0) => ({ $implicit: a0 });
+var _c2 = (a0) => ({ time: a0 });
+var _forTrack0 = ($index, $item) => $item.engineer.id;
+var _forTrack1 = ($index, $item) => $item.id;
+var _forTrack2 = ($index, $item) => $item.task.id;
+var _forTrack3 = ($index, $item) => $item.person.id;
+function TrackingPage_ng_template_5_Conditional_6_Conditional_3_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "span", 14);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const request_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate(request_r1.reason);
+	}
+}
+function TrackingPage_ng_template_5_Conditional_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "p", 12)(1, "span", 13);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(3, TrackingPage_ng_template_5_Conditional_6_Conditional_3_Template, 2, 1, "span", 14);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const request_r1 = ctx;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(request_r1.type === "hold" ? ctx_r1.t("common.holdRequested") : ctx_r1.t("common.resumeRequested"));
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(request_r1.reason ? 3 : -1);
+	}
+}
+function TrackingPage_ng_template_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "a", 8)(1, "span", 9);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(3, "span", 10)(4, "span", 11);
+		__vite_ssr_import_18__.ɵɵtext(5);
+		__vite_ssr_import_18__.ɵɵelementEnd()()();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(6, TrackingPage_ng_template_5_Conditional_6_Template, 4, 2, "p", 12);
+	};
+	if (rf & 2) {
+		let tmp_6_0;
+		const task_r3 = ctx.$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵproperty("routerLink", __vite_ssr_import_18__.ɵɵpureFunction1(5, _c0, task_r3.id));
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate2("", task_r3.id, " · ", ctx_r1.store.projectName(task_r3.projectId));
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(task_r3.title);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional((tmp_6_0 = task_r3.request) ? 6 : -1, tmp_6_0);
+	}
+}
+function TrackingPage_Conditional_8_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "h2", 4);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.engineers"), " ");
+	}
+}
+function TrackingPage_For_11_Conditional_9_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "p", 21);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.nothingAssigned"), " ");
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_1_For_5_ng_container_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementContainer(0);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_1_For_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "li", 26);
+		__vite_ssr_import_18__.ɵɵtemplate(1, TrackingPage_For_11_Conditional_10_Conditional_1_For_5_ng_container_1_Template, 1, 0, "ng-container", 27);
+		__vite_ssr_import_18__.ɵɵelementStart(2, "div", 28);
+		__vite_ssr_import_18__.ɵɵelement(3, "app-task-timer", 29);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelement(4, "app-task-actions", 30);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const task_r4 = ctx.$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(4);
+		const taskLink_r5 = __vite_ssr_import_18__.ɵɵreference(6);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("ngTemplateOutlet", taskLink_r5)("ngTemplateOutletContext", __vite_ssr_import_18__.ɵɵpureFunction1(6, _c1, task_r4));
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵproperty("task", task_r4);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("task", task_r4)("actions", ctx_r1.workActions(task_r4))("compact", true);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div")(1, "h3", 24);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(3, "ul", 25);
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(4, TrackingPage_For_11_Conditional_10_Conditional_1_For_5_Template, 5, 8, "li", 26, _forTrack1);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const card_r6 = __vite_ssr_import_18__.ɵɵnextContext(2).$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.workingOn"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵrepeater(card_r6.working);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_2_For_7_ng_container_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementContainer(0);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_2_For_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "li", 26);
+		__vite_ssr_import_18__.ɵɵtemplate(1, TrackingPage_For_11_Conditional_10_Conditional_2_For_7_ng_container_1_Template, 1, 0, "ng-container", 27);
+		__vite_ssr_import_18__.ɵɵelementStart(2, "div", 28);
+		__vite_ssr_import_18__.ɵɵelement(3, "app-task-timer", 29);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelement(4, "app-task-actions", 30);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const task_r7 = ctx.$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(4);
+		const taskLink_r5 = __vite_ssr_import_18__.ɵɵreference(6);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("ngTemplateOutlet", taskLink_r5)("ngTemplateOutletContext", __vite_ssr_import_18__.ɵɵpureFunction1(6, _c1, task_r7));
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵproperty("task", task_r7);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("task", task_r7)("actions", ctx_r1.workActions(task_r7))("compact", true);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_2_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div")(1, "h3", 24);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementStart(3, "span", 31);
+		__vite_ssr_import_18__.ɵɵtext(4);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelementStart(5, "ul", 25);
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(6, TrackingPage_For_11_Conditional_10_Conditional_2_For_7_Template, 5, 8, "li", 26, _forTrack1);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const card_r6 = __vite_ssr_import_18__.ɵɵnextContext(2).$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.onHold"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1("· ", card_r6.onHold.length);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵrepeater(card_r6.onHold);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_3_For_7_ng_container_1_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementContainer(0);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_3_For_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "li", 26);
+		__vite_ssr_import_18__.ɵɵtemplate(1, TrackingPage_For_11_Conditional_10_Conditional_3_For_7_ng_container_1_Template, 1, 0, "ng-container", 27);
+		__vite_ssr_import_18__.ɵɵelementStart(2, "p", 32);
+		__vite_ssr_import_18__.ɵɵtext(3);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelement(4, "app-task-actions", 30);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const item_r8 = ctx.$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(4);
+		const taskLink_r5 = __vite_ssr_import_18__.ɵɵreference(6);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("ngTemplateOutlet", taskLink_r5)("ngTemplateOutletContext", __vite_ssr_import_18__.ɵɵpureFunction1(8, _c1, item_r8.task));
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate3(" ", ctx_r1.t("tracking.assignedAgo", __vite_ssr_import_18__.ɵɵpureFunction1(10, _c2, ctx_r1.i18n.timeAgo(item_r8.assignedAt))), " · ", ctx_r1.t("timer.estimate"), ": ", ctx_r1.i18n.duration(item_r8.task.estimateMinutes ?? 0), " ");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("task", item_r8.task)("actions", ctx_r1.workActions(item_r8.task))("compact", true);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Conditional_3_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div")(1, "h3", 24);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementStart(3, "span", 31);
+		__vite_ssr_import_18__.ɵɵtext(4);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelementStart(5, "ul", 25);
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(6, TrackingPage_For_11_Conditional_10_Conditional_3_For_7_Template, 5, 12, "li", 26, _forTrack2);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const card_r6 = __vite_ssr_import_18__.ɵɵnextContext(2).$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.waiting"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1("· ", card_r6.waiting.length);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵrepeater(card_r6.waiting);
+	}
+}
+function TrackingPage_For_11_Conditional_10_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "div", 23);
+		__vite_ssr_import_18__.ɵɵconditionalCreate(1, TrackingPage_For_11_Conditional_10_Conditional_1_Template, 6, 1, "div");
+		__vite_ssr_import_18__.ɵɵconditionalCreate(2, TrackingPage_For_11_Conditional_10_Conditional_2_Template, 8, 2, "div");
+		__vite_ssr_import_18__.ɵɵconditionalCreate(3, TrackingPage_For_11_Conditional_10_Conditional_3_Template, 8, 2, "div");
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r6 = __vite_ssr_import_18__.ɵɵnextContext().$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵclassMap(ctx_r1.isAdmin() ? "" : "lg:grid-cols-3");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(card_r6.working.length > 0 ? 1 : -1);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(card_r6.onHold.length > 0 ? 2 : -1);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(card_r6.waiting.length > 0 ? 3 : -1);
+	}
+}
+function TrackingPage_For_11_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "article", 6)(1, "header", 15)(2, "span", 16);
+		__vite_ssr_import_18__.ɵɵelement(3, "app-avatar", 17);
+		__vite_ssr_import_18__.ɵɵelementStart(4, "span", 18);
+		__vite_ssr_import_18__.ɵɵtext(5);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelementStart(6, "span", 19);
+		__vite_ssr_import_18__.ɵɵelement(7, "span", 20);
+		__vite_ssr_import_18__.ɵɵtext(8);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(9, TrackingPage_For_11_Conditional_9_Template, 2, 1, "p", 21)(10, TrackingPage_For_11_Conditional_10_Template, 4, 5, "div", 22);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r6 = ctx.$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵproperty("name", card_r6.engineer.name);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(card_r6.engineer.name);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵclassMap(card_r6.running ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵclassMap(card_r6.running ? "bg-emerald-500 dark:bg-emerald-400" : "bg-slate-400 dark:bg-slate-500");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", card_r6.running ? ctx_r1.t("tracking.timerRunning") : ctx_r1.t("tracking.noTimer"), " ");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(card_r6.working.length + card_r6.onHold.length + card_r6.waiting.length === 0 ? 9 : 10);
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "span", 35);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(3);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate(ctx_r1.t("masterData.inactive"));
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_7_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "span", 36);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r9 = __vite_ssr_import_18__.ɵɵnextContext().$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate(ctx_r1.i18n.plural("tracking.needsAnswer", card_r9.questions));
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_8_For_6_Conditional_9_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵtext(0);
+	};
+	if (rf & 2) {
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" · ", ctx, " ");
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_8_For_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "li", 38)(1, "a", 39)(2, "span", 40)(3, "span", 41);
+		__vite_ssr_import_18__.ɵɵtext(4);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(5, "span", 42);
+		__vite_ssr_import_18__.ɵɵtext(6);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelementStart(7, "span", 43);
+		__vite_ssr_import_18__.ɵɵtext(8);
+		__vite_ssr_import_18__.ɵɵconditionalCreate(9, TrackingPage_Conditional_12_For_5_Conditional_8_For_6_Conditional_9_Template, 1, 1);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelement(10, "app-status-badge", 44);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		let tmp_27_0;
+		const task_r10 = ctx.$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(4);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("routerLink", __vite_ssr_import_18__.ɵɵpureFunction1(6, _c0, task_r10.id));
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(task_r10.id);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(task_r10.title);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1("", ctx_r1.store.projectName(task_r10.projectId), " ");
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional((tmp_27_0 = ctx_r1.when(task_r10)) ? 9 : -1, tmp_27_0);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("status", task_r10.status);
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_8_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "h3", 37);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementStart(2, "span", 31);
+		__vite_ssr_import_18__.ɵɵtext(3);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelementStart(4, "ul", 25);
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(5, TrackingPage_Conditional_12_For_5_Conditional_8_For_6_Template, 11, 8, "li", 38, _forTrack1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r9 = __vite_ssr_import_18__.ɵɵnextContext().$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.assignedTasks"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1("· ", card_r9.assigned.length);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵrepeater(card_r9.assigned);
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_9_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "p", 21);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(3);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.noOpenRequests"), " ");
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_10_For_6_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "li", 38)(1, "a", 45)(2, "span", 41);
+		__vite_ssr_import_18__.ɵɵtext(3);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(4, "span", 42);
+		__vite_ssr_import_18__.ɵɵtext(5);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelement(6, "app-status-badge", 44);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const task_r11 = ctx.$implicit;
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("routerLink", __vite_ssr_import_18__.ɵɵpureFunction1(4, _c0, task_r11.id));
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(task_r11.id);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(task_r11.title);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵproperty("status", task_r11.status);
+	}
+}
+function TrackingPage_Conditional_12_For_5_Conditional_10_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "h3", 37);
+		__vite_ssr_import_18__.ɵɵtext(1);
+		__vite_ssr_import_18__.ɵɵelementStart(2, "span", 31);
+		__vite_ssr_import_18__.ɵɵtext(3);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+		__vite_ssr_import_18__.ɵɵelementStart(4, "ul", 25);
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(5, TrackingPage_Conditional_12_For_5_Conditional_10_For_6_Template, 7, 6, "li", 38, _forTrack1);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r9 = __vite_ssr_import_18__.ɵɵnextContext().$implicit;
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext(2);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.openRequests"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1("· ", card_r9.open.length);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵrepeater(card_r9.open);
+	}
+}
+function TrackingPage_Conditional_12_For_5_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "article", 6)(1, "header", 34)(2, "span", 16);
+		__vite_ssr_import_18__.ɵɵelement(3, "app-avatar", 17);
+		__vite_ssr_import_18__.ɵɵelementStart(4, "span", 18);
+		__vite_ssr_import_18__.ɵɵtext(5);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(6, TrackingPage_Conditional_12_For_5_Conditional_6_Template, 2, 1, "span", 35);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(7, TrackingPage_Conditional_12_For_5_Conditional_7_Template, 2, 1, "span", 36);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵconditionalCreate(8, TrackingPage_Conditional_12_For_5_Conditional_8_Template, 7, 2);
+		__vite_ssr_import_18__.ɵɵconditionalCreate(9, TrackingPage_Conditional_12_For_5_Conditional_9_Template, 2, 1, "p", 21)(10, TrackingPage_Conditional_12_For_5_Conditional_10_Template, 7, 2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+	};
+	if (rf & 2) {
+		const card_r9 = ctx.$implicit;
+		__vite_ssr_import_18__.ɵɵadvance(3);
+		__vite_ssr_import_18__.ɵɵproperty("name", card_r9.person.name);
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate(card_r9.person.name);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(!card_r9.person.active ? 6 : -1);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(card_r9.questions > 0 ? 7 : -1);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(card_r9.assigned.length > 0 ? 8 : -1);
+		__vite_ssr_import_18__.ɵɵadvance();
+		__vite_ssr_import_18__.ɵɵconditional(card_r9.open.length === 0 ? 9 : 10);
+	}
+}
+function TrackingPage_Conditional_12_Template(rf, ctx) {
+	if (rf & 1) {
+		__vite_ssr_import_18__.ɵɵelementStart(0, "section", 7)(1, "h2", 4);
+		__vite_ssr_import_18__.ɵɵtext(2);
+		__vite_ssr_import_18__.ɵɵelementEnd();
+		__vite_ssr_import_18__.ɵɵelementStart(3, "div", 33);
+		__vite_ssr_import_18__.ɵɵrepeaterCreate(4, TrackingPage_Conditional_12_For_5_Template, 11, 6, "article", 6, _forTrack3);
+		__vite_ssr_import_18__.ɵɵelementEnd()();
+	};
+	if (rf & 2) {
+		const ctx_r1 = __vite_ssr_import_18__.ɵɵnextContext();
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx_r1.t("tracking.support"), " ");
+		__vite_ssr_import_18__.ɵɵadvance(2);
+		__vite_ssr_import_18__.ɵɵrepeater(ctx_r1.support());
+	}
+}
+var STATUS_ORDER = {
+	"pending-approval": 0,
+	assigned: 1,
+	"in-progress": 2,
+	"on-hold": 3,
+	done: 4,
+	rejected: 5
+};
+var TrackingPage = class _TrackingPage {
+	store = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_5__.TaskStore));
+	clock = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_2__.Clock));
+	user = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_5__.Session)).currentUser;
+	i18n = (0,__vite_ssr_import_16__.inject)((0,__vite_ssr_import_9__.I18n));
+	t = this.i18n.t;
+	/** A Manager or the Admin: sees everyone's cards. */
+	isAdmin = (0,__vite_ssr_import_16__.computed)(() => {
+		const user = this.user();
+		return user !== null && (0,__vite_ssr_import_11__.canManage)(user);
+	}, ...ngDevMode ? [{ debugName: "isAdmin" }] : 
+	/* istanbul ignore next */
+	[]);
+	engineers = (0,__vite_ssr_import_16__.computed)(() => {
+		const user = this.user();
+		if (!user) return [];
+		const now = this.clock.now();
+		const people = this.isAdmin() ? this.store.engineers() : [user];
+		const leastTimeLeft = (a, b) => ((0,__vite_ssr_import_8__.remainingMinutes)(a, now) ?? 0) - ((0,__vite_ssr_import_8__.remainingMinutes)(b, now) ?? 0);
+		return people.map((engineer) => {
+			const mine = this.store.tasks().filter((task) => task.assigneeId === engineer.id);
+			const working = mine.filter((task) => task.status === "in-progress").sort(leastTimeLeft);
+			const onHold = mine.filter((task) => task.status === "on-hold").sort(leastTimeLeft);
+			const waiting = mine.filter((task) => task.status === "assigned").map((task) => ({
+				task,
+				assignedAt: this.assignedAt(task)
+			})).sort((a, b) => a.assignedAt.localeCompare(b.assignedAt));
+			return {
+				engineer,
+				working,
+				onHold,
+				waiting,
+				running: working.some((0,__vite_ssr_import_8__.isTimerRunning))
+			};
+		});
+	}, ...ngDevMode ? [{ debugName: "engineers" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** Active Tech Support, and deactivated members only while they still have something open. */
+	support = (0,__vite_ssr_import_16__.computed)(() => {
+		if (!this.isAdmin()) return [];
+		const soonest = (a, b) => `${a.dueDate ?? "9999"}T${a.dueTime ?? ""}`.localeCompare(`${b.dueDate ?? "9999"}T${b.dueTime ?? ""}`) || (0,__vite_ssr_import_6__.taskNumber)(a.id) - (0,__vite_ssr_import_6__.taskNumber)(b.id);
+		return this.store.users().filter((user) => user.role === "tech-support").map((person) => {
+			const open = this.store.tasks().filter((task) => task.createdById === person.id && !(0,__vite_ssr_import_11__.isFinal)(task)).sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || (0,__vite_ssr_import_6__.taskNumber)(a.id) - (0,__vite_ssr_import_6__.taskNumber)(b.id));
+			const questions = open.reduce((total, task) => total + (0,__vite_ssr_import_11__.openQuestions)(this.store.activityFor(task.id)).length, 0);
+			const assigned = this.store.tasks().filter((task) => task.assigneeId === person.id && !(0,__vite_ssr_import_11__.isFinal)(task)).sort(soonest);
+			return {
+				person,
+				open,
+				questions,
+				assigned
+			};
+		}).filter((card) => card.person.active || card.open.length + card.assigned.length > 0);
+	}, ...ngDevMode ? [{ debugName: "support" }] : 
+	/* istanbul ignore next */
+	[]);
+	/** A trip's day and time, in the current language. */
+	when(task) {
+		return task.dueDate ? this.i18n.when(task.dueDate, task.dueTime) : "";
+	}
+	/** The stop / start actions the current user has on `task` (same rules as the task page). */
+	workActions(task) {
+		const user = this.user();
+		if (!user) return [];
+		return (0,__vite_ssr_import_11__.availableActions)(task, user, this.store.activityFor(task.id), this.store.project(task.projectId)).filter((action) => __vite_ssr_import_11__.WORK_ACTIONS.includes(action));
+	}
+	assignedAt(task) {
+		const entries = this.store.activityFor(task.id);
+		for (let index = entries.length - 1; index >= 0; index--) {
+			const { type, at } = entries[index];
+			if (type === "approved" || type === "reassigned") return at;
+		};
+		return task.updatedAt;
+	}
+	static ɵfac = function TrackingPage_Factory(__ngFactoryType__) {
+		return new (__ngFactoryType__ || _TrackingPage)();
+	};
+	static ɵcmp = /* @__PURE__ */ __vite_ssr_import_18__.ɵɵdefineComponent({
+		type: _TrackingPage,
+		selectors: [["app-tracking-page"]],
+		decls: 13,
+		vars: 7,
+		consts: [
+			["taskLink", ""],
+			[
+				1,
+				"text-2xl",
+				"font-semibold",
+				"tracking-tight",
+				"text-slate-900",
+				"dark:text-slate-50"
+			],
+			[
+				1,
+				"mt-1",
+				"max-w-3xl",
+				"text-sm",
+				"text-slate-600",
+				"dark:text-slate-400"
+			],
+			[1, "mt-6"],
+			[
+				1,
+				"text-sm",
+				"font-semibold",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"mt-3",
+				"grid",
+				"gap-4"
+			],
+			[
+				1,
+				"card",
+				"p-5"
+			],
+			[1, "mt-8"],
+			[
+				1,
+				"group",
+				"block",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"block",
+				"font-mono",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-0.5",
+				"line-clamp-2",
+				"text-sm",
+				"font-medium",
+				"text-slate-900",
+				"group-hover:text-brand-700",
+				"dark:text-slate-100",
+				"dark:group-hover:text-sky-300"
+			],
+			["dir", "auto"],
+			[
+				1,
+				"mt-1.5",
+				"text-xs",
+				"text-amber-800",
+				"dark:text-amber-300"
+			],
+			[
+				1,
+				"rounded-full",
+				"bg-amber-100",
+				"px-2",
+				"py-0.5",
+				"font-medium",
+				"dark:bg-amber-500/15",
+				"dark:text-amber-300"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"ms-1"
+			],
+			[
+				1,
+				"flex",
+				"items-center",
+				"justify-between",
+				"gap-3"
+			],
+			[
+				1,
+				"flex",
+				"min-w-0",
+				"items-center",
+				"gap-2.5"
+			],
+			[3, "name"],
+			[
+				1,
+				"truncate",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"inline-flex",
+				"shrink-0",
+				"items-center",
+				"gap-1.5",
+				"rounded-full",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium"
+			],
+			[
+				"aria-hidden",
+				"true",
+				1,
+				"size-1.5",
+				"rounded-full"
+			],
+			[
+				1,
+				"mt-4",
+				"text-sm",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-4",
+				"grid",
+				"gap-5",
+				3,
+				"class"
+			],
+			[
+				1,
+				"mt-4",
+				"grid",
+				"gap-5"
+			],
+			[
+				1,
+				"text-xs",
+				"font-semibold",
+				"tracking-wide",
+				"text-slate-500",
+				"uppercase",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-2",
+				"divide-y",
+				"divide-slate-100",
+				"dark:divide-slate-800/80"
+			],
+			[1, "py-3"],
+			[
+				4,
+				"ngTemplateOutlet",
+				"ngTemplateOutletContext"
+			],
+			[1, "mt-2"],
+			[3, "task"],
+			[
+				1,
+				"mt-2",
+				"block",
+				3,
+				"task",
+				"actions",
+				"compact"
+			],
+			[1, "tabular-nums"],
+			[
+				1,
+				"mt-1",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"mt-3",
+				"grid",
+				"gap-4",
+				"md:grid-cols-2"
+			],
+			[
+				1,
+				"flex",
+				"flex-wrap",
+				"items-center",
+				"justify-between",
+				"gap-3"
+			],
+			[
+				1,
+				"shrink-0",
+				"rounded-full",
+				"bg-slate-200",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium",
+				"text-slate-700",
+				"dark:bg-slate-800",
+				"dark:text-slate-300"
+			],
+			[
+				1,
+				"shrink-0",
+				"rounded-full",
+				"bg-amber-100",
+				"px-2",
+				"py-0.5",
+				"text-xs",
+				"font-medium",
+				"text-amber-800",
+				"dark:bg-amber-500/15",
+				"dark:text-amber-300"
+			],
+			[
+				1,
+				"mt-4",
+				"text-xs",
+				"font-semibold",
+				"tracking-wide",
+				"text-slate-500",
+				"uppercase",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"flex",
+				"items-center",
+				"justify-between",
+				"gap-3",
+				"py-2"
+			],
+			[
+				1,
+				"min-w-0",
+				"hover:text-brand-700",
+				"dark:hover:text-sky-300",
+				3,
+				"routerLink"
+			],
+			[
+				1,
+				"block",
+				"truncate",
+				"text-sm"
+			],
+			[
+				1,
+				"font-mono",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				"dir",
+				"auto",
+				1,
+				"ms-2",
+				"font-medium",
+				"text-slate-900",
+				"dark:text-slate-100"
+			],
+			[
+				1,
+				"block",
+				"truncate",
+				"text-xs",
+				"text-slate-500",
+				"dark:text-slate-400"
+			],
+			[
+				1,
+				"shrink-0",
+				3,
+				"status"
+			],
+			[
+				1,
+				"min-w-0",
+				"truncate",
+				"text-sm",
+				"hover:text-brand-700",
+				"dark:hover:text-sky-300",
+				3,
+				"routerLink"
+			]
+		],
+		template: function TrackingPage_Template(rf, ctx) {
+			if (rf & 1) {
+				__vite_ssr_import_18__.ɵɵelementStart(0, "div")(1, "h1", 1);
+				__vite_ssr_import_18__.ɵɵtext(2);
+				__vite_ssr_import_18__.ɵɵelementEnd();
+				__vite_ssr_import_18__.ɵɵelementStart(3, "p", 2);
+				__vite_ssr_import_18__.ɵɵtext(4);
+				__vite_ssr_import_18__.ɵɵelementEnd()();
+				__vite_ssr_import_18__.ɵɵtemplate(5, TrackingPage_ng_template_5_Template, 7, 7, "ng-template", null, 0, __vite_ssr_import_18__.ɵɵtemplateRefExtractor);
+				__vite_ssr_import_18__.ɵɵelementStart(7, "section", 3);
+				__vite_ssr_import_18__.ɵɵconditionalCreate(8, TrackingPage_Conditional_8_Template, 2, 1, "h2", 4);
+				__vite_ssr_import_18__.ɵɵelementStart(9, "div", 5);
+				__vite_ssr_import_18__.ɵɵrepeaterCreate(10, TrackingPage_For_11_Template, 11, 8, "article", 6, _forTrack0);
+				__vite_ssr_import_18__.ɵɵelementEnd()();
+				__vite_ssr_import_18__.ɵɵconditionalCreate(12, TrackingPage_Conditional_12_Template, 6, 1, "section", 7);
+			};
+			if (rf & 2) {
+				__vite_ssr_import_18__.ɵɵadvance(2);
+				__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx.t("tracking.title"), " ");
+				__vite_ssr_import_18__.ɵɵadvance(2);
+				__vite_ssr_import_18__.ɵɵtextInterpolate1(" ", ctx.isAdmin() ? ctx.t("tracking.introAdmin") : ctx.t("tracking.introEngineer"), " ");
+				__vite_ssr_import_18__.ɵɵadvance(3);
+				__vite_ssr_import_18__.ɵɵattribute("aria-label", ctx.t("tracking.engineers"));
+				__vite_ssr_import_18__.ɵɵadvance();
+				__vite_ssr_import_18__.ɵɵconditional(ctx.isAdmin() ? 8 : -1);
+				__vite_ssr_import_18__.ɵɵadvance();
+				__vite_ssr_import_18__.ɵɵclassMap(ctx.isAdmin() ? "lg:grid-cols-2 xl:grid-cols-3" : "");
+				__vite_ssr_import_18__.ɵɵadvance();
+				__vite_ssr_import_18__.ɵɵrepeater(ctx.engineers());
+				__vite_ssr_import_18__.ɵɵadvance(2);
+				__vite_ssr_import_18__.ɵɵconditional(ctx.isAdmin() ? 12 : -1);
+			}
+		},
+		dependencies: [
+			__vite_ssr_import_15__.NgTemplateOutlet,
+			__vite_ssr_import_17__.RouterLink,
+			__vite_ssr_import_4__.Avatar,
+			__vite_ssr_import_3__.StatusBadge,
+			__vite_ssr_import_0__.TaskActions,
+			__vite_ssr_import_2__.TaskTimer
+		],
+		encapsulation: 2
+	});
+};
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_18__.ɵsetClassMetadata(TrackingPage, [{
+		type: __vite_ssr_import_16__.Component,
+		args: [{
+			selector: "app-tracking-page",
+			imports: [
+				__vite_ssr_import_15__.NgTemplateOutlet,
+				__vite_ssr_import_17__.RouterLink,
+				__vite_ssr_import_4__.Avatar,
+				__vite_ssr_import_3__.StatusBadge,
+				__vite_ssr_import_0__.TaskActions,
+				__vite_ssr_import_2__.TaskTimer
+			],
+			template: `<div>
+  <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+    {{ t('tracking.title') }}
+  </h1>
+  <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+    {{ isAdmin() ? t('tracking.introAdmin') : t('tracking.introEngineer') }}
+  </p>
+</div>
+
+<ng-template #taskLink let-task>
+  <a [routerLink]="['/tasks', task.id]" class="group block">
+    <span class="block font-mono text-xs text-slate-500 dark:text-slate-400"
+      >{{ task.id }} \xB7 {{ store.projectName(task.projectId) }}</span
+    >
+    <span
+      class="mt-0.5 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-sky-300"
+      ><span dir="auto">{{ task.title }}</span></span
+    >
+  </a>
+  @if (task.request; as request) {
+    <p class="mt-1.5 text-xs text-amber-800 dark:text-amber-300">
+      <span
+        class="rounded-full bg-amber-100 px-2 py-0.5 font-medium dark:bg-amber-500/15 dark:text-amber-300"
+        >{{
+          request.type === 'hold' ? t('common.holdRequested') : t('common.resumeRequested')
+        }}</span
+      >
+      @if (request.reason) {
+        <span class="ms-1" dir="auto">{{ request.reason }}</span>
+      }
+    </p>
+  }
+</ng-template>
+
+<section class="mt-6" [attr.aria-label]="t('tracking.engineers')">
+  @if (isAdmin()) {
+    <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      {{ t('tracking.engineers') }}
+    </h2>
+  }
+  <div class="mt-3 grid gap-4" [class]="isAdmin() ? 'lg:grid-cols-2 xl:grid-cols-3' : ''">
+    @for (card of engineers(); track card.engineer.id) {
+      <article class="card p-5">
+        <header class="flex items-center justify-between gap-3">
+          <span class="flex min-w-0 items-center gap-2.5">
+            <app-avatar [name]="card.engineer.name" />
+            <span class="truncate font-medium text-slate-900 dark:text-slate-100">{{
+              card.engineer.name
+            }}</span>
+          </span>
+          <span
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium"
+            [class]="
+              card.running
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400'
+            "
+          >
+            <span
+              class="size-1.5 rounded-full"
+              [class]="
+                card.running
+                  ? 'bg-emerald-500 dark:bg-emerald-400'
+                  : 'bg-slate-400 dark:bg-slate-500'
+              "
+              aria-hidden="true"
+            ></span>
+            {{ card.running ? t('tracking.timerRunning') : t('tracking.noTimer') }}
+          </span>
+        </header>
+
+        @if (card.working.length + card.onHold.length + card.waiting.length === 0) {
+          <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
+            {{ t('tracking.nothingAssigned') }}
+          </p>
+        } @else {
+          <div class="mt-4 grid gap-5" [class]="isAdmin() ? '' : 'lg:grid-cols-3'">
+            @if (card.working.length > 0) {
+              <div>
+                <h3
+                  class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+                >
+                  {{ t('tracking.workingOn') }}
+                </h3>
+                <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800/80">
+                  @for (task of card.working; track task.id) {
+                    <li class="py-3">
+                      <ng-container *ngTemplateOutlet="taskLink; context: { $implicit: task }" />
+                      <div class="mt-2"><app-task-timer [task]="task" /></div>
+                      <app-task-actions
+                        class="mt-2 block"
+                        [task]="task"
+                        [actions]="workActions(task)"
+                        [compact]="true"
+                      />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            @if (card.onHold.length > 0) {
+              <div>
+                <h3
+                  class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+                >
+                  {{ t('tracking.onHold') }}
+                  <span class="tabular-nums">\xB7 {{ card.onHold.length }}</span>
+                </h3>
+                <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800/80">
+                  @for (task of card.onHold; track task.id) {
+                    <li class="py-3">
+                      <ng-container *ngTemplateOutlet="taskLink; context: { $implicit: task }" />
+                      <div class="mt-2"><app-task-timer [task]="task" /></div>
+                      <app-task-actions
+                        class="mt-2 block"
+                        [task]="task"
+                        [actions]="workActions(task)"
+                        [compact]="true"
+                      />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            @if (card.waiting.length > 0) {
+              <div>
+                <h3
+                  class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+                >
+                  {{ t('tracking.waiting') }}
+                  <span class="tabular-nums">\xB7 {{ card.waiting.length }}</span>
+                </h3>
+                <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800/80">
+                  @for (item of card.waiting; track item.task.id) {
+                    <li class="py-3">
+                      <ng-container
+                        *ngTemplateOutlet="taskLink; context: { $implicit: item.task }"
+                      />
+                      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {{ t('tracking.assignedAgo', { time: i18n.timeAgo(item.assignedAt) }) }}
+                        \xB7 {{ t('timer.estimate') }}:
+                        {{ i18n.duration(item.task.estimateMinutes ?? 0) }}
+                      </p>
+                      <app-task-actions
+                        class="mt-2 block"
+                        [task]="item.task"
+                        [actions]="workActions(item.task)"
+                        [compact]="true"
+                      />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+</section>
+
+@if (isAdmin()) {
+  <section class="mt-8">
+    <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      {{ t('tracking.support') }}
+    </h2>
+    <div class="mt-3 grid gap-4 md:grid-cols-2">
+      @for (card of support(); track card.person.id) {
+        <article class="card p-5">
+          <header class="flex flex-wrap items-center justify-between gap-3">
+            <span class="flex min-w-0 items-center gap-2.5">
+              <app-avatar [name]="card.person.name" />
+              <span class="truncate font-medium text-slate-900 dark:text-slate-100">{{
+                card.person.name
+              }}</span>
+              @if (!card.person.active) {
+                <span
+                  class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >{{ t('masterData.inactive') }}</span
+                >
+              }
+            </span>
+            @if (card.questions > 0) {
+              <span
+                class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                >{{ i18n.plural('tracking.needsAnswer', card.questions) }}</span
+              >
+            }
+          </header>
+
+          <!-- What they do themselves: their trips, the soonest first -->
+          @if (card.assigned.length > 0) {
+            <h3
+              class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+            >
+              {{ t('tracking.assignedTasks') }}
+              <span class="tabular-nums">\xB7 {{ card.assigned.length }}</span>
+            </h3>
+            <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800/80">
+              @for (task of card.assigned; track task.id) {
+                <li class="flex items-center justify-between gap-3 py-2">
+                  <a
+                    [routerLink]="['/tasks', task.id]"
+                    class="min-w-0 hover:text-brand-700 dark:hover:text-sky-300"
+                  >
+                    <span class="block truncate text-sm">
+                      <span class="font-mono text-xs text-slate-500 dark:text-slate-400">{{
+                        task.id
+                      }}</span>
+                      <span class="ms-2 font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
+                        task.title
+                      }}</span>
+                    </span>
+                    <span class="block truncate text-xs text-slate-500 dark:text-slate-400"
+                      >{{ store.projectName(task.projectId) }}
+                      @if (when(task); as day) {
+                        \xB7 {{ day }}
+                      }
+                    </span>
+                  </a>
+                  <app-status-badge class="shrink-0" [status]="task.status" />
+                </li>
+              }
+            </ul>
+          }
+
+          @if (card.open.length === 0) {
+            <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
+              {{ t('tracking.noOpenRequests') }}
+            </p>
+          } @else {
+            <h3
+              class="mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+            >
+              {{ t('tracking.openRequests') }}
+              <span class="tabular-nums">\xB7 {{ card.open.length }}</span>
+            </h3>
+            <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800/80">
+              @for (task of card.open; track task.id) {
+                <li class="flex items-center justify-between gap-3 py-2">
+                  <a
+                    [routerLink]="['/tasks', task.id]"
+                    class="min-w-0 truncate text-sm hover:text-brand-700 dark:hover:text-sky-300"
+                  >
+                    <span class="font-mono text-xs text-slate-500 dark:text-slate-400">{{
+                      task.id
+                    }}</span>
+                    <span class="ms-2 font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
+                      task.title
+                    }}</span>
+                  </a>
+                  <app-status-badge class="shrink-0" [status]="task.status" />
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}
+`
+		}]
+	}], null, null);
+})();
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_18__.ɵsetClassDebugInfo(TrackingPage, {
+		className: "TrackingPage",
+		filePath: "src/app/features/tracking/tracking-page.ts",
+		lineNumber: 71
+	});
+})();
+// src/app/features/tracking/tracking-page.spec.ts
+describe("TrackingPage", () => {
+	beforeEach(async () => {
+		__vite_ssr_import_14__.TestBed.configureTestingModule({
+			imports: [TrackingPage],
+			providers: (0,__vite_ssr_import_5__.provideDemoData)()
+		});
+		await (0,__vite_ssr_import_5__.loadFreshDemoData)();
+	});
+	async function render(userId) {
+		const store = await (0,__vite_ssr_import_5__.signInAndLoad)(userId);
+		const fixture = __vite_ssr_import_14__.TestBed.createComponent(TrackingPage);
+		await fixture.whenStable();
+		return {
+			store,
+			fixture,
+			root: fixture.nativeElement
+		};
+	}
+	function rowTaskId(element) {
+		const href = element.closest("li")?.querySelector("a")?.getAttribute("href") ?? "";
+		return href.split("/").pop() ?? "";
+	}
+	function rowButton(root, taskId, label) {
+		const button = [...root.querySelectorAll("li button")].find((candidate) => rowTaskId(candidate) === taskId && candidate.textContent?.includes(label));
+		if (!button) throw new Error(`No "${label}" button for ${taskId}`);
+		return button;
+	}
+	it("shows the Admin what every engineer is on, and each Tech Support member’s requests", async () => {
+		const { store, root } = await render("u-islam");
+		const [engineersSection, supportSection] = [...root.querySelectorAll("section")];
+		const engineerCards = [...engineersSection.querySelectorAll("article")];
+		expect(engineerCards).toHaveLength(store.engineers().length);
+		for (const engineer of store.engineers()) {
+			const card = engineerCards.find((item) => item.textContent?.includes(engineer.name));
+			if (!card) throw new Error(`No card for ${engineer.name}`);
+			for (const task of store.tasks().filter((item) => item.assigneeId === engineer.id)) {
+				const shown = [
+					"assigned",
+					"in-progress",
+					"on-hold"
+				].includes(task.status);
+				expect(card.textContent?.includes(task.id)).toBe(shown);
+			};
+			expect(card.querySelector("header")?.textContent).toContain("Timer running");
+		};
+		const supportCards = [...supportSection.querySelectorAll("article")];
+		expect(supportCards.map((card) => card.querySelector("header")?.textContent)).toEqual([expect.stringContaining("Blal Eid"), expect.stringContaining("Ahmed Nasser")]);
+	});
+	it("lets the Admin put an engineer’s task on hold and start another one", async () => {
+		const { store, fixture, root } = await render("u-islam");
+		const current = store.tasks().find((task) => task.assigneeId === "u-marawan" && task.status === "in-progress");
+		const next = store.tasks().find((task) => task.assigneeId === "u-marawan" && task.status === "on-hold");
+		if (!current || !next) throw new Error("Marawan needs a task in progress and one on hold");
+		expect(root.textContent).toContain(`Starting it puts ${current.id} on hold for Marawan Ali.`);
+		rowButton(root, next.id, "Resume").click();
+		await vi.waitFor(() => expect(store.task(next.id)?.status).toBe("in-progress"));
+		await fixture.whenStable();
+		expect(store.task(current.id)?.status).toBe("on-hold");
+	});
+	it("lets the Admin decide on an engineer’s request", async () => {
+		const { store, root } = await render("u-islam");
+		const asked = store.tasks().find((task) => task.request?.type === "hold");
+		if (!asked) throw new Error("No open hold request in the demo data");
+		expect(rowButton(root, asked.id, "Approve hold")).toBeTruthy();
+		expect(root.textContent).toContain("Hold requested");
+		rowButton(root, asked.id, "Approve hold").click();
+		await vi.waitFor(() => expect(store.task(asked.id)?.status).toBe("on-hold"));
+		expect(store.task(asked.id)?.request).toBeNull();
+	});
+	it("lets an engineer ask to stop work, but not stop it themselves", async () => {
+		const { store, fixture, root } = await render("u-marawan");
+		expect(root.querySelectorAll("article")).toHaveLength(1);
+		expect(root.textContent).not.toContain("Karim Ehab");
+		const current = store.tasks().find((task) => task.status === "in-progress");
+		if (!current) throw new Error("No task in progress for Marawan");
+		expect(root.textContent).not.toContain("Put on hold");
+		rowButton(root, current.id, "Ask to put on hold").click();
+		await fixture.whenStable();
+		const reason = root.querySelector("#request-hold-reason");
+		if (!reason) throw new Error("No reason field");
+		reason.value = "Waiting for the client to send the data.";
+		reason.dispatchEvent(new Event("input"));
+		await fixture.whenStable();
+		reason.form?.requestSubmit();
+		await vi.waitFor(() => expect(store.task(current.id)?.request?.type).toBe("hold"));
+		await fixture.whenStable();
+		expect(store.task(current.id)?.status).toBe("in-progress");
+		expect((0,__vite_ssr_import_5__.findButton)(root, "Withdraw request")).toBeTruthy();
+	});
+	it("works in Arabic", async () => {
+		__vite_ssr_import_14__.TestBed.inject((0,__vite_ssr_import_9__.I18n)).setLang("ar");
+		const { root } = await render("u-islam");
+		expect(root.querySelector("h1")?.textContent).toContain("المتابعة");
+		expect(root.textContent).toContain("المؤقت قيد التشغيل");
+		expect(root.textContent).toContain("متوقفة مؤقتًا");
+	});
+});
+//# debugId=bff34900-2660-57a9-86c1-8892626a8348
+//# sourceMappingURL=spec-app-features-tracking-tracking-page.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9hcHAvYXBwbGV0L3NyYy9hcHAvZmVhdHVyZXMvdHJhY2tpbmcvdHJhY2tpbmctcGFnZS5zcGVjLnRzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiLCIxMSIsIjEyIiwiMTMiLCIxNCIsIjE1IiwiMTYiLCIxNyIsIjE4IiwiMTkiLCIyMCIsIjIxIiwiMjIiLCIyMyIsIjI0Il0sW10sWyI3IiwiOCIsIjkiLCIxMCIsIjExIiwiMTIiLCIxMyIsIjE0IiwiMTUiLCIxNiIsIjE3IiwiMTgiLCIxOSIsIjIwIiwiMjEiLCIyMiIsIjIzIiwiMjQiXSx7fSwiL2NodW5rLTRaSEpDVzcyLmpzIiwiL2NodW5rLVhBVDZMV0RWLmpzIiwiL2NodW5rLVhMUDNQTDJVLmpzIiwiL2NodW5rLTQzVVJOWVNMLmpzIiwiL2NodW5rLVVWRkxJQjNZLmpzIiwiL2NodW5rLTZCNURPWk9XLmpzIiwiL2NodW5rLVJMVU9GV1FLLmpzIiwiL2NodW5rLUw1WkFFQVdRLmpzIiwiL2NodW5rLVNWTVhFNVI3LmpzIiwiL2NodW5rLUxZWENMRlVULmpzIiwiL2NodW5rLU1CVFNTNUtaLmpzIiwiL2NodW5rLUoyUlVRTERBLmpzIiwiL2NodW5rLVhNMzNNVkJQLmpzIiwiL2NodW5rLVJTVFdTTk9SLmpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb3JlL2Zlc20yMDIyL3Rlc3RpbmcubWpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb21tb24vZmVzbTIwMjIvY29tbW9uLm1qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi9jb3JlLm1qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvcm91dGVyL2Zlc20yMDIyL3JvdXRlci5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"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","names":["\\u0275\\u0275elementStart","\\u0275\\u0275text","\\u0275\\u0275elementEnd","\\u0275\\u0275advance","\\u0275\\u0275textInterpolate","\\u0275\\u0275conditionalCreate","\\u0275\\u0275conditional","\\u0275\\u0275property","\\u0275\\u0275pureFunction1","\\u0275\\u0275textInterpolate2","\\u0275\\u0275textInterpolate1","\\u0275\\u0275elementContainer","\\u0275\\u0275template","\\u0275\\u0275element","\\u0275\\u0275repeaterCreate","\\u0275\\u0275repeater","\\u0275\\u0275textInterpolate3","\\u0275\\u0275classMap","\\u0275\\u0275templateRefExtractor"],"ignoreList":[],"sources":["tracking-page.spec.ts","tracking-page.ts","tracking-page.html"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\r\nimport { I18n } from '../../core/i18n/i18n';\r\nimport {\r\n  findButton,\r\n  loadFreshDemoData,\r\n  provideDemoData,\r\n  signInAndLoad,\r\n} from '../../testing/demo-data';\r\nimport { TrackingPage } from './tracking-page';\r\n\r\ndescribe('TrackingPage', () => {\r\n  beforeEach(async () => {\r\n    TestBed.configureTestingModule({ imports: [TrackingPage], providers: provideDemoData() });\r\n    await loadFreshDemoData();\r\n  });\r\n\r\n  async function render(userId: string) {\r\n    const store = await signInAndLoad(userId);\r\n    const fixture = TestBed.createComponent(TrackingPage);\r\n    await fixture.whenStable();\r\n    return { store, fixture, root: fixture.nativeElement as HTMLElement };\r\n  }\r\n\r\n  /** The task id a row's link points to. */\r\n  function rowTaskId(element: Element): string {\r\n    const href = element.closest('li')?.querySelector('a')?.getAttribute('href') ?? '';\r\n    return href.split('/').pop() ?? '';\r\n  }\r\n\r\n  function rowButton(root: HTMLElement, taskId: string, label: string): HTMLButtonElement {\r\n    const button = [...root.querySelectorAll<HTMLButtonElement>('li button')].find(\r\n      (candidate) => rowTaskId(candidate) === taskId && candidate.textContent?.includes(label),\r\n    );\r\n    if (!button) throw new Error(`No \"${label}\" button for ${taskId}`);\r\n    return button;\r\n  }\r\n\r\n  it('shows the Admin what every engineer is on, and each Tech Support member’s requests', async () => {\r\n    const { store, root } = await render('u-islam');\r\n    const [engineersSection, supportSection] = [...root.querySelectorAll('section')];\r\n    const engineerCards = [...engineersSection.querySelectorAll('article')];\r\n    expect(engineerCards).toHaveLength(store.engineers().length);\r\n\r\n    for (const engineer of store.engineers()) {\r\n      const card = engineerCards.find((item) => item.textContent?.includes(engineer.name));\r\n      if (!card) throw new Error(`No card for ${engineer.name}`);\r\n      for (const task of store.tasks().filter((item) => item.assigneeId === engineer.id)) {\r\n        const shown = ['assigned', 'in-progress', 'on-hold'].includes(task.status);\r\n        expect(card.textContent?.includes(task.id)).toBe(shown);\r\n      }\r\n      // Each engineer works on one task right now in the demo data.\r\n      expect(card.querySelector('header')?.textContent).toContain('Timer running');\r\n    }\r\n\r\n    const supportCards = [...supportSection.querySelectorAll('article')];\r\n    expect(supportCards.map((card) => card.querySelector('header')?.textContent)).toEqual([\r\n      expect.stringContaining('Blal Eid'),\r\n      expect.stringContaining('Ahmed Nasser'),\r\n    ]);\r\n  });\r\n\r\n  it('lets the Admin put an engineer’s task on hold and start another one', async () => {\r\n    const { store, fixture, root } = await render('u-islam');\r\n    const current = store\r\n      .tasks()\r\n      .find((task) => task.assigneeId === 'u-marawan' && task.status === 'in-progress');\r\n    const next = store\r\n      .tasks()\r\n      .find((task) => task.assigneeId === 'u-marawan' && task.status === 'on-hold');\r\n    if (!current || !next) throw new Error('Marawan needs a task in progress and one on hold');\r\n\r\n    // Starting the one on hold puts the current one on hold: one task at a time.\r\n    expect(root.textContent).toContain(`Starting it puts ${current.id} on hold for Marawan Ali.`);\r\n    rowButton(root, next.id, 'Resume').click();\r\n    await vi.waitFor(() => expect(store.task(next.id)?.status).toBe('in-progress'));\r\n    await fixture.whenStable();\r\n    expect(store.task(current.id)?.status).toBe('on-hold');\r\n  });\r\n\r\n  it('lets the Admin decide on an engineer’s request', async () => {\r\n    const { store, root } = await render('u-islam');\r\n    const asked = store.tasks().find((task) => task.request?.type === 'hold');\r\n    if (!asked) throw new Error('No open hold request in the demo data');\r\n    expect(rowButton(root, asked.id, 'Approve hold')).toBeTruthy();\r\n    expect(root.textContent).toContain('Hold requested');\r\n\r\n    rowButton(root, asked.id, 'Approve hold').click();\r\n    await vi.waitFor(() => expect(store.task(asked.id)?.status).toBe('on-hold'));\r\n    expect(store.task(asked.id)?.request).toBeNull();\r\n  });\r\n\r\n  it('lets an engineer ask to stop work, but not stop it themselves', async () => {\r\n    const { store, fixture, root } = await render('u-marawan');\r\n    expect(root.querySelectorAll('article')).toHaveLength(1);\r\n    expect(root.textContent).not.toContain('Karim Ehab');\r\n    const current = store.tasks().find((task) => task.status === 'in-progress');\r\n    if (!current) throw new Error('No task in progress for Marawan');\r\n    expect(root.textContent).not.toContain('Put on hold');\r\n\r\n    rowButton(root, current.id, 'Ask to put on hold').click();\r\n    await fixture.whenStable();\r\n    const reason = root.querySelector<HTMLTextAreaElement>('#request-hold-reason');\r\n    if (!reason) throw new Error('No reason field');\r\n    reason.value = 'Waiting for the client to send the data.';\r\n    reason.dispatchEvent(new Event('input'));\r\n    await fixture.whenStable();\r\n    reason.form?.requestSubmit();\r\n\r\n    await vi.waitFor(() => expect(store.task(current.id)?.request?.type).toBe('hold'));\r\n    await fixture.whenStable();\r\n    expect(store.task(current.id)?.status).toBe('in-progress'); // until an Admin approves\r\n    expect(findButton(root, 'Withdraw request')).toBeTruthy();\r\n  });\r\n\r\n  it('works in Arabic', async () => {\r\n    TestBed.inject(I18n).setLang('ar');\r\n    const { root } = await render('u-islam');\r\n    expect(root.querySelector('h1')?.textContent).toContain('المتابعة');\r\n    expect(root.textContent).toContain('المؤقت قيد التشغيل');\r\n    expect(root.textContent).toContain('متوقفة مؤقتًا');\r\n  });\r\n});\r\n","import { NgTemplateOutlet } from '@angular/common';\r\nimport { Component, computed, inject } from '@angular/core';\r\nimport { RouterLink } from '@angular/router';\r\nimport { Clock } from '../../core/clock';\r\nimport { I18n } from '../../core/i18n/i18n';\r\nimport { Task, TaskStatus, User } from '../../core/models';\r\nimport { Session } from '../../core/session';\r\nimport { taskNumber } from '../../core/task-filters';\r\nimport { TaskStore } from '../../core/task-store';\r\nimport {\r\n  TaskAction,\r\n  WORK_ACTIONS,\r\n  availableActions,\r\n  canManage,\r\n  isFinal,\r\n  openQuestions,\r\n} from '../../core/task-workflow';\r\nimport { isTimerRunning, remainingMinutes } from '../../core/time-tracking';\r\nimport { Avatar } from '../../shared/avatar';\r\nimport { StatusBadge } from '../../shared/badges';\r\nimport { TaskTimer } from '../../shared/task-timer';\r\nimport { TaskActions } from '../tasks/task-actions';\r\n\r\ninterface WaitingTask {\r\n  task: Task;\r\n  /** When it was given to the engineer: the approval or the latest reassignment. */\r\n  assignedAt: string;\r\n}\r\n\r\ninterface EngineerCard {\r\n  engineer: User;\r\n  /** In progress: the one task the engineer works on now (at most one). */\r\n  working: Task[];\r\n  /** Confirmed but stopped, the least time left first. */\r\n  onHold: Task[];\r\n  /** Assigned and waiting for the engineer to confirm, longest waiting first. */\r\n  waiting: WaitingTask[];\r\n  running: boolean;\r\n}\r\n\r\ninterface SupportCard {\r\n  person: User;\r\n  /** Their requests that are still open, in workflow order. */\r\n  open: Task[];\r\n  /** Engineers' questions on those requests that still need an answer. */\r\n  questions: number;\r\n  /** What they do themselves (their trips) and haven't finished, the soonest first. */\r\n  assigned: Task[];\r\n}\r\n\r\nconst STATUS_ORDER: Record<TaskStatus, number> = {\r\n  'pending-approval': 0,\r\n  assigned: 1,\r\n  'in-progress': 2,\r\n  'on-hold': 3,\r\n  done: 4,\r\n  rejected: 5,\r\n};\r\n\r\n/**\r\n * Who is working on what right now. The Admin sees every engineer (the task in progress, what's\r\n * on hold and what waits for confirmation) and each Tech Support member's open requests and the\r\n * trips they go on, and puts tasks on hold or back in progress from here. An engineer sees only\r\n * their own card, and asks an Admin to stop or restart work.\r\n */\r\n@Component({\r\n  selector: 'app-tracking-page',\r\n  imports: [NgTemplateOutlet, RouterLink, Avatar, StatusBadge, TaskActions, TaskTimer],\r\n  templateUrl: './tracking-page.html',\r\n})\r\nexport class TrackingPage {\r\n  protected readonly store = inject(TaskStore);\r\n  private readonly clock = inject(Clock);\r\n  private readonly user = inject(Session).currentUser;\r\n  protected readonly i18n = inject(I18n);\r\n  protected readonly t = this.i18n.t;\r\n\r\n  /** A Manager or the Admin: sees everyone's cards. */\r\n  protected readonly isAdmin = computed(() => {\r\n    const user = this.user();\r\n    return user !== null && canManage(user);\r\n  });\r\n\r\n  protected readonly engineers = computed<EngineerCard[]>(() => {\r\n    const user = this.user();\r\n    if (!user) return [];\r\n    const now = this.clock.now();\r\n    const people = this.isAdmin() ? this.store.engineers() : [user];\r\n    const leastTimeLeft = (a: Task, b: Task) =>\r\n      (remainingMinutes(a, now) ?? 0) - (remainingMinutes(b, now) ?? 0);\r\n    return people.map((engineer) => {\r\n      const mine = this.store.tasks().filter((task) => task.assigneeId === engineer.id);\r\n      const working = mine.filter((task) => task.status === 'in-progress').sort(leastTimeLeft);\r\n      const onHold = mine.filter((task) => task.status === 'on-hold').sort(leastTimeLeft);\r\n      const waiting = mine\r\n        .filter((task) => task.status === 'assigned')\r\n        .map((task) => ({ task, assignedAt: this.assignedAt(task) }))\r\n        .sort((a, b) => a.assignedAt.localeCompare(b.assignedAt));\r\n      return { engineer, working, onHold, waiting, running: working.some(isTimerRunning) };\r\n    });\r\n  });\r\n\r\n  /** Active Tech Support, and deactivated members only while they still have something open. */\r\n  protected readonly support = computed<SupportCard[]>(() => {\r\n    if (!this.isAdmin()) return [];\r\n    const soonest = (a: Task, b: Task) =>\r\n      `${a.dueDate ?? '9999'}T${a.dueTime ?? ''}`.localeCompare(\r\n        `${b.dueDate ?? '9999'}T${b.dueTime ?? ''}`,\r\n      ) || taskNumber(a.id) - taskNumber(b.id);\r\n    return this.store\r\n      .users()\r\n      .filter((user) => user.role === 'tech-support')\r\n      .map((person) => {\r\n        const open = this.store\r\n          .tasks()\r\n          .filter((task) => task.createdById === person.id && !isFinal(task))\r\n          .sort(\r\n            (a, b) =>\r\n              STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||\r\n              taskNumber(a.id) - taskNumber(b.id),\r\n          );\r\n        const questions = open.reduce(\r\n          (total, task) => total + openQuestions(this.store.activityFor(task.id)).length,\r\n          0,\r\n        );\r\n        const assigned = this.store\r\n          .tasks()\r\n          .filter((task) => task.assigneeId === person.id && !isFinal(task))\r\n          .sort(soonest);\r\n        return { person, open, questions, assigned };\r\n      })\r\n      .filter((card) => card.person.active || card.open.length + card.assigned.length > 0);\r\n  });\r\n\r\n  /** A trip's day and time, in the current language. */\r\n  protected when(task: Task): string {\r\n    return task.dueDate ? this.i18n.when(task.dueDate, task.dueTime) : '';\r\n  }\r\n\r\n  /** The stop / start actions the current user has on `task` (same rules as the task page). */\r\n  protected workActions(task: Task): TaskAction[] {\r\n    const user = this.user();\r\n    if (!user) return [];\r\n    return availableActions(\r\n      task,\r\n      user,\r\n      this.store.activityFor(task.id),\r\n      this.store.project(task.projectId),\r\n    ).filter((action) => WORK_ACTIONS.includes(action));\r\n  }\r\n\r\n  private assignedAt(task: Task): string {\r\n    const entries = this.store.activityFor(task.id);\r\n    for (let index = entries.length - 1; index >= 0; index--) {\r\n      const { type, at } = entries[index];\r\n      if (type === 'approved' || type === 'reassigned') return at;\r\n    }\r\n    return task.updatedAt;\r\n  }\r\n}\r\n","<div>\n  <h1 class=\"text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50\">\n    {{ t('tracking.title') }}\n  </h1>\n  <p class=\"mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400\">\n    {{ isAdmin() ? t('tracking.introAdmin') : t('tracking.introEngineer') }}\n  </p>\n</div>\n\n<ng-template #taskLink let-task>\n  <a [routerLink]=\"['/tasks', task.id]\" class=\"group block\">\n    <span class=\"block font-mono text-xs text-slate-500 dark:text-slate-400\"\n      >{{ task.id }} · {{ store.projectName(task.projectId) }}</span\n    >\n    <span\n      class=\"mt-0.5 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-sky-300\"\n      ><span dir=\"auto\">{{ task.title }}</span></span\n    >\n  </a>\n  @if (task.request; as request) {\n    <p class=\"mt-1.5 text-xs text-amber-800 dark:text-amber-300\">\n      <span\n        class=\"rounded-full bg-amber-100 px-2 py-0.5 font-medium dark:bg-amber-500/15 dark:text-amber-300\"\n        >{{\n          request.type === 'hold' ? t('common.holdRequested') : t('common.resumeRequested')\n        }}</span\n      >\n      @if (request.reason) {\n        <span class=\"ms-1\" dir=\"auto\">{{ request.reason }}</span>\n      }\n    </p>\n  }\n</ng-template>\n\n<section class=\"mt-6\" [attr.aria-label]=\"t('tracking.engineers')\">\n  @if (isAdmin()) {\n    <h2 class=\"text-sm font-semibold text-slate-900 dark:text-slate-100\">\n      {{ t('tracking.engineers') }}\n    </h2>\n  }\n  <div class=\"mt-3 grid gap-4\" [class]=\"isAdmin() ? 'lg:grid-cols-2 xl:grid-cols-3' : ''\">\n    @for (card of engineers(); track card.engineer.id) {\n      <article class=\"card p-5\">\n        <header class=\"flex items-center justify-between gap-3\">\n          <span class=\"flex min-w-0 items-center gap-2.5\">\n            <app-avatar [name]=\"card.engineer.name\" />\n            <span class=\"truncate font-medium text-slate-900 dark:text-slate-100\">{{\n              card.engineer.name\n            }}</span>\n          </span>\n          <span\n            class=\"inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium\"\n            [class]=\"\n              card.running\n                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'\n                : 'bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400'\n            \"\n          >\n            <span\n              class=\"size-1.5 rounded-full\"\n              [class]=\"\n                card.running\n                  ? 'bg-emerald-500 dark:bg-emerald-400'\n                  : 'bg-slate-400 dark:bg-slate-500'\n              \"\n              aria-hidden=\"true\"\n            ></span>\n            {{ card.running ? t('tracking.timerRunning') : t('tracking.noTimer') }}\n          </span>\n        </header>\n\n        @if (card.working.length + card.onHold.length + card.waiting.length === 0) {\n          <p class=\"mt-4 text-sm text-slate-500 dark:text-slate-400\">\n            {{ t('tracking.nothingAssigned') }}\n          </p>\n        } @else {\n          <div class=\"mt-4 grid gap-5\" [class]=\"isAdmin() ? '' : 'lg:grid-cols-3'\">\n            @if (card.working.length > 0) {\n              <div>\n                <h3\n                  class=\"text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400\"\n                >\n                  {{ t('tracking.workingOn') }}\n                </h3>\n                <ul class=\"mt-2 divide-y divide-slate-100 dark:divide-slate-800/80\">\n                  @for (task of card.working; track task.id) {\n                    <li class=\"py-3\">\n                      <ng-container *ngTemplateOutlet=\"taskLink; context: { $implicit: task }\" />\n                      <div class=\"mt-2\"><app-task-timer [task]=\"task\" /></div>\n                      <app-task-actions\n                        class=\"mt-2 block\"\n                        [task]=\"task\"\n                        [actions]=\"workActions(task)\"\n                        [compact]=\"true\"\n                      />\n                    </li>\n                  }\n                </ul>\n              </div>\n            }\n\n            @if (card.onHold.length > 0) {\n              <div>\n                <h3\n                  class=\"text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400\"\n                >\n                  {{ t('tracking.onHold') }}\n                  <span class=\"tabular-nums\">· {{ card.onHold.length }}</span>\n                </h3>\n                <ul class=\"mt-2 divide-y divide-slate-100 dark:divide-slate-800/80\">\n                  @for (task of card.onHold; track task.id) {\n                    <li class=\"py-3\">\n                      <ng-container *ngTemplateOutlet=\"taskLink; context: { $implicit: task }\" />\n                      <div class=\"mt-2\"><app-task-timer [task]=\"task\" /></div>\n                      <app-task-actions\n                        class=\"mt-2 block\"\n                        [task]=\"task\"\n                        [actions]=\"workActions(task)\"\n                        [compact]=\"true\"\n                      />\n                    </li>\n                  }\n                </ul>\n              </div>\n            }\n\n            @if (card.waiting.length > 0) {\n              <div>\n                <h3\n                  class=\"text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400\"\n                >\n                  {{ t('tracking.waiting') }}\n                  <span class=\"tabular-nums\">· {{ card.waiting.length }}</span>\n                </h3>\n                <ul class=\"mt-2 divide-y divide-slate-100 dark:divide-slate-800/80\">\n                  @for (item of card.waiting; track item.task.id) {\n                    <li class=\"py-3\">\n                      <ng-container\n                        *ngTemplateOutlet=\"taskLink; context: { $implicit: item.task }\"\n                      />\n                      <p class=\"mt-1 text-xs text-slate-500 dark:text-slate-400\">\n                        {{ t('tracking.assignedAgo', { time: i18n.timeAgo(item.assignedAt) }) }}\n                        · {{ t('timer.estimate') }}:\n                        {{ i18n.duration(item.task.estimateMinutes ?? 0) }}\n                      </p>\n                      <app-task-actions\n                        class=\"mt-2 block\"\n                        [task]=\"item.task\"\n                        [actions]=\"workActions(item.task)\"\n                        [compact]=\"true\"\n                      />\n                    </li>\n                  }\n                </ul>\n              </div>\n            }\n          </div>\n        }\n      </article>\n    }\n  </div>\n</section>\n\n@if (isAdmin()) {\n  <section class=\"mt-8\">\n    <h2 class=\"text-sm font-semibold text-slate-900 dark:text-slate-100\">\n      {{ t('tracking.support') }}\n    </h2>\n    <div class=\"mt-3 grid gap-4 md:grid-cols-2\">\n      @for (card of support(); track card.person.id) {\n        <article class=\"card p-5\">\n          <header class=\"flex flex-wrap items-center justify-between gap-3\">\n            <span class=\"flex min-w-0 items-center gap-2.5\">\n              <app-avatar [name]=\"card.person.name\" />\n              <span class=\"truncate font-medium text-slate-900 dark:text-slate-100\">{{\n                card.person.name\n              }}</span>\n              @if (!card.person.active) {\n                <span\n                  class=\"shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300\"\n                  >{{ t('masterData.inactive') }}</span\n                >\n              }\n            </span>\n            @if (card.questions > 0) {\n              <span\n                class=\"shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300\"\n                >{{ i18n.plural('tracking.needsAnswer', card.questions) }}</span\n              >\n            }\n          </header>\n\n          <!-- What they do themselves: their trips, the soonest first -->\n          @if (card.assigned.length > 0) {\n            <h3\n              class=\"mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400\"\n            >\n              {{ t('tracking.assignedTasks') }}\n              <span class=\"tabular-nums\">· {{ card.assigned.length }}</span>\n            </h3>\n            <ul class=\"mt-2 divide-y divide-slate-100 dark:divide-slate-800/80\">\n              @for (task of card.assigned; track task.id) {\n                <li class=\"flex items-center justify-between gap-3 py-2\">\n                  <a\n                    [routerLink]=\"['/tasks', task.id]\"\n                    class=\"min-w-0 hover:text-brand-700 dark:hover:text-sky-300\"\n                  >\n                    <span class=\"block truncate text-sm\">\n                      <span class=\"font-mono text-xs text-slate-500 dark:text-slate-400\">{{\n                        task.id\n                      }}</span>\n                      <span class=\"ms-2 font-medium text-slate-900 dark:text-slate-100\" dir=\"auto\">{{\n                        task.title\n                      }}</span>\n                    </span>\n                    <span class=\"block truncate text-xs text-slate-500 dark:text-slate-400\"\n                      >{{ store.projectName(task.projectId) }}\n                      @if (when(task); as day) {\n                        · {{ day }}\n                      }\n                    </span>\n                  </a>\n                  <app-status-badge class=\"shrink-0\" [status]=\"task.status\" />\n                </li>\n              }\n            </ul>\n          }\n\n          @if (card.open.length === 0) {\n            <p class=\"mt-4 text-sm text-slate-500 dark:text-slate-400\">\n              {{ t('tracking.noOpenRequests') }}\n            </p>\n          } @else {\n            <h3\n              class=\"mt-4 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400\"\n            >\n              {{ t('tracking.openRequests') }}\n              <span class=\"tabular-nums\">· {{ card.open.length }}</span>\n            </h3>\n            <ul class=\"mt-2 divide-y divide-slate-100 dark:divide-slate-800/80\">\n              @for (task of card.open; track task.id) {\n                <li class=\"flex items-center justify-between gap-3 py-2\">\n                  <a\n                    [routerLink]=\"['/tasks', task.id]\"\n                    class=\"min-w-0 truncate text-sm hover:text-brand-700 dark:hover:text-sky-300\"\n                  >\n                    <span class=\"font-mono text-xs text-slate-500 dark:text-slate-400\">{{\n                      task.id\n                    }}</span>\n                    <span class=\"ms-2 font-medium text-slate-900 dark:text-slate-100\" dir=\"auto\">{{\n                      task.title\n                    }}</span>\n                  </a>\n                  <app-status-badge class=\"shrink-0\" [status]=\"task.status\" />\n                </li>\n              }\n            </ul>\n          }\n        </article>\n      }\n    </div>\n  </section>\n}\n"],"file":"/src/app/features/tracking/tracking-page.spec.ts"}

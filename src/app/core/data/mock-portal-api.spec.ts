@@ -968,9 +968,16 @@ describe('MockPortalApi', () => {
     await expect(api.createProject({ ...fleet, name: ' ' })).rejects.toMatchObject({
       code: 'name-required',
     });
-    await expect(
-      api.createProject({ name: 'Nowhere', productId: '', clientId: null, memberIds: [] }),
-    ).rejects.toMatchObject({ code: 'product-required' });
+    const minimal = await api.createProject({ name: 'MinimalProject', productId: '', clientId: null, memberIds: [] });
+    expect(minimal).toMatchObject({
+      name: 'MinimalProject',
+      productId: null,
+      systemIds: [],
+      clientId: null,
+      phase: null,
+      targetGoLiveDate: null,
+    });
+    await api.deleteProject(minimal.id);
     await expect(
       api.createProject({ ...fleet, name: 'Nowhere', clientId: 'c-unknown' }),
     ).rejects.toMatchObject({ code: 'client-not-found' });

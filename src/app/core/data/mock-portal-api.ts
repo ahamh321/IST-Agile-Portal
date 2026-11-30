@@ -5,11 +5,16 @@ import {
   ActivityType,
   Client,
   Label,
+  Meeting,
   Notification,
   PortalSettings,
   Priority,
   Product,
   Project,
+  ProjectDelay,
+  Requirement,
+  Sop,
+  SopStep,
   Task,
   TaskActivity,
   TaskDoneBy,
@@ -36,7 +41,9 @@ import {
 import { MAX_ESTIMATE_MINUTES, workedMinutes } from '../time-tracking';
 import {
   ApprovalInput,
+  DelayInput,
   LabelInput,
+  MeetingInput,
   NamedItemInput,
   NewLabelInput,
   NewNamedItemInput,
@@ -47,11 +54,15 @@ import {
   PortalApiError,
   PortalData,
   ProjectInput,
+  RequirementImportItem,
+  RequirementInput,
+  SopInput,
   TaskChange,
   TaskInput,
+  TrackerTaskStatus,
   UserInput,
 } from './portal-api';
-import { DEMO_PASSWORD, createStartingData } from './seed-data';
+import { DEFAULT_PROJECT_PHASES, DEMO_PASSWORD, createStartingData } from './seed-data';
 
 /** Simulated network delay, so loading and saving states show in the demo. Specs set it to 0. */
 export const MOCK_LATENCY_MS = new InjectionToken<number>('MOCK_LATENCY_MS', {
@@ -59,7 +70,7 @@ export const MOCK_LATENCY_MS = new InjectionToken<number>('MOCK_LATENCY_MS', {
 });
 
 /** Bump the version whenever the seed data changes, so browsers pick up the new demo data. */
-export const DEMO_DATA_STORAGE_KEY = 'ist-agile-portal.data.v11';
+export const DEMO_DATA_STORAGE_KEY = 'ist-agile-portal.data.v12';
 
 /**
  * Where the published build keeps its data, apart from the demo's, so a new demo doesn't wipe it.
@@ -231,7 +242,11 @@ export class MockPortalApi implements PortalApi {
     await this.delay();
     this.requireAdmin();
     this.requireNamed(this.data.products, productId, 'product-not-found');
-    if (this.data.projects.some((project) => project.productId === productId)) {
+    if (
+      this.data.projects.some(
+        (project) => project.productId === productId || project.systemIds.includes(productId),
+      )
+    ) {
       throw new PortalApiError('product-in-use');
     }
     this.data.products = this.data.products.filter((product) => product.id !== productId);
@@ -262,7 +277,27 @@ export class MockPortalApi implements PortalApi {
       throw new PortalApiError('project-in-use');
     }
     this.data.projects = this.data.projects.filter((project) => project.id !== projectId);
+    this.data.requirements = this.data.requirements.filter((req) => req.projectId !== projectId);
+    this.data.delays = this.data.delays.filter((delay) => delay.projectId !== projectId);
+    for (const sop of this.data.sops) {
+      if (sop.projectId === projectId) sop.projectId = null;
+    }
+    for (const meeting of this.data.meetings) {
+      if (meeting.projectId === projectId) meeting.projectId = null;
+    }
     this.persist();
+  }
+
+  async addProjectPhase(name: string): Promise<string[]> {
+    await this.delay();
+    this.requireAdmin();
+    const phase = this.requireText(name, 'name-required');
+    const exists = this.data.phases.some((item) => item.toLowerCase() === phase.toLowerCase());
+    if (!exists) {
+      this.data.phases.push(phase);
+      this.persist();
+    }
+    return clone(this.data.phases);
   }
 
   async createClient(input: NewNamedItemInput): Promise<Client> {
@@ -653,6 +688,443 @@ export class MockPortalApi implements PortalApi {
     return this.commit(task, [this.entry(task, 'answer', actor, { text: body, questionId })]);
   }
 
+  async setTrackerTaskStatus(taskId: string, status: TrackerTaskStatus): Promise<TaskChange> {
+    await this.delay();
+    const actor = this.actor();
+    const task = this.requireTask(taskId, actor);
+    const canAct = canManage(actor) || task.assigneeId === actor.id;
+    if (!canAct) throw new PortalApiError('not-allowed');
+
+    const now = new Date().toISOString();
+    if (status === 'completed') {
+      if (task.status === 'done') return { task: clone(task), added: [], others: [] };
+      stopTimer(task);
+      task.status = 'done';
+      task.request = null;
+      task.updatedAt = now;
+      return this.commit(task, [this.entry(task, 'completed', actor)]);
+    }
+
+    if (status === 'in-progress') {
+      if (task.status === 'in-progress') return { task: clone(task), added: [], others: [] };
+      if (!task.assigneeId) {
+        if (!canManage(actor)) throw new PortalApiError('not-allowed');
+        const project = this.projectOf(task);
+        const fallbackAssignee = project?.memberIds[0] ?? actor.id;
+        task.assigneeId = fallbackAssignee;
+        task.estimateMinutes = task.estimateMinutes ?? this.data.settings.defaultEstimateMinutes;
+      }
+      if (task.status === 'assigned' && task.assigneeId === actor.id) {
+        const busy = this.taskInProgress(actor.id, task.id);
+        if (!busy) {
+          task.status = 'in-progress';
+          task.workStartedAt = now;
+          task.updatedAt = now;
+          return this.commit(task, [this.entry(task, 'confirmed', actor)]);
+        }
+      }
+      return this.putInProgress(actor, task, 'resumed');
+    }
+
+    // status === 'pending'
+    if (task.status === 'pending-approval' || task.status === 'assigned' || task.status === 'on-hold') {
+      return { task: clone(task), added: [], others: [] };
+    }
+    if (task.status === 'in-progress') {
+      return this.putOnHold(actor, task, 'paused', null);
+    }
+    // Reopening from done/rejected
+    stopTimer(task);
+    task.status = task.workedMinutes > 0 ? 'on-hold' : task.assigneeId ? 'assigned' : 'pending-approval';
+    task.request = null;
+    task.updatedAt = now;
+    return this.commit(task, [
+      this.entry(task, 'updated', actor, { changedFields: ['status'] }),
+    ]);
+  }
+
+  // SOP & Approvals (Req 2)
+
+  async createSop(input: SopInput): Promise<Sop> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('sop-not-allowed');
+    const title = this.requireText(input.title, 'title-required');
+    const steps = this.validSopSteps(input.steps);
+    const projectId = input.projectId ? this.validOptionalProjectId(input.projectId) : null;
+    const requestedStatus = input.status ?? 'draft';
+    if (requestedStatus === 'approved' && !canManage(actor)) {
+      throw new PortalApiError('sop-not-allowed');
+    }
+    const status =
+      requestedStatus === 'rejected'
+        ? 'draft'
+        : requestedStatus === 'approved' && canManage(actor)
+          ? 'approved'
+          : requestedStatus;
+    const now = new Date().toISOString();
+    const sop: Sop = {
+      id: this.newId('sop'),
+      title,
+      description: input.description.trim(),
+      projectId,
+      version: 1,
+      status,
+      steps,
+      createdById: actor.id,
+      updatedById: actor.id,
+      approvedById: status === 'approved' ? actor.id : null,
+      approvedAt: status === 'approved' ? now : null,
+      rejectionReason: null,
+      revisions: [
+        {
+          version: 1,
+          updatedAt: now,
+          updatedById: actor.id,
+          summary: input.revisionSummary?.trim() || 'Initial version',
+          status,
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.data.sops.unshift(sop);
+    return this.saved(sop);
+  }
+
+  async updateSop(sopId: string, input: SopInput): Promise<Sop> {
+    await this.delay();
+    const actor = this.actor();
+    const sop = this.requireSop(sopId);
+    const canEditSop =
+      canManage(actor) ||
+      (canCreateTasks(actor) &&
+        sop.createdById === actor.id &&
+        (sop.status === 'draft' || sop.status === 'rejected'));
+    if (!canEditSop) throw new PortalApiError('sop-not-allowed');
+
+    const title = this.requireText(input.title, 'title-required');
+    const steps = this.validSopSteps(input.steps);
+    const projectId = input.projectId ? this.validOptionalProjectId(input.projectId) : null;
+    const nextStatus = input.status ?? sop.status;
+    if (nextStatus === 'approved' && !canManage(actor)) {
+      throw new PortalApiError('sop-not-allowed');
+    }
+
+    const now = new Date().toISOString();
+    sop.title = title;
+    sop.description = input.description.trim();
+    sop.projectId = projectId;
+    sop.steps = steps;
+    sop.version += 1;
+    sop.status = nextStatus;
+    if (nextStatus === 'approved' && canManage(actor)) {
+      sop.approvedById = actor.id;
+      sop.approvedAt = now;
+      sop.rejectionReason = null;
+    } else if (nextStatus === 'draft' || nextStatus === 'pending-approval') {
+      sop.rejectionReason = null;
+    }
+    sop.updatedById = actor.id;
+    sop.updatedAt = now;
+    sop.revisions.push({
+      version: sop.version,
+      updatedAt: now,
+      updatedById: actor.id,
+      summary: input.revisionSummary?.trim() || `Updated to v${sop.version}`,
+      status: sop.status,
+    });
+    return this.saved(sop);
+  }
+
+  async submitSop(sopId: string): Promise<Sop> {
+    await this.delay();
+    const actor = this.actor();
+    const sop = this.requireSop(sopId);
+    if (!canManage(actor) && sop.createdById !== actor.id) {
+      throw new PortalApiError('sop-not-allowed');
+    }
+    if (sop.steps.length === 0) throw new PortalApiError('sop-steps-required');
+    const now = new Date().toISOString();
+    sop.status = 'pending-approval';
+    sop.rejectionReason = null;
+    sop.updatedById = actor.id;
+    sop.updatedAt = now;
+    sop.revisions.push({
+      version: sop.version,
+      updatedAt: now,
+      updatedById: actor.id,
+      summary: 'Submitted for approval',
+      status: 'pending-approval',
+    });
+    return this.saved(sop);
+  }
+
+  async approveSop(sopId: string): Promise<Sop> {
+    await this.delay();
+    const actor = this.requireAdmin();
+    const sop = this.requireSop(sopId);
+    const now = new Date().toISOString();
+    sop.status = 'approved';
+    sop.approvedById = actor.id;
+    sop.approvedAt = now;
+    sop.rejectionReason = null;
+    sop.updatedById = actor.id;
+    sop.updatedAt = now;
+    sop.revisions.push({
+      version: sop.version,
+      updatedAt: now,
+      updatedById: actor.id,
+      summary: 'Approved SOP',
+      status: 'approved',
+    });
+    return this.saved(sop);
+  }
+
+  async rejectSop(sopId: string, reason: string): Promise<Sop> {
+    await this.delay();
+    const actor = this.requireAdmin();
+    const sop = this.requireSop(sopId);
+    const text = this.requireText(reason, 'reason-required');
+    const now = new Date().toISOString();
+    sop.status = 'rejected';
+    sop.rejectionReason = text;
+    sop.approvedById = null;
+    sop.approvedAt = null;
+    sop.updatedById = actor.id;
+    sop.updatedAt = now;
+    sop.revisions.push({
+      version: sop.version,
+      updatedAt: now,
+      updatedById: actor.id,
+      summary: `Rejected: ${text}`,
+      status: 'rejected',
+    });
+    return this.saved(sop);
+  }
+
+  async deleteSop(sopId: string): Promise<void> {
+    await this.delay();
+    const actor = this.actor();
+    const sop = this.requireSop(sopId);
+    const allowed =
+      canManage(actor) ||
+      (canCreateTasks(actor) && sop.createdById === actor.id && sop.status === 'draft');
+    if (!allowed) throw new PortalApiError('sop-not-allowed');
+    this.data.sops = this.data.sops.filter((item) => item.id !== sopId);
+    this.persist();
+  }
+
+  // Meetings (Req 3)
+
+  async createMeeting(input: MeetingInput): Promise<Meeting> {
+    await this.delay();
+    const actor = this.actor();
+    const fields = this.validMeeting(input);
+    const now = new Date().toISOString();
+    const meeting: Meeting = {
+      id: this.newId('mtg'),
+      ...fields,
+      status: input.status ?? 'scheduled',
+      createdById: actor.id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.data.meetings.push(meeting);
+    return this.saved(meeting);
+  }
+
+  async updateMeeting(meetingId: string, input: MeetingInput): Promise<Meeting> {
+    await this.delay();
+    const actor = this.actor();
+    const meeting = this.data.meetings.find((item) => item.id === meetingId);
+    if (!meeting) throw new PortalApiError('meeting-not-found');
+    const canEditMeeting =
+      canManage(actor) ||
+      meeting.createdById === actor.id ||
+      meeting.assigneeIds.includes(actor.id);
+    if (!canEditMeeting) throw new PortalApiError('meeting-not-allowed');
+
+    const fields = this.validMeeting(input, meeting);
+    Object.assign(meeting, fields, {
+      status: input.status ?? meeting.status,
+      updatedAt: new Date().toISOString(),
+    });
+    return this.saved(meeting);
+  }
+
+  async deleteMeeting(meetingId: string): Promise<void> {
+    await this.delay();
+    const actor = this.actor();
+    const meeting = this.data.meetings.find((item) => item.id === meetingId);
+    if (!meeting) throw new PortalApiError('meeting-not-found');
+    if (!canManage(actor) && meeting.createdById !== actor.id) {
+      throw new PortalApiError('meeting-not-allowed');
+    }
+    this.data.meetings = this.data.meetings.filter((item) => item.id !== meetingId);
+    this.persist();
+  }
+
+  // Requirements & Excel Import (Req 7)
+
+  async createRequirement(input: RequirementInput): Promise<Requirement> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('not-allowed');
+    const project = this.validOptionalProjectId(input.projectId);
+    const title = this.requireText(input.title, 'title-required');
+    const code = input.code.trim() || this.nextRequirementCode(project);
+    this.assertNoRequirementDuplicate(project, title, code, null);
+    const now = new Date().toISOString();
+    const requirement: Requirement = {
+      id: this.newId('req'),
+      projectId: project,
+      code,
+      title,
+      description: input.description.trim(),
+      module: input.module.trim(),
+      priority: input.priority.trim() || 'Medium',
+      status: input.status,
+      source: 'manual',
+      createdById: actor.id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.data.requirements.unshift(requirement);
+    return this.saved(requirement);
+  }
+
+  async importRequirements(
+    projectId: string,
+    items: readonly RequirementImportItem[],
+  ): Promise<Requirement[]> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('not-allowed');
+    const project = this.validOptionalProjectId(projectId);
+    const now = new Date().toISOString();
+    const created: Requirement[] = [];
+    const seenTitles = new Set(
+      this.data.requirements
+        .filter((item) => item.projectId === project)
+        .map((item) => item.title.trim().toLowerCase()),
+    );
+    const seenCodes = new Set(
+      this.data.requirements
+        .filter((item) => item.projectId === project && item.code.trim() !== '')
+        .map((item) => item.code.trim().toLowerCase()),
+    );
+
+    let seq = this.data.requirements.filter((item) => item.projectId === project).length + 1;
+    for (const item of items) {
+      const title = this.requireText(item.title, 'title-required');
+      const titleKey = title.toLowerCase();
+      let code = item.code.trim();
+      if (!code) {
+        code = `REQ-${String(seq++).padStart(3, '0')}`;
+        while (seenCodes.has(code.toLowerCase())) {
+          code = `REQ-${String(seq++).padStart(3, '0')}`;
+        }
+      }
+      const codeKey = code.toLowerCase();
+      if (seenTitles.has(titleKey) || seenCodes.has(codeKey)) {
+        throw new PortalApiError('requirement-duplicate');
+      }
+      seenTitles.add(titleKey);
+      seenCodes.add(codeKey);
+      created.push({
+        id: this.newId('req'),
+        projectId: project,
+        code,
+        title,
+        description: item.description.trim(),
+        module: item.module.trim(),
+        priority: item.priority.trim() || 'Medium',
+        status: item.status,
+        source: 'excel',
+        createdById: actor.id,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    this.data.requirements.unshift(...created);
+    this.persist();
+    return clone(created);
+  }
+
+  async updateRequirement(requirementId: string, input: RequirementInput): Promise<Requirement> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('not-allowed');
+    const req = this.data.requirements.find((item) => item.id === requirementId);
+    if (!req) throw new PortalApiError('requirement-not-found');
+    const project = this.validOptionalProjectId(input.projectId);
+    const title = this.requireText(input.title, 'title-required');
+    const code = input.code.trim() || req.code;
+    this.assertNoRequirementDuplicate(project, title, code, req.id);
+    Object.assign(req, {
+      projectId: project,
+      code,
+      title,
+      description: input.description.trim(),
+      module: input.module.trim(),
+      priority: input.priority.trim() || 'Medium',
+      status: input.status,
+      updatedAt: new Date().toISOString(),
+    });
+    return this.saved(req);
+  }
+
+  async deleteRequirement(requirementId: string): Promise<void> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('not-allowed');
+    const exists = this.data.requirements.some((item) => item.id === requirementId);
+    if (!exists) throw new PortalApiError('requirement-not-found');
+    this.data.requirements = this.data.requirements.filter((item) => item.id !== requirementId);
+    this.persist();
+  }
+
+  // Project Delays (Req 8)
+
+  async createDelay(input: DelayInput): Promise<ProjectDelay> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('not-allowed');
+    const fields = this.validDelay(input);
+    const now = new Date().toISOString();
+    const delayRecord: ProjectDelay = {
+      id: this.newId('dly'),
+      ...fields,
+      createdById: actor.id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.data.delays.unshift(delayRecord);
+    return this.saved(delayRecord);
+  }
+
+  async updateDelay(delayId: string, input: DelayInput): Promise<ProjectDelay> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('not-allowed');
+    const delayRecord = this.data.delays.find((item) => item.id === delayId);
+    if (!delayRecord) throw new PortalApiError('delay-not-found');
+    const fields = this.validDelay(input);
+    Object.assign(delayRecord, fields, { updatedAt: new Date().toISOString() });
+    return this.saved(delayRecord);
+  }
+
+  async deleteDelay(delayId: string): Promise<void> {
+    await this.delay();
+    const actor = this.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('not-allowed');
+    const exists = this.data.delays.some((item) => item.id === delayId);
+    if (!exists) throw new PortalApiError('delay-not-found');
+    this.data.delays = this.data.delays.filter((item) => item.id !== delayId);
+    this.persist();
+  }
+
   // Helpers
 
   private delay(): Promise<void> {
@@ -706,6 +1178,7 @@ export class MockPortalApi implements PortalApi {
       taskTypes: this.data.taskTypes,
       priorities: this.data.priorities,
       settings: this.data.settings,
+      phases: this.data.phases,
       tasks,
       activity: this.data.activity.filter((entry) => visibleIds.has(entry.taskId)),
       notifications: viewer
@@ -713,6 +1186,10 @@ export class MockPortalApi implements PortalApi {
             .filter((notification) => notification.userId === viewer.id)
             .sort((a, b) => b.at.localeCompare(a.at))
         : [],
+      sops: viewer ? this.data.sops : [],
+      meetings: viewer ? this.data.meetings : [],
+      requirements: viewer ? this.data.requirements : [],
+      delays: viewer ? this.data.delays : [],
     });
   }
 
@@ -938,22 +1415,56 @@ export class MockPortalApi implements PortalApi {
   }
 
   /**
-   * A project's fields, checked: a unique name, an active product, an active main client if it
-   * has one (`current` may keep its own after they've been archived), and its team.
+   * A project's fields, checked: only `name` is required. Systems/product, main client, team,
+   * phase, and targetGoLiveDate are all optional and editable later.
    */
-  private validProject(input: NewProjectInput, current?: Project): NewProjectInput {
+  private validProject(
+    input: NewProjectInput,
+    current?: Project,
+  ): Omit<Project, 'id' | 'active'> {
     const name = this.uniqueName(
       this.data.projects,
       input.name,
       'project-exists',
       current?.id ?? null,
     );
-    const product = this.data.products.find((item) => item.id === input.productId);
-    if (!product) throw new PortalApiError('product-required');
-    if (!product.active && product.id !== current?.productId) {
-      throw new PortalApiError('product-archived');
+
+    const existingSystems = current?.systemIds ?? (current?.productId ? [current.productId] : []);
+    let systemIds: string[];
+    if (input.systemIds !== undefined) {
+      systemIds = [...new Set(input.systemIds.filter((id) => id !== ''))];
+    } else if (input.productId !== undefined) {
+      systemIds = input.productId ? [input.productId] : [];
+    } else {
+      systemIds = [...existingSystems];
     }
-    const clientId = input.clientId || null;
+
+    for (const sysId of systemIds) {
+      const product = this.data.products.find((item) => item.id === sysId);
+      if (!product) throw new PortalApiError('product-not-found');
+      const kept = current?.productId === sysId || (current?.systemIds.includes(sysId) ?? false);
+      if (!product.active && !kept) {
+        throw new PortalApiError('product-archived');
+      }
+    }
+
+    let productId: string | null = systemIds[0] ?? null;
+    if (input.productId) {
+      const primary = this.data.products.find((item) => item.id === input.productId);
+      if (!primary) throw new PortalApiError('product-not-found');
+      const kept =
+        current?.productId === primary.id || (current?.systemIds.includes(primary.id) ?? false);
+      if (!primary.active && !kept) {
+        throw new PortalApiError('product-archived');
+      }
+      productId = primary.id;
+      if (!systemIds.includes(primary.id)) {
+        systemIds = [primary.id, ...systemIds];
+      }
+    }
+
+    const clientId =
+      input.clientId === undefined ? (current?.clientId ?? null) : input.clientId || null;
     if (clientId) {
       const client = this.data.clients.find((item) => item.id === clientId);
       if (!client) throw new PortalApiError('client-not-found');
@@ -961,8 +1472,140 @@ export class MockPortalApi implements PortalApi {
         throw new PortalApiError('client-archived');
       }
     }
-    const memberIds = this.validMembers(input.memberIds, current);
-    return { name, productId: product.id, clientId, memberIds };
+
+    const memberIds =
+      input.memberIds === undefined
+        ? [...(current?.memberIds ?? [])]
+        : this.validMembers(input.memberIds, current);
+
+    const phase =
+      input.phase === undefined ? (current?.phase ?? null) : input.phase?.trim() || null;
+    if (phase && !this.data.phases.some((item) => item.toLowerCase() === phase.toLowerCase())) {
+      this.data.phases.push(phase);
+    }
+
+    const targetGoLiveDate =
+      input.targetGoLiveDate === undefined
+        ? (current?.targetGoLiveDate ?? null)
+        : this.validDueDate(input.targetGoLiveDate);
+
+    return {
+      name,
+      productId,
+      systemIds,
+      clientId,
+      memberIds,
+      phase,
+      targetGoLiveDate,
+    };
+  }
+
+  private requireSop(sopId: string): Sop {
+    const sop = this.data.sops.find((item) => item.id === sopId);
+    if (!sop) throw new PortalApiError('sop-not-found');
+    return sop;
+  }
+
+  private validSopSteps(steps: SopInput['steps']): SopStep[] {
+    const cleaned = steps
+      .map((step, index) => ({
+        id: step.id?.trim() || this.newId('step'),
+        order: index + 1,
+        title: step.title.trim(),
+        description: step.description.trim(),
+        note: step.note.trim(),
+        completed: Boolean(step.completed),
+      }))
+      .filter((step) => step.title !== '');
+    if (cleaned.length === 0) throw new PortalApiError('sop-steps-required');
+    return cleaned;
+  }
+
+  private validOptionalProjectId(projectId: string): string {
+    const project = this.data.projects.find((item) => item.id === projectId);
+    if (!project) throw new PortalApiError('project-not-found');
+    return project.id;
+  }
+
+  private validMeeting(input: MeetingInput, current?: Meeting) {
+    const title = this.requireText(input.title, 'title-required');
+    const date = this.validDueDate(input.date);
+    if (!date) throw new PortalApiError('date-required');
+    const time = this.validTime(input.time) ?? '09:00';
+    const projectId = input.projectId ? this.validOptionalProjectId(input.projectId) : null;
+    const assigneeIds = [...new Set(input.assigneeIds)];
+    for (const id of assigneeIds) {
+      const user = this.data.users.find((candidate) => candidate.id === id);
+      const kept = current?.assigneeIds.includes(id) ?? false;
+      if (!user || (!user.active && !kept)) throw new PortalApiError('user-not-found');
+    }
+    return {
+      title,
+      description: input.description.trim(),
+      date,
+      time,
+      projectId,
+      assigneeIds,
+      location: input.location?.trim() || null,
+    };
+  }
+
+  private nextRequirementCode(projectId: string): string {
+    const count = this.data.requirements.filter((item) => item.projectId === projectId).length + 1;
+    let candidate = `REQ-${String(count).padStart(3, '0')}`;
+    let step = count;
+    while (
+      this.data.requirements.some(
+        (item) =>
+          item.projectId === projectId && item.code.toLowerCase() === candidate.toLowerCase(),
+      )
+    ) {
+      step += 1;
+      candidate = `REQ-${String(step).padStart(3, '0')}`;
+    }
+    return candidate;
+  }
+
+  private assertNoRequirementDuplicate(
+    projectId: string,
+    title: string,
+    code: string,
+    ownId: string | null,
+  ): void {
+    const tKey = title.trim().toLowerCase();
+    const cKey = code.trim().toLowerCase();
+    const dup = this.data.requirements.some(
+      (item) =>
+        item.id !== ownId &&
+        item.projectId === projectId &&
+        (item.title.trim().toLowerCase() === tKey ||
+          (cKey !== '' && item.code.trim().toLowerCase() === cKey)),
+    );
+    if (dup) throw new PortalApiError('requirement-duplicate');
+  }
+
+  private validDelay(input: DelayInput) {
+    const projectId = this.validOptionalProjectId(input.projectId);
+    const reason = this.requireText(input.reason, 'delay-reason-required');
+    const startDate = this.validDueDate(input.startDate);
+    if (!startDate) throw new PortalApiError('date-required');
+    const expectedResolutionDate = this.validDueDate(input.expectedResolutionDate);
+    const actualResolutionDate = this.validDueDate(input.actualResolutionDate);
+    if (
+      (expectedResolutionDate && expectedResolutionDate < startDate) ||
+      (actualResolutionDate && actualResolutionDate < startDate)
+    ) {
+      throw new PortalApiError('delay-dates-invalid');
+    }
+    return {
+      projectId,
+      source: input.source,
+      reason,
+      startDate,
+      expectedResolutionDate,
+      actualResolutionDate,
+      notes: input.notes.trim(),
+    };
   }
 
   /**
@@ -1145,7 +1788,32 @@ function readStoredData(key: string): StoredData | null {
       lists.every((list) => Array.isArray(list)) &&
       isObject(data.settings) &&
       isObject(data.passwords);
-    return complete ? (data as StoredData) : null;
+    if (!complete) return null;
+
+    // Safely normalize legacy projects or missing feature collections.
+    const projects = (data.projects ?? []).map((p) => ({
+      ...p,
+      productId: p.productId ?? null,
+      systemIds: Array.isArray(p.systemIds)
+        ? p.systemIds
+        : p.productId
+          ? [p.productId]
+          : [],
+      phase: p.phase ?? null,
+      targetGoLiveDate: p.targetGoLiveDate ?? null,
+    }));
+
+    return {
+      ...(data as StoredData),
+      projects,
+      phases: Array.isArray(data.phases) && data.phases.length > 0
+        ? data.phases
+        : [...DEFAULT_PROJECT_PHASES],
+      sops: Array.isArray(data.sops) ? data.sops : [],
+      meetings: Array.isArray(data.meetings) ? data.meetings : [],
+      requirements: Array.isArray(data.requirements) ? data.requirements : [],
+      delays: Array.isArray(data.delays) ? data.delays : [],
+    };
   } catch {
     return null;
   }
