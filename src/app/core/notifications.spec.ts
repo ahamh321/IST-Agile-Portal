@@ -1,5 +1,6 @@
 import { ActivityType, Task, TaskActivity, User } from './models';
 import { deletionNotifications, notificationsFor } from './notifications';
+import { activityExtras, taskExtras } from './data/defaults';
 
 const person = (id: string, name: string, role: User['role']): User => ({
   id,
@@ -7,6 +8,11 @@ const person = (id: string, name: string, role: User['role']): User => ({
   email: `${id}@x`,
   role,
   active: true,
+  mustChangePassword: false,
+  phone: null,
+  jobTitle: null,
+  bio: null,
+  avatar: null,
 });
 const support = person('ts-1', 'Tess Support', 'tech-support');
 const admin = person('ad-1', 'Ada Admin', 'admin');
@@ -38,6 +44,7 @@ function task(overrides: Partial<Task> = {}): Task {
     request: null,
     createdAt: '2026-01-05T09:00:00.000Z',
     updatedAt: '2026-01-05T09:00:00.000Z',
+    ...taskExtras(),
     ...overrides,
   };
 }
@@ -55,6 +62,7 @@ function entry(type: ActivityType, actor: User, overrides: Partial<TaskActivity>
     questionId: null,
     relatedTaskId: null,
     changedFields: null,
+    ...activityExtras(),
     ...overrides,
   };
   return value;

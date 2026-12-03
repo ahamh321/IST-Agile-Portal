@@ -6,6 +6,8 @@ import { Task, User } from '../../core/models';
 import { AssigneeChoices, TaskStore } from '../../core/task-store';
 import { TaskAction } from '../../core/task-workflow';
 import { Modal } from '../../shared/modal';
+import { TaskDeletion } from './task-deletion';
+import { TaskPeek } from './task-peek';
 
 interface EngineerOption {
   id: string;
@@ -61,6 +63,8 @@ export class TaskActions {
 
   protected readonly store = inject(TaskStore);
   private readonly router = inject(Router);
+  private readonly deletion = inject(TaskDeletion);
+  private readonly peek = inject(TaskPeek);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
 
@@ -216,8 +220,11 @@ export class TaskActions {
   }
 
   protected deleteTask(): Promise<void> {
+    // The toast that follows offers Undo for a few minutes.
     return this.run(async () => {
-      await this.store.deleteTask(this.task().id);
+      await this.deletion.delete([this.task().id]);
+      // Deleted from the popup: it closes (the list may already be the page under it).
+      this.peek.close();
       await this.router.navigateByUrl('/tasks');
     });
   }

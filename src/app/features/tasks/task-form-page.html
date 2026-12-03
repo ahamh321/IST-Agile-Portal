@@ -38,7 +38,9 @@
     <!-- The company and project first, then the type and priority; the title and description last -->
     <form class="card mt-6 space-y-6 p-4 sm:p-6" [formGroup]="form" (ngSubmit)="save()">
       @if (!isEdit()) {
-        <div class="rounded-lg border border-slate-200 p-4 dark:border-slate-800 dark:bg-[#0f141f]">
+        <div
+          class="rounded-lg border border-slate-200 p-4 dark:border-slate-800 dark:bg-night-inset"
+        >
           <label class="flex items-start gap-3">
             <input
               #followUpBox
@@ -78,7 +80,9 @@
                   }
                 </select>
               } @else {
-                <p class="text-sm text-slate-500 dark:text-slate-400">{{ t('form.noDoneTasks') }}</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                  {{ t('form.noDoneTasks') }}
+                </p>
               }
               @if (followUpMissing()) {
                 <p class="field-error">{{ t('form.followUpError') }}</p>
@@ -110,7 +114,7 @@
               <option [value]="client.id">{{ client.name }}</option>
             }
           </select>
-          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p class="field-hint">
             {{ t('form.mainClientHint') }}
           </p>
         </div>
@@ -126,7 +130,7 @@
           @if (showError(form.controls.projectId)) {
             <p class="field-error">{{ t('form.projectError') }}</p>
           } @else if (projectInfo()) {
-            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ projectInfo() }}</p>
+            <p class="field-hint">{{ projectInfo() }}</p>
           }
         </div>
 
@@ -152,7 +156,13 @@
           <!-- A trip happens on a day, maybe at a set time and somewhere other than the client's -->
           <div>
             <label for="task-due" class="field-label">{{ t('form.date') }}</label>
-            <input id="task-due" type="date" class="field-input" formControlName="dueDate" />
+            <input
+              id="task-due"
+              type="date"
+              class="field-input"
+              formControlName="dueDate"
+              [min]="isEdit() ? null : today"
+            />
             @if (showError(form.controls.dueDate)) {
               <p class="field-error">{{ t('form.dateError') }}</p>
             }
@@ -179,6 +189,7 @@
               autocomplete="off"
               class="field-input"
               formControlName="location"
+              [attr.maxlength]="limits.location"
               [placeholder]="t('form.locationPlaceholder')"
             />
           </div>
@@ -190,7 +201,42 @@
                 t('common.optional')
               }}</span></label
             >
-            <input id="task-due" type="date" class="field-input" formControlName="dueDate" />
+            <input
+              id="task-due"
+              type="date"
+              class="field-input"
+              formControlName="dueDate"
+              [min]="isEdit() ? null : today"
+            />
+          </div>
+        }
+
+        <div>
+          <label for="task-recurrence" class="field-label">{{ t('form.recurrence') }}</label>
+          <select id="task-recurrence" class="field-input" formControlName="recurrence">
+            @for (option of recurrences; track option) {
+              <option [value]="option">{{ recurrenceLabel(option) }}</option>
+            }
+          </select>
+          <p class="field-hint">{{ t('form.recurrenceHint') }}</p>
+        </div>
+
+        @if (requirementOptions().length > 0) {
+          <div>
+            <label for="task-requirement" class="field-label"
+              >{{ t('form.requirement') }}
+              <span class="font-normal text-slate-400 dark:text-slate-500">{{
+                t('common.optional')
+              }}</span></label
+            >
+            <select id="task-requirement" class="field-input" formControlName="requirementId">
+              <option value="">{{ t('form.noRequirement') }}</option>
+              @for (requirement of requirementOptions(); track requirement.id) {
+                <option [value]="requirement.id">
+                  {{ requirement.code }} · {{ requirement.title }}
+                </option>
+              }
+            </select>
           </div>
         }
 
@@ -250,7 +296,7 @@
                 }
               </p>
             } @else if (engineerChoices().others.length > 0) {
-              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <p class="field-hint">
                 {{ t('actions.adminBypass') }}
               </p>
             }
@@ -282,6 +328,7 @@
           class="field-input"
           formControlName="title"
           autocomplete="off"
+          [attr.maxlength]="limits.title"
           [placeholder]="t('form.titlePlaceholder')"
         />
         @if (showError(form.controls.title)) {
@@ -297,10 +344,41 @@
           dir="auto"
           class="field-input"
           formControlName="description"
+          [attr.maxlength]="limits.description"
           [placeholder]="t('form.descriptionPlaceholder')"
         ></textarea>
         @if (showError(form.controls.description)) {
           <p class="field-error">{{ t('form.descriptionError') }}</p>
+        } @else {
+          <p class="field-hint">{{ t('activity.formattingHint') }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="task-tags" class="field-label"
+          >{{ t('form.tags') }}
+          <span class="font-normal text-slate-400 dark:text-slate-500">{{
+            t('common.optional')
+          }}</span></label
+        >
+        <input
+          id="task-tags"
+          dir="auto"
+          autocomplete="off"
+          class="field-input"
+          formControlName="tags"
+          list="task-known-tags"
+          [placeholder]="t('form.tagsPlaceholder')"
+        />
+        <datalist id="task-known-tags">
+          @for (tag of knownTags(); track tag) {
+            <option [value]="tag"></option>
+          }
+        </datalist>
+        @if (tagList() === null) {
+          <p class="field-error">{{ t('errors.tags-invalid') }}</p>
+        } @else {
+          <p class="field-hint">{{ t('form.tagsHint', { max: maxTags }) }}</p>
         }
       </div>
 

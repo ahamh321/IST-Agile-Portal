@@ -2,8 +2,10 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Clock } from '../core/clock';
 import { I18n } from '../core/i18n/i18n';
 import { Task } from '../core/models';
+import { TaskStore } from '../core/task-store';
 import {
   isTimerRunning,
+  isWorkingTime,
   percentUsed,
   remainingMinutes,
   workedMinutes,
@@ -27,10 +29,14 @@ import {
           >
             <span
               class="size-1.5 rounded-full"
-              [class]="running ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-slate-400 dark:bg-slate-500'"
+              [class]="
+                running ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-slate-400 dark:bg-slate-500'
+              "
               aria-hidden="true"
             ></span>
-            {{ running ? t('timer.running') : t('timer.paused') }}
+            {{
+              running ? (offHours() ? t('timer.offHours') : t('timer.running')) : t('timer.paused')
+            }}
           </span>
           @if (remaining !== null) {
             <span
@@ -90,11 +96,24 @@ export class TaskTimer {
   readonly detailed = input(false);
 
   private readonly clock = inject(Clock);
+  private readonly store = inject(TaskStore);
+  /** Countdowns use up working hours only (master data → Settings). */
+  private readonly schedule = computed(() => this.store.settings().workSchedule);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
 
   protected readonly isRunning = computed(() => isTimerRunning(this.task()));
-  protected readonly worked = computed(() => workedMinutes(this.task(), this.clock.now()));
-  protected readonly left = computed(() => remainingMinutes(this.task(), this.clock.now()));
-  protected readonly percent = computed(() => percentUsed(this.task(), this.clock.now()));
+  protected readonly worked = computed(() =>
+    workedMinutes(this.task(), this.clock.now(), this.schedule()),
+  );
+  protected readonly left = computed(() =>
+    remainingMinutes(this.task(), this.clock.now(), this.schedule()),
+  );
+  protected readonly percent = computed(() =>
+    percentUsed(this.task(), this.clock.now(), this.schedule()),
+  );
+  /** Running, but outside working hours: the countdown waits until work starts again. */
+  protected readonly offHours = computed(
+    () => this.isRunning() && !isWorkingTime(this.clock.now(), this.schedule()),
+  );
 }

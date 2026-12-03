@@ -95,6 +95,10 @@ export class I18n {
     this.formats().time.format(new Date(`2000-01-01T${value}`));
 
   /** A day, and its time if it has one: "Tue, 10 Nov 2026 · 10:30 AM" (a trip's day and time). */
+  /** A day of the week by number, 0 (Sunday) to 6 (Saturday): "Sunday", «الأحد». */
+  readonly weekday = (day: number): string =>
+    new Intl.DateTimeFormat(this.locale(), { weekday: 'long' }).format(new Date(2024, 0, 7 + day));
+
   readonly when = (date: string, time: string | null): string =>
     time ? `${this.date(date, 'weekday')} · ${this.time(time)}` : this.date(date, 'weekday');
 

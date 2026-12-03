@@ -72,7 +72,14 @@ export type TaskAction =
   | 'ask'
   | 'answer'
   | 'follow-up'
-  | 'comment';
+  | 'comment'
+  | 'duplicate' // start a new task from this one's details
+  | 'checklist' // tick or change its subtasks
+  | 'attach' // add files
+  | 'link' // link it to other tasks
+  | 'log-time' // add time worked by hand
+  | 'plan' // Admin: put it in a sprint, with story points
+  | 'split'; // Admin: split it into subtasks, each with its own engineer
 
 /** The actions about stopping and starting work (see the tracking page). */
 export const WORK_ACTIONS: readonly TaskAction[] = [
@@ -227,7 +234,69 @@ export function availableActions(
   if (canAnswer(task, user) && openQuestions(activity).length > 0) actions.push('answer');
   if (task.status === 'done' && canCreateTasks(user)) actions.push('follow-up');
   actions.push('comment');
+  // Starting a new task from this one's details: anyone who creates tasks.
+  if (canCreateTasks(user)) actions.push('duplicate');
+  // The rest change the task, so they're for the people involved, while it's open (final tasks
+  // are read-only, and seeing a task only through its team allows comments only).
+  if (isInvolved(task, user) && !isFinal(task)) actions.push('checklist', 'link', 'attach');
+  if ((assignee || admin) && isStarted(task)) actions.push('log-time');
+  if (admin && !isFinal(task)) actions.push('plan');
+  // One level only: a subtask isn't split again.
+  if (admin && !isFinal(task) && task.parentId === null) actions.push('split');
   return actions;
+}
+
+/** Its creator, its assignee, or a Manager: the people who look after a task. */
+export function isInvolved(task: Task, user: User): boolean {
+  return canManage(user) || task.createdById === user.id || task.assigneeId === user.id;
+}
+
+/** A task's subtasks that aren't finished yet: the parent can't be marked done until they are. */
+export function openSubtasks(task: Pick<Task, 'id'>, tasks: readonly Task[]): Task[] {
+  return tasks.filter((item) => item.parentId === task.id && !isFinal(item));
+}
+
+/** Comments and questions: only their author changes the text, while nobody has answered. */
+export function canEditEntry(
+  entry: TaskActivity,
+  user: User,
+  activity: readonly TaskActivity[],
+): boolean {
+  if (entry.actorId !== user.id || entry.deletedAt) return false;
+  if (entry.type === 'comment') return true;
+  return entry.type === 'question' && openQuestions(activity).some((open) => open.id === entry.id);
+}
+
+/** Comments are deleted by their author or a Manager (questions stay, as the answer needs them). */
+export function canDeleteEntry(entry: TaskActivity, user: User): boolean {
+  return (
+    entry.type === 'comment' && !entry.deletedAt && (entry.actorId === user.id || canManage(user))
+  );
+}
+
+/** An attachment is removed by whoever added it, or a Manager. */
+export function canRemoveAttachment(uploadedById: string, user: User): boolean {
+  return uploadedById === user.id || canManage(user);
+}
+
+/**
+ * The calendar's quick status choices, as workflow actions: each is offered only when that action
+ * is allowed. Pausing for the assignee is a request with a reason, so the task page handles it.
+ */
+export const TRACKER_ACTIONS = {
+  'in-progress': ['confirm', 'resume'],
+  completed: ['complete'],
+  pending: ['hold'],
+} as const satisfies Record<string, readonly TaskAction[]>;
+
+export type TrackerStatus = keyof typeof TRACKER_ACTIONS;
+
+/** The action behind moving a task to `status` from the calendar, if `actions` allow it. */
+export function trackerAction(
+  status: TrackerStatus,
+  actions: readonly TaskAction[],
+): TaskAction | null {
+  return TRACKER_ACTIONS[status].find((action) => actions.includes(action)) ?? null;
 }
 
 /** Past its due date and not finished. */

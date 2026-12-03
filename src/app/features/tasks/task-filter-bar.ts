@@ -1,9 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { byName } from '../../core/collections';
 import { I18n } from '../../core/i18n/i18n';
 import { SORT_COLUMNS, SortColumn, TaskFilters, countActiveFilters } from '../../core/task-filters';
 import { STATUSES } from '../../core/task-meta';
 import { TaskStore } from '../../core/task-store';
 import { TaskListState } from './task-list-state';
+import { TEXT_LIMITS } from '../../core/limits';
+import { debounced } from '../../shared/debounce';
 
 /** How a column's order reads, e.g. "Newest first" or "A to Z": `sort.orders.<wording>`. */
 type OrderWording = 'date' | 'activity' | 'due' | 'priority' | 'status' | 'number' | 'text';
@@ -41,7 +44,10 @@ export class TaskFilterBar {
   protected readonly statuses = STATUSES;
 
   protected readonly sortOptions = computed(() =>
-    SORT_COLUMNS.map((column) => ({ column, label: this.t(`sort.columns.${column}`) })),
+    SORT_COLUMNS.map((column) => ({
+      column,
+      label: this.t(`sort.columns.${column}`),
+    })),
   );
   /** The current order in words: the button that reverses it shows it. */
   protected readonly orderLabel = computed(() => {
@@ -96,6 +102,10 @@ export class TaskFilterBar {
     if (column) this.state.sortBy(column);
   }
 
+  protected readonly searchMaxLength = TEXT_LIMITS.search;
+  /** Searches once typing stops (or at once on Enter), not on every key. */
+  protected readonly searchSoon = debounced((value: string) => this.set('search', value));
+
   protected set(key: keyof TaskFilters, value: string): void {
     this.state.setFilter(key, value);
     // A project of another product or main client would leave the list empty: drop it.
@@ -104,8 +114,4 @@ export class TaskFilterBar {
       this.state.setFilter('projectId', '');
     }
   }
-}
-
-function byName<T extends { name: string }>(items: readonly T[]): T[] {
-  return [...items].sort((a, b) => a.name.localeCompare(b.name));
 }

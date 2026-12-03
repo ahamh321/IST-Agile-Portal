@@ -1,15 +1,18 @@
-import { Component, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { Task } from '../../core/models';
 import { SortColumn } from '../../core/task-filters';
+import { Session } from '../../core/session';
 import { TaskStore } from '../../core/task-store';
-import { isOverdue } from '../../core/task-workflow';
+import { canManage, isOverdue } from '../../core/task-workflow';
 import { Avatar } from '../../shared/avatar';
 import { PriorityBadge, StatusBadge, TypeBadge } from '../../shared/badges';
 import { LocalDatePipe } from '../../shared/local-date-pipe';
+import { TaskBulkBar } from './task-bulk-bar';
 import { TaskListState } from './task-list-state';
+import { TaskLink, TaskPeek } from './task-peek';
 
 /**
  * The task list: cards on phones (one tap opens a task, since double-tapping zooms on touch
@@ -18,7 +21,16 @@ import { TaskListState } from './task-list-state';
  */
 @Component({
   selector: 'app-task-table',
-  imports: [RouterLink, Avatar, LocalDatePipe, PriorityBadge, StatusBadge, TypeBadge],
+  imports: [
+    TaskLink,
+    RouterLink,
+    Avatar,
+    LocalDatePipe,
+    PriorityBadge,
+    StatusBadge,
+    TaskBulkBar,
+    TypeBadge,
+  ],
   templateUrl: './task-table.html',
 })
 export class TaskTable {
@@ -26,13 +38,44 @@ export class TaskTable {
 
   protected readonly store = inject(TaskStore);
   protected readonly state = inject(TaskListState);
-  private readonly router = inject(Router);
+  private readonly peek = inject(TaskPeek);
+  private readonly session = inject(Session);
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   private readonly today = todayKey();
 
   /** The row a single click highlighted. */
   protected readonly selectedId = signal<string | null>(null);
+
+  /** Managers and the Admin can tick rows to change several tasks at once (TaskBulkBar). */
+  protected readonly bulk = computed(() => {
+    const user = this.session.currentUser();
+    return user !== null && canManage(user) && this.store.can('tasks.bulkEdit');
+  });
+  /** The ticked tasks; only ones the list still shows. */
+  protected readonly checked = signal<string[]>([]);
+  protected readonly allChecked = computed(
+    () => this.tasks().length > 0 && this.checked().length === this.tasks().length,
+  );
+
+  constructor() {
+    // Another tab, filter or search changes the rows: drop ticks on rows that went away.
+    effect(() => {
+      const shown = new Set(this.tasks().map((task) => task.id));
+      this.checked.update((ids) => {
+        const kept = ids.filter((id) => shown.has(id));
+        return kept.length === ids.length ? ids : kept;
+      });
+    });
+  }
+
+  protected check(id: string, on: boolean): void {
+    this.checked.update((ids) => (on ? [...ids, id] : ids.filter((item) => item !== id)));
+  }
+
+  protected checkAll(on: boolean): void {
+    this.checked.set(on ? this.tasks().map((task) => task.id) : []);
+  }
 
   protected overdue(task: Task): boolean {
     return isOverdue(task, this.today);
@@ -48,8 +91,10 @@ export class TaskTable {
       : this.t('table.noDue');
   }
 
+  /** Opens the task in the popup, and highlights its row. */
   protected open(task: Task): void {
-    void this.router.navigate(['/tasks', task.id]);
+    this.selectedId.set(task.id);
+    this.peek.open(task.id);
   }
 
   protected sortIndicator(column: SortColumn): string {

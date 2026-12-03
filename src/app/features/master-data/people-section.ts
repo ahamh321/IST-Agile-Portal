@@ -42,6 +42,8 @@ export class PeopleSection {
   protected readonly t = this.i18n.t;
 
   private readonly me = this.session.currentUser;
+  /** Gives people temporary passwords (`people.resetPassword`). */
+  protected readonly canResetPasswords = computed(() => this.store.can('people.resetPassword'));
   /** The roles the signed-in user can give: only the Admin makes Managers, nobody another Admin. */
   protected readonly roles = computed<Role[]>(() => {
     const me = this.me();
@@ -152,6 +154,27 @@ export class PeopleSection {
         this.message.set(this.t('masterData.people.added', { name: user.name }));
       }
       this.dialogOpen.set(false);
+    });
+  }
+
+  /**
+   * A new temporary password for the person being edited, shown once to pass on to them; they
+   * choose their own when they next sign in.
+   */
+  protected resetPassword(): Promise<void> {
+    const row = this.editing();
+    if (
+      !row ||
+      !window.confirm(this.t('masterData.people.confirmReset', { name: row.user.name }))
+    ) {
+      return Promise.resolve();
+    }
+    return this.run(async () => {
+      const password = await this.store.resetPassword(row.user.id);
+      this.dialogOpen.set(false);
+      this.message.set(
+        this.t('masterData.people.passwordReset', { name: row.user.name, password }),
+      );
     });
   }
 

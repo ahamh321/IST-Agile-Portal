@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
 import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { Task, TaskStatus } from '../../core/models';
@@ -11,6 +10,7 @@ import { Avatar } from '../../shared/avatar';
 import { PriorityBadge, TypeBadge } from '../../shared/badges';
 import { LocalDatePipe } from '../../shared/local-date-pipe';
 import { TaskListState } from './task-list-state';
+import { TaskLink, TaskPeek } from './task-peek';
 
 interface BoardColumn {
   status: TaskStatus;
@@ -26,7 +26,7 @@ interface BoardColumn {
  */
 @Component({
   selector: 'app-task-board',
-  imports: [RouterLink, Avatar, PriorityBadge, TypeBadge, LocalDatePipe],
+  imports: [TaskLink, Avatar, PriorityBadge, TypeBadge, LocalDatePipe],
   templateUrl: './task-board.html',
 })
 export class TaskBoard {
@@ -35,7 +35,7 @@ export class TaskBoard {
   protected readonly store = inject(TaskStore);
   private readonly state = inject(TaskListState);
   private readonly session = inject(Session);
-  private readonly router = inject(Router);
+  private readonly peek = inject(TaskPeek);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   private readonly today = todayKey();
@@ -56,7 +56,8 @@ export class TaskBoard {
     return STATUSES.filter((status) => {
       const count = byStatus.get(status)?.length ?? 0;
       if (status === 'rejected') return count > 0 || filters.status === 'rejected';
-      if (status === 'done') return count > 0 || filters.showDone === 'yes' || filters.status === 'done';
+      if (status === 'done')
+        return count > 0 || filters.showDone === 'yes' || filters.status === 'done';
       return true;
     }).map((status) => ({
       status,
@@ -105,7 +106,7 @@ export class TaskBoard {
     event.preventDefault();
     event.stopPropagation();
     if (action === 'approve') {
-      await this.router.navigate(['/tasks', task.id]);
+      this.peek.open(task.id);
       return;
     }
     this.busyId.set(task.id);
@@ -216,7 +217,11 @@ export class TaskBoard {
       return;
     }
 
-    if (target === 'on-hold' && allowed.includes('approve-request') && task.request?.type === 'hold') {
+    if (
+      target === 'on-hold' &&
+      allowed.includes('approve-request') &&
+      task.request?.type === 'hold'
+    ) {
       this.busyId.set(task.id);
       try {
         await this.store.approveRequest(task.id);
@@ -227,7 +232,7 @@ export class TaskBoard {
     }
 
     if (this.canMoveTo(task, target)) {
-      await this.router.navigate(['/tasks', task.id]);
+      this.peek.open(task.id);
     }
   }
 }

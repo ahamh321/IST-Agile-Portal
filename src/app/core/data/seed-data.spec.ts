@@ -139,7 +139,17 @@ describe('createSeedData', () => {
     const inProgress = data.tasks.filter((task) => task.status === 'in-progress');
     const engineers = inProgress.map((task) => task.assigneeId);
     expect(new Set(engineers).size).toBe(engineers.length);
-    expect(engineers).toHaveLength(data.users.filter((user) => user.role === 'engineer').length);
+    // Every engineer with started work has one task in progress. A new engineer with no demo
+    // tasks yet (Adham Hegazy) has none.
+    const working = data.users.filter(
+      (user) =>
+        user.role === 'engineer' &&
+        data.tasks.some(
+          (task) => task.assigneeId === user.id && ['in-progress', 'on-hold'].includes(task.status),
+        ),
+    );
+    expect(engineers).toHaveLength(working.length);
+    expect(working.length).toBeGreaterThan(0);
   });
 
   it('has open requests to put on hold and to resume, on started tasks', () => {
@@ -199,8 +209,14 @@ describe('createSeedData', () => {
     }
     expect(data.notifications.some((notification) => notification.readAt === null)).toBe(true);
     expect(data.notifications.some((notification) => notification.readAt !== null)).toBe(true);
-    // Everyone has something new on the bell in the demo.
-    for (const user of data.users) {
+    // Everyone with demo work, and every Manager, has something new on the bell.
+    const involved = data.users.filter(
+      (user) =>
+        user.role === 'manager' ||
+        user.role === 'admin' ||
+        data.tasks.some((task) => task.createdById === user.id || task.assigneeId === user.id),
+    );
+    for (const user of involved) {
       const unread = data.notifications.filter(
         (notification) => notification.userId === user.id && notification.readAt === null,
       );

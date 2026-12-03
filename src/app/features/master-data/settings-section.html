@@ -19,7 +19,7 @@
       [value]="estimateHours()"
       (input)="estimateHours.set(estimate.value)"
     />
-    <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+    <p class="field-hint">
       {{ t('masterData.settings.estimateHint') }}
     </p>
   </div>
@@ -40,19 +40,64 @@
         </option>
       }
     </select>
-    <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+    <p class="field-hint">
       {{ t('masterData.settings.priorityHint') }}
     </p>
   </div>
 
+  <fieldset>
+    <legend class="field-label">{{ t('masterData.settings.workDays') }}</legend>
+    <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+      @for (day of week; track day) {
+        <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <input
+            #dayBox
+            type="checkbox"
+            class="size-4 accent-brand-600 dark:accent-sky-400"
+            [checked]="workDays().includes(day)"
+            (change)="toggleDay(day, dayBox.checked)"
+          />
+          {{ i18n.weekday(day) }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="grid max-w-80 grid-cols-2 gap-4">
+    <div>
+      <label for="settings-work-start" class="field-label">{{
+        t('masterData.settings.workStart')
+      }}</label>
+      <input
+        #workStartBox
+        id="settings-work-start"
+        type="time"
+        class="field-input"
+        [value]="workStart()"
+        (input)="workStart.set(workStartBox.value)"
+      />
+    </div>
+    <div>
+      <label for="settings-work-end" class="field-label">{{
+        t('masterData.settings.workEnd')
+      }}</label>
+      <input
+        #workEndBox
+        id="settings-work-end"
+        type="time"
+        class="field-input"
+        [value]="workEnd()"
+        (input)="workEnd.set(workEndBox.value)"
+      />
+    </div>
+  </div>
+  <p class="field-hint -mt-3">{{ t('masterData.settings.workHint') }}</p>
+
   @if (error()) {
-    <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+    <p class="error-text" role="alert">{{ error() }}</p>
   }
   @if (message()) {
-    <p
-      class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/12 dark:text-emerald-200"
-      role="status"
-    >
+    <p class="notice-success" role="status">
       {{ message() }}
     </p>
   }

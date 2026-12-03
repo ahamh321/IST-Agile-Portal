@@ -1,0 +1,53 @@
+<div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+  <button
+    type="button"
+    class="btn-ghost p-2 lg:hidden"
+    [attr.aria-label]="t('nav.openMenu')"
+    (click)="openNav.emit()"
+  >
+    <svg
+      class="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+      />
+    </svg>
+  </button>
+
+  <a
+    class="flex shrink-0 items-center lg:hidden"
+    [routerLink]="home()"
+    [attr.aria-label]="t('app.home')"
+  >
+    <app-brand-mark />
+  </a>
+
+  <app-global-search />
+
+  <div class="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+    <app-theme-switch [compact]="true" class="lg:hidden" />
+    <app-notification-bell />
+
+    @if (user()) {
+      @if (canCreate()) {
+        <a
+          routerLink="/tasks/new"
+          class="btn-primary px-3 py-2"
+          [attr.aria-label]="t('nav.newTask')"
+        >
+          <span aria-hidden="true">+</span>
+          <span class="hidden sm:inline">{{ t('nav.newTask') }}</span>
+        </a>
+      }
+
+      <app-user-menu />
+    }
+  </div>
+</div>

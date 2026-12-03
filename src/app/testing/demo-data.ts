@@ -7,6 +7,7 @@ import { createSeedData } from '../core/data/seed-data';
 import { DEMO_DATA } from '../core/demo-mode';
 import { Session } from '../core/session';
 import { TaskStore } from '../core/task-store';
+import { DEFAULT_WORK_SCHEDULE } from '../core/time-tracking';
 
 export function provideDemoData(): (Provider | EnvironmentProviders)[] {
   return [
@@ -40,6 +41,11 @@ export function signInAs(userId: string): void {
     email: `${userId}@ist.example`,
     role: 'engineer',
     active: true,
+    mustChangePassword: false,
+    phone: null,
+    jobTitle: null,
+    bio: null,
+    avatar: null,
   };
   session.signIn(user);
 }
@@ -65,4 +71,17 @@ export function findButton(root: HTMLElement, text: string): HTMLButtonElement {
 
 function normalize(value: string | null | undefined): string {
   return (value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * 10:00 on the next working day (Sunday to Thursday, see DEFAULT_WORK_SCHEDULE), in
+ * milliseconds. Countdowns only run in working hours, so specs that measure time fake the clock
+ * to this, and pass whenever they run.
+ */
+export function nextWorkingMorning(): number {
+  const day = new Date();
+  day.setHours(10, 0, 0, 0);
+  do day.setDate(day.getDate() + 1);
+  while (!DEFAULT_WORK_SCHEDULE.days.includes(day.getDay()));
+  return day.getTime();
 }

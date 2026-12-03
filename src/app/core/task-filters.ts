@@ -19,6 +19,8 @@ export interface TaskFilters {
   createdById: string;
   createdFrom: string;
   createdTo: string;
+  /** A tag (ignoring case). */
+  tag: string;
   /** 'yes' to list Done tasks too (they're hidden by default). */
   showDone: '' | 'yes';
 }
@@ -35,6 +37,7 @@ export const EMPTY_FILTERS: TaskFilters = {
   createdById: '',
   createdFrom: '',
   createdTo: '',
+  tag: '',
   showDone: '',
 };
 
@@ -71,7 +74,9 @@ export function applyFilters(
       (filters.assigneeId === '' || task.assigneeId === filters.assigneeId) &&
       (filters.createdById === '' || task.createdById === filters.createdById) &&
       (filters.createdFrom === '' || dateKeyOf(task.createdAt) >= filters.createdFrom) &&
-      (filters.createdTo === '' || dateKeyOf(task.createdAt) <= filters.createdTo),
+      (filters.createdTo === '' || dateKeyOf(task.createdAt) <= filters.createdTo) &&
+      (filters.tag === '' ||
+        task.tags.some((tag) => tag.toLowerCase() === filters.tag.toLowerCase())),
   );
 }
 

@@ -1,25 +1,19 @@
-import {
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from "@angular/core";
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import {
   ParsedRequirementRow,
   buildRequirementsTemplateXlsx,
   extractRequirementsFromRows,
   parseExcelFile,
   recomputeDuplicates,
-} from "../../core/export/excel-reader";
-import { XLSX_MIME_TYPE } from "../../core/export/xlsx";
-import { I18n } from "../../core/i18n/i18n";
-import { Requirement, RequirementStatus } from "../../core/models";
-import { Session } from "../../core/session";
-import { TaskStore } from "../../core/task-store";
-import { canCreateTasks } from "../../core/task-workflow";
-import { Modal } from "../../shared/modal";
+} from '../../core/export/excel-reader';
+import { XLSX_MIME_TYPE } from '../../core/export/xlsx';
+import { I18n } from '../../core/i18n/i18n';
+import { Requirement, RequirementStatus } from '../../core/models';
+import { TaskStore } from '../../core/task-store';
+import { PriorityBadge } from '../../shared/badges';
+import { Modal } from '../../shared/modal';
+import { TEXT_LIMITS } from '../../core/limits';
+import { debounced } from '../../shared/debounce';
 
 /**
  * Project Requirements & Excel Import screen:
@@ -28,39 +22,37 @@ import { Modal } from "../../shared/modal";
  *   requirements, prevent in-file and existing duplicates, and commit approved rows to the project.
  */
 @Component({
-  selector: "app-requirements-page",
-  imports: [Modal],
-  templateUrl: "./requirements-page.html",
+  selector: 'app-requirements-page',
+  imports: [Modal, PriorityBadge],
+  templateUrl: './requirements-page.html',
 })
 export class RequirementsPage {
   /** Optional query param `?project=...`. */
   readonly project = input<string>();
 
-  private readonly session = inject(Session);
   protected readonly store = inject(TaskStore);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
 
   protected readonly projects = computed(() =>
-    [...this.store.projects()]
-      .filter((p) => p.active)
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    [...this.store.projects()].filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name)),
   );
 
   protected readonly selectedProjectId = linkedSignal(() => {
     const requested = this.project();
     const list = this.projects();
     if (requested && list.some((p) => p.id === requested)) return requested;
-    return list[0]?.id ?? "";
+    return list[0]?.id ?? '';
   });
 
-  protected readonly canEdit = computed(() => {
-    const user = this.session.currentUser();
-    return user !== null && canCreateTasks(user);
-  });
+  /** Adds, imports, edits and deletes requirements (`requirements.manage`). */
+  protected readonly canEdit = computed(() => this.store.can('requirements.manage'));
 
-  protected readonly search = signal("");
-  protected readonly statusFilter = signal<"" | RequirementStatus>("");
+  protected readonly search = signal('');
+  protected readonly searchMaxLength = TEXT_LIMITS.search;
+  /** Filters once typing stops, not on every key. */
+  protected readonly searchSoon = debounced((value: string) => this.search.set(value));
+  protected readonly statusFilter = signal<'' | RequirementStatus>('');
   protected readonly message = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
@@ -74,8 +66,8 @@ export class RequirementsPage {
     const st = this.statusFilter();
     return this.projectRequirements().filter(
       (req) =>
-        (st === "" || req.status === st) &&
-        (q === "" ||
+        (st === '' || req.status === st) &&
+        (q === '' ||
           req.code.toLowerCase().includes(q) ||
           req.title.toLowerCase().includes(q) ||
           req.module.toLowerCase().includes(q) ||
@@ -86,56 +78,62 @@ export class RequirementsPage {
   // Add / Edit Requirement Modal
   protected readonly reqModalOpen = signal(false);
   protected readonly editingReq = signal<Requirement | null>(null);
-  protected readonly formCode = signal("");
-  protected readonly formTitle = signal("");
-  protected readonly formDescription = signal("");
-  protected readonly formModule = signal("");
-  protected readonly formPriority = signal("Medium");
-  protected readonly formStatus = signal<RequirementStatus>("draft");
+  protected readonly formCode = signal('');
+  protected readonly formTitle = signal('');
+  protected readonly formDescription = signal('');
+  protected readonly formModule = signal('');
+  /** A Priority id (master data); new requirements start with the default priority. */
+  /** How many of the tasks the user sees implement the requirement. */
+  protected linkedTaskCount(requirementId: string): number {
+    return this.store.tasks().filter((task) => task.requirementId === requirementId).length;
+  }
+
+  protected readonly formPriority = signal(this.store.settings().defaultPriorityId);
+  /** Active priorities, plus the one the edited requirement has (it may be archived since). */
+  protected readonly priorityOptions = computed(() =>
+    this.store
+      .priorities()
+      .filter((priority) => priority.active || priority.id === this.formPriority()),
+  );
+  protected readonly formStatus = signal<RequirementStatus>('draft');
   protected readonly savingReq = signal(false);
   protected readonly modalError = signal<string | null>(null);
 
   // Excel Preview & Edit Modal
   protected readonly previewOpen = signal(false);
-  protected readonly previewSheetName = signal("Sheet1");
+  protected readonly previewSheetName = signal('Sheet1');
   protected readonly previewRows = signal<ParsedRequirementRow[]>([]);
   protected readonly importing = signal(false);
   protected readonly importError = signal<string | null>(null);
 
   protected readonly previewStats = computed(() => {
     const rows = this.previewRows();
-    const duplicates = rows.filter(
-      (r) => r.duplicateInFile || r.duplicateExisting,
-    ).length;
+    const duplicates = rows.filter((r) => r.duplicateInFile || r.duplicateExisting).length;
     const valid = rows.filter(
-      (r) =>
-        r.include &&
-        !r.missingTitle &&
-        !r.duplicateInFile &&
-        !r.duplicateExisting,
+      (r) => r.include && !r.missingTitle && !r.duplicateInFile && !r.duplicateExisting,
     ).length;
     return { total: rows.length, valid, duplicates };
   });
 
   protected setStatusFilter(value: string): void {
     if (
-      value === "draft" ||
-      value === "approved" ||
-      value === "in-progress" ||
-      value === "completed"
+      value === 'draft' ||
+      value === 'approved' ||
+      value === 'in-progress' ||
+      value === 'completed'
     ) {
       this.statusFilter.set(value);
     } else {
-      this.statusFilter.set("");
+      this.statusFilter.set('');
     }
   }
 
   protected setFormStatus(value: string): void {
     if (
-      value === "draft" ||
-      value === "approved" ||
-      value === "in-progress" ||
-      value === "completed"
+      value === 'draft' ||
+      value === 'approved' ||
+      value === 'in-progress' ||
+      value === 'completed'
     ) {
       this.formStatus.set(value);
     }
@@ -145,20 +143,20 @@ export class RequirementsPage {
     return this.t(`requirements.statuses.${status}`);
   }
 
-  protected reqSourceLabel(source: Requirement["source"]): string {
+  protected reqSourceLabel(source: Requirement['source']): string {
     return this.t(`requirements.sources.${source}`);
   }
 
   protected statusBadgeClass(status: RequirementStatus): string {
     switch (status) {
-      case "completed":
-        return "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300";
-      case "approved":
-        return "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300";
-      case "in-progress":
-        return "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300";
+      case 'completed':
+        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300';
+      case 'approved':
+        return 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300';
+      case 'in-progress':
+        return 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300';
       default:
-        return "bg-slate-100 text-slate-700 dark:bg-[#161d2b] dark:text-slate-300";
+        return 'bg-slate-100 text-slate-700 dark:bg-night-elevated dark:text-slate-300';
     }
   }
 
@@ -166,16 +164,16 @@ export class RequirementsPage {
     const bytes = buildRequirementsTemplateXlsx();
     const blob = new Blob([bytes], { type: XLSX_MIME_TYPE });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
-    a.download = "ist-requirements-template.xlsx";
+    a.download = 'ist-requirements-template.xlsx';
     a.click();
     URL.revokeObjectURL(url);
   }
 
   protected async onExcelSelected(inputEl: HTMLInputElement): Promise<void> {
     const file = inputEl.files?.[0];
-    inputEl.value = "";
+    inputEl.value = '';
     if (!file) return;
 
     this.error.set(null);
@@ -183,54 +181,47 @@ export class RequirementsPage {
     this.importError.set(null);
 
     const lower = file.name.toLowerCase();
-    if (!lower.endsWith(".xlsx") && !lower.endsWith(".xls")) {
-      this.error.set(this.t("requirements.invalidFileType"));
+    if (!lower.endsWith('.xlsx') && !lower.endsWith('.xls')) {
+      this.error.set(this.t('requirements.invalidFileType'));
       return;
     }
 
     try {
       const workbook = await parseExcelFile(file, file.name);
-      const extracted = extractRequirementsFromRows(
-        workbook.rows,
-        this.projectRequirements(),
-      );
+      const extracted = extractRequirementsFromRows(workbook.rows, this.projectRequirements());
       if (extracted.length === 0) {
-        this.error.set(this.t("requirements.emptyWorkbook"));
+        this.error.set(this.t('requirements.emptyWorkbook'));
         return;
       }
       this.previewSheetName.set(workbook.sheetName);
       this.previewRows.set(extracted);
       this.previewOpen.set(true);
     } catch (err) {
-      const code = err instanceof Error ? err.message : "";
-      if (code === "INVALID_FILE_TYPE") {
-        this.error.set(this.t("requirements.invalidFileType"));
-      } else if (code === "EMPTY_WORKBOOK") {
-        this.error.set(this.t("requirements.emptyWorkbook"));
+      const code = err instanceof Error ? err.message : '';
+      if (code === 'INVALID_FILE_TYPE') {
+        this.error.set(this.t('requirements.invalidFileType'));
+      } else if (code === 'EMPTY_WORKBOOK') {
+        this.error.set(this.t('requirements.emptyWorkbook'));
       } else {
-        this.error.set(this.t("requirements.parseError"));
+        this.error.set(this.t('requirements.parseError'));
       }
     }
   }
 
   protected updatePreviewField(
     index: number,
-    field: "code" | "title" | "description" | "module" | "priority",
+    field: 'code' | 'title' | 'description' | 'module' | 'priority',
     value: string,
   ): void {
     const updated = this.previewRows().map((row, idx) =>
       idx === index ? { ...row, [field]: value } : row,
     );
-    this.previewRows.set(
-      recomputeDuplicates(updated, this.projectRequirements()),
-    );
+    this.previewRows.set(recomputeDuplicates(updated, this.projectRequirements()));
   }
 
   protected updatePreviewStatus(index: number, value: string): void {
     const status: RequirementStatus =
-      value === "approved" || value === "in-progress" || value === "completed"
-        ? value
-        : "draft";
+      value === 'approved' || value === 'in-progress' || value === 'completed' ? value : 'draft';
     this.previewRows.update((rows) =>
       rows.map((row, idx) => (idx === index ? { ...row, status } : row)),
     );
@@ -244,20 +235,14 @@ export class RequirementsPage {
 
   protected removePreviewRow(index: number): void {
     const remaining = this.previewRows().filter((_, idx) => idx !== index);
-    this.previewRows.set(
-      recomputeDuplicates(remaining, this.projectRequirements()),
-    );
+    this.previewRows.set(recomputeDuplicates(remaining, this.projectRequirements()));
   }
 
   protected async commitImport(): Promise<void> {
     const pid = this.selectedProjectId();
     if (!pid) return;
     const ready = this.previewRows().filter(
-      (r) =>
-        r.include &&
-        !r.missingTitle &&
-        !r.duplicateInFile &&
-        !r.duplicateExisting,
+      (r) => r.include && !r.missingTitle && !r.duplicateInFile && !r.duplicateExisting,
     );
     if (ready.length === 0) return;
 
@@ -277,9 +262,7 @@ export class RequirementsPage {
       );
       this.previewOpen.set(false);
       this.previewRows.set([]);
-      this.message.set(
-        this.t("requirements.importedSuccess", { count: created.length }),
-      );
+      this.message.set(this.t('requirements.importedSuccess', { count: created.length }));
     } catch (err) {
       this.importError.set(this.i18n.error(err));
     } finally {
@@ -289,12 +272,12 @@ export class RequirementsPage {
 
   protected startAddRequirement(): void {
     this.editingReq.set(null);
-    this.formCode.set("");
-    this.formTitle.set("");
-    this.formDescription.set("");
-    this.formModule.set("");
-    this.formPriority.set("Medium");
-    this.formStatus.set("draft");
+    this.formCode.set('');
+    this.formTitle.set('');
+    this.formDescription.set('');
+    this.formModule.set('');
+    this.formPriority.set(this.store.settings().defaultPriorityId);
+    this.formStatus.set('draft');
     this.modalError.set(null);
     this.reqModalOpen.set(true);
   }

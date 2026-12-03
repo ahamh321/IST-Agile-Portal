@@ -48,8 +48,11 @@ describe('TrackingPage', () => {
         const shown = ['assigned', 'in-progress', 'on-hold'].includes(task.status);
         expect(card.textContent?.includes(task.id)).toBe(shown);
       }
-      // Each engineer works on one task right now in the demo data.
-      expect(card.querySelector('header')?.textContent).toContain('Timer running');
+      // Each engineer with demo work works on one task right now (a new one has none yet).
+      const working = store
+        .tasks()
+        .some((task) => task.assigneeId === engineer.id && task.status === 'in-progress');
+      if (working) expect(card.querySelector('header')?.textContent).toContain('Timer running');
     }
 
     const supportCards = [...supportSection.querySelectorAll('article')];

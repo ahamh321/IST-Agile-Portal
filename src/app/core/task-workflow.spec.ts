@@ -10,6 +10,7 @@ import {
   isOverdue,
   openQuestions,
 } from './task-workflow';
+import { activityExtras, taskExtras } from './data/defaults';
 
 const person = (id: string, name: string, role: User['role']): User => ({
   id,
@@ -17,6 +18,11 @@ const person = (id: string, name: string, role: User['role']): User => ({
   email: `${id}@x`,
   role,
   active: true,
+  mustChangePassword: false,
+  phone: null,
+  jobTitle: null,
+  bio: null,
+  avatar: null,
 });
 const support = person('ts-1', 'Tess Support', 'tech-support');
 const otherSupport = person('ts-2', 'Theo Support', 'tech-support');
@@ -50,6 +56,7 @@ function task(overrides: Partial<Task> = {}): Task {
     request: null,
     createdAt: '2026-01-05T09:00:00.000Z',
     updatedAt: '2026-01-05T09:00:00.000Z',
+    ...taskExtras(),
     ...overrides,
   };
 }
@@ -67,6 +74,7 @@ function entry(overrides: Partial<TaskActivity>): TaskActivity {
     questionId: null,
     relatedTaskId: null,
     changedFields: null,
+    ...activityExtras(),
     ...overrides,
   };
 }
@@ -105,13 +113,14 @@ describe('task workflow', () => {
   it('gives people who see a task through its team only comments and follow-ups', () => {
     const team: ProjectTeam = { memberIds: [otherSupport.id, otherEngineer.id] };
     const question = entry({ id: 'q-1', type: 'question', text: 'Which browser?' });
-    expect(actions(task(), otherSupport, [], team)).toEqual(['comment']);
+    // Duplicating starts a new task, so Tech Support may copy any task they see.
+    expect(actions(task(), otherSupport, [], team)).toEqual(['comment', 'duplicate']);
     expect(actions(assigned(), otherEngineer, [question], team)).toEqual(['comment']);
     expect(actions(assigned({ status: 'in-progress' }), otherEngineer, [], team)).toEqual([
       'comment',
     ]);
     const done = task({ status: 'done', assigneeId: engineer.id });
-    expect(actions(done, otherSupport, [], team)).toEqual(['follow-up', 'comment']);
+    expect(actions(done, otherSupport, [], team)).toEqual(['follow-up', 'comment', 'duplicate']);
   });
 
   it('gives a task only to an engineer on its project’s team, unless the Admin assigns it', () => {
@@ -288,10 +297,10 @@ describe('task workflow', () => {
     const done = task({ status: 'done', assigneeId: engineer.id });
     const rejected = task({ status: 'rejected' });
     expect(actions(done, engineer)).toEqual(['comment']);
-    expect(actions(done, support)).toEqual(['follow-up', 'comment']);
-    expect(actions(done, admin)).toEqual(['delete', 'follow-up', 'comment']);
-    expect(actions(rejected, support)).toEqual(['comment']);
-    expect(actions(rejected, admin)).toEqual(['delete', 'comment']);
+    expect(actions(done, support)).toEqual(['follow-up', 'comment', 'duplicate']);
+    expect(actions(done, admin)).toEqual(['delete', 'follow-up', 'comment', 'duplicate']);
+    expect(actions(rejected, support)).toEqual(['comment', 'duplicate']);
+    expect(actions(rejected, admin)).toEqual(['delete', 'comment', 'duplicate']);
   });
 
   it('finds the questions that have no answer yet', () => {

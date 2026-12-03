@@ -2,6 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { I18n } from '../../core/i18n/i18n';
 import { loadFreshDemoData, provideDemoData, signInAndLoad } from '../../testing/demo-data';
 import { TaskFormPage } from './task-form-page';
+import { addDays, toDateKey } from '../../core/dates';
+
+/** A due date that is always in the future, whenever the spec runs. */
+const FUTURE_DAY = toDateKey(addDays(new Date(), 30));
 
 describe('TaskFormPage', () => {
   beforeEach(async () => {
@@ -144,7 +148,7 @@ describe('TaskFormPage', () => {
     }));
     expect(groups).toEqual([
       { label: 'ForwardingUniFreight team', engineers: ['u-marawan'] },
-      { label: 'Not on the team (Admin only)', engineers: ['u-elgabry', 'u-karim'] },
+      { label: 'Not on the team (Admin only)', engineers: ['u-adham', 'u-elgabry', 'u-karim'] },
     ]);
   });
 
@@ -252,7 +256,7 @@ describe('TaskFormPage', () => {
     await fixture.whenStable();
     expect(root.textContent).toContain('Please choose the date.');
 
-    set('#task-due', '2026-12-01');
+    set('#task-due', FUTURE_DAY);
     set('#task-time', '10:30');
     set('#task-location', 'Egyco head office');
     await fixture.whenStable();
@@ -262,7 +266,7 @@ describe('TaskFormPage', () => {
         {
           type: 'trip',
           status: 'pending-approval',
-          dueDate: '2026-12-01',
+          dueDate: FUTURE_DAY,
           dueTime: '10:30',
           location: 'Egyco head office',
         },

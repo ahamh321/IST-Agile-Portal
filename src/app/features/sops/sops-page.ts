@@ -1,11 +1,12 @@
-import { Component, computed, inject, signal } from "@angular/core";
-import { SopStepInput } from "../../core/data/portal-api";
-import { I18n } from "../../core/i18n/i18n";
-import { Sop, SopStatus } from "../../core/models";
-import { Session } from "../../core/session";
-import { TaskStore } from "../../core/task-store";
-import { canCreateTasks, canManage } from "../../core/task-workflow";
-import { Modal } from "../../shared/modal";
+import { Component, computed, inject, signal } from '@angular/core';
+import { SopStepInput } from '../../core/data/portal-api';
+import { I18n } from '../../core/i18n/i18n';
+import { Sop, SopStatus } from '../../core/models';
+import { Session } from '../../core/session';
+import { TaskStore } from '../../core/task-store';
+import { Modal } from '../../shared/modal';
+import { TEXT_LIMITS } from '../../core/limits';
+import { debounced } from '../../shared/debounce';
 
 interface EditableStep extends SopStepInput {
   key: number;
@@ -19,9 +20,9 @@ interface EditableStep extends SopStepInput {
  * - Preserves approval workflow: Submit -> Manager/Admin Approve or Reject with reason.
  */
 @Component({
-  selector: "app-sops-page",
+  selector: 'app-sops-page',
   imports: [Modal],
-  templateUrl: "./sops-page.html",
+  templateUrl: './sops-page.html',
 })
 export class SopsPage {
   private readonly session = inject(Session);
@@ -32,19 +33,18 @@ export class SopsPage {
   private nextStepKey = 1;
 
   protected readonly currentUser = this.session.currentUser;
-  protected readonly isManager = computed(() => {
-    const user = this.currentUser();
-    return user !== null && canManage(user);
-  });
-  protected readonly canCreate = computed(() => {
-    const user = this.currentUser();
-    return user !== null && canCreateTasks(user);
-  });
+  /** Approves SOPs and edits any of them (`sops.approve`). */
+  protected readonly isManager = computed(() => this.store.can('sops.approve'));
+  /** Writes SOPs (`sops.write`). */
+  protected readonly canCreate = computed(() => this.store.can('sops.write'));
 
   // Filters
-  protected readonly search = signal("");
-  protected readonly statusFilter = signal<"" | SopStatus>("");
-  protected readonly projectFilter = signal("");
+  protected readonly search = signal('');
+  protected readonly searchMaxLength = TEXT_LIMITS.search;
+  /** Filters once typing stops, not on every key. */
+  protected readonly searchSoon = debounced((value: string) => this.search.set(value));
+  protected readonly statusFilter = signal<'' | SopStatus>('');
+  protected readonly projectFilter = signal('');
 
   // UI state
   protected readonly expandedRevisions = signal<ReadonlySet<string>>(new Set());
@@ -54,10 +54,10 @@ export class SopsPage {
   // Create / Edit Modal state
   protected readonly editorOpen = signal(false);
   protected readonly editingSop = signal<Sop | null>(null);
-  protected readonly title = signal("");
-  protected readonly description = signal("");
-  protected readonly projectId = signal("");
-  protected readonly revisionSummary = signal("");
+  protected readonly title = signal('');
+  protected readonly description = signal('');
+  protected readonly projectId = signal('');
+  protected readonly revisionSummary = signal('');
   protected readonly steps = signal<EditableStep[]>([]);
   protected readonly saving = signal(false);
   protected readonly modalError = signal<string | null>(null);
@@ -65,13 +65,11 @@ export class SopsPage {
   // Reject Modal state
   protected readonly rejectOpen = signal(false);
   protected readonly rejectingSop = signal<Sop | null>(null);
-  protected readonly rejectReason = signal("");
+  protected readonly rejectReason = signal('');
   protected readonly rejecting = signal(false);
 
   protected readonly projects = computed(() =>
-    [...this.store.projects()]
-      .filter((p) => p.active)
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    [...this.store.projects()].filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name)),
   );
 
   protected readonly visibleSops = computed(() => {
@@ -82,15 +80,13 @@ export class SopsPage {
       .sops()
       .filter(
         (sop) =>
-          (status === "" || sop.status === status) &&
-          (project === "" || sop.projectId === project) &&
-          (q === "" ||
+          (status === '' || sop.status === status) &&
+          (project === '' || sop.projectId === project) &&
+          (q === '' ||
             sop.title.toLowerCase().includes(q) ||
             sop.description.toLowerCase().includes(q) ||
             sop.steps.some(
-              (s) =>
-                s.title.toLowerCase().includes(q) ||
-                s.note.toLowerCase().includes(q),
+              (s) => s.title.toLowerCase().includes(q) || s.note.toLowerCase().includes(q),
             )),
       )
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -99,30 +95,26 @@ export class SopsPage {
   protected canEditSop(sop: Sop): boolean {
     const user = this.currentUser();
     if (!user) return false;
-    if (canManage(user)) return true;
+    if (this.isManager()) return true;
     return (
-      canCreateTasks(user) &&
+      this.canCreate() &&
       sop.createdById === user.id &&
-      (sop.status === "draft" || sop.status === "rejected")
+      (sop.status === 'draft' || sop.status === 'rejected')
     );
   }
 
   protected canSubmitSop(sop: Sop): boolean {
     const user = this.currentUser();
     if (!user) return false;
-    if (sop.status !== "draft" && sop.status !== "rejected") return false;
-    return canManage(user) || sop.createdById === user.id;
+    if (sop.status !== 'draft' && sop.status !== 'rejected') return false;
+    return this.isManager() || (this.canCreate() && sop.createdById === user.id);
   }
 
   protected canDeleteSop(sop: Sop): boolean {
     const user = this.currentUser();
     if (!user) return false;
-    if (canManage(user)) return true;
-    return (
-      canCreateTasks(user) &&
-      sop.createdById === user.id &&
-      sop.status === "draft"
-    );
+    if (this.isManager()) return true;
+    return this.canCreate() && sop.createdById === user.id && sop.status === 'draft';
   }
 
   protected sopStatusLabel(status: SopStatus): string {
@@ -131,27 +123,27 @@ export class SopsPage {
 
   protected statusBadgeClass(status: SopStatus): string {
     switch (status) {
-      case "approved":
-        return "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300";
-      case "pending-approval":
-        return "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300";
-      case "rejected":
-        return "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300";
+      case 'approved':
+        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300';
+      case 'pending-approval':
+        return 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300';
+      case 'rejected':
+        return 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300';
       default:
-        return "bg-slate-100 text-slate-700 dark:bg-[#161d2b] dark:text-slate-300";
+        return 'bg-slate-100 text-slate-700 dark:bg-night-elevated dark:text-slate-300';
     }
   }
 
   protected setStatusFilter(value: string): void {
     if (
-      value === "draft" ||
-      value === "pending-approval" ||
-      value === "approved" ||
-      value === "rejected"
+      value === 'draft' ||
+      value === 'pending-approval' ||
+      value === 'approved' ||
+      value === 'rejected'
     ) {
       this.statusFilter.set(value);
     } else {
-      this.statusFilter.set("");
+      this.statusFilter.set('');
     }
   }
 
@@ -168,10 +160,10 @@ export class SopsPage {
 
   protected startNewSop(): void {
     this.editingSop.set(null);
-    this.title.set("");
-    this.description.set("");
-    this.projectId.set("");
-    this.revisionSummary.set("");
+    this.title.set('');
+    this.description.set('');
+    this.projectId.set('');
+    this.revisionSummary.set('');
     this.steps.set([this.blankStep()]);
     this.modalError.set(null);
     this.editorOpen.set(true);
@@ -181,8 +173,8 @@ export class SopsPage {
     this.editingSop.set(sop);
     this.title.set(sop.title);
     this.description.set(sop.description);
-    this.projectId.set(sop.projectId ?? "");
-    this.revisionSummary.set("");
+    this.projectId.set(sop.projectId ?? '');
+    this.revisionSummary.set('');
     this.steps.set(
       sop.steps.map((step) => ({
         key: this.nextStepKey++,
@@ -218,13 +210,11 @@ export class SopsPage {
 
   protected updateStepField(
     key: number,
-    field: "title" | "description" | "note",
+    field: 'title' | 'description' | 'note',
     value: string,
   ): void {
     this.steps.update((list) =>
-      list.map((step) =>
-        step.key === key ? { ...step, [field]: value } : step,
-      ),
+      list.map((step) => (step.key === key ? { ...step, [field]: value } : step)),
     );
   }
 
@@ -235,11 +225,7 @@ export class SopsPage {
   }
 
   /** Inline note update directly from an SOP card (persists & bumps version). */
-  protected async saveInlineStepNote(
-    sop: Sop,
-    stepId: string,
-    note: string,
-  ): Promise<void> {
+  protected async saveInlineStepNote(sop: Sop, stepId: string, note: string): Promise<void> {
     this.error.set(null);
     try {
       await this.store.updateSop(sop.id, {
@@ -247,9 +233,9 @@ export class SopsPage {
         description: sop.description,
         projectId: sop.projectId,
         steps: sop.steps.map((s) => (s.id === stepId ? { ...s, note } : s)),
-        revisionSummary: "Updated step note",
+        revisionSummary: 'Updated step note',
       });
-      this.message.set(this.t("sops.lineNoteSaved"));
+      this.message.set(this.t('sops.lineNoteSaved'));
     } catch (err) {
       this.error.set(this.i18n.error(err));
     }
@@ -266,10 +252,8 @@ export class SopsPage {
         title: sop.title,
         description: sop.description,
         projectId: sop.projectId,
-        steps: sop.steps.map((s) =>
-          s.id === stepId ? { ...s, completed } : s,
-        ),
-        revisionSummary: completed ? "Completed SOP step" : "Reopened SOP step",
+        steps: sop.steps.map((s) => (s.id === stepId ? { ...s, completed } : s)),
+        revisionSummary: completed ? 'Completed SOP step' : 'Reopened SOP step',
       });
     } catch (err) {
       this.error.set(this.i18n.error(err));
@@ -285,15 +269,13 @@ export class SopsPage {
         title: this.title(),
         description: this.description(),
         projectId: this.projectId() || null,
-        steps: this.steps().map(
-          ({ id, title, description, note, completed }) => ({
-            id,
-            title,
-            description,
-            note,
-            completed,
-          }),
-        ),
+        steps: this.steps().map(({ id, title, description, note, completed }) => ({
+          id,
+          title,
+          description,
+          note,
+          completed,
+        })),
         status: targetStatus,
         revisionSummary: this.revisionSummary().trim() || undefined,
       };
@@ -330,7 +312,7 @@ export class SopsPage {
 
   protected startRejectSop(sop: Sop): void {
     this.rejectingSop.set(sop);
-    this.rejectReason.set("");
+    this.rejectReason.set('');
     this.modalError.set(null);
     this.rejectOpen.set(true);
   }
@@ -362,9 +344,9 @@ export class SopsPage {
   private blankStep(): EditableStep {
     return {
       key: this.nextStepKey++,
-      title: "",
-      description: "",
-      note: "",
+      title: '',
+      description: '',
+      note: '',
       completed: false,
     };
   }

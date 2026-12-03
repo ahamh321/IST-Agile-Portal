@@ -93,6 +93,11 @@
       {{ t('actions.complete') }}
     </button>
   }
+  @if (has('duplicate') && !compact()) {
+    <a routerLink="/tasks/new" [queryParams]="{ copy: task().id }" class="btn-secondary">
+      {{ t('actions.duplicate') }}
+    </a>
+  }
   @if (has('follow-up')) {
     <a routerLink="/tasks/new" [queryParams]="{ followUp: task().id }" class="btn-primary">
       {{ t('actions.followUp') }}
@@ -105,7 +110,9 @@
   </p>
 }
 @if (note()) {
-  <p class="actions-note mt-2 text-xs text-slate-500 lg:text-end dark:text-slate-400">{{ note() }}</p>
+  <p class="actions-note mt-2 text-xs text-slate-500 lg:text-end dark:text-slate-400">
+    {{ note() }}
+  </p>
 }
 
 <!-- Each dialog exists only while its action is allowed. -->
@@ -180,7 +187,7 @@
           </p>
         }
         @if (engineerOptions().others.length > 0) {
-          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p class="field-hint">
             {{ t('actions.adminBypass') }}
           </p>
         }
@@ -235,9 +242,9 @@
         </div>
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -273,9 +280,9 @@
         ></textarea>
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -323,15 +330,15 @@
           </p>
         }
         @if (reassignOptions().others.length > 0) {
-          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p class="field-hint">
             {{ t('actions.adminBypass') }}
           </p>
         }
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -365,9 +372,9 @@
         ></textarea>
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -406,9 +413,9 @@
         ></textarea>
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -429,15 +436,15 @@
   >
     <form class="space-y-4" (submit)="$event.preventDefault(); deleteTask()">
       <p
-        class="rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 dark:bg-[#161d2b] dark:text-slate-200"
+        class="rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 dark:bg-night-elevated dark:text-slate-200"
         dir="auto"
       >
         {{ task().title }}
       </p>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -476,9 +483,9 @@
         ></textarea>
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -514,9 +521,9 @@
         ></textarea>
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
@@ -559,9 +566,9 @@
         ></textarea>
       </div>
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
-      <div class="flex justify-end gap-3 pt-2">
+      <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>

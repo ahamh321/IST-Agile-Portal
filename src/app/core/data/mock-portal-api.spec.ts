@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signInAs } from '../../testing/demo-data';
+import { nextWorkingMorning, signInAs } from '../../testing/demo-data';
 import { addDays, toDateKey } from '../dates';
 import { DEMO_DATA } from '../demo-mode';
 import { LabelColor } from '../models';
@@ -11,6 +11,10 @@ import {
 } from './mock-portal-api';
 import { NewTaskInput, PortalApiError } from './portal-api';
 import { createSeedData } from './seed-data';
+import { DEFAULT_WORK_SCHEDULE } from '../time-tracking';
+
+/** A due date that is always in the future, whenever the spec runs. */
+const FUTURE_DAY = toDateKey(addDays(new Date(), 30));
 
 const newTask: NewTaskInput = {
   title: 'Report shows the wrong totals',
@@ -57,14 +61,14 @@ describe('MockPortalApi', () => {
     const approved = await api.approve(task.id, {
       assigneeId: 'u-marawan',
       priority: 'high',
-      dueDate: '2026-12-01',
+      dueDate: FUTURE_DAY,
       estimateMinutes: 360,
     });
     expect(approved.task).toMatchObject({
       status: 'assigned',
       assigneeId: 'u-marawan',
       priority: 'high',
-      dueDate: '2026-12-01',
+      dueDate: FUTURE_DAY,
       estimateMinutes: 360,
     });
     expect(approved.added[0].changedFields).toEqual(['priority', 'dueDate']);
@@ -295,7 +299,9 @@ describe('MockPortalApi', () => {
   it('counts the estimate down while in progress; only an Admin stops and restarts work', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
-      const start = Date.now();
+      // In working hours: the countdown only runs then (Settings → working days and hours).
+      const start = nextWorkingMorning();
+      vi.setSystemTime(start);
       signInAs('u-islam');
       for (const estimateMinutes of [0, 200 * 60 + 1, Number.NaN]) {
         await expect(
@@ -498,16 +504,29 @@ describe('MockPortalApi', () => {
 
     // Settings: the defaults for new tasks.
     await expect(
-      api.updateSettings({ defaultEstimateMinutes: 0, defaultPriorityId: 'low' }),
+      api.updateSettings({
+        defaultEstimateMinutes: 0,
+        defaultPriorityId: 'low',
+        workSchedule: DEFAULT_WORK_SCHEDULE,
+      }),
     ).rejects.toMatchObject({ code: 'invalid-estimate' });
     await expect(
-      api.updateSettings({ defaultEstimateMinutes: 120, defaultPriorityId: 'nope' }),
+      api.updateSettings({
+        defaultEstimateMinutes: 120,
+        defaultPriorityId: 'nope',
+        workSchedule: DEFAULT_WORK_SCHEDULE,
+      }),
     ).rejects.toMatchObject({ code: 'priority-required' });
     const settings = await api.updateSettings({
       defaultEstimateMinutes: 120,
       defaultPriorityId: urgent.id,
+      workSchedule: DEFAULT_WORK_SCHEDULE,
     });
-    expect(settings).toEqual({ defaultEstimateMinutes: 120, defaultPriorityId: urgent.id });
+    expect(settings).toEqual({
+      defaultEstimateMinutes: 120,
+      defaultPriorityId: urgent.id,
+      workSchedule: DEFAULT_WORK_SCHEDULE,
+    });
     expect((await api.createTask({ ...newTask, assigneeId: 'u-karim' })).task.estimateMinutes).toBe(
       120,
     );
@@ -968,7 +987,12 @@ describe('MockPortalApi', () => {
     await expect(api.createProject({ ...fleet, name: ' ' })).rejects.toMatchObject({
       code: 'name-required',
     });
-    const minimal = await api.createProject({ name: 'MinimalProject', productId: '', clientId: null, memberIds: [] });
+    const minimal = await api.createProject({
+      name: 'MinimalProject',
+      productId: '',
+      clientId: null,
+      memberIds: [],
+    });
     expect(minimal).toMatchObject({
       name: 'MinimalProject',
       productId: null,

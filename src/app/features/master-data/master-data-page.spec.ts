@@ -7,6 +7,7 @@ import {
   signInAndLoad,
 } from '../../testing/demo-data';
 import { MasterDataPage } from './master-data-page';
+import { DEFAULT_WORK_SCHEDULE } from '../../core/time-tracking';
 
 describe('MasterDataPage', () => {
   beforeEach(async () => {
@@ -76,6 +77,7 @@ describe('MasterDataPage', () => {
       `Main clients ${store.clients().length}`,
       `Task types ${store.taskTypes().length}`,
       `Priorities ${store.priorities().length}`,
+      'Roles & permissions',
       'Settings',
     ]);
     expect(root.querySelector('[aria-current="page"]')?.textContent).toContain('Main clients');
@@ -133,7 +135,12 @@ describe('MasterDataPage', () => {
     submit(root);
 
     await vi.waitFor(() =>
-      expect(store.settings()).toEqual({ defaultEstimateMinutes: 360, defaultPriorityId: 'high' }),
+      expect(store.settings()).toEqual({
+        defaultEstimateMinutes: 360,
+        defaultPriorityId: 'high',
+        // The working hours were left as they were.
+        workSchedule: DEFAULT_WORK_SCHEDULE,
+      }),
     );
     await fixture.whenStable();
     expect(root.textContent).toContain('Settings saved.');

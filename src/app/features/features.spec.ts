@@ -127,11 +127,22 @@ describe('IST Agile Portal 8 New Feature Requirements', () => {
     const calEl = cal.nativeElement as HTMLElement;
     expect(calEl.textContent).toContain('My Calendar');
 
-    // Update a task tracker status and verify Dashboard updates automatically
+    // The calendar's quick status follows the workflow: an assigned task is confirmed first, and
+    // only a task in progress can be marked done.
     const myTask = store.tasks().find((t) => t.assigneeId === 'u-karim' && t.status === 'assigned');
     if (myTask) {
-      await store.setTrackerTaskStatus(myTask.id, 'completed');
-      expect(store.task(myTask.id)?.status).toBe('done');
+      await expect(store.setTrackerTaskStatus(myTask.id, 'completed')).rejects.toMatchObject({
+        code: 'not-allowed',
+      });
+      await store.setTrackerTaskStatus(myTask.id, 'in-progress');
+      const confirmed = store.task(myTask.id)?.status;
+      if (confirmed === 'in-progress') {
+        await store.setTrackerTaskStatus(myTask.id, 'completed');
+        expect(store.task(myTask.id)?.status).toBe('done');
+      } else {
+        // Busy with another task, it waits on hold until a Manager starts it.
+        expect(confirmed).toBe('on-hold');
+      }
     }
   });
 

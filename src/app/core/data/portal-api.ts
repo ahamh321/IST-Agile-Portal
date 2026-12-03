@@ -1,4 +1,5 @@
 import { ErrorCode } from '../i18n/translations-en';
+import { RolePermissions } from '../permissions';
 import {
   Client,
   DelaySource,
@@ -11,13 +12,17 @@ import {
   Product,
   Project,
   ProjectDelay,
+  Recurrence,
   Requirement,
   RequirementStatus,
   Role,
   Sop,
   SopStatus,
+  Sprint,
+  SprintStatus,
   Task,
   TaskActivity,
+  TaskLinkType,
   TaskType,
   User,
 } from '../models';
@@ -49,6 +54,18 @@ export interface PortalData {
   requirements: Requirement[];
   /** Active and resolved project delays (client vs internal). */
   delays: ProjectDelay[];
+  /** Sprints, newest first. */
+  sprints: Sprint[];
+  /** What each role may open and do (see permissions.ts). */
+  rolePermissions: RolePermissions;
+}
+
+/** What people change on their own profile. Email and role stay with the Managers and the Admin. */
+export interface ProfileInput {
+  name: string;
+  phone: string | null;
+  jobTitle: string | null;
+  bio: string | null;
 }
 
 /** The editable fields of a task. */
@@ -67,6 +84,13 @@ export interface TaskInput {
   dueTime: string | null;
   /** Tech Support's types only (where the trip goes); ignored for the others. */
   location: string | null;
+  // Left out (undefined), these keep what the task has.
+  /** Free labels: up to MAX_TAGS, each up to MAX_TAG_LENGTH characters. */
+  tags?: string[];
+  /** A requirement of the task's project. */
+  requirementId?: string | null;
+  /** Weekly or monthly needs a due date to count from. */
+  recurrence?: Recurrence;
 }
 
 export interface NewTaskInput extends TaskInput {
@@ -219,119 +243,265 @@ export interface DelayInput {
 
 export type TrackerTaskStatus = 'pending' | 'in-progress' | 'completed';
 
-/**
- * The only boundary between the screens and the data source. Phase 1 binds MockPortalApi
- * (browser storage) in app.config.ts; the backend phase replaces that one line with an
- * HTTP implementation. The acting user is implied (the session or, later, the login token).
- */
-export abstract class PortalApi {
+/** A line of a task's checklist, as saved: an id keeps an existing line. */
+export interface ChecklistItemInput {
+  id?: string;
+  text: string;
+  done: boolean;
+}
+
+/** A file to attach: its content as a data URL (base64). */
+export interface AttachmentUpload {
+  name: string;
+  type: string;
+  dataUrl: string;
+}
+
+/** An attachment's content, for download or preview. */
+export interface AttachmentContent {
+  name: string;
+  type: string;
+  dataUrl: string;
+}
+
+/** One subtask a Manager splits off a task: who does it and how long it should take. */
+export interface SubtaskInput {
+  title: string;
+  /** Empty: the parent's description. */
+  description: string;
+  assigneeId: string;
+  /** Null: the default estimate (Settings). */
+  estimateMinutes: number | null;
+  /** Null: the parent's due date. */
+  dueDate: string | null;
+}
+
+/** Sprint planning for one task: its sprint (null: the backlog) and story points. */
+export interface TaskPlanInput {
+  sprintId: string | null;
+  storyPoints: number | null;
+}
+
+export interface SprintInput {
+  name: string;
+  goal: string;
+  startDate: string;
+  endDate: string;
+  status: SprintStatus;
+}
+
+/** Signing in and loading everything the signed-in user may see. */
+export interface SessionApi {
   /** Checks an email and password; the backend phase returns a token here as well. */
-  abstract signIn(email: string, password: string): Promise<User>;
-  abstract loadAll(): Promise<PortalData>;
+  signIn(email: string, password: string): Promise<User>;
+  loadAll(): Promise<PortalData>;
+  resetDemoData(): Promise<PortalData>;
+  /**
+   * Calls `listener` when the data changes somewhere else (another tab now; the server's push
+   * messages later), so the screens can reload. Returns a function that stops listening.
+   */
+  onExternalChange(listener: () => void): () => void;
+  /** The signed-in user chooses a new password (see PASSWORD_RULES). */
+  changePassword(currentPassword: string, newPassword: string): Promise<User>;
+  /** The signed-in user's own profile: name, phone, job title, bio. */
+  updateProfile(input: ProfileInput): Promise<User>;
+  /** The signed-in user's picture, as a data URL (see profile.ts); null removes it. */
+  setProfilePicture(dataUrl: string | null): Promise<User>;
+}
 
-  // Master data, Admin only. Anything tasks use can't be deleted (that would break their
-  // history): deactivate the person, or archive the project, client, task type or priority.
-
+/**
+ * Master data, Admin only. Anything tasks use can't be deleted (that would break their history):
+ * deactivate the person, or archive the project, client, task type or priority.
+ */
+export interface MasterDataApi {
   /** Adds an engineer or a Tech Support member. */
-  abstract createUser(input: NewUserInput): Promise<User>;
+  createUser(input: NewUserInput): Promise<User>;
   /**
    * The role can only change while they have no tasks; engineers with active tasks stay active.
    * Deactivating someone or changing their role takes them off their projects' teams.
    */
-  abstract updateUser(userId: string, input: UserInput): Promise<User>;
-  abstract deleteUser(userId: string): Promise<void>;
-  abstract createProduct(input: NewNamedItemInput): Promise<Product>;
-  abstract updateProduct(productId: string, input: NamedItemInput): Promise<Product>;
+  updateUser(userId: string, input: UserInput): Promise<User>;
+  deleteUser(userId: string): Promise<void>;
+  createProduct(input: NewNamedItemInput): Promise<Product>;
+  updateProduct(productId: string, input: NamedItemInput): Promise<Product>;
   /** Only products no project uses. */
-  abstract deleteProduct(productId: string): Promise<void>;
-  abstract createProject(input: NewProjectInput): Promise<Project>;
-  abstract updateProject(projectId: string, input: ProjectInput): Promise<Project>;
+  deleteProduct(productId: string): Promise<void>;
+  createProject(input: NewProjectInput): Promise<Project>;
+  updateProject(projectId: string, input: ProjectInput): Promise<Project>;
   /** Only projects no task uses. */
-  abstract deleteProject(projectId: string): Promise<void>;
+  deleteProject(projectId: string): Promise<void>;
   /** Adds a configurable project phase to the master list. */
-  abstract addProjectPhase(name: string): Promise<string[]>;
+  addProjectPhase(name: string): Promise<string[]>;
   /** Main clients; deleting one needs no project to use it. */
-  abstract createClient(input: NewNamedItemInput): Promise<Client>;
-  abstract updateClient(clientId: string, input: NamedItemInput): Promise<Client>;
-  abstract deleteClient(clientId: string): Promise<void>;
+  createClient(input: NewNamedItemInput): Promise<Client>;
+  updateClient(clientId: string, input: NamedItemInput): Promise<Client>;
+  deleteClient(clientId: string): Promise<void>;
   /** New task types are done by engineers; only Trip is done by Tech Support, for now. */
-  abstract createTaskType(input: NewLabelInput): Promise<TaskType>;
+  createTaskType(input: NewLabelInput): Promise<TaskType>;
   /** Who does the type's tasks (TaskType.doneBy) stays as it is. */
-  abstract updateTaskType(typeId: string, input: LabelInput): Promise<TaskType>;
+  updateTaskType(typeId: string, input: LabelInput): Promise<TaskType>;
   /** Only types no task uses, and not Trip: it's the only type Tech Support do, for now. */
-  abstract deleteTaskType(typeId: string): Promise<void>;
+  deleteTaskType(typeId: string): Promise<void>;
   /** A new priority starts as the most urgent; reorder it after. */
-  abstract createPriority(input: NewLabelInput): Promise<Priority>;
+  createPriority(input: NewLabelInput): Promise<Priority>;
   /** The default priority (see Settings) can't be archived. */
-  abstract updatePriority(priorityId: string, input: LabelInput): Promise<Priority>;
-  abstract deletePriority(priorityId: string): Promise<void>;
+  updatePriority(priorityId: string, input: LabelInput): Promise<Priority>;
+  deletePriority(priorityId: string): Promise<void>;
   /** Every priority's id, most urgent first. Returns the priorities with their new levels. */
-  abstract reorderPriorities(ids: readonly string[]): Promise<Priority[]>;
-  abstract updateSettings(input: PortalSettings): Promise<PortalSettings>;
+  reorderPriorities(ids: readonly string[]): Promise<Priority[]>;
+  updateSettings(input: PortalSettings): Promise<PortalSettings>;
+  /**
+   * Gives the person a new temporary password, returned once so the Admin can pass it on; they
+   * must choose their own when they next sign in.
+   */
+  resetPassword(userId: string): Promise<string>;
+  /**
+   * The Admin's role-permission matrix (`rbac.manage`). Locked settings keep their fixed values
+   * (see isLocked); returns the matrix as saved.
+   */
+  updateRolePermissions(matrix: RolePermissions): Promise<RolePermissions>;
+}
 
-  // Tasks
-  abstract createTask(input: NewTaskInput): Promise<TaskChange>;
-  abstract updateTask(taskId: string, input: TaskInput): Promise<TaskChange>;
-  abstract deleteTask(taskId: string): Promise<void>;
-  abstract approve(taskId: string, input: ApprovalInput): Promise<TaskChange>;
-  abstract reject(taskId: string, reason: string): Promise<TaskChange>;
+/** Tasks and their workflow (see task-workflow.ts). */
+export interface TaskApi {
+  createTask(input: NewTaskInput): Promise<TaskChange>;
+  updateTask(taskId: string, input: TaskInput): Promise<TaskChange>;
+  deleteTask(taskId: string): Promise<void>;
+  approve(taskId: string, input: ApprovalInput): Promise<TaskChange>;
+  reject(taskId: string, reason: string): Promise<TaskChange>;
   /**
    * The assignee received the task: it goes In Progress and its countdown starts, or On Hold if
    * they already have a task in progress.
    */
-  abstract confirm(taskId: string): Promise<TaskChange>;
+  confirm(taskId: string): Promise<TaskChange>;
   /** Admin: stops work on a task in progress. */
-  abstract hold(taskId: string, note: string | null): Promise<TaskChange>;
+  hold(taskId: string, note: string | null): Promise<TaskChange>;
   /** Admin: puts a task on hold back in progress (the assignee's other one goes on hold). */
-  abstract resume(taskId: string): Promise<TaskChange>;
+  resume(taskId: string): Promise<TaskChange>;
   /** The assignee asks an Admin to put their task on hold. */
-  abstract requestHold(taskId: string, reason: string): Promise<TaskChange>;
+  requestHold(taskId: string, reason: string): Promise<TaskChange>;
   /** The assignee asks an Admin to put their task back in progress. */
-  abstract requestResume(taskId: string): Promise<TaskChange>;
-  abstract cancelRequest(taskId: string): Promise<TaskChange>;
+  requestResume(taskId: string): Promise<TaskChange>;
+  cancelRequest(taskId: string): Promise<TaskChange>;
   /** Admin: does what the assignee asked for. */
-  abstract approveRequest(taskId: string): Promise<TaskChange>;
-  abstract declineRequest(taskId: string, reason: string | null): Promise<TaskChange>;
+  approveRequest(taskId: string): Promise<TaskChange>;
+  declineRequest(taskId: string, reason: string | null): Promise<TaskChange>;
   /** With an optional note: for a trip, how it went. */
-  abstract complete(taskId: string, note: string | null): Promise<TaskChange>;
-  abstract reassign(taskId: string, assigneeId: string): Promise<TaskChange>;
-  abstract comment(taskId: string, text: string): Promise<TaskChange>;
-  abstract ask(taskId: string, question: string): Promise<TaskChange>;
-  abstract answer(taskId: string, questionId: string, text: string): Promise<TaskChange>;
-  /** Calendar/Tracker quick status transition (Pending / In Progress / Completed). */
-  abstract setTrackerTaskStatus(taskId: string, status: TrackerTaskStatus): Promise<TaskChange>;
+  complete(taskId: string, note: string | null): Promise<TaskChange>;
+  reassign(taskId: string, assigneeId: string): Promise<TaskChange>;
+  /** `mentionIds`: people the comment mentions (@name), who must be able to see the task. */
+  comment(taskId: string, text: string, mentionIds?: readonly string[]): Promise<TaskChange>;
+  /** The author changes a comment, or an unanswered question. */
+  editEntry(
+    taskId: string,
+    entryId: string,
+    text: string,
+    mentionIds?: readonly string[],
+  ): Promise<TaskChange>;
+  /** The author or a Manager deletes a comment: its text goes, the entry says it was deleted. */
+  deleteEntry(taskId: string, entryId: string): Promise<TaskChange>;
+  /** Replaces the checklist (its subtasks). */
+  setChecklist(taskId: string, items: readonly ChecklistItemInput[]): Promise<TaskChange>;
+  addLink(taskId: string, type: TaskLinkType, otherTaskId: string): Promise<TaskChange>;
+  removeLink(taskId: string, type: TaskLinkType, otherTaskId: string): Promise<TaskChange>;
+  /** Starts or stops hearing about the task. */
+  setWatching(taskId: string, watching: boolean): Promise<TaskChange>;
+  /** See ATTACHMENT_TYPES and the size limits in attachments.ts. */
+  addAttachment(taskId: string, file: AttachmentUpload): Promise<TaskChange>;
+  removeAttachment(taskId: string, attachmentId: string): Promise<TaskChange>;
+  downloadAttachment(taskId: string, attachmentId: string): Promise<AttachmentContent>;
+  /** Adds time worked by hand (minutes), with an optional note. */
+  logTime(taskId: string, minutes: number, note: string | null): Promise<TaskChange>;
+  /**
+   * Admin: splits the task into subtasks (up to MAX_SUBTASKS at a time), each assigned straight
+   * away to someone on the project's team. Returns the parent, with the subtasks in `others`.
+   */
+  addSubtasks(taskId: string, subtasks: readonly SubtaskInput[]): Promise<TaskChange>;
+  /** Admin: the task's sprint and story points. */
+  planTask(taskId: string, input: TaskPlanInput): Promise<TaskChange>;
+  /** Puts back a task its deleter removed in the last few minutes (see RESTORE_WINDOW_MS). */
+  restoreTask(taskId: string): Promise<TaskChange>;
+  ask(taskId: string, question: string): Promise<TaskChange>;
+  answer(taskId: string, questionId: string, text: string): Promise<TaskChange>;
+  /**
+   * The calendar's quick status change, through the same rules as the task page (see
+   * TRACKER_ACTIONS): confirm or resume, mark done, or put on hold.
+   */
+  setTrackerTaskStatus(taskId: string, status: TrackerTaskStatus): Promise<TaskChange>;
+}
 
-  // SOP & Approvals (Req 2)
-  abstract createSop(input: SopInput): Promise<Sop>;
-  abstract updateSop(sopId: string, input: SopInput): Promise<Sop>;
-  abstract submitSop(sopId: string): Promise<Sop>;
-  abstract approveSop(sopId: string): Promise<Sop>;
-  abstract rejectSop(sopId: string, reason: string): Promise<Sop>;
-  abstract deleteSop(sopId: string): Promise<void>;
+/** The signed-in user's notifications. */
+export interface NotificationApi {
+  /** Marks the signed-in user's notifications as read: the given ids, or all of them. */
+  markNotificationsRead(ids: readonly string[] | 'all'): Promise<void>;
+}
 
-  // Meetings (Req 3)
-  abstract createMeeting(input: MeetingInput): Promise<Meeting>;
-  abstract updateMeeting(meetingId: string, input: MeetingInput): Promise<Meeting>;
-  abstract deleteMeeting(meetingId: string): Promise<void>;
+/** SOPs and their approval (Req 2). */
+export interface SopApi {
+  createSop(input: SopInput): Promise<Sop>;
+  updateSop(sopId: string, input: SopInput): Promise<Sop>;
+  submitSop(sopId: string): Promise<Sop>;
+  approveSop(sopId: string): Promise<Sop>;
+  rejectSop(sopId: string, reason: string): Promise<Sop>;
+  deleteSop(sopId: string): Promise<void>;
+}
 
-  // Requirements & Excel Import (Req 7)
-  abstract createRequirement(input: RequirementInput): Promise<Requirement>;
-  abstract importRequirements(
+/** Meetings (Req 3). */
+export interface MeetingApi {
+  createMeeting(input: MeetingInput): Promise<Meeting>;
+  updateMeeting(meetingId: string, input: MeetingInput): Promise<Meeting>;
+  deleteMeeting(meetingId: string): Promise<void>;
+}
+
+/** Project requirements, typed in or imported from Excel (Req 7). */
+export interface RequirementApi {
+  createRequirement(input: RequirementInput): Promise<Requirement>;
+  importRequirements(
     projectId: string,
     items: readonly RequirementImportItem[],
   ): Promise<Requirement[]>;
-  abstract updateRequirement(requirementId: string, input: RequirementInput): Promise<Requirement>;
-  abstract deleteRequirement(requirementId: string): Promise<void>;
-
-  // Project Delays (Req 8)
-  abstract createDelay(input: DelayInput): Promise<ProjectDelay>;
-  abstract updateDelay(delayId: string, input: DelayInput): Promise<ProjectDelay>;
-  abstract deleteDelay(delayId: string): Promise<void>;
-
-  /** Marks the signed-in user's notifications as read: the given ids, or all of them. */
-  abstract markNotificationsRead(ids: readonly string[] | 'all'): Promise<void>;
-  abstract resetDemoData(): Promise<PortalData>;
+  updateRequirement(requirementId: string, input: RequirementInput): Promise<Requirement>;
+  deleteRequirement(requirementId: string): Promise<void>;
 }
+
+/** Sprints, planned by the Managers and the Admin. */
+export interface SprintApi {
+  createSprint(input: SprintInput): Promise<Sprint>;
+  /** Completing a sprint sends its unfinished tasks back to the backlog. */
+  updateSprint(sprintId: string, input: SprintInput): Promise<Sprint>;
+  /** Its tasks go back to the backlog. */
+  deleteSprint(sprintId: string): Promise<void>;
+}
+
+/** Project delays (Req 8). */
+export interface DelayApi {
+  createDelay(input: DelayInput): Promise<ProjectDelay>;
+  updateDelay(delayId: string, input: DelayInput): Promise<ProjectDelay>;
+  deleteDelay(delayId: string): Promise<void>;
+}
+
+/**
+ * The only boundary between the screens and the data source. Phase 1 binds MockPortalApi
+ * (browser storage) in app.config.ts; the backend phase replaces that one line with an
+ * HTTP implementation. The acting user is implied (the session or, later, the login token).
+ *
+ * It is the sum of the domain interfaces above (interface segregation): code that needs only one
+ * domain can depend on that interface alone. The abstract class is the DI token; the interface
+ * of the same name gives it the members (declaration merging).
+ */
+export interface PortalApi
+  extends
+    SessionApi,
+    MasterDataApi,
+    TaskApi,
+    NotificationApi,
+    SopApi,
+    MeetingApi,
+    RequirementApi,
+    DelayApi,
+    SprintApi {}
+
+export abstract class PortalApi {}
 
 /**
  * A request the API refused. It carries a code, not a sentence, so the screen can show the

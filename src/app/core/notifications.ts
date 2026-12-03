@@ -1,4 +1,4 @@
-import { NotificationType, Task, TaskActivity, User } from './models';
+import { Meeting, NotificationType, Project, Sop, Task, TaskActivity, User } from './models';
 import { canManage } from './task-workflow';
 
 /** A notification before it gets an id and a timestamp. */
@@ -29,6 +29,10 @@ export interface NotificationDraft {
  * | Admin declines the request    | the assignee                                          |
  * | put on hold / in progress     | the assignee and the creator (not when it goes on     |
  * |                               | hold only because the Admin started another task)     |
+ * | comment mentioning someone    | the people mentioned ("mentioned" instead of          |
+ * |                               | "commented")                                          |
+ *
+ * Watchers (Task.watcherIds) also hear about comments, changes, holds, resumes and completion.
  *
  * The person who acted is never notified, so a Tech Support member going on their own trip isn't
  * told what they did themselves. `task` is the task as it is right after the entry, and
@@ -57,6 +61,13 @@ export function notificationsFor(
 
   switch (entry.type) {
     case 'created':
+      // The next occurrence of a recurring task: back to its assignee, or to the Admins to
+      // approve when it couldn't go back.
+      if (entry.relatedTaskId) {
+        if (task.assigneeId) add([task.assigneeId], 'task-assigned');
+        else add(admins, 'task-submitted');
+        break;
+      }
       // Tech Support's tasks wait for an Admin; an Admin's own tasks are assigned straight away.
       if (users.find((user) => user.id === creator)?.role === 'tech-support') {
         add(admins, 'task-submitted');
@@ -90,6 +101,7 @@ export function notificationsFor(
       add(admins, 'task-completed');
       break;
     case 'comment':
+      add(entry.mentionIds ?? [], 'mentioned', { text: entry.text });
       add([creator, task.assigneeId], 'comment-added', { text: entry.text });
       break;
     case 'updated':
@@ -115,11 +127,120 @@ export function notificationsFor(
     case 'resume-approved':
       add([task.assigneeId, creator], 'task-resumed');
       break;
-    case 'follow-up': // the follow-up itself is a new task: covered by 'created' / 'approved'
-    case 'request-cancelled':
+    case 'subtask-added':
+      add([task.assigneeId], 'subtask-added');
+      break;
+    case 'subtask-completed':
+      add([task.assigneeId, creator], 'subtask-completed');
+      break;
+    default: // follow-ups are new tasks, covered by 'created'; the rest notify nobody
       break;
   }
+  const forWatchers = WATCHED[entry.type];
+  if (forWatchers && !(entry.type === 'paused' && entry.relatedTaskId)) {
+    add(task.watcherIds, forWatchers, { text: entry.text });
+  }
   return drafts;
+}
+
+/** What watchers hear for each kind of entry; entries not listed don't concern them. */
+const WATCHED: Partial<Record<TaskActivity['type'], NotificationType>> = {
+  comment: 'comment-added',
+  updated: 'task-updated',
+  completed: 'task-completed',
+  paused: 'task-on-hold',
+  'hold-approved': 'task-on-hold',
+  resumed: 'task-resumed',
+  'resume-approved': 'task-resumed',
+};
+
+/**
+ * A meeting: the people invited hear when it's scheduled, changed or cancelled. Someone newly
+ * invited to a changed meeting is told they're invited. `before` is who was invited until now
+ * (empty for a new meeting).
+ */
+export function meetingNotifications(
+  change: 'saved' | 'cancelled',
+  meeting: Pick<Meeting, 'assigneeIds'>,
+  before: readonly string[],
+  actorId: string,
+): NotificationDraft[] {
+  return meeting.assigneeIds
+    .filter((userId) => userId !== actorId)
+    .map((userId) => ({
+      userId,
+      type:
+        change === 'cancelled'
+          ? 'meeting-cancelled'
+          : before.includes(userId)
+            ? 'meeting-updated'
+            : 'meeting-invited',
+      assigneeId: null,
+      text: null,
+    }));
+}
+
+/**
+ * An SOP: submitted for approval, every Admin hears; approved or rejected, its author hears
+ * (with the reason).
+ */
+export function sopNotifications(
+  event: 'submitted' | 'approved' | 'rejected',
+  sop: Pick<Sop, 'createdById' | 'rejectionReason'>,
+  users: readonly User[],
+  actorId: string,
+): NotificationDraft[] {
+  const recipients = event === 'submitted' ? managers(users) : [sop.createdById];
+  const type: NotificationType =
+    event === 'submitted'
+      ? 'sop-submitted'
+      : event === 'approved'
+        ? 'sop-approved'
+        : 'sop-rejected';
+  return recipients
+    .filter((userId) => userId !== actorId)
+    .map((userId) => ({
+      userId,
+      type,
+      assigneeId: null,
+      text: event === 'rejected' ? sop.rejectionReason : null,
+    }));
+}
+
+/** A delay recorded on a project: its team and every Admin hear, with the reason. */
+export function delayNotifications(
+  project: Pick<Project, 'memberIds'>,
+  reason: string,
+  users: readonly User[],
+  actorId: string,
+): NotificationDraft[] {
+  return [...new Set([...project.memberIds, ...managers(users)])]
+    .filter((userId) => userId !== actorId)
+    .map((userId) => ({ userId, type: 'delay-recorded', assigneeId: null, text: reason }));
+}
+
+/**
+ * Reminders for `user`'s active tasks with a due date: due today or tomorrow, or overdue. Each
+ * comes once per task and due date (`already` says whether that one was sent).
+ */
+export function dueReminders(
+  tasks: readonly Task[],
+  user: Pick<User, 'id'>,
+  today: string,
+  tomorrow: string,
+  already: (type: NotificationType, taskId: string, dueDate: string) => boolean,
+): { task: Task; draft: NotificationDraft }[] {
+  const reminders: { task: Task; draft: NotificationDraft }[] = [];
+  for (const task of tasks) {
+    const due = task.dueDate;
+    const active = ['assigned', 'in-progress', 'on-hold'].includes(task.status);
+    if (!due || !active || task.assigneeId !== user.id) continue;
+    const type: NotificationType | null =
+      due < today ? 'task-overdue' : due <= tomorrow ? 'task-due-soon' : null;
+    if (!type || already(type, task.id, due)) continue;
+    reminders.push({ task, draft: { userId: user.id, type, assigneeId: null, text: due } });
+  }
+  return reminders;
 }
 
 /** "Every Admin" in the table above: the Managers and the Admin account. */

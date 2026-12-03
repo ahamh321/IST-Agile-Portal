@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { byName } from '../../core/collections';
 import { I18n } from '../../core/i18n/i18n';
 import { Product, Project, Role, User } from '../../core/models';
 import { ProjectTeamMembers, TaskStore } from '../../core/task-store';
@@ -332,8 +333,4 @@ export class ProjectsSection {
       this.saving.set(false);
     }
   }
-}
-
-function byName<T extends { name: string }>(items: readonly T[]): T[] {
-  return [...items].sort((a, b) => a.name.localeCompare(b.name));
 }

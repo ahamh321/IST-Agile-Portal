@@ -8,6 +8,7 @@ import {
   signInAndLoad,
 } from '../../testing/demo-data';
 import { TasksPage } from './tasks-page';
+import { TaskPeek } from './task-peek';
 
 describe('TasksPage', () => {
   beforeEach(async () => {
@@ -143,7 +144,7 @@ describe('TasksPage', () => {
     expect(order.textContent?.trim()).toBe('A to Z');
   });
 
-  it('opens a task on double-click, not on a single click', async () => {
+  it('opens a task in the popup on a click, without leaving the list', async () => {
     await signInAndLoad('u-islam');
     const { root } = await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -151,10 +152,8 @@ describe('TasksPage', () => {
     if (!row) throw new Error('No rows');
 
     row.click();
+    expect(TestBed.inject(TaskPeek).openId()).toMatch(/^IST-\d+$/);
     expect(navigate).not.toHaveBeenCalled();
-
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-    expect(navigate).toHaveBeenCalledWith(['/tasks', expect.stringMatching(/^IST-\d+$/)]);
   });
 
   it('shows everything in Arabic, right to left', async () => {

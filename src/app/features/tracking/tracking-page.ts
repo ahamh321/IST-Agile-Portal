@@ -20,6 +20,7 @@ import { Avatar } from '../../shared/avatar';
 import { StatusBadge } from '../../shared/badges';
 import { TaskTimer } from '../../shared/task-timer';
 import { TaskActions } from '../tasks/task-actions';
+import { TaskLink } from '../tasks/task-peek';
 
 interface WaitingTask {
   task: Task;
@@ -65,7 +66,7 @@ const STATUS_ORDER: Record<TaskStatus, number> = {
  */
 @Component({
   selector: 'app-tracking-page',
-  imports: [NgTemplateOutlet, RouterLink, Avatar, StatusBadge, TaskActions, TaskTimer],
+  imports: [TaskLink, NgTemplateOutlet, RouterLink, Avatar, StatusBadge, TaskActions, TaskTimer],
   templateUrl: './tracking-page.html',
 })
 export class TrackingPage {
@@ -86,8 +87,9 @@ export class TrackingPage {
     if (!user) return [];
     const now = this.clock.now();
     const people = this.isAdmin() ? this.store.engineers() : [user];
+    const schedule = this.store.settings().workSchedule;
     const leastTimeLeft = (a: Task, b: Task) =>
-      (remainingMinutes(a, now) ?? 0) - (remainingMinutes(b, now) ?? 0);
+      (remainingMinutes(a, now, schedule) ?? 0) - (remainingMinutes(b, now, schedule) ?? 0);
     return people.map((engineer) => {
       const mine = this.store.tasks().filter((task) => task.assigneeId === engineer.id);
       const working = mine.filter((task) => task.status === 'in-progress').sort(leastTimeLeft);

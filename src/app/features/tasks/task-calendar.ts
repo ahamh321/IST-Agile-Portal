@@ -8,6 +8,7 @@ import { TaskStore } from '../../core/task-store';
 import { isOverdue } from '../../core/task-workflow';
 import { Avatar } from '../../shared/avatar';
 import { PriorityBadge, StatusBadge } from '../../shared/badges';
+import { TaskLink } from './task-peek';
 
 interface CalendarDay {
   key: string;
@@ -20,7 +21,7 @@ interface CalendarDay {
 /** Monthly calendar grid grouping tasks by dueDate, plus an unscheduled tray for tasks without dates. */
 @Component({
   selector: 'app-task-calendar',
-  imports: [RouterLink, Avatar, PriorityBadge, StatusBadge],
+  imports: [TaskLink, RouterLink, Avatar, PriorityBadge, StatusBadge],
   templateUrl: './task-calendar.html',
 })
 export class TaskCalendar {

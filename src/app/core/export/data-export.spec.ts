@@ -76,6 +76,7 @@ describe('DataExport', () => {
       'Main clients',
       'Task types',
       'Priorities',
+      'Sprints',
     ]);
     // Every row has a cell for each column.
     for (const sheet of sheets) {
@@ -199,7 +200,7 @@ describe('DataExport', () => {
       'Active',
       'Projects',
     ]);
-    expect(people).toHaveLength(7);
+    expect(people).toHaveLength(8);
     expect(people.find((row) => row['Name'] === 'Blal Eid')).toMatchObject({
       Email: 'blal.eid@ist.example',
       Role: 'Tech Support',
@@ -266,6 +267,7 @@ describe('DataExport', () => {
       'العملاء الرئيسيون',
       'أنواع المهام',
       'الأولويات',
+      'السبرنتات',
     ]);
     const trip = taskTitled(store, 'Review the new fleet reports');
     expect(sheetNamed(sheets, 'المهام').find((row) => row['الرقم'] === trip.id)).toMatchObject({
@@ -289,7 +291,7 @@ describe('DataExport', () => {
     expect(saved.type).toBe(XLSX_MIME_TYPE);
     expect(saved.files.get('docProps/core.xml')).toContain('<dc:creator>Islam Tarek</dc:creator>');
     const workbook = xmlPart(saved.files, 'xl/workbook.xml');
-    expect(workbook.getElementsByTagName('sheet')).toHaveLength(8);
+    expect(workbook.getElementsByTagName('sheet')).toHaveLength(9);
     const tasks = xmlPart(saved.files, 'xl/worksheets/sheet1.xml');
     expect(tasks.getElementsByTagName('row')).toHaveLength(38); // the header and 37 tasks
     expect(tasks.getElementsByTagName('sheetView')[0].hasAttribute('rightToLeft')).toBe(false);

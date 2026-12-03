@@ -11,8 +11,10 @@
         dir="auto"
         class="field-input"
         [placeholder]="t('filters.searchPlaceholder')"
+        [attr.maxlength]="searchMaxLength"
         [value]="filters().search"
-        (input)="set('search', search.value)"
+        (input)="searchSoon(search.value)"
+        (keydown.enter)="searchSoon(search.value); searchSoon.flush()"
       />
     </div>
 
@@ -239,7 +241,21 @@
       />
     </div>
 
-    <label class="flex items-center gap-2 self-end py-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+    @if (store.tags().length > 0) {
+      <div>
+        <label for="filter-tag" class="field-label">{{ t('filters.tag') }}</label>
+        <select #tagBox id="filter-tag" class="field-input" (change)="set('tag', tagBox.value)">
+          <option value="" [selected]="filters().tag === ''">{{ t('filters.anyTag') }}</option>
+          @for (tag of store.tags(); track tag) {
+            <option [value]="tag" [selected]="filters().tag === tag">#{{ tag }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <label
+      class="flex items-center gap-2 self-end py-2 text-sm font-medium text-slate-700 dark:text-slate-300"
+    >
       <input
         #showDone
         id="filter-show-done"

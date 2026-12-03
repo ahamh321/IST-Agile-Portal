@@ -1,5 +1,6 @@
 import { Task } from './models';
 import { isTimerRunning, percentUsed, remainingMinutes, workedMinutes } from './time-tracking';
+import { taskExtras } from './data/defaults';
 
 const MINUTE = 60_000;
 const now = Date.parse('2026-01-05T12:00:00.000Z');
@@ -26,6 +27,7 @@ function task(overrides: Partial<Task>): Task {
     request: null,
     createdAt: '2026-01-05T09:00:00.000Z',
     updatedAt: '2026-01-05T09:00:00.000Z',
+    ...taskExtras(),
     ...overrides,
   };
 }

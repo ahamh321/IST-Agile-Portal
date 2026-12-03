@@ -8,10 +8,7 @@
 </div>
 
 @if (message()) {
-  <p
-    class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/12 dark:text-emerald-200"
-    role="status"
-  >
+  <p class="notice-success mt-4" role="status">
     {{ message() }}
   </p>
 }
@@ -20,15 +17,17 @@
   @for (row of rows(); track row.user.id) {
     <li
       class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5"
-      [class]="!row.user.active ? 'bg-slate-50 dark:bg-[#0f141f]/80' : ''"
+      [class]="!row.user.active ? 'bg-slate-50 dark:bg-night-inset/80' : ''"
     >
       <div class="flex min-w-0 flex-1 basis-56 items-center gap-3">
         <app-avatar [name]="row.user.name" />
         <div class="min-w-0">
           <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="truncate text-sm font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
-              row.user.name
-            }}</span>
+            <span
+              class="truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+              dir="auto"
+              >{{ row.user.name }}</span
+            >
             @if (row.self) {
               <span
                 class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-sky-500/15 dark:text-sky-300"
@@ -137,7 +136,7 @@
             }
           </select>
           @if (roleLocked()) {
-            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p class="field-hint">
               {{ t('masterData.people.roleLocked') }}
             </p>
           }
@@ -150,7 +149,7 @@
             <p class="text-sm text-slate-700 dark:text-slate-300">
               {{ projects.length > 0 ? projectNames(projects) : t('masterData.people.noProjects') }}
             </p>
-            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p class="field-hint">
               {{ t('masterData.people.projectsHint') }}
             </p>
           </div>
@@ -176,7 +175,7 @@
         </label>
       }
       @if (error()) {
-        <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+        <p class="error-text" role="alert">{{ error() }}</p>
       }
       <div class="flex flex-wrap items-center gap-3 pt-2">
         @if (editing()) {
@@ -188,6 +187,11 @@
           >
             {{ t('masterData.delete') }}
           </button>
+          @if (!editing()?.self && canResetPasswords()) {
+            <button type="button" class="btn-ghost" [disabled]="saving()" (click)="resetPassword()">
+              {{ t('masterData.people.resetPassword') }}
+            </button>
+          }
         }
         <div class="ms-auto flex gap-3">
           <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">

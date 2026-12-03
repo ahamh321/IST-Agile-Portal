@@ -8,28 +8,45 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TaskInput } from '../../core/data/portal-api';
+import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
+import { MAX_TAGS, TEXT_LIMITS, cleanTags } from '../../core/limits';
+import { Recurrence } from '../../core/models';
 import { Session } from '../../core/session';
 import { taskNumber } from '../../core/task-filters';
 import { AssigneeChoices, TaskStore } from '../../core/task-store';
 import { canManage } from '../../core/task-workflow';
+import { HasUnsavedChanges } from '../../core/unsaved-changes';
 
 /**
  * Create a task (`/tasks/new`) or edit one (`/tasks/:id/edit`). A new task can be a follow-up of
  * a Done task (when a client asks for a change to finished work): tick "This is a follow-up" and
  * choose the task. `?followUp=IST-1004` (from a Done task's page) does both. Follow-ups then go
  * through the normal flow: Tech Support's need approval, an Admin's go straight to an engineer.
+ * `?copy=IST-1004` (the "Duplicate" button) starts from another task's details instead.
+ *
+ * Leaving with unsaved changes asks first (unsavedChangesGuard, and the browser's own prompt on
+ * closing or reloading the tab).
  */
 @Component({
   selector: 'app-task-form-page',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './task-form-page.html',
+  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
 })
-export class TaskFormPage {
+export class TaskFormPage implements HasUnsavedChanges {
   /** From the route when editing; undefined when creating. */
   readonly id = input<string>();
   /** From the `?followUp=` query parameter: start as a follow-up of this Done task. */
   readonly followUp = input<string>();
+  /** From the `?copy=` query parameter: start from this task's details (Duplicate). */
+  readonly copy = input<string>();
+
+  protected readonly limits = TEXT_LIMITS;
+  protected readonly maxTags = MAX_TAGS;
+  /** New due dates can't be in the past. */
+  protected readonly today = todayKey();
+  protected readonly recurrences: readonly Recurrence[] = ['none', 'weekly', 'monthly'];
 
   private readonly router = inject(Router);
   protected readonly store = inject(TaskStore);
@@ -84,8 +101,8 @@ export class TaskFormPage {
 
   /** New tasks start with the first type, and the default priority and estimate (Settings). */
   protected readonly form = this.fb.group({
-    title: ['', [Validators.required, Validators.maxLength(120)]],
-    description: ['', [Validators.required, Validators.maxLength(4000)]],
+    title: ['', [Validators.required, Validators.maxLength(TEXT_LIMITS.title)]],
+    description: ['', [Validators.required, Validators.maxLength(TEXT_LIMITS.description)]],
     type: [this.store.activeTaskTypes()[0]?.id ?? '', Validators.required],
     priority: [this.store.settings().defaultPriorityId, Validators.required],
     /** Only narrows the project list: a task stores its project, and the project its client. */
@@ -95,7 +112,12 @@ export class TaskFormPage {
     dueDate: [''],
     /** Trips only: the time and the place. */
     dueTime: [''],
-    location: ['', Validators.maxLength(120)],
+    location: ['', Validators.maxLength(TEXT_LIMITS.location)],
+    /** Comma-separated, as typed (see cleanTags). */
+    tags: [''],
+    /** A requirement of the chosen project. */
+    requirementId: [''],
+    recurrence: this.fb.control<Recurrence>('none'),
     assigneeId: [''],
     /** Admin only: the estimate in hours; the engineer's countdown starts from it. */
     estimateHours: this.fb.control<number>(this.store.settings().defaultEstimateMinutes / 60, [
@@ -166,7 +188,23 @@ export class TaskFormPage {
       : this.t('form.projectInfo', { product });
   });
 
+  /** The chosen project's requirements, by code. */
+  protected readonly requirementOptions = computed(() =>
+    this.store
+      .projectRequirements(this.chosenProject())
+      .sort((a, b) => a.code.localeCompare(b.code)),
+  );
+  /** Tags already in use, offered while typing. */
+  protected readonly knownTags = this.store.tags;
+  private readonly chosenTags = toSignal(this.form.controls.tags.valueChanges, {
+    initialValue: '',
+  });
+  /** The tags as they'll be saved, or null when there are too many or one is too long. */
+  protected readonly tagList = computed(() => cleanTags(this.chosenTags().split(',')));
+
   protected readonly saving = signal(false);
+  /** Set once saved, so leaving afterwards doesn't ask. */
+  private readonly saved = signal(false);
   protected readonly submitted = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly followUpMissing = computed(
@@ -189,10 +227,30 @@ export class TaskFormPage {
         dueDate: task.dueDate ?? '',
         dueTime: task.dueTime ?? '',
         location: task.location ?? '',
+        tags: task.tags.join(', '),
+        requirementId: task.requirementId ?? '',
+        recurrence: task.recurrence,
         assigneeId: '',
         estimateHours:
           (task.estimateMinutes ?? untracked(this.store.settings).defaultEstimateMinutes) / 60,
       });
+    });
+
+    // Opened from a task's "Duplicate" button: the same details, as a new task.
+    effect(() => {
+      const id = this.copy();
+      if (!id || this.isEdit()) return;
+      untracked(() => this.copyFrom(id));
+    });
+
+    // A requirement belongs to one project: another project drops it.
+    effect(() => {
+      const projectId = this.chosenProject();
+      const requirement = this.form.controls.requirementId;
+      const kept = untracked(() =>
+        this.store.projectRequirements(projectId).some((item) => item.id === requirement.value),
+      );
+      if (requirement.value && !kept) requirement.setValue('');
     });
 
     // Opened from a Done task's "Create follow-up task" button.
@@ -237,6 +295,47 @@ export class TaskFormPage {
       const project = untracked(() => this.store.project(projectId.value));
       if (client && project && project.clientId !== client) projectId.setValue('');
     });
+  }
+
+  protected recurrenceLabel(option: Recurrence): string {
+    return this.t(`recurrence.${option}`);
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty && !this.saved();
+  }
+
+  /** The browser asks before closing or reloading the tab with unsaved changes. */
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
+  }
+
+  /**
+   * Starts from another task's details: everything but who has it and what happened to it.
+   * Archived master data isn't offered for new tasks, so those fields keep the form's own value.
+   */
+  private copyFrom(id: string): void {
+    const source = this.store.task(id);
+    if (!source) return;
+    const keepIfActive = (list: readonly { id: string; active: boolean }[], value: string) =>
+      list.find((item) => item.id === value && item.active)?.id;
+    const { type, priority } = this.form.controls;
+    const project = this.store.activeProjects().find((item) => item.id === source.projectId);
+    this.form.patchValue({
+      title: this.t('form.copyTitle', { title: source.title }).slice(0, TEXT_LIMITS.title),
+      description: source.description,
+      type: keepIfActive(this.store.taskTypes(), source.type) ?? type.value,
+      priority: keepIfActive(this.store.priorities(), source.priority) ?? priority.value,
+      mainClientId: '',
+      projectId: project?.id ?? '',
+      // A past due date can't be used again; the time and place can.
+      dueDate: source.dueDate && source.dueDate >= this.today ? source.dueDate : '',
+      dueTime: source.dueTime ?? '',
+      location: source.location ?? '',
+      tags: source.tags.join(', '),
+      recurrence: source.recurrence,
+    });
+    this.form.markAsDirty();
   }
 
   protected setFollowUp(on: boolean): void {
@@ -289,7 +388,8 @@ export class TaskFormPage {
 
   protected async save(): Promise<void> {
     this.submitted.set(true);
-    if (this.form.invalid || (this.isFollowUp() && !this.origin())) {
+    const tags = this.tagList();
+    if (this.form.invalid || !tags || (this.isFollowUp() && !this.origin())) {
       this.form.markAllAsTouched();
       return;
     }
@@ -304,6 +404,9 @@ export class TaskFormPage {
       // Kept for trips only (the API drops them for the other types).
       dueTime: value.dueTime || null,
       location: value.location || null,
+      tags,
+      requirementId: value.requirementId || null,
+      recurrence: value.recurrence,
     };
 
     this.saving.set(true);
@@ -318,6 +421,7 @@ export class TaskFormPage {
             estimateMinutes: this.needsEngineer() ? Number(value.estimateHours) * 60 : null,
             followUpOf: this.origin()?.id ?? null,
           });
+      this.saved.set(true);
       await this.router.navigate(['/tasks', task.id]);
     } catch (error) {
       this.error.set(this.i18n.error(error));

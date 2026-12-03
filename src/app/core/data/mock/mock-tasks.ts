@@ -1,0 +1,675 @@
+import { addDays, parseDateValue, toDateKey, todayKey } from '../../dates';
+import { TEXT_LIMITS, cleanTags } from '../../limits';
+import { Task, TaskActivity, User } from '../../models';
+import { deletionNotifications } from '../../notifications';
+import {
+  TaskAction,
+  canAnswer,
+  canCreateTasks,
+  canManage,
+  canSee,
+  isActive,
+  openQuestions,
+  openSubtasks,
+  trackerAction,
+} from '../../task-workflow';
+import { workedMinutes } from '../../time-tracking';
+import { taskExtras } from '../defaults';
+import {
+  ApprovalInput,
+  NewTaskInput,
+  PortalApiError,
+  TaskApi,
+  TaskChange,
+  TaskInput,
+  TrackerTaskStatus,
+} from '../portal-api';
+import { MockDatabase } from './mock-database';
+import { TaskAccess } from './task-access';
+import { TaskJournal } from './task-journal';
+import {
+  futureDueDate,
+  optionalText,
+  requireText,
+  validDueDate,
+  validEstimate,
+  validTime,
+} from './validation';
+
+/** How long a deleted task can still be put back by whoever deleted it: 10 minutes. */
+export const RESTORE_WINDOW_MS = 10 * 60_000;
+
+const EDITABLE_FIELDS = [
+  'title',
+  'description',
+  'type',
+  'priority',
+  'projectId',
+  'dueDate',
+  'dueTime',
+  'location',
+  'requirementId',
+  'recurrence',
+] as const satisfies readonly (keyof TaskInput & keyof Task)[];
+
+/** What the validated form gives a task. */
+type TaskFields = Pick<Task, (typeof EDITABLE_FIELDS)[number] | 'tags'>;
+
+/** The work commands `run()` performs, by the action they need. */
+type WorkflowCommand = Extract<TaskAction, 'confirm' | 'resume' | 'complete' | 'hold'>;
+
+/**
+ * Tasks and their workflow. Every command is checked against availableActions (task-workflow.ts),
+ * the same rules that decide which buttons the UI shows.
+ */
+export class MockTasks implements Pick<
+  TaskApi,
+  | 'createTask'
+  | 'updateTask'
+  | 'deleteTask'
+  | 'restoreTask'
+  | 'approve'
+  | 'reject'
+  | 'confirm'
+  | 'hold'
+  | 'resume'
+  | 'requestHold'
+  | 'requestResume'
+  | 'cancelRequest'
+  | 'approveRequest'
+  | 'declineRequest'
+  | 'complete'
+  | 'reassign'
+  | 'comment'
+  | 'ask'
+  | 'answer'
+  | 'setTrackerTaskStatus'
+> {
+  constructor(
+    private readonly db: MockDatabase,
+    private readonly journal: TaskJournal,
+    private readonly access: TaskAccess,
+  ) {}
+
+  async createTask(input: NewTaskInput): Promise<TaskChange> {
+    await this.db.delay();
+    const actor = this.db.actor();
+    if (!canCreateTasks(actor)) throw new PortalApiError('create-not-allowed');
+    const fields = this.validFields(input);
+    const original = input.followUpOf
+      ? this.requireFollowUpOriginal(input.followUpOf, actor)
+      : null;
+    const now = new Date().toISOString();
+    const task: Task = {
+      id: this.db.nextTaskId(),
+      ...taskExtras(),
+      ...fields,
+      status: 'pending-approval',
+      createdById: actor.id,
+      assigneeId: null,
+      rejectionReason: null,
+      followUpOf: original ? { id: original.id, title: original.title, deleted: false } : null,
+      estimateMinutes: null,
+      workedMinutes: 0,
+      workStartedAt: null,
+      request: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const added = [this.journal.entry(task, 'created', actor)];
+    if (canManage(actor)) {
+      // Tasks (and follow-ups) created by an Admin skip approval, so they go straight to someone.
+      const assignee = this.access.requirePerson(input.assigneeId, task);
+      this.access.requireAssignable(assignee, task, actor);
+      task.status = 'assigned';
+      task.assigneeId = assignee.id;
+      task.estimateMinutes = validEstimate(
+        input.estimateMinutes ?? this.db.data.settings.defaultEstimateMinutes,
+      );
+      added.push(this.journal.entry(task, 'approved', actor, { assigneeId: assignee.id }));
+    }
+    if (original) {
+      added.push(this.journal.entry(original, 'follow-up', actor, { relatedTaskId: task.id }));
+    }
+    this.db.data.tasks.push(task);
+    return this.journal.commit(task, added);
+  }
+
+  async updateTask(taskId: string, input: TaskInput): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('edit', taskId);
+    const fields = this.validFields(input, task);
+    const changedFields: (keyof Task)[] = EDITABLE_FIELDS.filter(
+      (field) => task[field] !== fields[field],
+    );
+    if (fields.tags.join('\n') !== task.tags.join('\n')) changedFields.push('tags');
+    if (changedFields.length === 0) return this.journal.unchanged(task);
+    // An assigned task keeps its assignee, who has to fit its new type and project too.
+    const assignee = this.db.data.users.find((user) => user.id === task.assigneeId);
+    const moved = changedFields.includes('projectId') || changedFields.includes('type');
+    if (assignee && isActive(task) && moved) {
+      const next = { ...task, ...fields };
+      if (this.access.doneBy(next.type) !== assignee.role) {
+        throw new PortalApiError('type-assignee-mismatch', { name: assignee.name });
+      }
+      this.access.requireAssignable(assignee, next, actor);
+    }
+    Object.assign(task, fields);
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [
+      this.journal.entry(task, 'updated', actor, { changedFields }),
+    ]);
+  }
+
+  /**
+   * Deletes the task, keeping it (with its timeline and files) for RESTORE_WINDOW_MS so its
+   * deleter can undo. Its creator and assignee are told.
+   */
+  async deleteTask(taskId: string): Promise<void> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('delete', taskId);
+    const data = this.db.data;
+    // Its subtasks would be left without their parent: they go first.
+    if (data.tasks.some((item) => item.parentId === taskId)) {
+      throw new PortalApiError('task-has-subtasks');
+    }
+    this.purgeTrash();
+    const files = Object.fromEntries(
+      task.attachments.map((file) => [file.id, data.files[file.id] ?? '']),
+    );
+    data.trash.push({
+      task,
+      activity: this.journal.activityOf(taskId),
+      files,
+      deletedById: actor.id,
+      deletedAt: new Date().toISOString(),
+    });
+    for (const file of task.attachments) delete data.files[file.id];
+    this.journal.notify(deletionNotifications(task, actor.id), task, actor.id);
+    data.tasks = data.tasks.filter((item) => item.id !== taskId);
+    data.activity = data.activity.filter((entry) => entry.taskId !== taskId);
+    // Follow-ups keep pointing at the deleted task, marked as deleted.
+    for (const item of data.tasks) {
+      if (item.followUpOf?.id === taskId) item.followUpOf = { ...item.followUpOf, deleted: true };
+    }
+    this.db.persist();
+  }
+
+  async restoreTask(taskId: string): Promise<TaskChange> {
+    await this.db.delay();
+    const actor = this.db.actor();
+    this.purgeTrash();
+    const data = this.db.data;
+    const index = data.trash.findIndex((entry) => entry.task.id === taskId);
+    const entry = data.trash[index];
+    if (!entry || (entry.deletedById !== actor.id && !canManage(actor))) {
+      throw new PortalApiError('restore-expired');
+    }
+    data.trash.splice(index, 1);
+    const { task } = entry;
+    data.tasks.push(task);
+    data.activity.push(...entry.activity);
+    Object.assign(data.files, entry.files);
+    for (const item of data.tasks) {
+      if (item.followUpOf?.id === taskId) item.followUpOf = { ...item.followUpOf, deleted: false };
+    }
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [this.journal.entry(task, 'restored', actor)]);
+  }
+
+  async approve(taskId: string, input: ApprovalInput): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('approve', taskId);
+    const assignee = this.access.requirePerson(input.assigneeId, task);
+    this.access.requireAssignable(assignee, task, actor);
+    const priority = this.validPriority(input.priority, task.priority);
+    const dueDate =
+      input.dueDate === task.dueDate
+        ? validDueDate(input.dueDate)
+        : futureDueDate(input.dueDate, todayKey());
+    if (!dueDate && this.access.doneBy(task.type) === 'tech-support') {
+      throw new PortalApiError('date-required');
+    }
+    const estimate = validEstimate(input.estimateMinutes);
+    const changedFields: (keyof Task)[] = [];
+    if (task.priority !== priority) changedFields.push('priority');
+    if (task.dueDate !== dueDate) changedFields.push('dueDate');
+    task.status = 'assigned';
+    task.assigneeId = assignee.id;
+    task.priority = priority;
+    task.dueDate = dueDate;
+    task.estimateMinutes = estimate;
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [
+      this.journal.entry(task, 'approved', actor, {
+        assigneeId: assignee.id,
+        changedFields: changedFields.length > 0 ? changedFields : null,
+      }),
+    ]);
+  }
+
+  async reject(taskId: string, reason: string): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('reject', taskId);
+    const text = requireText(reason, 'reason-required', TEXT_LIMITS.note);
+    task.status = 'rejected';
+    task.rejectionReason = text;
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [this.journal.entry(task, 'rejected', actor, { text })]);
+  }
+
+  async confirm(taskId: string): Promise<TaskChange> {
+    await this.db.delay();
+    return this.run('confirm', taskId);
+  }
+
+  async hold(taskId: string, note: string | null): Promise<TaskChange> {
+    await this.db.delay();
+    return this.run('hold', taskId, note);
+  }
+
+  async resume(taskId: string): Promise<TaskChange> {
+    await this.db.delay();
+    return this.run('resume', taskId);
+  }
+
+  async requestHold(taskId: string, reason: string): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('request-hold', taskId);
+    const text = requireText(reason, 'hold-reason-required', TEXT_LIMITS.note);
+    const now = new Date().toISOString();
+    task.request = { type: 'hold', byId: actor.id, at: now, reason: text };
+    task.updatedAt = now;
+    return this.journal.commit(task, [this.journal.entry(task, 'hold-requested', actor, { text })]);
+  }
+
+  async requestResume(taskId: string): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('request-resume', taskId);
+    const now = new Date().toISOString();
+    task.request = { type: 'resume', byId: actor.id, at: now, reason: null };
+    task.updatedAt = now;
+    return this.journal.commit(task, [this.journal.entry(task, 'resume-requested', actor)]);
+  }
+
+  async cancelRequest(taskId: string): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('cancel-request', taskId);
+    task.request = null;
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [this.journal.entry(task, 'request-cancelled', actor)]);
+  }
+
+  async approveRequest(taskId: string): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('approve-request', taskId);
+    return task.request?.type === 'hold'
+      ? this.putOnHold(actor, task, 'hold-approved', null)
+      : this.putInProgress(actor, task, 'resume-approved');
+  }
+
+  async declineRequest(taskId: string, reason: string | null): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('decline-request', taskId);
+    const text = optionalText(reason, TEXT_LIMITS.note);
+    task.request = null;
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [
+      this.journal.entry(task, 'request-declined', actor, { text }),
+    ]);
+  }
+
+  async complete(taskId: string, note: string | null): Promise<TaskChange> {
+    await this.db.delay();
+    return this.run('complete', taskId, note);
+  }
+
+  async reassign(taskId: string, assigneeId: string): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('reassign', taskId);
+    const assignee = this.access.requirePerson(assigneeId, task);
+    if (assignee.id === task.assigneeId) {
+      throw new PortalApiError('already-assigned', { name: assignee.name });
+    }
+    this.access.requireAssignable(assignee, task, actor);
+    const previousAssigneeId = task.assigneeId;
+    // The new assignee has to confirm they received it; their confirmation restarts the timer.
+    this.stopTimer(task);
+    task.status = 'assigned';
+    task.assigneeId = assignee.id;
+    task.request = null;
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [
+      this.journal.entry(task, 'reassigned', actor, {
+        assigneeId: assignee.id,
+        previousAssigneeId,
+      }),
+    ]);
+  }
+
+  async comment(
+    taskId: string,
+    text: string,
+    mentionIds: readonly string[] = [],
+  ): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('comment', taskId);
+    const body = requireText(text, 'comment-required', TEXT_LIMITS.comment);
+    const mentions = this.validMentions(task, mentionIds);
+    return this.journal.commit(task, [
+      this.journal.entry(task, 'comment', actor, {
+        text: body,
+        mentionIds: mentions.length > 0 ? mentions : null,
+      }),
+    ]);
+  }
+
+  async ask(taskId: string, question: string): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('ask', taskId);
+    const text = requireText(question, 'question-required', TEXT_LIMITS.note);
+    return this.journal.commit(task, [this.journal.entry(task, 'question', actor, { text })]);
+  }
+
+  async answer(taskId: string, questionId: string, text: string): Promise<TaskChange> {
+    await this.db.delay();
+    const actor = this.db.actor();
+    const task = this.access.requireTask(taskId, actor);
+    if (!canAnswer(task, actor)) throw new PortalApiError('answer-not-allowed');
+    const question = this.db.data.activity.find(
+      (entry) => entry.id === questionId && entry.taskId === taskId && entry.type === 'question',
+    );
+    if (!question) throw new PortalApiError('question-not-found');
+    const open = openQuestions(this.journal.activityOf(taskId)).some(
+      (entry) => entry.id === questionId,
+    );
+    if (!open) throw new PortalApiError('already-answered');
+    const body = requireText(text, 'answer-required', TEXT_LIMITS.note);
+    return this.journal.commit(task, [
+      this.journal.entry(task, 'answer', actor, { text: body, questionId }),
+    ]);
+  }
+
+  /**
+   * The calendar's quick change, through the same rules as the task page: In Progress is
+   * confirming (the assignee) or resuming (an Admin), Completed is marking it done, Pending is an
+   * Admin putting it on hold. Anything else is refused, like on the task page.
+   */
+  async setTrackerTaskStatus(taskId: string, status: TrackerTaskStatus): Promise<TaskChange> {
+    await this.db.delay();
+    const actor = this.db.actor();
+    const task = this.access.requireTask(taskId, actor);
+    if (trackerStatusOf(task) === status) return this.journal.unchanged(task);
+    const action = trackerAction(status, this.access.actions(task, actor));
+    if (!action) throw new PortalApiError('not-allowed');
+    return this.run(action as WorkflowCommand, taskId);
+  }
+
+  // Helpers
+
+  /** Performs one of the work commands, once `action` is allowed. */
+  private run(action: WorkflowCommand, taskId: string, note: string | null = null): TaskChange {
+    const { actor, task } = this.access.authorize(action, taskId);
+    switch (action) {
+      case 'confirm':
+        return this.confirmReceipt(actor, task);
+      case 'resume':
+        return this.putInProgress(actor, task, 'resumed');
+      case 'hold':
+        return this.putOnHold(actor, task, 'paused', optionalText(note, TEXT_LIMITS.note));
+      case 'complete':
+        return this.markDone(actor, task, optionalText(note, TEXT_LIMITS.note));
+    }
+  }
+
+  private confirmReceipt(actor: User, task: Task): TaskChange {
+    const now = new Date().toISOString();
+    // One task in progress per person: when they're busy, this one waits on hold for an Admin.
+    const busy = this.taskInProgress(actor.id, task.id);
+    task.status = busy ? 'on-hold' : 'in-progress';
+    task.workStartedAt = busy ? null : now; // the countdown starts
+    task.updatedAt = now;
+    return this.journal.commit(task, [
+      this.journal.entry(task, 'confirmed', actor, { relatedTaskId: busy?.id ?? null }),
+    ]);
+  }
+
+  /** Done; a recurring task also gets its next occurrence. */
+  private markDone(actor: User, task: Task, note: string | null): TaskChange {
+    // A task split into subtasks is done once they all are.
+    if (openSubtasks(task, this.db.data.tasks).length > 0) {
+      throw new PortalApiError('subtasks-open');
+    }
+    this.stopTimer(task);
+    task.status = 'done';
+    task.request = null;
+    task.updatedAt = new Date().toISOString();
+    const added = [this.journal.entry(task, 'completed', actor, { text: note })];
+    const next = this.nextOccurrence(task, actor);
+    if (next) {
+      this.db.data.tasks.push(next);
+      added.push(this.journal.entry(task, 'recurred', actor, { relatedTaskId: next.id }));
+      added.push(this.journal.entry(next, 'created', actor, { relatedTaskId: task.id }));
+    }
+    // A subtask's parent records it, and its assignee and creator hear about it.
+    const parent = this.db.data.tasks.find((item) => item.id === task.parentId);
+    if (parent) {
+      added.push(
+        this.journal.entry(parent, 'subtask-completed', actor, { relatedTaskId: task.id }),
+      );
+    }
+    return this.journal.commit(task, added, next ? [next] : []);
+  }
+
+  /**
+   * The next occurrence of a recurring task: the same work a week or a month after its due date.
+   * It goes straight back to the same person when they can still have it; otherwise it waits for
+   * approval like a new task. Its checklist starts unticked.
+   */
+  private nextOccurrence(task: Task, actor: User): Task | null {
+    if (task.recurrence === 'none' || !task.dueDate) return null;
+    const due = parseDateValue(task.dueDate);
+    const nextDue = task.recurrence === 'weekly' ? addDays(due, 7) : addMonths(due, 1);
+    const assignee = this.db.data.users.find((user) => user.id === task.assigneeId);
+    const keeps =
+      assignee !== undefined &&
+      this.access.doneBy(task.type) === assignee.role &&
+      this.access.isAssignable(assignee, task, actor);
+    const now = new Date().toISOString();
+    return {
+      ...task,
+      id: this.db.nextTaskId(),
+      dueDate: toDateKey(nextDue),
+      status: keeps ? 'assigned' : 'pending-approval',
+      assigneeId: keeps ? assignee.id : null,
+      rejectionReason: null,
+      followUpOf: null,
+      workedMinutes: 0,
+      workStartedAt: null,
+      request: null,
+      checklist: task.checklist.map((item) => ({
+        ...item,
+        id: this.db.newId('chk'),
+        done: false,
+      })),
+      links: [],
+      attachments: [],
+      sprintId: null,
+      tags: [...task.tags],
+      watcherIds: [...task.watcherIds],
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  private requireFollowUpOriginal(taskId: string, actor: User): Task {
+    const original = this.db.data.tasks.find((candidate) => candidate.id === taskId);
+    if (
+      !original ||
+      !canSee(original, actor, this.db.projectOf(original)) ||
+      original.status !== 'done'
+    ) {
+      throw new PortalApiError('follow-up-not-allowed');
+    }
+    return original;
+  }
+
+  /**
+   * The people a comment mentions, checked: each must be active and able to see the task (so a
+   * mention can't reveal it to anyone else).
+   */
+  private validMentions(task: Task, ids: readonly string[]): string[] {
+    const unique = [...new Set(ids)];
+    const project = this.db.projectOf(task);
+    for (const id of unique) {
+      const user = this.db.data.users.find((candidate) => candidate.id === id);
+      if (!user || !user.active || !canSee(task, user, project)) {
+        throw new PortalApiError('mention-invalid');
+      }
+    }
+    return unique;
+  }
+
+  /** An active priority, or the one the task already has (`kept`), even if archived since. */
+  private validPriority(id: string, kept?: string): string {
+    const priority = this.db.data.priorities.find((item) => item.id === id);
+    if (!priority) throw new PortalApiError('priority-required');
+    if (!priority.active && priority.id !== kept) throw new PortalApiError('priority-archived');
+    return priority.id;
+  }
+
+  /**
+   * The task's fields, checked. New tasks need an active type, priority and project; a task
+   * being edited (`current`) may keep the ones it already has after they've been archived.
+   * Tech Support's types (trips) happen on a given day, maybe at a time and a place; the other
+   * types have neither a time nor a place. A new or changed due date can't be in the past.
+   */
+  private validFields(input: TaskInput, current?: Task): TaskFields {
+    const title = requireText(input.title, 'title-required', TEXT_LIMITS.title);
+    const description = requireText(
+      input.description,
+      'description-required',
+      TEXT_LIMITS.description,
+    );
+    const type = this.db.data.taskTypes.find((item) => item.id === input.type);
+    if (!type) throw new PortalApiError('type-required');
+    if (!type.active && type.id !== current?.type) throw new PortalApiError('type-archived');
+    const priority = this.validPriority(input.priority, current?.priority);
+    const project = this.db.data.projects.find((item) => item.id === input.projectId);
+    if (!project) throw new PortalApiError('project-required');
+    if (!project.active && project.id !== current?.projectId) {
+      throw new PortalApiError('project-archived');
+    }
+    const dueDate =
+      current && input.dueDate === current.dueDate
+        ? validDueDate(input.dueDate)
+        : futureDueDate(input.dueDate, todayKey());
+    const techSupport = type.doneBy === 'tech-support';
+    if (techSupport && !dueDate) throw new PortalApiError('date-required');
+
+    const tags = cleanTags(input.tags ?? current?.tags ?? []);
+    if (!tags) throw new PortalApiError('tags-invalid');
+    const requirementId =
+      input.requirementId === undefined ? (current?.requirementId ?? null) : input.requirementId;
+    if (
+      requirementId &&
+      !this.db.data.requirements.some(
+        (item) => item.id === requirementId && item.projectId === project.id,
+      )
+    ) {
+      throw new PortalApiError('requirement-invalid');
+    }
+    const recurrence = input.recurrence ?? current?.recurrence ?? 'none';
+    if (!['none', 'weekly', 'monthly'].includes(recurrence)) {
+      throw new PortalApiError('recurrence-invalid');
+    }
+    if (recurrence !== 'none' && !dueDate) throw new PortalApiError('recurrence-needs-date');
+
+    return {
+      title,
+      description,
+      type: type.id,
+      priority,
+      projectId: project.id,
+      dueDate,
+      dueTime: techSupport ? validTime(input.dueTime) : null,
+      location: techSupport ? optionalText(input.location, TEXT_LIMITS.location) : null,
+      tags,
+      requirementId,
+      recurrence,
+    };
+  }
+
+  private taskInProgress(assigneeId: string, exceptId: string): Task | undefined {
+    return this.db.data.tasks.find(
+      (task) =>
+        task.id !== exceptId && task.assigneeId === assigneeId && task.status === 'in-progress',
+    );
+  }
+
+  private putOnHold(
+    actor: User,
+    task: Task,
+    type: 'paused' | 'hold-approved',
+    note: string | null,
+  ): TaskChange {
+    this.stopTimer(task);
+    task.status = 'on-hold';
+    task.request = null;
+    task.updatedAt = new Date().toISOString();
+    return this.journal.commit(task, [this.journal.entry(task, type, actor, { text: note })]);
+  }
+
+  /**
+   * In progress again, with the countdown running. The assignee works on one task at a time, so
+   * their other task in progress goes on hold; that entry points at this task.
+   */
+  private putInProgress(actor: User, task: Task, type: 'resumed' | 'resume-approved'): TaskChange {
+    const now = new Date().toISOString();
+    const other = task.assigneeId ? this.taskInProgress(task.assigneeId, task.id) : undefined;
+    const added: TaskActivity[] = [];
+    if (other) {
+      this.stopTimer(other);
+      other.status = 'on-hold';
+      other.request = null;
+      other.updatedAt = now;
+      added.push(this.journal.entry(other, 'paused', actor, { relatedTaskId: task.id }));
+    }
+    task.status = 'in-progress';
+    task.workStartedAt = now;
+    task.request = null;
+    task.updatedAt = now;
+    added.push(this.journal.entry(task, type, actor));
+    return this.journal.commit(task, added, other ? [other] : []);
+  }
+
+  /** Adds the current run (its working hours only) to the minutes worked and stops the countdown. */
+  private stopTimer(task: Task): void {
+    if (!task.workStartedAt) return;
+    const schedule = this.db.data.settings.workSchedule;
+    task.workedMinutes = Math.round(workedMinutes(task, Date.now(), schedule));
+    task.workStartedAt = null;
+  }
+
+  /** Drops deleted tasks that can no longer be restored. */
+  private purgeTrash(): void {
+    const oldest = Date.now() - RESTORE_WINDOW_MS;
+    this.db.data.trash = this.db.data.trash.filter(
+      (entry) => Date.parse(entry.deletedAt) >= oldest,
+    );
+  }
+}
+
+/** Where the calendar shows a task: Completed, In Progress, or Pending (everything else). */
+function trackerStatusOf(task: Task): TrackerTaskStatus {
+  if (task.status === 'done') return 'completed';
+  return task.status === 'in-progress' ? 'in-progress' : 'pending';
+}
+
+/** The same day `months` later, or the month's last day when it's shorter (Jan 31 → Feb 28). */
+function addMonths(date: Date, months: number): Date {
+  const result = new Date(date.getFullYear(), date.getMonth() + months, 1);
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+  result.setDate(Math.min(date.getDate(), lastDay));
+  return result;
+}

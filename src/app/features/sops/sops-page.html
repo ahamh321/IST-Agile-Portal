@@ -1,8 +1,6 @@
 <div class="flex flex-wrap items-start justify-between gap-3">
   <div>
-    <h1
-      class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
-    >
+    <h1 class="page-title">
       {{ t('sops.title') }}
     </h1>
     <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
@@ -10,34 +8,30 @@
     </p>
   </div>
   @if (canCreate()) {
-  <button type="button" class="btn-primary" (click)="startNewSop()">
-    <span aria-hidden="true">+</span> {{ t('sops.newSop') }}
-  </button>
+    <button type="button" class="btn-primary" (click)="startNewSop()">
+      <span aria-hidden="true">+</span> {{ t('sops.newSop') }}
+    </button>
   }
 </div>
 
 @if (message()) {
-<p
-  class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/12 dark:text-emerald-200"
-  role="status"
->
-  {{ message() }}
-</p>
-} @if (error()) {
-<p
-  class="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
-  role="alert"
->
-  {{ error() }}
-</p>
+  <p class="notice-success mt-4" role="status">
+    {{ message() }}
+  </p>
+}
+@if (error()) {
+  <p
+    class="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
+    role="alert"
+  >
+    {{ error() }}
+  </p>
 }
 
 <!-- Filters -->
 <div class="card mt-6 flex flex-wrap items-end gap-3 p-4">
   <div class="min-w-0 flex-1 basis-56">
-    <label for="sop-search" class="field-label"
-      >{{ t('filters.search') }}</label
-    >
+    <label for="sop-search" class="field-label">{{ t('filters.search') }}</label>
     <input
       #searchBox
       id="sop-search"
@@ -46,13 +40,12 @@
       class="field-input"
       [placeholder]="t('sops.sopTitlePlaceholder')"
       [value]="search()"
-      (input)="search.set(searchBox.value)"
+      [attr.maxlength]="searchMaxLength"
+      (input)="searchSoon(searchBox.value)"
     />
   </div>
   <div class="min-w-0 flex-1 basis-44">
-    <label for="sop-status" class="field-label"
-      >{{ t('filters.status') }}</label
-    >
+    <label for="sop-status" class="field-label">{{ t('filters.status') }}</label>
     <select
       #statusSelect
       id="sop-status"
@@ -65,10 +58,7 @@
       <option value="draft" [selected]="statusFilter() === 'draft'">
         {{ t('sops.statuses.draft') }}
       </option>
-      <option
-        value="pending-approval"
-        [selected]="statusFilter() === 'pending-approval'"
-      >
+      <option value="pending-approval" [selected]="statusFilter() === 'pending-approval'">
         {{ t('sops.statuses.pending-approval') }}
       </option>
       <option value="approved" [selected]="statusFilter() === 'approved'">
@@ -91,9 +81,9 @@
         {{ t('filters.allProjects') }}
       </option>
       @for (proj of projects(); track proj.id) {
-      <option [value]="proj.id" [selected]="projectFilter() === proj.id">
-        {{ proj.name }}
-      </option>
+        <option [value]="proj.id" [selected]="projectFilter() === proj.id">
+          {{ proj.name }}
+        </option>
       }
     </select>
   </div>
@@ -101,481 +91,443 @@
 
 <!-- SOP List -->
 @if (visibleSops().length === 0) {
-<div
-  class="card mt-4 px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400"
->
-  {{ t('sops.empty') }}
-</div>
+  <div class="card mt-4 px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+    {{ t('sops.empty') }}
+  </div>
 } @else {
-<div class="mt-4 space-y-4">
-  @for (sop of visibleSops(); track sop.id) {
-  <article class="card p-5" [attr.aria-label]="sop.title">
-    <header class="flex flex-wrap items-start justify-between gap-3">
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2
-            class="text-lg font-semibold text-slate-900 dark:text-slate-100"
-            dir="auto"
-          >
-            {{ sop.title }}
-          </h2>
-          <span
-            class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-[#161d2b] dark:text-sky-300"
-          >
-            {{ t('sops.latestVersion', { version: sop.version }) }}
-          </span>
-          <span
-            class="rounded-full px-2.5 py-0.5 text-xs font-medium"
-            [class]="statusBadgeClass(sop.status)"
-          >
-            {{ sopStatusLabel(sop.status) }}
-          </span>
-        </div>
-        @if (sop.description) {
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400" dir="auto">
-          {{ sop.description }}
-        </p>
-        }
-        <p
-          class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400"
-        >
-          <span>
-            {{ sop.projectId ? store.projectName(sop.projectId) :
-            t('sops.general') }}
-          </span>
-          <span>
-            {{ i18n.plural('sops.stepCount', sop.steps.length) }} ({{
-            completedStepsCount(sop) }}/{{ sop.steps.length }})
-          </span>
-          <span>
-            {{ t('sops.updatedBy', { name: store.userName(sop.updatedById) }) }}
-          </span>
-          @if (sop.approvedById) {
-          <span class="text-emerald-700 dark:text-emerald-300">
-            {{ t('sops.approvedBy', { name: store.userName(sop.approvedById) })
-            }}
-          </span>
-          }
-        </p>
-        @if (sop.status === 'rejected' && sop.rejectionReason) {
-        <p
-          class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
-          dir="auto"
-        >
-          <strong>{{ t('sops.rejectionReason') }}:</strong> {{
-          sop.rejectionReason }}
-        </p>
-        }
-      </div>
+  <div class="mt-4 space-y-4">
+    @for (sop of visibleSops(); track sop.id) {
+      <article class="card p-5" [attr.aria-label]="sop.title">
+        <header class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100" dir="auto">
+                {{ sop.title }}
+              </h2>
+              <span
+                class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-night-elevated dark:text-sky-300"
+              >
+                {{ t('sops.latestVersion', { version: sop.version }) }}
+              </span>
+              <span
+                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                [class]="statusBadgeClass(sop.status)"
+              >
+                {{ sopStatusLabel(sop.status) }}
+              </span>
+            </div>
+            @if (sop.description) {
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400" dir="auto">
+                {{ sop.description }}
+              </p>
+            }
+            <p
+              class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400"
+            >
+              <span>
+                {{ sop.projectId ? store.projectName(sop.projectId) : t('sops.general') }}
+              </span>
+              <span>
+                {{ i18n.plural('sops.stepCount', sop.steps.length) }} ({{
+                  completedStepsCount(sop)
+                }}/{{ sop.steps.length }})
+              </span>
+              <span>
+                {{ t('sops.updatedBy', { name: store.userName(sop.updatedById) }) }}
+              </span>
+              @if (sop.approvedById) {
+                <span class="text-emerald-700 dark:text-emerald-300">
+                  {{ t('sops.approvedBy', { name: store.userName(sop.approvedById) }) }}
+                </span>
+              }
+            </p>
+            @if (sop.status === 'rejected' && sop.rejectionReason) {
+              <p
+                class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
+                dir="auto"
+              >
+                <strong>{{ t('sops.rejectionReason') }}:</strong> {{ sop.rejectionReason }}
+              </p>
+            }
+          </div>
 
-      <!-- Workflow actions -->
-      <div class="flex shrink-0 flex-wrap items-center gap-2">
-        @if (canSubmitSop(sop)) {
-        <button
-          type="button"
-          class="btn-secondary px-3 py-1.5 text-xs"
-          (click)="submitSop(sop.id)"
-        >
-          {{ t('sops.submitForApproval') }}
-        </button>
-        } @if (isManager() && sop.status === 'pending-approval') {
-        <button
-          type="button"
-          class="btn-primary px-3 py-1.5 text-xs"
-          (click)="approveSop(sop.id)"
-        >
-          {{ t('sops.approve') }}
-        </button>
-        <button
-          type="button"
-          class="btn-danger px-3 py-1.5 text-xs"
-          (click)="startRejectSop(sop)"
-        >
-          {{ t('sops.reject') }}
-        </button>
-        } @if (canEditSop(sop)) {
-        <button
-          type="button"
-          class="btn-secondary px-3 py-1.5 text-xs"
-          (click)="startEditSop(sop)"
-        >
-          {{ t('sops.editSop') }}
-        </button>
-        } @if (canDeleteSop(sop)) {
-        <button
-          type="button"
-          class="btn-ghost px-2.5 py-1.5 text-xs text-rose-600 dark:text-rose-400"
-          (click)="deleteSop(sop.id)"
-        >
-          {{ t('sops.deleteSop') }}
-        </button>
-        }
-      </div>
-    </header>
+          <!-- Workflow actions -->
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+            @if (canSubmitSop(sop)) {
+              <button
+                type="button"
+                class="btn-secondary px-3 py-1.5 text-xs"
+                (click)="submitSop(sop.id)"
+              >
+                {{ t('sops.submitForApproval') }}
+              </button>
+            }
+            @if (isManager() && sop.status === 'pending-approval') {
+              <button
+                type="button"
+                class="btn-primary px-3 py-1.5 text-xs"
+                (click)="approveSop(sop.id)"
+              >
+                {{ t('sops.approve') }}
+              </button>
+              <button
+                type="button"
+                class="btn-danger px-3 py-1.5 text-xs"
+                (click)="startRejectSop(sop)"
+              >
+                {{ t('sops.reject') }}
+              </button>
+            }
+            @if (canEditSop(sop)) {
+              <button
+                type="button"
+                class="btn-secondary px-3 py-1.5 text-xs"
+                (click)="startEditSop(sop)"
+              >
+                {{ t('sops.editSop') }}
+              </button>
+            }
+            @if (canDeleteSop(sop)) {
+              <button
+                type="button"
+                class="btn-ghost px-2.5 py-1.5 text-xs text-rose-600 dark:text-rose-400"
+                (click)="deleteSop(sop.id)"
+              >
+                {{ t('sops.deleteSop') }}
+              </button>
+            }
+          </div>
+        </header>
 
-    <!-- Steps / Lines with per-line notes -->
-    <ol
-      class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100 dark:divide-slate-800/80 dark:border-slate-800/80"
-    >
-      @for (step of sop.steps; track step.id; let idx = $index) {
-      <li class="space-y-2 px-4 py-3">
-        <div class="flex items-start gap-3">
-          @if (canEditSop(sop)) {
-          <input
-            #stepDoneBox
-            type="checkbox"
-            class="mt-1 size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
-            [checked]="step.completed"
-            [attr.aria-label]="step.title"
-            (change)="toggleInlineStepDone(sop, step.id, stepDoneBox.checked)"
-          />
-          } @else {
-          <span
-            class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
-            [class]="
+        <!-- Steps / Lines with per-line notes -->
+        <ol
+          class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100 dark:divide-slate-800/80 dark:border-slate-800/80"
+        >
+          @for (step of sop.steps; track step.id; let idx = $index) {
+            <li class="space-y-2 px-4 py-3">
+              <div class="flex items-start gap-3">
+                @if (canEditSop(sop)) {
+                  <input
+                    #stepDoneBox
+                    type="checkbox"
+                    class="mt-1 size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
+                    [checked]="step.completed"
+                    [attr.aria-label]="step.title"
+                    (change)="toggleInlineStepDone(sop, step.id, stepDoneBox.checked)"
+                  />
+                } @else {
+                  <span
+                    class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
+                    [class]="
                       step.completed
                         ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
                         : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                     "
-          >
-            {{ idx + 1 }}
-          </span>
-          }
+                  >
+                    {{ idx + 1 }}
+                  </span>
+                }
 
-          <div class="min-w-0 flex-1">
-            <p
-              class="text-sm font-medium"
-              [class]="
+                <div class="min-w-0 flex-1">
+                  <p
+                    class="text-sm font-medium"
+                    [class]="
                       step.completed
                         ? 'text-slate-500 line-through dark:text-slate-400'
                         : 'text-slate-900 dark:text-slate-100'
                     "
-              dir="auto"
-            >
-              <span class="me-1.5 font-mono text-xs text-slate-400"
-                >#{{ idx + 1 }}</span
-              >
-              {{ step.title }}
-            </p>
-            @if (step.description) {
-            <p
-              class="mt-0.5 text-xs text-slate-600 dark:text-slate-400"
-              dir="auto"
-            >
-              {{ step.description }}
-            </p>
-            }
+                    dir="auto"
+                  >
+                    <span class="me-1.5 font-mono text-xs text-slate-400">#{{ idx + 1 }}</span>
+                    {{ step.title }}
+                  </p>
+                  @if (step.description) {
+                    <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400" dir="auto">
+                      {{ step.description }}
+                    </p>
+                  }
 
-            <!-- Separate step note / comment -->
-            @if (canEditSop(sop)) {
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-              <input
-                #inlineNote
-                type="text"
-                dir="auto"
-                class="field-input mt-0 max-w-xl flex-1 py-1 text-xs"
-                [placeholder]="t('sops.stepNotePlaceholder')"
-                [value]="step.note"
-              />
-              <button
-                type="button"
-                class="btn-secondary px-2.5 py-1 text-xs"
-                (click)="saveInlineStepNote(sop, step.id, inlineNote.value)"
-              >
-                {{ t('masterData.save') }}
-              </button>
-            </div>
-            } @else if (step.note) {
-            <p
-              class="mt-1.5 rounded-md bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 dark:bg-[#161d2b] dark:text-slate-300"
-              dir="auto"
-            >
-              <strong class="text-slate-500 dark:text-slate-400"
-                >{{ t('sops.stepNote') }}:</strong
-              >
-              {{ step.note }}
-            </p>
-            }
-          </div>
-        </div>
-      </li>
-      }
-    </ol>
+                  <!-- Separate step note / comment -->
+                  @if (canEditSop(sop)) {
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                      <input
+                        #inlineNote
+                        type="text"
+                        dir="auto"
+                        class="field-input mt-0 max-w-xl flex-1 py-1 text-xs"
+                        [placeholder]="t('sops.stepNotePlaceholder')"
+                        [value]="step.note"
+                      />
+                      <button
+                        type="button"
+                        class="btn-secondary px-2.5 py-1 text-xs"
+                        (click)="saveInlineStepNote(sop, step.id, inlineNote.value)"
+                      >
+                        {{ t('masterData.save') }}
+                      </button>
+                    </div>
+                  } @else if (step.note) {
+                    <p
+                      class="mt-1.5 rounded-md bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 dark:bg-night-elevated dark:text-slate-300"
+                      dir="auto"
+                    >
+                      <strong class="text-slate-500 dark:text-slate-400"
+                        >{{ t('sops.stepNote') }}:</strong
+                      >
+                      {{ step.note }}
+                    </p>
+                  }
+                </div>
+              </div>
+            </li>
+          }
+        </ol>
 
-    <!-- Version / Revision history -->
-    <div class="mt-3">
-      <button
-        type="button"
-        class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
-        (click)="toggleRevisions(sop.id)"
-      >
-        {{ t('sops.revisions') }} ({{ sop.revisions.length }})
-      </button>
-      @if (expandedRevisions().has(sop.id)) {
-      <ul
-        class="mt-2 space-y-1.5 border-s-2 border-slate-200 ps-3 text-xs dark:border-slate-700"
-      >
-        @for (rev of sop.revisions; track rev.version + '-' + rev.updatedAt) {
-        <li class="text-slate-600 dark:text-slate-400">
-          <span
-            class="font-mono font-semibold text-slate-800 dark:text-slate-200"
+        <!-- Version / Revision history -->
+        <div class="mt-3">
+          <button
+            type="button"
+            class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+            (click)="toggleRevisions(sop.id)"
           >
-            v{{ rev.version }}
-          </span>
-          · {{ store.userName(rev.updatedById) }} · {{ rev.summary }}
-          <span class="text-slate-400 dark:text-slate-500">
-            ({{ sopStatusLabel(rev.status) }})
-          </span>
-        </li>
-        }
-      </ul>
-      }
-    </div>
-  </article>
-  }
-</div>
+            {{ t('sops.revisions') }} ({{ sop.revisions.length }})
+          </button>
+          @if (expandedRevisions().has(sop.id)) {
+            <ul
+              class="mt-2 space-y-1.5 border-s-2 border-slate-200 ps-3 text-xs dark:border-slate-700"
+            >
+              @for (rev of sop.revisions; track rev.version + '-' + rev.updatedAt) {
+                <li class="text-slate-600 dark:text-slate-400">
+                  <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                    v{{ rev.version }}
+                  </span>
+                  · {{ store.userName(rev.updatedById) }} · {{ rev.summary }}
+                  <span class="text-slate-400 dark:text-slate-500">
+                    ({{ sopStatusLabel(rev.status) }})
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </article>
+    }
+  </div>
 }
 
 <!-- Create / Edit SOP Modal -->
 @if (editorOpen()) {
-<app-modal
-  [heading]="editingSop() ? t('sops.editSop') : t('sops.newSop')"
-  [(open)]="editorOpen"
->
-  <form
-    class="max-h-[75vh] space-y-4 overflow-y-auto pe-1"
-    (submit)="$event.preventDefault(); saveSop()"
-  >
-    <div>
-      <label for="sop-title-input" class="field-label"
-        >{{ t('sops.sopTitle') }}</label
-      >
-      <input
-        #titleInput
-        id="sop-title-input"
-        dir="auto"
-        class="field-input"
-        [placeholder]="t('sops.sopTitlePlaceholder')"
-        [value]="title()"
-        (input)="title.set(titleInput.value)"
-      />
-    </div>
-
-    <div>
-      <label for="sop-desc-input" class="field-label"
-        >{{ t('sops.sopDescription') }}</label
-      >
-      <textarea
-        #descInput
-        id="sop-desc-input"
-        rows="2"
-        dir="auto"
-        class="field-input"
-        [placeholder]="t('sops.sopDescriptionPlaceholder')"
-        [value]="description()"
-        (input)="description.set(descInput.value)"
-      ></textarea>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
+  <app-modal [heading]="editingSop() ? t('sops.editSop') : t('sops.newSop')" [(open)]="editorOpen">
+    <form
+      class="max-h-[75vh] space-y-4 overflow-y-auto pe-1"
+      (submit)="$event.preventDefault(); saveSop()"
+    >
       <div>
-        <label for="sop-proj-input" class="field-label"
-          >{{ t('sops.project') }}</label
-        >
-        <select
-          #projInput
-          id="sop-proj-input"
-          class="field-input"
-          (change)="projectId.set(projInput.value)"
-        >
-          <option value="" [selected]="projectId() === ''">
-            {{ t('sops.general') }}
-          </option>
-          @for (proj of projects(); track proj.id) {
-          <option [value]="proj.id" [selected]="projectId() === proj.id">
-            {{ proj.name }}
-          </option>
-          }
-        </select>
-      </div>
-      <div>
-        <label for="sop-rev-note" class="field-label"
-          >{{ t('sops.revisionNote') }}</label
-        >
+        <label for="sop-title-input" class="field-label">{{ t('sops.sopTitle') }}</label>
         <input
-          #revInput
-          id="sop-rev-note"
+          #titleInput
+          id="sop-title-input"
           dir="auto"
           class="field-input"
-          [placeholder]="t('sops.revisionPlaceholder')"
-          [value]="revisionSummary()"
-          (input)="revisionSummary.set(revInput.value)"
+          [placeholder]="t('sops.sopTitlePlaceholder')"
+          [value]="title()"
+          (input)="title.set(titleInput.value)"
         />
       </div>
-    </div>
 
-    <!-- Dynamic Steps / Lines Builder -->
-    <div class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h3
-          class="text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-300"
-        >
-          {{ t('sops.steps') }}
-        </h3>
-        <button
-          type="button"
-          class="btn-secondary px-2.5 py-1 text-xs"
-          (click)="addStep()"
-        >
-          + {{ t('sops.addStep') }}
-        </button>
+      <div>
+        <label for="sop-desc-input" class="field-label">{{ t('sops.sopDescription') }}</label>
+        <textarea
+          #descInput
+          id="sop-desc-input"
+          rows="2"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('sops.sopDescriptionPlaceholder')"
+          [value]="description()"
+          (input)="description.set(descInput.value)"
+        ></textarea>
       </div>
 
-      @for (step of steps(); track step.key; let idx = $index) {
-      <div class="card-elevated space-y-2 p-3">
-        <div class="flex items-center justify-between gap-2">
-          <span
-            class="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400"
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="sop-proj-input" class="field-label">{{ t('sops.project') }}</label>
+          <select
+            #projInput
+            id="sop-proj-input"
+            class="field-input"
+            (change)="projectId.set(projInput.value)"
           >
-            #{{ idx + 1 }}
-          </span>
-          <div class="flex items-center gap-1.5">
-            <button
-              type="button"
-              class="btn-ghost px-2 py-0.5 text-xs"
-              [disabled]="idx === 0"
-              (click)="moveStep(idx, -1)"
-            >
-              {{ t('sops.moveUp') }}
-            </button>
-            <button
-              type="button"
-              class="btn-ghost px-2 py-0.5 text-xs"
-              [disabled]="idx === steps().length - 1"
-              (click)="moveStep(idx, 1)"
-            >
-              {{ t('sops.moveDown') }}
-            </button>
-            <button
-              type="button"
-              class="btn-ghost px-2 py-0.5 text-xs text-rose-600 dark:text-rose-400"
-              [disabled]="steps().length <= 1"
-              (click)="removeStep(step.key)"
-            >
-              {{ t('sops.removeStep') }}
-            </button>
-          </div>
+            <option value="" [selected]="projectId() === ''">
+              {{ t('sops.general') }}
+            </option>
+            @for (proj of projects(); track proj.id) {
+              <option [value]="proj.id" [selected]="projectId() === proj.id">
+                {{ proj.name }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="sop-rev-note" class="field-label">{{ t('sops.revisionNote') }}</label>
+          <input
+            #revInput
+            id="sop-rev-note"
+            dir="auto"
+            class="field-input"
+            [placeholder]="t('sops.revisionPlaceholder')"
+            [value]="revisionSummary()"
+            (input)="revisionSummary.set(revInput.value)"
+          />
+        </div>
+      </div>
+
+      <!-- Dynamic Steps / Lines Builder -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3
+            class="text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-300"
+          >
+            {{ t('sops.steps') }}
+          </h3>
+          <button type="button" class="btn-secondary px-2.5 py-1 text-xs" (click)="addStep()">
+            + {{ t('sops.addStep') }}
+          </button>
         </div>
 
-        <input
-          #sTitle
-          type="text"
-          dir="auto"
-          class="field-input mt-0"
-          [placeholder]="t('sops.stepTitlePlaceholder')"
-          [value]="step.title"
-          (input)="updateStepField(step.key, 'title', sTitle.value)"
-        />
-        <input
-          #sDesc
-          type="text"
-          dir="auto"
-          class="field-input mt-0 text-xs"
-          [placeholder]="t('sops.stepDescription')"
-          [value]="step.description"
-          (input)="updateStepField(step.key, 'description', sDesc.value)"
-        />
-        <input
-          #sNote
-          type="text"
-          dir="auto"
-          class="field-input mt-0 text-xs"
-          [placeholder]="t('sops.stepNotePlaceholder')"
-          [value]="step.note"
-          (input)="updateStepField(step.key, 'note', sNote.value)"
-        />
-        <label
-          class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600 dark:text-slate-400"
-        >
-          <input
-            #sDone
-            type="checkbox"
-            class="size-3.5 accent-brand-600 dark:accent-sky-400"
-            [checked]="step.completed"
-            (change)="updateStepCompleted(step.key, sDone.checked)"
-          />
-          {{ t('calendar.statuses.completed') }}
-        </label>
+        @for (step of steps(); track step.key; let idx = $index) {
+          <div class="card-elevated space-y-2 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+                #{{ idx + 1 }}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  class="btn-ghost px-2 py-0.5 text-xs"
+                  [disabled]="idx === 0"
+                  (click)="moveStep(idx, -1)"
+                >
+                  {{ t('sops.moveUp') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-ghost px-2 py-0.5 text-xs"
+                  [disabled]="idx === steps().length - 1"
+                  (click)="moveStep(idx, 1)"
+                >
+                  {{ t('sops.moveDown') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-ghost px-2 py-0.5 text-xs text-rose-600 dark:text-rose-400"
+                  [disabled]="steps().length <= 1"
+                  (click)="removeStep(step.key)"
+                >
+                  {{ t('sops.removeStep') }}
+                </button>
+              </div>
+            </div>
+
+            <input
+              #sTitle
+              type="text"
+              dir="auto"
+              class="field-input mt-0"
+              [placeholder]="t('sops.stepTitlePlaceholder')"
+              [value]="step.title"
+              (input)="updateStepField(step.key, 'title', sTitle.value)"
+            />
+            <input
+              #sDesc
+              type="text"
+              dir="auto"
+              class="field-input mt-0 text-xs"
+              [placeholder]="t('sops.stepDescription')"
+              [value]="step.description"
+              (input)="updateStepField(step.key, 'description', sDesc.value)"
+            />
+            <input
+              #sNote
+              type="text"
+              dir="auto"
+              class="field-input mt-0 text-xs"
+              [placeholder]="t('sops.stepNotePlaceholder')"
+              [value]="step.note"
+              (input)="updateStepField(step.key, 'note', sNote.value)"
+            />
+            <label
+              class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600 dark:text-slate-400"
+            >
+              <input
+                #sDone
+                type="checkbox"
+                class="size-3.5 accent-brand-600 dark:accent-sky-400"
+                [checked]="step.completed"
+                (change)="updateStepCompleted(step.key, sDone.checked)"
+              />
+              {{ t('calendar.statuses.completed') }}
+            </label>
+          </div>
+        }
       </div>
+
+      @if (modalError()) {
+        <p class="error-text" role="alert">
+          {{ modalError() }}
+        </p>
       }
-    </div>
 
-    @if (modalError()) {
-    <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">
-      {{ modalError() }}
-    </p>
-    }
-
-    <div class="flex flex-wrap justify-end gap-2 pt-2">
-      <button
-        type="button"
-        class="btn-secondary"
-        (click)="editorOpen.set(false)"
-      >
-        {{ t('common.cancel') }}
-      </button>
-      <button
-        type="button"
-        class="btn-secondary"
-        [disabled]="saving()"
-        (click)="saveSop('draft')"
-      >
-        {{ t('sops.saveDraft') }}
-      </button>
-      <button type="submit" class="btn-primary" [disabled]="saving()">
-        {{ saving() ? t('masterData.saving') : t('sops.saveVersion') }}
-      </button>
-    </div>
-  </form>
-</app-modal>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" class="btn-secondary" (click)="editorOpen.set(false)">
+          {{ t('common.cancel') }}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="saving()"
+          (click)="saveSop('draft')"
+        >
+          {{ t('sops.saveDraft') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? t('masterData.saving') : t('sops.saveVersion') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
 }
 
 <!-- Reject SOP Modal -->
 @if (rejectOpen()) {
-<app-modal [heading]="t('sops.reject')" [(open)]="rejectOpen">
-  <form class="space-y-4" (submit)="$event.preventDefault(); confirmReject()">
-    <div>
-      <label for="sop-reject-reason" class="field-label"
-        >{{ t('sops.rejectionReason') }}</label
-      >
-      <textarea
-        #rejReason
-        id="sop-reject-reason"
-        rows="3"
-        dir="auto"
-        class="field-input"
-        [placeholder]="t('sops.rejectionPlaceholder')"
-        [value]="rejectReason()"
-        (input)="rejectReason.set(rejReason.value)"
-      ></textarea>
-    </div>
-    @if (modalError()) {
-    <p class="text-sm text-rose-600 dark:text-rose-400" role="alert">
-      {{ modalError() }}
-    </p>
-    }
-    <div class="flex justify-end gap-3">
-      <button
-        type="button"
-        class="btn-secondary"
-        (click)="rejectOpen.set(false)"
-      >
-        {{ t('common.cancel') }}
-      </button>
-      <button type="submit" class="btn-danger" [disabled]="rejecting()">
-        {{ t('sops.confirmReject') }}
-      </button>
-    </div>
-  </form>
-</app-modal>
+  <app-modal [heading]="t('sops.reject')" [(open)]="rejectOpen">
+    <form class="space-y-4" (submit)="$event.preventDefault(); confirmReject()">
+      <div>
+        <label for="sop-reject-reason" class="field-label">{{ t('sops.rejectionReason') }}</label>
+        <textarea
+          #rejReason
+          id="sop-reject-reason"
+          rows="3"
+          dir="auto"
+          class="field-input"
+          [placeholder]="t('sops.rejectionPlaceholder')"
+          [value]="rejectReason()"
+          (input)="rejectReason.set(rejReason.value)"
+        ></textarea>
+      </div>
+      @if (modalError()) {
+        <p class="error-text" role="alert">
+          {{ modalError() }}
+        </p>
+      }
+      <div class="flex justify-end gap-3">
+        <button type="button" class="btn-secondary" (click)="rejectOpen.set(false)">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="rejecting()">
+          {{ t('sops.confirmReject') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
 }

@@ -1,5 +1,5 @@
 <div>
-  <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+  <h1 class="page-title">
     {{ t('masterData.title') }}
   </h1>
   <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
@@ -27,7 +27,7 @@
             [class]="
               current() === tab.id
                 ? 'bg-brand-100 text-brand-700 dark:bg-sky-500/15 dark:text-sky-300'
-                : 'bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400'
+                : 'bg-slate-100 text-slate-600 dark:bg-night-elevated dark:text-slate-400'
             "
             >{{ tab.count }}</span
           >
@@ -56,6 +56,9 @@
     }
     @case ('priorities') {
       <app-label-list-section kind="priority" />
+    }
+    @case ('roles') {
+      <app-roles-section />
     }
     @case ('settings') {
       <app-settings-section />

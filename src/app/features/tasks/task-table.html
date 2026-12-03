@@ -3,8 +3,8 @@
   @for (task of tasks(); track task.id) {
     <li>
       <a
-        [routerLink]="['/tasks', task.id]"
-        class="card block p-4 transition-colors hover:border-brand-300 hover:bg-slate-50 dark:hover:border-sky-400/50 dark:hover:bg-[#161d2b]"
+        [appTaskLink]="task.id"
+        class="card block p-4 transition-colors hover:border-brand-300 hover:bg-slate-50 dark:hover:border-sky-400/50 dark:hover:bg-night-elevated"
       >
         <div class="flex items-center justify-between gap-3">
           <span class="font-mono text-xs text-slate-500 dark:text-slate-400">{{ task.id }}</span>
@@ -71,13 +71,30 @@
 </ul>
 
 <!-- Tablets and up: a sortable table; double-click (or Enter) opens a task -->
+@if (bulk() && checked().length > 0) {
+  <div class="hidden md:block">
+    <app-task-bulk-bar [taskIds]="checked()" (cleared)="checked.set([])" />
+  </div>
+}
 <div class="card hidden overflow-hidden md:block">
   <div class="overflow-x-auto">
     <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
       <thead
-        class="bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase dark:bg-[#161d2b]/80 dark:text-slate-400"
+        class="bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase dark:bg-night-elevated/80 dark:text-slate-400"
       >
         <tr>
+          @if (bulk()) {
+            <th scope="col" class="w-10 px-4 py-3 text-start">
+              <input
+                #allBox
+                type="checkbox"
+                class="size-4 accent-brand-600 dark:accent-sky-400"
+                [attr.aria-label]="t('bulk.selectAll')"
+                [checked]="allChecked()"
+                (change)="checkAll(allBox.checked)"
+              />
+            </th>
+          }
           <th scope="col" class="px-4 py-3 text-start" [attr.aria-sort]="ariaSort('id')">
             <button type="button" class="sort-button" (click)="state.toggleSort('id')">
               {{ t('table.id') }} <span aria-hidden="true">{{ sortIndicator('id') }}</span>
@@ -137,7 +154,9 @@
           </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-800/80 dark:bg-[#111622]">
+      <tbody
+        class="divide-y divide-slate-100 bg-white dark:divide-slate-800/80 dark:bg-night-surface"
+      >
         @for (task of tasks(); track task.id) {
           <tr
             tabindex="0"
@@ -145,20 +164,41 @@
             [class]="
               selectedId() === task.id
                 ? 'bg-brand-50 dark:bg-sky-500/12'
-                : 'hover:bg-slate-50 dark:hover:bg-[#161d2b]'
+                : 'hover:bg-slate-50 dark:hover:bg-night-elevated'
             "
             [title]="t('table.openHint')"
-            (click)="selectedId.set(task.id)"
-            (dblclick)="open(task)"
+            (click)="open(task)"
             (keydown.enter)="open(task)"
           >
-            <td class="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">
+            @if (bulk()) {
+              <td class="px-4 py-3" (click)="$event.stopPropagation()">
+                <input
+                  #rowBox
+                  type="checkbox"
+                  class="size-4 accent-brand-600 dark:accent-sky-400"
+                  [attr.aria-label]="t('bulk.select', { id: task.id })"
+                  [checked]="checked().includes(task.id)"
+                  (change)="check(task.id, rowBox.checked)"
+                  (keydown.enter)="$event.stopPropagation()"
+                />
+              </td>
+            }
+            <td
+              class="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-500 dark:text-slate-400"
+            >
               {{ task.id }}
             </td>
             <td class="min-w-64 px-4 py-3">
               <span class="font-medium text-slate-900 dark:text-slate-100" dir="auto">{{
                 task.title
               }}</span>
+              @if (task.parentId) {
+                <span
+                  class="ms-2 inline-flex rounded-full bg-brand-50 px-2 py-0.5 align-middle font-mono text-xs text-brand-700 dark:bg-sky-500/15 dark:text-sky-300"
+                  [title]="t('subtasks.partOf', { id: task.parentId })"
+                  >↳ {{ task.parentId }}</span
+                >
+              }
               @if (task.followUpOf) {
                 <span
                   class="ms-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 align-middle text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -190,15 +230,21 @@
             <td class="px-4 py-3"><app-status-badge [status]="task.status" /></td>
             <td class="px-4 py-3">
               @if (task.assigneeId) {
-                <span class="flex items-center gap-2 whitespace-nowrap text-slate-800 dark:text-slate-200">
+                <span
+                  class="flex items-center gap-2 whitespace-nowrap text-slate-800 dark:text-slate-200"
+                >
                   <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
                   {{ store.userName(task.assigneeId) }}
                 </span>
               } @else {
-                <span class="text-slate-400 dark:text-slate-500">{{ t('common.notAssigned') }}</span>
+                <span class="text-slate-400 dark:text-slate-500">{{
+                  t('common.notAssigned')
+                }}</span>
               }
             </td>
-            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-700 xl:table-cell dark:text-slate-300">
+            <td
+              class="hidden px-4 py-3 whitespace-nowrap text-slate-700 xl:table-cell dark:text-slate-300"
+            >
               {{ store.userName(task.createdById) }}
             </td>
             <td class="px-4 py-3 whitespace-nowrap">
@@ -220,7 +266,9 @@
                 <span class="text-slate-400 dark:text-slate-500">—</span>
               }
             </td>
-            <td class="hidden px-4 py-3 whitespace-nowrap text-slate-500 lg:table-cell dark:text-slate-400">
+            <td
+              class="hidden px-4 py-3 whitespace-nowrap text-slate-500 lg:table-cell dark:text-slate-400"
+            >
               {{ task.createdAt | localDate }}
             </td>
           </tr>

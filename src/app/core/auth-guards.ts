@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 import { Role } from './models';
+import { Permission } from './permissions';
 import { Session } from './session';
 import { TaskStore } from './task-store';
 import { MANAGING_ROLES, canEdit } from './task-workflow';
@@ -33,4 +34,28 @@ export const canEditTaskGuard: CanActivateFn = (route) => {
   const task = id ? inject(TaskStore).task(id) : undefined;
   if (task && user && canEdit(task, user)) return true;
   return router.createUrlTree(task ? ['/tasks', task.id] : ['/tasks']);
+};
+
+/**
+ * Only lets in people whose role has `permission` (see permissions.ts); everyone else goes to
+ * the tasks list. The store is loaded before the first page, so the matrix is known here.
+ */
+export function permissionGuard(permission: Permission): CanActivateFn {
+  return () => {
+    const router = inject(Router);
+    return inject(TaskStore).can(permission) ? true : router.createUrlTree(['/tasks']);
+  };
+}
+
+/** Where people with a temporary password choose their own. */
+export const CHANGE_PASSWORD_URL = '/account/password';
+
+/**
+ * Someone still on a temporary password (a new account, or after an Admin's reset) is sent to
+ * choose their own before they can use anything else.
+ */
+export const passwordChosenGuard: CanActivateChildFn = (_route, state) => {
+  const user = inject(Session).currentUser();
+  if (!user?.mustChangePassword || state.url === CHANGE_PASSWORD_URL) return true;
+  return inject(Router).createUrlTree([CHANGE_PASSWORD_URL]);
 };

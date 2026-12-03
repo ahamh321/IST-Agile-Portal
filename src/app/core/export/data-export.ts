@@ -1,5 +1,7 @@
 import { Service, inject } from '@angular/core';
+import { byName } from '../collections';
 import { parseDateValue, toDateKey } from '../dates';
+import { saveFile } from '../files';
 import { I18n } from '../i18n/i18n';
 import type { EN } from '../i18n/translations-en';
 import { ActivityType, Task } from '../models';
@@ -70,6 +72,7 @@ export class DataExport {
       this.clients(),
       this.taskTypes(),
       this.priorities(),
+      this.sprints(),
     ];
   }
 
@@ -87,19 +90,40 @@ export class DataExport {
       { header: 'title', width: LONG_TEXT, value: (task) => task.title },
       { header: 'status', value: (task) => this.i18n.status(task.status) },
       { header: 'type', value: (task) => store.typeName(task.type) },
-      { header: 'priority', value: (task) => store.priorityName(task.priority) },
+      {
+        header: 'priority',
+        value: (task) => store.priorityName(task.priority),
+      },
       { header: 'project', value: (task) => store.projectName(task.projectId) },
       {
         header: 'product',
         value: (task) => store.productName(store.project(task.projectId)?.productId ?? null),
       },
-      { header: 'mainClient', value: (task) => store.projectClient(task.projectId)?.name ?? null },
-      { header: 'createdBy', value: (task) => store.userName(task.createdById) },
+      {
+        header: 'mainClient',
+        value: (task) => store.projectClient(task.projectId)?.name ?? null,
+      },
+      {
+        header: 'createdBy',
+        value: (task) => store.userName(task.createdById),
+      },
       { header: 'assignee', value: (task) => this.person(task.assigneeId) },
-      { header: 'createdOn', format: 'dateTime', value: (task) => new Date(task.createdAt) },
+      {
+        header: 'createdOn',
+        format: 'dateTime',
+        value: (task) => new Date(task.createdAt),
+      },
       // A task a Manager creates is approved as it's created.
-      { header: 'approvedOn', format: 'dateTime', value: (task) => firstTime(task, 'approved') },
-      { header: 'confirmedOn', format: 'dateTime', value: (task) => firstTime(task, 'confirmed') },
+      {
+        header: 'approvedOn',
+        format: 'dateTime',
+        value: (task) => firstTime(task, 'approved'),
+      },
+      {
+        header: 'confirmedOn',
+        format: 'dateTime',
+        value: (task) => firstTime(task, 'confirmed'),
+      },
       {
         header: 'doneOn',
         format: 'dateTime',
@@ -119,7 +143,10 @@ export class DataExport {
         value: (task) => (task.dueTime ? timeOfDay(task.dueTime) : null),
       },
       { header: 'location', value: (task) => task.location },
-      { header: 'overdue', value: (task) => this.yesNo(isOverdue(task, today)) },
+      {
+        header: 'overdue',
+        value: (task) => this.yesNo(isOverdue(task, today)),
+      },
       {
         header: 'estimate',
         format: 'decimal',
@@ -129,7 +156,8 @@ export class DataExport {
       {
         header: 'worked',
         format: 'decimal',
-        value: (task) => hours(workedMinutes(task, now.getTime())) || null,
+        value: (task) =>
+          hours(workedMinutes(task, now.getTime(), store.settings().workSchedule)) || null,
       },
       {
         header: 'request',
@@ -143,7 +171,12 @@ export class DataExport {
         value: (task) => openQuestions(store.activityFor(task.id)).length,
       },
       { header: 'followUpOf', value: (task) => task.followUpOf?.id ?? null },
-      { header: 'rejectionReason', width: LONG_TEXT, value: (task) => task.rejectionReason },
+      { header: 'parent', value: (task) => task.parentId },
+      {
+        header: 'rejectionReason',
+        width: LONG_TEXT,
+        value: (task) => task.rejectionReason,
+      },
       {
         header: 'lastActivity',
         format: 'dateTime',
@@ -152,7 +185,82 @@ export class DataExport {
           return new Date(latest && latest > task.updatedAt ? latest : task.updatedAt);
         },
       },
-      { header: 'description', width: LONG_TEXT, value: (task) => task.description },
+      { header: 'tags', value: (task) => task.tags.join(', ') || null },
+      {
+        header: 'sprint',
+        value: (task) =>
+          store.sprints().find((sprint) => sprint.id === task.sprintId)?.name ?? null,
+      },
+      { header: 'storyPoints', format: 'number', value: (task) => task.storyPoints },
+      {
+        header: 'checklist',
+        value: (task) =>
+          task.checklist.length === 0
+            ? null
+            : `${task.checklist.filter((item) => item.done).length}/${task.checklist.length}`,
+      },
+      {
+        header: 'attachments',
+        format: 'number',
+        value: (task) => task.attachments.length || null,
+      },
+      {
+        header: 'recurrence',
+        value: (task) =>
+          task.recurrence === 'none' ? null : this.t(`recurrence.${task.recurrence}`),
+      },
+      {
+        header: 'requirement',
+        value: (task) =>
+          store.requirements().find((item) => item.id === task.requirementId)?.code ?? null,
+      },
+      {
+        header: 'watchers',
+        value: (task) => this.names(task.watcherIds.map((id) => ({ name: store.userName(id) }))),
+      },
+      {
+        header: 'description',
+        width: LONG_TEXT,
+        value: (task) => task.description,
+      },
+    ]);
+  }
+
+  /** Sprints, newest first, with how many tasks and points each holds and has done. */
+  private sprints(): Sheet {
+    const store = this.store;
+    const points = (tasks: readonly Task[]) =>
+      tasks.reduce((sum, task) => sum + (task.storyPoints ?? 0), 0);
+    return this.sheet('sprints', store.sprints(), [
+      { header: 'name', value: (sprint) => sprint.name },
+      { header: 'status', value: (sprint) => this.t(`sprints.status.${sprint.status}`) },
+      {
+        header: 'startDate',
+        format: 'date',
+        value: (sprint) => parseDateValue(sprint.startDate),
+      },
+      {
+        header: 'endDate',
+        format: 'date',
+        value: (sprint) => parseDateValue(sprint.endDate),
+      },
+      { header: 'goal', width: LONG_TEXT, value: (sprint) => sprint.goal || null },
+      {
+        header: 'taskCount',
+        format: 'number',
+        value: (sprint) => store.sprintTasks(sprint.id).length,
+      },
+      {
+        header: 'points',
+        format: 'number',
+        value: (sprint) => points(store.sprintTasks(sprint.id)),
+      },
+      {
+        header: 'pointsDone',
+        format: 'number',
+        value: (sprint) =>
+          points(store.sprintTasks(sprint.id).filter((task) => task.status === 'done')),
+      },
     ]);
   }
 
@@ -161,7 +269,11 @@ export class DataExport {
     const store = this.store;
     const entries = [...store.activity()].sort((a, b) => a.at.localeCompare(b.at));
     return this.sheet('activity', entries, [
-      { header: 'at', format: 'dateTime', value: (entry) => new Date(entry.at) },
+      {
+        header: 'at',
+        format: 'dateTime',
+        value: (entry) => new Date(entry.at),
+      },
       { header: 'task', value: (entry) => entry.taskId },
       {
         header: 'taskTitle',
@@ -175,7 +287,10 @@ export class DataExport {
           return task ? store.projectName(task.projectId) : null;
         },
       },
-      { header: 'event', value: (entry) => this.t(`dataExport.events.${entry.type}`) },
+      {
+        header: 'event',
+        value: (entry) => this.t(`dataExport.events.${entry.type}`),
+      },
       { header: 'by', value: (entry) => store.userName(entry.actorId) },
       { header: 'assignee', value: (entry) => this.person(entry.assigneeId) },
       {
@@ -195,7 +310,10 @@ export class DataExport {
       { header: 'email', value: (user) => user.email },
       { header: 'role', value: (user) => this.i18n.role(user.role) },
       { header: 'active', value: (user) => this.yesNo(user.active) },
-      { header: 'projects', value: (user) => this.names(store.projectsOf(user.id)) },
+      {
+        header: 'projects',
+        value: (user) => this.names(store.projectsOf(user.id)),
+      },
     ]);
   }
 
@@ -203,8 +321,14 @@ export class DataExport {
     const store = this.store;
     return this.sheet('projects', byName(store.projects()), [
       { header: 'name', value: (project) => project.name },
-      { header: 'product', value: (project) => store.productName(project.productId) },
-      { header: 'mainClient', value: (project) => store.projectClient(project.id)?.name ?? null },
+      {
+        header: 'product',
+        value: (project) => store.productName(project.productId),
+      },
+      {
+        header: 'mainClient',
+        value: (project) => store.projectClient(project.id)?.name ?? null,
+      },
       { header: 'active', value: (project) => this.yesNo(project.active) },
       {
         header: 'techSupport',
@@ -263,11 +387,18 @@ export class DataExport {
   private priorities(): Sheet {
     const defaultId = this.store.settings().defaultPriorityId;
     return this.sheet('priorities', this.store.priorities(), [
-      { header: 'level', format: 'number', value: (priority) => priority.level },
+      {
+        header: 'level',
+        format: 'number',
+        value: (priority) => priority.level,
+      },
       { header: 'nameEn', value: (priority) => priority.name },
       { header: 'nameAr', value: (priority) => priority.nameAr || null },
       { header: 'active', value: (priority) => this.yesNo(priority.active) },
-      { header: 'isDefault', value: (priority) => this.yesNo(priority.id === defaultId) },
+      {
+        header: 'isDefault',
+        value: (priority) => this.yesNo(priority.id === defaultId),
+      },
     ]);
   }
 
@@ -318,21 +449,4 @@ export function exportFileName(now: Date): string {
 /** Minutes as hours, to the minute: 95 → 1.5833… (Excel shows 1.58). */
 function hours(minutes: number): number {
   return Math.round(minutes) / 60;
-}
-
-function byName<T extends { name: string }>(items: readonly T[]): T[] {
-  return [...items].sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** Hands a file to the browser to save, as a download link does. */
-function saveFile(data: Uint8Array<ArrayBuffer>, name: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([data], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // The browser may still be reading the file after click() returns.
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

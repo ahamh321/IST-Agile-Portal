@@ -3,6 +3,7 @@ import { TaskStore } from '../../core/task-store';
 import {
   findButton,
   loadFreshDemoData,
+  nextWorkingMorning,
   provideDemoData,
   signInAndLoad,
 } from '../../testing/demo-data';
@@ -136,7 +137,7 @@ describe('TaskDetailsPage', () => {
     }));
     expect(groups).toEqual([
       { label: 'TokyoMarine team', engineers: ['u-elgabry', 'u-karim'] },
-      { label: 'Not on the team (Admin only)', engineers: ['u-marawan'] },
+      { label: 'Not on the team (Admin only)', engineers: ['u-adham', 'u-marawan'] },
     ]);
     expect(forAdmin.root.textContent).toContain('As the Admin, you can also choose someone');
   });
@@ -188,7 +189,11 @@ describe('TaskDetailsPage', () => {
   it('shows the engineer their countdown, and lets them ask to put it on hold', async () => {
     const store = await signInAndLoad('u-marawan');
     const running = firstTask(store, 'in-progress');
+    // During working hours the countdown runs; outside them it waits (see the next test).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(nextWorkingMorning());
     const { fixture, root } = await render(running.id);
+    vi.useRealTimers();
     expect(root.textContent).toMatch(/left|Over by/);
     expect(root.textContent).toContain('Running');
     expect(root.textContent).not.toContain('Put on hold'); // only an Admin does that
@@ -208,6 +213,16 @@ describe('TaskDetailsPage', () => {
     expect(root.textContent).toContain('Waiting for a Manager to decide.');
     findButton(root, 'Withdraw request').click();
     await vi.waitFor(() => expect(store.task(running.id)?.request).toBeNull());
+  });
+
+  it('says the countdown waits outside working hours', async () => {
+    const store = await signInAndLoad('u-marawan');
+    const running = firstTask(store, 'in-progress');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(nextWorkingMorning() + 12 * 60 * 60_000); // 22:00
+    const { root } = await render(running.id);
+    vi.useRealTimers();
+    expect(root.textContent).toContain('Waiting for working hours');
   });
 
   it('lets an Admin put a task on hold, with a note, and resume it', async () => {

@@ -1,7 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Clock } from '../../core/clock';
+import { byName } from '../../core/collections';
 import { todayKey } from '../../core/dates';
+import { GoLiveUrgency, classifyGoLive } from '../../core/go-live';
 import { I18n } from '../../core/i18n/i18n';
 import { Product, Project, Task, TaskStatus, User } from '../../core/models';
 import { taskNumber } from '../../core/task-filters';
@@ -12,6 +14,9 @@ import { Avatar } from '../../shared/avatar';
 import { StatusBadge } from '../../shared/badges';
 import { TaskTimer } from '../../shared/task-timer';
 import { TaskListState } from '../tasks/task-list-state';
+import { TEXT_LIMITS } from '../../core/limits';
+import { debounced } from '../../shared/debounce';
+import { TaskLink } from '../tasks/task-peek';
 
 /** How many of a project's other open tasks its card lists; the rest are a link away. */
 const LISTED = 5;
@@ -22,8 +27,6 @@ const WAITING_ORDER: Partial<Record<TaskStatus, number>> = {
   assigned: 1,
   'on-hold': 2,
 };
-
-type GoLiveUrgency = 'none' | 'past' | 'upcoming' | 'scheduled';
 
 interface ProjectCard {
   project: Project;
@@ -50,7 +53,7 @@ interface ProjectCard {
  */
 @Component({
   selector: 'app-projects-page',
-  imports: [RouterLink, Avatar, StatusBadge, TaskTimer],
+  imports: [TaskLink, RouterLink, Avatar, StatusBadge, TaskTimer],
   templateUrl: './projects-page.html',
 })
 export class ProjectsPage {
@@ -64,6 +67,9 @@ export class ProjectsPage {
 
   // Filters
   protected readonly search = signal('');
+  protected readonly searchMaxLength = TEXT_LIMITS.search;
+  /** Filters once typing stops, not on every key. */
+  protected readonly searchSoon = debounced((value: string) => this.search.set(value));
   protected readonly productFilter = signal('');
   protected readonly clientFilter = signal('');
   protected readonly memberFilter = signal('');
@@ -83,8 +89,9 @@ export class ProjectsPage {
   private readonly cards = computed<ProjectCard[]>(() => {
     const now = this.clock.now();
     const today = todayKey();
+    const schedule = this.store.settings().workSchedule;
     const leastTimeLeft = (a: Task, b: Task) =>
-      (remainingMinutes(a, now) ?? 0) - (remainingMinutes(b, now) ?? 0);
+      (remainingMinutes(a, now, schedule) ?? 0) - (remainingMinutes(b, now, schedule) ?? 0);
     const inOrder = (a: Task, b: Task) =>
       (WAITING_ORDER[a.status] ?? 0) - (WAITING_ORDER[b.status] ?? 0) ||
       taskNumber(a.id) - taskNumber(b.id);
@@ -181,24 +188,6 @@ export class ProjectsPage {
   }
 }
 
-function classifyGoLive(
-  dateKey: string | null,
-  today: string,
-): { urgency: GoLiveUrgency; days: number | null } {
-  if (!dateKey) return { urgency: 'none', days: null };
-  const msPerDay = 86_400_000;
-  const targetMs = new Date(`${dateKey}T00:00:00`).getTime();
-  const todayMs = new Date(`${today}T00:00:00`).getTime();
-  const days = Math.round((targetMs - todayMs) / msPerDay);
-  if (days < 0) return { urgency: 'past', days };
-  if (days <= 30) return { urgency: 'upcoming', days };
-  return { urgency: 'scheduled', days };
-}
-
 function openCount(card: ProjectCard): number {
   return card.working.length + card.waiting.length;
-}
-
-function byName<T extends { name: string }>(items: readonly T[]): T[] {
-  return [...items].sort((a, b) => a.name.localeCompare(b.name));
 }

@@ -12,13 +12,16 @@ import {
   Requirement,
   Role,
   Sop,
+  Sprint,
   Task,
   TaskActivity,
   TaskType,
   User,
 } from '../models';
 import { notificationsFor } from '../notifications';
-import { DEFAULT_ESTIMATE_MINUTES } from '../time-tracking';
+import { defaultRolePermissions } from '../permissions';
+import { DEFAULT_ESTIMATE_MINUTES, DEFAULT_WORK_SCHEDULE } from '../time-tracking';
+import { activityExtras, taskExtras } from './defaults';
 import { PortalData } from './portal-api';
 
 // Demo data for the prototype: IST's team, products, projects and main clients (the project
@@ -42,12 +45,24 @@ export const DEMO_USERS: User[] = [
   person('u-marawan', 'Marawan Ali', 'marawan.ali', 'engineer'),
   person('u-karim', 'Karim Ehab', 'karim.ehab', 'engineer'),
   person('u-elgabry', 'Ahmed El-Gabry', 'ahmed.elgabry', 'engineer'),
+  person('u-adham', 'Adham Hegazy', 'adham.hegazy', 'engineer'),
   // The one Admin account, to fall back on.
   person('u-admin', 'Admin', 'admin', 'admin'),
 ];
 
 function person(id: string, name: string, mailbox: string, role: Role): User {
-  return { id, name, email: `${mailbox}@ist.example`, role, active: true };
+  return {
+    id,
+    name,
+    email: `${mailbox}@ist.example`,
+    role,
+    active: true,
+    mustChangePassword: false,
+    phone: null,
+    jobTitle: null,
+    bio: null,
+    avatar: null,
+  };
 }
 
 /**
@@ -203,7 +218,9 @@ function project(
     clientId,
     memberIds,
     phase: meta?.phase ?? 'Discovery',
-    targetGoLiveDate: meta ? toDateKey(addDays(startOfDay(new Date()), meta.goLiveDaysOffset)) : null,
+    targetGoLiveDate: meta
+      ? toDateKey(addDays(startOfDay(new Date()), meta.goLiveDaysOffset))
+      : null,
     active: true,
   };
 }
@@ -248,6 +265,7 @@ export const DEMO_PRIORITIES: Priority[] = [
 export const DEMO_SETTINGS: PortalSettings = {
   defaultEstimateMinutes: DEFAULT_ESTIMATE_MINUTES,
   defaultPriorityId: 'medium',
+  workSchedule: DEFAULT_WORK_SCHEDULE,
 };
 
 /** The demo tasks use these ids (DEMO_TASK_TYPES and DEMO_PRIORITIES). */
@@ -998,7 +1016,7 @@ const DAY = 24 * HOUR;
  */
 export function createStartingData(): PortalData {
   return {
-    users: DEMO_USERS.map((user) => ({ ...user })),
+    users: DEMO_USERS.map((user) => ({ ...user, mustChangePassword: true })),
     products: DEMO_PRODUCTS.map((product) => ({ ...product })),
     projects: DEMO_PROJECTS.map((project) => ({
       ...project,
@@ -1008,7 +1026,7 @@ export function createStartingData(): PortalData {
     clients: DEMO_CLIENTS.map((client) => ({ ...client })),
     taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),
     priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
-    settings: { ...DEMO_SETTINGS },
+    settings: { ...DEMO_SETTINGS, workSchedule: { ...DEMO_SETTINGS.workSchedule } },
     phases: [...DEFAULT_PROJECT_PHASES],
     tasks: [],
     activity: [],
@@ -1017,6 +1035,8 @@ export function createStartingData(): PortalData {
     meetings: [],
     requirements: [],
     delays: [],
+    sprints: [],
+    rolePermissions: defaultRolePermissions(),
   };
 }
 
@@ -1056,6 +1076,7 @@ export function createSeedData(now: Date = new Date()): PortalData {
       questionId: null,
       relatedTaskId: null,
       changedFields: null,
+      ...activityExtras(),
       ...extra,
     };
     activity.push(entry);
@@ -1125,6 +1146,7 @@ export function createSeedData(now: Date = new Date()): PortalData {
       workedMinutes: 0,
       workStartedAt: null,
       request: null,
+      ...taskExtras(),
       createdAt,
       updatedAt: createdAt,
     };
@@ -1269,7 +1291,9 @@ export function createSeedData(now: Date = new Date()): PortalData {
       ...item,
       systemIds: [...item.systemIds],
       memberIds: [...item.memberIds],
-      targetGoLiveDate: meta ? toDateKey(addDays(today, meta.goLiveDaysOffset)) : item.targetGoLiveDate,
+      targetGoLiveDate: meta
+        ? toDateKey(addDays(today, meta.goLiveDaysOffset))
+        : item.targetGoLiveDate,
     };
   });
 
@@ -1280,7 +1304,7 @@ export function createSeedData(now: Date = new Date()): PortalData {
     clients: DEMO_CLIENTS.map((client) => ({ ...client })),
     taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),
     priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
-    settings: { ...DEMO_SETTINGS },
+    settings: { ...DEMO_SETTINGS, workSchedule: { ...DEMO_SETTINGS.workSchedule } },
     phases: [...DEFAULT_PROJECT_PHASES],
     tasks,
     activity,
@@ -1289,6 +1313,8 @@ export function createSeedData(now: Date = new Date()): PortalData {
     meetings: seedMeetings(today, nowMs),
     requirements: seedRequirements(nowMs),
     delays: seedDelays(today, nowMs),
+    sprints: seedSprints(today, nowMs, tasks),
+    rolePermissions: defaultRolePermissions(),
   };
 }
 
@@ -1505,9 +1531,10 @@ function seedRequirements(nowMs: number): Requirement[] {
       projectId: FLEET_EAGLE_TRANS,
       code: 'REQ-FLT-01',
       title: 'Live GPS truck position refresh under 30 seconds',
-      description: 'Dispatchers must see truck coordinates and ignition status refresh automatically.',
+      description:
+        'Dispatchers must see truck coordinates and ignition status refresh automatically.',
       module: 'Fleet',
-      priority: 'High',
+      priority: 'high',
       status: 'approved',
       source: 'manual',
       createdById: ISLAM,
@@ -1521,7 +1548,7 @@ function seedRequirements(nowMs: number): Requirement[] {
       title: 'Driver name column on trip cost report',
       description: 'Display assigned driver full name in trip cost export and summary grid.',
       module: 'Fleet',
-      priority: 'Medium',
+      priority: 'medium',
       status: 'in-progress',
       source: 'excel',
       createdById: BLAL,
@@ -1535,7 +1562,7 @@ function seedRequirements(nowMs: number): Requirement[] {
       title: 'Automated shipping line EDI container sync',
       description: 'Sync gate-in, gate-out, and arrival milestones every 15 minutes.',
       module: 'Shipping',
-      priority: 'Critical',
+      priority: 'critical',
       status: 'in-progress',
       source: 'excel',
       createdById: ISLAM,
@@ -1592,4 +1619,55 @@ function seedDelays(today: Date, nowMs: number): ProjectDelay[] {
 
 function iso(ms: number): string {
   return new Date(ms).toISOString();
+}
+
+/** Story points the demo hands out, in turn. */
+const SEED_POINTS = [3, 5, 2, 8, 1, 3, 5, 2];
+
+/**
+ * Three sprints of two weeks: the last one (completed), the current one (active) and the next
+ * (planned). The current one gets the active engineering tasks, plus the ones done since it
+ * started, so its burndown has progress to show; the last one gets the tasks done during it.
+ * Planning a task changes nothing else about it, so this runs after the tasks are built.
+ */
+function seedSprints(today: Date, nowMs: number, tasks: Task[]): Sprint[] {
+  const key = (days: number) => toDateKey(addDays(today, days));
+  const at = new Date(nowMs - 20 * DAY).toISOString();
+  const sprint = (
+    id: string,
+    name: string,
+    goal: string,
+    start: number,
+    end: number,
+    status: Sprint['status'],
+  ): Sprint => ({
+    id,
+    name,
+    goal,
+    startDate: key(start),
+    endDate: key(end),
+    status,
+    createdAt: at,
+    updatedAt: at,
+  });
+  const sprints = [
+    sprint('sp-3', 'Sprint 3', 'Get the trip planning ready for the new season.', 7, 20, 'planned'),
+    sprint('sp-2', 'Sprint 2', 'Clear the urgent client bugs.', -7, 6, 'active'),
+    sprint('sp-1', 'Sprint 1', 'Stabilize the Fleet releases.', -21, -8, 'completed'),
+  ];
+  const [, current, last] = sprints;
+  let turn = 0;
+  const plan = (task: Task, sprintId: string) => {
+    task.sprintId = sprintId;
+    task.storyPoints = SEED_POINTS[turn++ % SEED_POINTS.length];
+  };
+  for (const task of tasks) {
+    if (task.type === 'trip' || task.status === 'rejected') continue;
+    const doneOn = task.status === 'done' ? task.updatedAt.slice(0, 10) : null;
+    if (doneOn && doneOn >= current.startDate) plan(task, current.id);
+    else if (doneOn && doneOn >= last.startDate && doneOn <= last.endDate) plan(task, last.id);
+    else if (!doneOn && task.status !== 'pending-approval') plan(task, current.id);
+    else if (task.status === 'pending-approval') task.storyPoints = SEED_POINTS[turn++ % 8];
+  }
+  return sprints;
 }

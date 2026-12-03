@@ -48,6 +48,8 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - Their task lists get a "My projects" tab (`'my-projects'` in `ROLE_QUEUES`, using `QueueContext.myProjectIds`). The engineer and "Created by" filters show for every role.
   - The API layer enforces this: `loadAll()` returns only visible tasks, and any other task is "not found".
 - **Deleting:** an Admin can delete any task. Tech Support can delete only their own tasks, while they're still Pending Approval.
+  - The API keeps a deleted task (with its timeline and files) in a trash for 10 minutes (`RESTORE_WINDOW_MS`), so whoever deleted it (or a Manager) can undo it (`restoreTask`). The toast after deleting offers Undo (`TaskDeletion`).
+  - Task numbers are never given twice (`StoredData.lastTaskNumber`), so old links and notifications never open a different task.
 - **Done tasks** are hidden from the lists, unless "Show done tasks" or the Done status filter is on.
 - **Follow-ups:** when a client asks for a change to a Done task, Tech Support (or an Admin) creates a follow-up task.
   - It's made in the New task form: tick "This is a follow-up" and choose the Done task. The "Create follow-up task" button on a Done task opens the same form with that task already chosen.
@@ -56,13 +58,15 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - The two tasks link to each other: the original's timeline records the follow-up, and `followUpOf` keeps the original's ID and title, even after the original is deleted.
 - **Time tracking** (`src/app/core/time-tracking.ts`):
   - The Admin sets an estimate when approving, or on the form when creating a task. The default comes from Settings (4 hours in the demo).
-  - The countdown runs exactly while the task is In Progress (`workStartedAt` is set only then). It stops when the task goes on hold or is done.
+  - The countdown runs while the task is In Progress (`workStartedAt` is set only then), and only during working days and hours (`Settings.workSchedule`, Sunday to Thursday 09:00–17:00 by default). Pass the schedule to `workedMinutes()`/`remainingMinutes()`. It stops when the task goes on hold or is done.
+  - The assignee or a Manager can also log time by hand on a started task (`logTime`, a `time-logged` entry).
   - Time belongs to the task, so after a reassignment the countdown continues from the time already worked.
 - **Notifications:** the rules are the table in `src/app/core/notifications.ts`.
   - The person who acted is never notified, and each person gets at most one notification per event.
   - Deleting a task notifies its creator and its engineer.
   - The header bell shows the unread count. Opening a notification marks it read and opens its task.
-  - Which other events should notify people is still to be decided.
+  - Also: @mentions in comments (`mentioned`), watchers (`Task.watcherIds`: comments, changes, holds, resumes and completion), due-soon and overdue reminders for the assignee (once per task and due date, sent when they load the data), meetings (invited, changed, cancelled), SOPs (submitted, approved, rejected) and project delays.
+  - A notification's `subject` is `'task'`, `'meeting'`, `'sop'` or `'project'`, and the bell opens the matching page. Reminders have no actor (`SYSTEM_ACTOR`, an empty id).
 - **Tracking** (`/tracking`, Admin and engineers):
   - The Admin sees, for each engineer, the task in progress with its live countdown, the tasks on hold, and the tasks waiting for them to confirm. From there the Admin puts tasks on hold, resumes them, and decides on requests.
   - The page also lists each Tech Support member's open requests, the questions waiting for their answer, and the trips assigned to them.
@@ -72,7 +76,11 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - It filters by name, product, main client and team member, and can show only projects with open tasks.
   - The links open the task list on the project's tasks (`TaskListState.show('all', { projectId })`). The dashboard's "Open tasks per project" rows do the same.
 - **Sign-in:** email and password.
-  - Every account, and anyone an Admin adds, uses the password `123456` (`DEMO_PASSWORD` in `seed-data.ts`). Passwords live only inside `MockPortalApi`.
+  - Every demo account starts with the password `123456` (`DEMO_PASSWORD` in `seed-data.ts`). Passwords live only inside `MockPortalApi`, as salted PBKDF2 hashes (`passwords.ts`); older data holding a plain password is hashed at the next sign-in.
+  - New people, everyone still on the published site's starting password, and anyone whose password an Admin resets have `User.mustChangePassword`: `passwordChosenGuard` sends them to `/account/password` first. Chosen passwords need 8 characters with a letter and a digit (`passwordProblem()`).
+  - Five wrong passwords lock an email for 5 minutes (`too-many-attempts`). The same error is given whether or not the email exists.
+  - A Manager resets someone's password from Master data → People; the temporary password is shown once.
+  - The session ends after 8 hours idle (`IDLE_TIMEOUT_MS`), and signing in or out in one tab does the same in the others. The API checks every request against the stored account, so editing the stored session gives no extra rights.
   - The testing shortcuts exist only in the local copy, not on the published site (see "Local copy and published build"). These are the demo accounts listed on the sign-in page (a click fills in the email), the header's "Switch user" menu (no password), and "Reset demo data". The user keeps them for their own testing.
 - **Local copy and published build:** `npm start` (the development configuration) runs on the demo data, with the testing shortcuts. `npm run build` (production, what gets published) has neither.
   - The published build starts with only the people and the master data, with empty project teams: no tasks or notifications. Everyone signs in with their email and password.
@@ -114,12 +122,46 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - Priorities also have a `level`. Lists show them most urgent first, sort by level, and the Admin reorders them with ↑/↓. A new priority starts at the top.
   - Settings (`PortalSettings`) hold the default estimate and the default priority. The default priority can't be archived or deleted.
   - Names are unique within each list (ignoring case), and so are emails.
-  - Statuses and roles stay fixed in code, because the workflow and the permissions are built on them.
-- **Task list:** a row opens on double-click or Enter, and a single click only selects it. Phone cards open with one tap.
+  - Statuses and the four roles stay fixed in code, because the workflow is built on them. What each role may open and do is the Roles & permissions tab (see "Role-based access control").
+- **Opening a task:** a click opens it in a popup over the current page (`TaskPeekDialog`, placed in the shell, driven by `TaskPeek`), showing the whole task page (`TaskDetailsPage` with `embedded`). This applies everywhere a task is linked: the list (a click or Enter on a row, a tap on a phone card), the board, the calendars, tracking, projects, sprints, notifications, and links between tasks inside the popup (with Back). Use `<a [appTaskLink]="id">` for links to tasks: it keeps a real `/tasks/:id` link, so Ctrl/⌘-click opens the full page in a new tab. Going to another page (Edit, for example) closes the popup; the full page stays for shared links and reloads.
+- **Task list:**
   - **Sorting:** the filter bar's "Sort by" select and order button stay visible on every width, so the phone cards can be sorted too. Every table column header sorts as well, and both stay in step through `TaskListState.sort`.
   - The choices (`SORT_COLUMNS`): date created (the default, newest first), last activity, due date, priority, status, project, assigned to, created by, type, title and ID. A chosen column starts in its usual direction (`FIRST_SORT_DIRECTION`). The order button says it in words ("Newest first", "Most urgent first", "A to Z").
   - Names sort as the list shows them, in the current language. Priority sorts by `level`. Tasks with no due date, or nobody assigned, go last in both directions, and ties put the newest first.
   - "Last activity" is the task's latest timeline entry, comments and questions included (`store.lastActivityAt()`).
+
+## Collaboration and planning features
+
+- **On a task's page:** a checklist (`Task.checklist`), files (`Task.attachments`, see `attachments.ts`: safe types only, up to 1 MB and 5 per task; contents are fetched with `downloadAttachment`), links to other tasks (`Task.links`: blocks, relates, duplicates; the other task shows the inverse, and an open blocker shows "Blocked"), the requirement it implements (`Task.requirementId`), tags, a weekly or monthly repeat (`Task.recurrence`: marking it done creates the next one), Watch, Log time and sprint planning. Each is its own component in `features/tasks/details/`.
+- **Subtasks:** a Manager splits an open task (the `split` action) into up to 10 subtasks at a time (`addSubtasks`, `MockSubtasks`). Each is a real task (`Task.parentId`) of the same project and type, assigned straight away to someone the parent could go to, with its own estimate, countdown and timeline. One level only: a subtask isn't split again. The parent can't be marked done while a subtask is open (`openSubtasks()`, `subtasks-open`), or deleted while it has subtasks (`task-has-subtasks`). Each finished subtask adds a `subtask-completed` entry to the parent, which notifies the parent's assignee and creator.
+- **Who may do what:** `availableActions()` also gives `duplicate` (anyone who creates tasks), `checklist`, `link` and `attach` (its creator, assignee or a Manager, while it's open), `log-time` (the assignee or a Manager, once started) and `plan` (Managers, while it's open). Seeing a task only through its team still allows comments only, and final tasks stay read-only.
+- **Comments** use safe formatting (`renderMarkdown()` in `shared/markdown.ts`: it escapes everything typed, then adds bold, italic, code, lists and http(s) links) and @mentions (`CommentComposer`; only people who can see the task). Their author edits or deletes them (a Manager can delete too); an unanswered question can be edited by whoever asked. The store replaces edited entries in place.
+- **Calendar quick status** goes through the workflow (`TRACKER_ACTIONS`, `trackerAction()`): it offers only the moves allowed right now. Meetings warn when someone invited is already in another meeting at that time.
+- **Task list:** a tag filter, saved views per person (`SavedViews`, kept in the browser), and bulk changes on the table for Managers (`TaskBulkBar`: priority, sprint, add a tag, delete), each task through the normal rules. Every search box waits 300 ms after typing (`debounced()` in `shared/debounce.ts`); Enter searches at once.
+- **Duplicate:** `/tasks/new?copy=IST-1004` starts the form from that task. The task form asks before leaving with unsaved changes (`unsavedChangesGuard`).
+- **Sprints** (`/sprints`; everyone sees them, Managers plan): `Sprint` with a status (planned, active, completed; one active at a time), `Task.sprintId` and `storyPoints`, a backlog, and a burndown (`burndown()` + `BurndownChart`). Completing or deleting a sprint sends its unfinished tasks to the backlog.
+- **Requirements** keep a Priority id from master data, and show how many tasks implement them.
+- **Decided, not changed:** Rejected and Done stay final (no reopening or resubmitting).
+
+## Role-based access control
+
+- `core/permissions.ts` lists every permission (`PERMISSIONS`): the pages (dashboard, projects, tracking, calendar, sprints, SOPs, requirements), the features (planning sprints, writing and approving SOPs, managing requirements, recording delays, scheduling meetings, bulk changes, the Excel export) and administration (master data, resetting passwords, `rbac.manage`).
+- Which role has which permission is stored with the data (`PortalData.rolePermissions`), starting from `defaultRolePermissions()` (what the portal did before). The Admin edits it in Master data → Roles & permissions; Managers see it read-only.
+  - Locked so nobody is locked out (`isLocked()`): the Admin has every permission, and `rbac.manage` is the Admin's alone. `cleanRolePermissions()` applies the locks on every save, and fills in data saved before the matrix existed.
+- One check everywhere: `TaskStore.can(permission)` in the screens (menus via `navLinksFor()`, routes via `permissionGuard()`, buttons), and `MockDatabase.requirePermission(permission, code)` in the API, which keeps each handler's existing error code. A new page or feature gets a permission here, a default in `defaultRolePermissions()`, and `permissions.names`/`hints` in both translation files.
+- Translation keys can't contain dots inside a segment (`t()` splits on dots), so `permissions.names` is nested: `names.sprints.manage`.
+- The task workflow stays with the roles (`canManage()`, `canCreateTasks()` in task-workflow.ts): approving, assigning, holds, deleting any task and who creates or does tasks. Its rules and notifications are built on them, and the tab says so.
+
+## Profile page
+
+- `/account` (the user menu's "My profile"): people change their own name, picture, phone, job title and bio (`updateProfile`, `setProfilePicture`). Email and role stay with the Managers and the Admin. It also shows their projects, their work and what their role allows, and links to changing the password.
+- Pictures (`User.avatar`) are PNG, JPEG, WebP or GIF data URLs of at most 150 KB (`profile.ts`). The page crops and shrinks them to 256 px first (`squarePicture()` in `shared/image.ts`). `Avatar` shows the picture wherever a person appears: by `userId` when given, otherwise by name if only one person has it.
+
+## Security (frontend)
+
+- No HTML from data: Angular escapes bindings, and the one `[innerHTML]` use goes through `renderMarkdown()`. Files never open inside the page: images preview through a data URL, everything else downloads.
+- The production build writes a hash-based Content-Security-Policy into `index.html` (`security.autoCsp` in angular.json). `public/web.config` adds `frame-ancestors 'none'`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and HSTS.
+- Every check in the frontend is a prototype's: real security needs the backend (server-side passwords and sessions, shared data, HTTPS-only cookies).
 
 ## Commands
 
@@ -155,17 +197,24 @@ npx prettier --write <files>                             # format (there is no n
 - `src/app/core/models.ts`: the data contract. The screens, the demo data and the future backend all share it.
   - Master data: users, products, projects, main clients (`Client`), task types, priorities, settings.
   - Work: tasks (with their timer fields, the engineer's `request`, and a trip's `dueTime` and `location`) and their activity, notifications.
-  - A notification's `subject` is `'task'` (the only kind for now), and `subjectId` is the task's id. The bell opens `/tasks/:id`.
+  - A notification's `subject` says what `subjectId` is: a task, a meeting, an SOP or a project.
   - `Task.type` and `Task.priority` hold master data ids. `Task.assigneeId` is whoever has the task: an engineer, or Tech Support for a trip.
 - `src/app/core/data/portal-api.ts`: the abstract `PortalApi`, the only boundary between the screens and the data source.
-  - `MockPortalApi` implements it on localStorage with ~150 ms simulated latency (`MOCK_LATENCY_MS`). In the local copy, the storage key is `DEMO_DATA_STORAGE_KEY`, currently `ist-agile-portal.data.v11`. Bump its version whenever the seed data changes, or browsers keep the old data. The published build uses `PUBLISHED_DATA_STORAGE_KEY` (see "Local copy and published build"). Passwords are stored beside the data (`StoredData.passwords`) and are never returned by any method.
+  - It's split by domain (interface segregation): `SessionApi`, `MasterDataApi`, `TaskApi`, `NotificationApi`, `SopApi`, `MeetingApi`, `RequirementApi` and `DelayApi`. `PortalApi` extends them all; the abstract class of the same name is the DI token (declaration merging). Add a new method to its domain's interface, or a new interface for a new domain.
+  - `MockPortalApi` implements it on localStorage with ~150 ms simulated latency (`MOCK_LATENCY_MS`). It's only a facade: each call goes to its domain's handler in `core/data/mock/` (`mock-session`, `mock-master-data`, `mock-tasks`, `mock-sops`, `mock-meetings`, `mock-requirements`, `mock-delays`).
+    - The handlers share one `MockDatabase` (`mock-database.ts`): the stored data, saving, ids, the latency and the acting user (`actor()`, `requireAdmin()`). Always read `db.data` afresh, since a reset replaces it.
+    - `task-journal.ts` writes the timeline entries and their notifications (`commit()`). `validation.ts` holds the pure input checks (`requireText`, `validDueDate`, `uniqueName`…).
+  - In the local copy, the storage key is `DEMO_DATA_STORAGE_KEY`, currently `ist-agile-portal.data.v14`. Bump its version whenever the seed data changes, or browsers keep the old data. The published build uses `PUBLISHED_DATA_STORAGE_KEY` (see "Local copy and published build"). Password hashes are stored beside the data (`StoredData.passwords`) and are never returned by any method.
+  - Data saved by an older version is filled in when it's read (`defaults.ts`, `normalize()` in `mock-database.ts`), so new fields don't need a new storage key. Add a default there for every new field.
+  - A save that doesn't fit in the browser's storage is undone and refused with `storage-full`. Another tab's save reloads this tab (`onExternalChange`).
+  - Text people type has limits (`TEXT_LIMITS` in `limits.ts`), checked by the API (`text-too-long`) and set as `maxlength` in the forms. New or changed due dates can't be in the past (`due-date-past`).
   - It enforces the workflow rules. It takes the acting user from `Session`, the way a server reads a login token.
   - Its private `commit()` saves the new activity entries and creates their notifications in the same save, the way the backend will. Everyone's notifications are stored, but `loadAll()` returns only the signed-in user's, newest first.
   - Every command returns a `TaskChange`: the task, the activity it added, and `others`, any further tasks it changed (such as the task that went on hold when another one started).
   - Refusals are `PortalApiError`s that carry a **code** (`ErrorCode`), never English text. The UI turns a code into a message with `I18n.error()`. The real backend should return the same codes.
   - `app.config.ts` binds it with `{ provide: PortalApi, useClass: MockPortalApi }`. The backend phase replaces that line with an HTTP implementation.
 - `src/app/core/data/seed-data.ts`: the demo data.
-  - Users: the IST team (Manager Islam Tarek; engineers Marawan Ali, Karim Ehab, Ahmed El-Gabry; Tech Support Blal Eid, Ahmed Nasser), plus the one `Admin` account.
+  - Users: the IST team (Manager Islam Tarek; engineers Marawan Ali, Karim Ehab, Ahmed El-Gabry, and Adham Hegazy (new: on no team and with no demo tasks yet); Tech Support Blal Eid, Ahmed Nasser), plus the one `Admin` account.
   - Products: Forwarding, Shipping, Fleet and Yard (`DEMO_PRODUCTS`, ids such as `pr-fleet`).
   - Projects (`DEMO_PROJECTS`): named after the project folders in `C:\IST\TFS`, with ids such as `p-fleet-eagle-trans`.
     - Eagle Trans's projects: ForwardingEagleTrans, FleetEagleTrans, ShippingEagleTrans.
@@ -220,7 +269,7 @@ npx prettier --write <files>                             # format (there is no n
 - `src/app/core/task-filters.ts`: pure filtering, sorting, and the queue tabs for each role (`ROLE_QUEUES`).
 - `src/app/core/session.ts` and `auth-guards.ts`: the signed-in user, remembered in localStorage.
   - `TaskStore.signIn(email, password)` checks the password through `PortalApi.signIn`.
-  - The guards are `authGuard`, `roleGuard(...roles)` and `canEditTaskGuard`. `homeUrl(role)` is each role's start page: `/admin` for Managers and the Admin, `/tasks` for everyone else. Routes for the managing roles use `roleGuard(...MANAGING_ROLES)`.
+  - The guards are `authGuard`, `permissionGuard(permission)`, `roleGuard(...roles)` (only for creating tasks, a workflow rule), `canEditTaskGuard` and `passwordChosenGuard`. `homeUrl(role)` is each role's start page: `/admin` for Managers and the Admin, `/tasks` for everyone else. Pages use `permissionGuard`.
 - `src/app/features/login/`: the email and password form. The local copy also lists the demo accounts beside it (`DEMO_MODE`).
 - `src/app/features/admin/`: the dashboard of the Managers and the Admin. `TaskListState.show()` lets a number open the matching filtered list. Its header has the "Export to Excel" button (`DataExport`).
 - `src/app/features/tracking/`: the tracking page. Each row uses `<app-task-actions [compact]="true">` with only the `WORK_ACTIONS`, so its buttons and dialogs are the task page's.
@@ -238,11 +287,19 @@ npx prettier --write <files>                             # format (there is no n
   - the create/edit form.
 
   `TaskListState` keeps the list's tab, filters and sort across navigation, and resets them when the user changes. `sortBy()` serves "Sort by", `reverseSort()` the order button and `toggleSort()` the column headers. Pages are lazy-loaded. Route params arrive as signal inputs (`withComponentInputBinding()`).
-- `src/app/layout/shell.ts`: the signed-in layout (header, "New task", language switch, notification bell, user switcher, reset demo data).
-  - The page links depend on the role (`navLinks`).
-  - On phones the links move into the user menu. Managers have five links, which fit the header only from `lg` up. With more than three links (`manyLinks`), the links show from `lg` instead of `sm`, and the app name from `xl`.
-  - `notification-bell.ts` is the bell and its panel.
+
+- `src/app/layout/`: the frame around every signed-in page, one folder per piece, each with one job.
+  - `shell/`: `Shell` only arranges the pieces (sidebar, top bar, the page's `<router-outlet>`) and holds whether the sidebar is open on small screens.
+  - `sidebar/`: the navigation rail (`aside[app-sidebar]`), always shown from `lg` up and slid in by the ☰ button below that.
+    - `nav-links.ts` holds which pages each role gets (`navLinksFor()`, the pure rule; add pages there) and the brand mark's target (`homeFor()`).
+    - `nav-icon.ts` holds the link icons. `sidebar-footer.ts` holds the theme and language switches and the prototype note.
+  - `top-bar/`: the header (`header[app-top-bar]`): ☰ button, search (`global-search.ts`), theme switch, bell, "New task" and the user menu.
+  - `user-menu/`: the user's button and menu: sign out, plus the local copy's "Switch user" and "Reset demo data" (`reset-demo-dialog.ts`).
+  - `notification-bell/`: the bell and its panel.
+  - The sidebar and top bar use attribute selectors, so they _are_ the `<aside>` and `<header>`. A wrapper element would break `lg:sticky` and the flex layout. Their layout classes live in the component's `host`.
+  - Components close their own popups on Esc and outside clicks.
 - `src/app/shared/`: badges, avatar, the `<dialog>`-based `Modal`, `LanguageSwitch`, `TaskTimer`, and the `localDate` and `timeAgo` pipes.
+- `src/app/core/collections.ts` (`byName()`), `dates.ts` and `go-live.ts` (`classifyGoLive()`): small shared helpers. Import them rather than copying a helper into a component.
 - `src/app/core/task-meta.ts`: colors for statuses and roles (their labels are translations), and `LABEL_COLORS`, the palette task types and priorities pick from (type badges use `outline`, priority badges `soft`).
 
 ## Language and right-to-left (English / Arabic)
@@ -276,6 +333,7 @@ npx prettier --write <files>                             # format (there is no n
   - a `markForCheck()` call
 
   Keep template state in `signal()`/`computed()`, using `toSignal()` for observables. Assigning a plain field in a subscription, timer or promise callback won't update the view.
+
 - **No type suffixes.** `npx ng generate component features/foo` creates `foo.ts`/`foo.html`/`foo.css`/`foo.spec.ts` with `class Foo`, and `ng generate service data/foo` creates `data/foo.ts` with `class Foo`. Pipes are the exception: `time-ago-pipe.ts` holds `TimeAgoPipe`.
 - **Services use `@Service()`** from `@angular/core`. This is what `ng generate service` emits, instead of `@Injectable({ providedIn: 'root' })`.
   - A `@Service` is provided app-wide automatically.
@@ -290,9 +348,11 @@ npx prettier --write <files>                             # format (there is no n
 ## Styling (Tailwind CSS v4)
 
 - Tailwind runs through PostCSS (`.postcssrc.json` → `@tailwindcss/postcss`) and is imported exactly once, in `src/styles.css`. There is no `tailwind.config.js`.
-- `src/styles.css` also holds:
+- `src/styles.css` is the design system. It holds:
   - the brand colors, as `--color-brand-*` tokens in `@theme`. These are placeholders: swap in the IST colors there.
-  - the shared classes `.card`, `.btn-primary`/`-secondary`/`-danger`/`-ghost`, `.field-label`/`-input`/`-error` and `.sort-button`.
+  - the dark-mode surfaces, as `--color-night-*` tokens (`canvas`, `inset`, `surface`, `elevated`, `raised`, `hover`, darkest first). Write `dark:bg-night-elevated`, never `dark:bg-[#161d2b]`: no hex values in class strings. The `.dark` theme variables (`--bg-surface`…) point at the same tokens.
+  - the shared classes: `.card`/`.card-elevated`, `.btn-primary`/`-secondary`/`-danger`/`-ghost`, `.field-label`/`-input`/`-hint`/`-error`, `.form-actions` (a form's button row), `.error-text` (a form's `role="alert"` message), `.notice-success` (a `role="status"` message; add its margin as a utility), `.page-title` (a page's `<h1>`), `.section-label` (small uppercase headings) and `.sort-button`.
+- Use the shared class whenever an element matches one, instead of writing its utilities out again. When the same class string shows up in several templates, give it a name here.
 - Tailwind only generates classes it finds written out in full in the source. Keep class strings complete, as `task-meta.ts` and `avatar.ts` do. Never build them like `bg-${color}-100`.
 - `src/styles.css` also has an unlayered `:lang(ar) { letter-spacing: normal }` rule. Arabic letters join up, and the `tracking-*` utilities would pull them apart.
 - **Responsive:** design for phones first.

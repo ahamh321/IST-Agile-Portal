@@ -25,12 +25,106 @@
 
           @switch (entry.type) {
             @case ('comment') {
-              <p
-                class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-[#161d2b] dark:text-slate-200"
-                dir="auto"
-              >
-                {{ entry.text }}
-              </p>
+              @if (entry.deletedAt) {
+                <p
+                  class="mt-2 rounded-lg border border-dashed border-slate-200 px-3 py-2 text-sm text-slate-400 italic dark:border-slate-700 dark:text-slate-500"
+                >
+                  {{ t('activity.deleted') }}
+                </p>
+              } @else if (editingId() === entry.id) {
+                <form class="mt-2 space-y-2" (submit)="$event.preventDefault(); saveEdit(entry)">
+                  <app-comment-composer
+                    [inputId]="'edit-' + entry.id"
+                    [candidates]="mentionCandidates()"
+                    [label]="t('activity.mentionLabel')"
+                    [maxLength]="commentLimit"
+                    [(value)]="editText"
+                  />
+                  <div class="flex justify-end gap-2">
+                    <button type="button" class="btn-ghost" (click)="editingId.set(null)">
+                      {{ t('common.cancel') }}
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn-primary"
+                      [disabled]="saving() || !editText().trim()"
+                    >
+                      {{ t('activity.saveEdit') }}
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <!-- Formatted text, safely: see renderMarkdown -->
+                <div
+                  class="mt-2 space-y-2 rounded-lg bg-slate-50 px-3 py-2 text-sm break-words text-slate-800 dark:bg-night-elevated dark:text-slate-200"
+                  dir="auto"
+                  [innerHTML]="entry.text | markdown: mentionNames(entry)"
+                ></div>
+                <div
+                  class="mt-1 flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500"
+                >
+                  @if (entry.editedAt) {
+                    <span [title]="entry.editedAt | localDate: 'dateTime'">{{
+                      t('activity.edited')
+                    }}</span>
+                  }
+                  @if (canEdit(entry)) {
+                    <button
+                      type="button"
+                      class="hover:text-slate-700 dark:hover:text-slate-200"
+                      (click)="startEdit(entry)"
+                    >
+                      {{ t('activity.edit') }}
+                    </button>
+                  }
+                  @if (canDelete(entry)) {
+                    <button
+                      type="button"
+                      class="hover:text-rose-600 dark:hover:text-rose-400"
+                      (click)="deleteEntry(entry)"
+                    >
+                      {{ t('activity.delete') }}
+                    </button>
+                  }
+                </div>
+              }
+            }
+            @case ('time-logged') {
+              @if (entry.text) {
+                <p
+                  class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-night-elevated dark:text-slate-200"
+                  dir="auto"
+                >
+                  {{ entry.text }}
+                </p>
+              }
+            }
+            @case ('link-added') {
+              @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {
+                <a
+                  [appTaskLink]="entry.relatedTaskId"
+                  class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
+                  >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a
+                >
+              }
+            }
+            @case ('subtask-added') {
+              @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {
+                <a
+                  [appTaskLink]="entry.relatedTaskId"
+                  class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
+                  >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a
+                >
+              }
+            }
+            @case ('recurred') {
+              @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {
+                <a
+                  [appTaskLink]="entry.relatedTaskId"
+                  class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
+                  >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a
+                >
+              }
             }
             @case ('rejected') {
               <p
@@ -53,7 +147,7 @@
             @case ('follow-up') {
               @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {
                 <a
-                  [routerLink]="['/tasks', entry.relatedTaskId]"
+                  [appTaskLink]="entry.relatedTaskId"
                   class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
                   >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a
                 >
@@ -62,7 +156,7 @@
             @case ('paused') {
               @if (entry.text) {
                 <p
-                  class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-[#161d2b] dark:text-slate-200"
+                  class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm whitespace-pre-line text-slate-800 dark:bg-night-elevated dark:text-slate-200"
                   dir="auto"
                 >
                   {{ entry.text }}
@@ -70,7 +164,7 @@
               }
               @if (entry.relatedTaskId && store.task(entry.relatedTaskId)) {
                 <a
-                  [routerLink]="['/tasks', entry.relatedTaskId]"
+                  [appTaskLink]="entry.relatedTaskId"
                   class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-sky-400"
                   >{{ t('activity.openTask', { id: entry.relatedTaskId }) }}</a
                 >
@@ -103,12 +197,56 @@
                 >
                   {{ t('activity.questionLabel') }}
                 </p>
-                <p
-                  class="mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-200"
-                  dir="auto"
-                >
-                  {{ entry.text }}
-                </p>
+                @if (editingId() === entry.id) {
+                  <form class="mt-1 space-y-2" (submit)="$event.preventDefault(); saveEdit(entry)">
+                    <label [attr.for]="'edit-' + entry.id" class="sr-only">{{
+                      t('activity.questionLabel')
+                    }}</label>
+                    <textarea
+                      #questionBox
+                      rows="3"
+                      dir="auto"
+                      class="field-input"
+                      [id]="'edit-' + entry.id"
+                      [attr.maxlength]="noteLimit"
+                      [value]="editText()"
+                      (input)="editText.set(questionBox.value)"
+                    ></textarea>
+                    <div class="flex justify-end gap-2">
+                      <button type="button" class="btn-ghost" (click)="editingId.set(null)">
+                        {{ t('common.cancel') }}
+                      </button>
+                      <button
+                        type="submit"
+                        class="btn-primary"
+                        [disabled]="saving() || !editText().trim()"
+                      >
+                        {{ t('activity.saveEdit') }}
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <p
+                    class="mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-200"
+                    dir="auto"
+                  >
+                    {{ entry.text }}
+                  </p>
+                  @if (entry.editedAt || canEdit(entry)) {
+                    <div
+                      class="mt-1 flex items-center gap-3 text-xs text-amber-700/80 dark:text-amber-300/80"
+                    >
+                      @if (entry.editedAt) {
+                        <span>{{ t('activity.edited') }}</span>
+                      }
+                      @if (canEdit(entry)) {
+                        <button type="button" class="hover:underline" (click)="startEdit(entry)">
+                          {{ t('activity.edit') }}
+                        </button>
+                      }
+                    </div>
+                  }
+                }
 
                 @if (answerTo(entry); as answer) {
                   @let answered = sentence(answer);
@@ -143,6 +281,7 @@
                       #answerBox
                       rows="3"
                       dir="auto"
+                      [attr.maxlength]="noteLimit"
                       class="field-input"
                       [id]="'answer-' + entry.id"
                       [placeholder]="t('activity.answerPlaceholder')"
@@ -180,16 +319,15 @@
     (submit)="$event.preventDefault(); addComment()"
   >
     <label for="new-comment" class="field-label">{{ t('activity.commentLabel') }}</label>
-    <textarea
-      #commentBox
-      id="new-comment"
-      rows="3"
-      dir="auto"
-      class="field-input"
+    <app-comment-composer
+      inputId="new-comment"
+      [candidates]="mentionCandidates()"
       [placeholder]="t('activity.commentPlaceholder')"
-      [value]="comment()"
-      (input)="comment.set(commentBox.value)"
-    ></textarea>
+      [label]="t('activity.mentionLabel')"
+      [maxLength]="commentLimit"
+      [(value)]="comment"
+    />
+    <p class="field-hint">{{ t('activity.formattingHint') }}</p>
     @if (error()) {
       <p class="mt-2 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
     }

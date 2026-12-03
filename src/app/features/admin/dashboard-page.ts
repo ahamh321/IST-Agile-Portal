@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { addDays, dateKeyOf, toDateKey, todayKey } from '../../core/dates';
 import { DataExport } from '../../core/export/data-export';
+import { GoLiveUrgency, classifyGoLive } from '../../core/go-live';
 import { I18n } from '../../core/i18n/i18n';
 import { DelaySource, Product, Project, Task } from '../../core/models';
 import { QueueId, TaskFilters, TaskSort } from '../../core/task-filters';
@@ -30,8 +31,6 @@ interface Stat {
   /** Which task list the number opens. */
   opens: { queue: QueueId; filters?: Partial<TaskFilters>; sort?: TaskSort };
 }
-
-type GoLiveUrgency = 'none' | 'past' | 'upcoming' | 'scheduled';
 
 interface DashboardProjectRow {
   project: Project;
@@ -237,17 +236,4 @@ export class DashboardPage {
   private doneRecently(task: Task): boolean {
     return task.status === 'done' && dateKeyOf(task.updatedAt) >= this.thirtyDaysAgo;
   }
-}
-
-function classifyGoLive(
-  dateKey: string | null,
-  today: string,
-): { urgency: GoLiveUrgency; days: number | null } {
-  if (!dateKey) return { urgency: 'none', days: null };
-  const targetMs = new Date(`${dateKey}T00:00:00`).getTime();
-  const todayMs = new Date(`${today}T00:00:00`).getTime();
-  const days = Math.round((targetMs - todayMs) / 86_400_000);
-  if (days < 0) return { urgency: 'past', days };
-  if (days <= 30) return { urgency: 'upcoming', days };
-  return { urgency: 'scheduled', days };
 }

@@ -1,0 +1,10 @@
+# Dependencies (recreated by npm install)
+node_modules/
+
+# Build output and Angular's cache
+dist/
+.angular/
+
+# Editor and logs
+.vscode/
+*.log

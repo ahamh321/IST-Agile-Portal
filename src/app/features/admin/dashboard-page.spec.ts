@@ -42,8 +42,8 @@ describe('DashboardPage', () => {
     ]);
     // One row per engineer, then per Tech Support member (their trips).
     const rows = [...root.querySelectorAll('tbody tr')].map((row) => row.textContent ?? '');
-    expect(rows).toHaveLength(5);
-    expect(rows[3]).toContain('Tech Support');
+    expect(rows).toHaveLength(6);
+    expect(rows[4]).toContain('Tech Support');
   });
 
   it('opens the matching task list from a number', async () => {

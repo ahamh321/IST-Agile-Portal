@@ -1,0 +1,22 @@
+<div class="flex min-h-dvh">
+  @if (mobileNavOpen()) {
+    <div
+      class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+      aria-hidden="true"
+      (click)="mobileNavOpen.set(false)"
+    ></div>
+  }
+
+  <aside app-sidebar [(open)]="mobileNavOpen"></aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header app-top-bar (openNav)="mobileNavOpen.set(true)"></header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-task-peek-dialog />
+<app-toast-outlet />

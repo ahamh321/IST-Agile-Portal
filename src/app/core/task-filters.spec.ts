@@ -8,6 +8,7 @@ import {
   countActiveFilters,
   sortTasks,
 } from './task-filters';
+import { taskExtras } from './data/defaults';
 
 function task(overrides: Partial<Task>): Task {
   return {
@@ -31,6 +32,7 @@ function task(overrides: Partial<Task>): Task {
     request: null,
     createdAt: '2026-03-10T10:00:00',
     updatedAt: '2026-03-10T10:00:00',
+    ...taskExtras(),
     ...overrides,
   };
 }
@@ -155,13 +157,29 @@ describe('applyFilters', () => {
 });
 
 describe('queues', () => {
-  const engineer: User = { id: 'en-1', name: 'Eli', email: 'e@x', role: 'engineer', active: true };
+  const engineer: User = {
+    id: 'en-1',
+    name: 'Eli',
+    email: 'e@x',
+    role: 'engineer',
+    active: true,
+    mustChangePassword: false,
+    phone: null,
+    jobTitle: null,
+    bio: null,
+    avatar: null,
+  };
   const support: User = {
     id: 'ts-2',
     name: 'Theo',
     email: 't@x',
     role: 'tech-support',
     active: true,
+    mustChangePassword: false,
+    phone: null,
+    jobTitle: null,
+    bio: null,
+    avatar: null,
   };
   /** Both are on p-2's team. */
   const context = (user: User): QueueContext => ({

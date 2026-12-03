@@ -1,24 +1,25 @@
 <div class="flex flex-wrap items-start justify-between gap-4">
   <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+    <h1 class="page-title">
       {{ t('tasks.title') }}
     </h1>
     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ intro() }}</p>
   </div>
 
   <div class="flex flex-wrap items-center gap-2.5">
+    <app-saved-views-menu />
     <!-- Segmented View Switcher: List | Board | Calendar (div[role=group] preserves nav button tests) -->
     <div
       role="group"
       [attr.aria-label]="t('views.label')"
-      class="inline-flex items-center rounded-lg border border-slate-200/90 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-[#111622]"
+      class="inline-flex items-center rounded-lg border border-slate-200/90 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-night-surface"
     >
       <button
         type="button"
         class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
         [class]="
           state.viewMode() === 'list'
-            ? 'bg-white text-slate-900 shadow-xs dark:bg-[#1b2436] dark:text-sky-300'
+            ? 'bg-white text-slate-900 shadow-xs dark:bg-night-raised dark:text-sky-300'
             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
         "
         [attr.aria-pressed]="state.viewMode() === 'list'"
@@ -38,7 +39,7 @@
         class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
         [class]="
           state.viewMode() === 'board'
-            ? 'bg-white text-slate-900 shadow-xs dark:bg-[#1b2436] dark:text-sky-300'
+            ? 'bg-white text-slate-900 shadow-xs dark:bg-night-raised dark:text-sky-300'
             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
         "
         [attr.aria-pressed]="state.viewMode() === 'board'"
@@ -56,7 +57,7 @@
         class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
         [class]="
           state.viewMode() === 'calendar'
-            ? 'bg-white text-slate-900 shadow-xs dark:bg-[#1b2436] dark:text-sky-300'
+            ? 'bg-white text-slate-900 shadow-xs dark:bg-night-raised dark:text-sky-300'
             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
         "
         [attr.aria-pressed]="state.viewMode() === 'calendar'"
@@ -102,7 +103,7 @@
           [class]="
             state.queue() === tab.id
               ? 'bg-brand-100 text-brand-700 dark:bg-sky-500/15 dark:text-sky-300'
-              : 'bg-slate-100 text-slate-600 dark:bg-[#161d2b] dark:text-slate-400'
+              : 'bg-slate-100 text-slate-600 dark:bg-night-elevated dark:text-slate-400'
           "
           >{{ tab.count }}</span
         >
@@ -113,7 +114,9 @@
 
 <app-task-filter-bar class="mt-5 block" />
 
-<div class="mt-5 flex items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+<div
+  class="mt-5 flex items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400"
+>
   <p>{{ showing() }}</p>
   @if (state.activeFilterCount() > 0) {
     <button

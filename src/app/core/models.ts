@@ -14,6 +14,20 @@ export interface User {
    * stays on their tasks. People with no task history can be deleted instead.
    */
   active: boolean;
+  /**
+   * True while they still have a temporary password (a new account, or one an Admin reset): the
+   * published site asks them to choose their own before anything else.
+   */
+  mustChangePassword: boolean;
+  // Their profile, which they edit themselves (see the profile page).
+  /** A phone number to reach them, as typed. */
+  phone: string | null;
+  /** E.g. "Senior .NET engineer". */
+  jobTitle: string | null;
+  /** A few words about them. */
+  bio: string | null;
+  /** Their picture: a small image as a data URL (see PROFILE_PICTURE_* in profile.ts). */
+  avatar: string | null;
 }
 
 /** One of IST's products: Forwarding, Shipping, Fleet, Yard… */
@@ -100,12 +114,26 @@ export interface Priority extends Label {
   level: number;
 }
 
+/**
+ * When people work, so countdowns only use up working time. Days are 0 (Sunday) to 6 (Saturday);
+ * IST works Sunday to Thursday.
+ */
+export interface WorkSchedule {
+  days: number[];
+  /** 'HH:mm', the start of the working day… */
+  start: string;
+  /** …and its end ('HH:mm', after the start). */
+  end: string;
+}
+
 /** Defaults an Admin can change (master data → Settings). */
 export interface PortalSettings {
   /** The estimate a task gets when it's assigned, unless the Admin changes it (minutes). */
   defaultEstimateMinutes: number;
   /** The priority new tasks start with. */
   defaultPriorityId: string;
+  /** Working days and hours: the countdown of a task in progress runs only then. */
+  workSchedule: WorkSchedule;
 }
 
 /**
@@ -135,6 +163,40 @@ export interface FollowUpOf {
   /** True once the original task has been deleted. */
   deleted: boolean;
 }
+
+/** One line of a task's checklist (its subtasks). */
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+/**
+ * How one task relates to another. Stored on the task it starts from; the other task shows the
+ * inverse ("blocks" there reads "is blocked by").
+ */
+export type TaskLinkType = 'blocks' | 'relates' | 'duplicates';
+
+export interface TaskLink {
+  type: TaskLinkType;
+  taskId: string;
+}
+
+/** A file on a task. Its content is fetched separately (PortalApi.downloadAttachment). */
+export interface Attachment {
+  id: string;
+  /** The file name, cleaned of path characters. */
+  name: string;
+  /** Its MIME type, one of ATTACHMENT_TYPES. */
+  type: string;
+  /** In bytes. */
+  size: number;
+  uploadedById: string;
+  at: string; // ISO date-time
+}
+
+/** How often a task comes back: when it's done, the next one is created for the next date. */
+export type Recurrence = 'none' | 'weekly' | 'monthly';
 
 export interface Task {
   id: string; // e.g. 'IST-1001'
@@ -169,6 +231,28 @@ export interface Task {
   workStartedAt: string | null;
   /** The assignee's open request to put it on hold or resume it, until an Admin decides. */
   request: WorkRequest | null;
+  /** Free labels to group and filter tasks by ("vpn", "month-end"…). */
+  tags: string[];
+  /** Its subtasks, ticked off one by one. */
+  checklist: ChecklistItem[];
+  /** Other tasks it blocks, relates to or duplicates. */
+  links: TaskLink[];
+  /** The project requirement it implements, if any. */
+  requirementId: string | null;
+  /** People who asked to hear about it, besides its creator and assignee. */
+  watcherIds: string[];
+  attachments: Attachment[];
+  /** Repeats weekly or monthly (from its due date) once it's done. */
+  recurrence: Recurrence;
+  /** The sprint it's planned in; null in the backlog. */
+  sprintId: string | null;
+  /** The Managers' size estimate for sprint planning. */
+  storyPoints: number | null;
+  /**
+   * The task this one is a subtask of, when a Manager split a task into several. Subtasks are
+   * tasks like any other (their own engineer, countdown and timeline); they can't be split again.
+   */
+  parentId: string | null;
   createdAt: string; // ISO date-time
   updatedAt: string; // ISO date-time
 }
@@ -192,7 +276,16 @@ export type ActivityType =
   | 'hold-approved' // an Admin approved the request: now on hold
   | 'resume-approved' // an Admin approved the request: in progress again
   | 'request-declined' // an Admin declined the request (text: why, optional)
-  | 'request-cancelled'; // the assignee withdrew the request
+  | 'request-cancelled' // the assignee withdrew the request
+  | 'time-logged' // someone logged work by hand (minutes, text: a note)
+  | 'attachment-added' // text: the file name
+  | 'attachment-removed' // text: the file name
+  | 'link-added' // relatedTaskId, with text: the link type
+  | 'link-removed' // relatedTaskId, with text: the link type
+  | 'recurred' // done, and the next one was created (relatedTaskId)
+  | 'subtask-added' // a Manager split it: relatedTaskId is the new subtask
+  | 'subtask-completed' // one of its subtasks was marked done (relatedTaskId)
+  | 'restored'; // put back right after being deleted
 
 export interface TaskActivity {
   id: string;
@@ -210,6 +303,14 @@ export interface TaskActivity {
    */
   relatedTaskId: string | null;
   changedFields: (keyof Task)[] | null; // 'updated'
+  /** 'comment': the people it mentions (@name), who are notified. */
+  mentionIds: string[] | null;
+  /** 'time-logged': how long. */
+  minutes: number | null;
+  /** Comments and questions: when their author last changed the text. */
+  editedAt: string | null;
+  /** Comments: when it was deleted (the text is gone; the entry stays in the timeline). */
+  deletedAt: string | null;
 }
 
 /** What a notification is about; each has a sentence under `notifications.types`. */
@@ -231,18 +332,33 @@ export type NotificationType =
   | 'resume-requested' // to Admins: the assignee asks to resume a task
   | 'request-declined' // to the assignee
   | 'task-on-hold' // to the assignee and the creator
-  | 'task-resumed'; // to the assignee and the creator
+  | 'task-resumed' // to the assignee and the creator
+  | 'mentioned' // to whoever a comment mentions
+  | 'task-due-soon' // to the assignee: due today or tomorrow (text: the date)
+  | 'task-overdue' // to the assignee: past its due date (text: the date)
+  | 'meeting-invited' // to the people invited
+  | 'meeting-updated' // to the people invited, when it changes
+  | 'meeting-cancelled' // to the people invited
+  | 'sop-submitted' // to Admins: an SOP waits for approval
+  | 'sop-approved' // to its author
+  | 'sop-rejected' // to its author (text: why)
+  | 'delay-recorded' // to the project's team and the Admins (text: the reason)
+  | 'subtask-added' // to the parent's assignee: their task was split
+  | 'subtask-completed'; // to the parent's assignee and creator: a subtask is done
+
+/** What a notification is about, which decides where opening it leads. */
+export type NotificationSubject = 'task' | 'meeting' | 'sop' | 'project';
 
 export interface Notification {
   id: string;
   /** Who it's for. */
   userId: string;
   type: NotificationType;
-  /** What it's about: a task (the only kind of subject for now). */
-  subject: 'task';
-  /** The task's id (IST-1004). */
+  /** What it's about: a task, a meeting, an SOP or a project (for a delay). */
+  subject: NotificationSubject;
+  /** Its id (IST-1004 for a task). */
   subjectId: string;
-  /** Kept so the notification still makes sense after the task is deleted. */
+  /** Kept so the notification still makes sense after the subject is deleted. */
   subjectTitle: string;
   /** Who did it. Never the same person as userId. */
   actorId: string;
@@ -327,6 +443,7 @@ export interface Requirement {
   title: string;
   description: string;
   module: string;
+  /** A Priority id (master data). */
   priority: string;
   status: RequirementStatus;
   source: 'manual' | 'excel';
@@ -356,3 +473,23 @@ export interface ProjectDelay {
   updatedAt: string;
 }
 
+// --- Sprints ---
+
+export type SprintStatus = 'planned' | 'active' | 'completed';
+
+/**
+ * A time box of work. Managers plan tasks into it (Task.sprintId) with story points; its burndown
+ * follows the points still open each day.
+ */
+export interface Sprint {
+  id: string;
+  name: string;
+  goal: string;
+  /** 'yyyy-mm-dd' */
+  startDate: string;
+  /** 'yyyy-mm-dd', on or after the start. */
+  endDate: string;
+  status: SprintStatus;
+  createdAt: string;
+  updatedAt: string;
+}

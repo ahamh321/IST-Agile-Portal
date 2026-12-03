@@ -1,0 +1,45 @@
+<div
+  class="flex h-16 items-center justify-between border-b border-slate-200/80 px-4 dark:border-slate-800/80"
+>
+  <a
+    class="flex min-w-0 items-center"
+    [routerLink]="home()"
+    [attr.aria-label]="t('app.home')"
+    (click)="open.set(false)"
+  >
+    <app-brand-mark />
+  </a>
+  <button
+    type="button"
+    class="btn-ghost p-1.5 lg:hidden"
+    [attr.aria-label]="t('common.cancel')"
+    (click)="open.set(false)"
+  >
+    <svg
+      class="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+    </svg>
+  </button>
+</div>
+
+<nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" [attr.aria-label]="t('nav.main')">
+  @for (link of links(); track link.url) {
+    <a
+      [routerLink]="link.url"
+      routerLinkActive="bg-brand-50 text-brand-700 dark:bg-sky-500/12 dark:text-sky-300"
+      class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
+      (click)="open.set(false)"
+    >
+      <app-nav-icon [icon]="link.icon" />
+      <span>{{ t(link.label) }}</span>
+    </a>
+  }
+</nav>
+
+<app-sidebar-footer />

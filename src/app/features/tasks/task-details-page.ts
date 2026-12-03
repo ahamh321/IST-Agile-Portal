@@ -3,14 +3,30 @@ import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { Session } from '../../core/session';
 import { TaskStore } from '../../core/task-store';
-import { availableActions, canManage, isOverdue, openQuestions } from '../../core/task-workflow';
+import {
+  TaskAction,
+  availableActions,
+  canManage,
+  isOverdue,
+  openQuestions,
+  openSubtasks,
+} from '../../core/task-workflow';
 import { Avatar } from '../../shared/avatar';
 import { PriorityBadge, StatusBadge, TypeBadge } from '../../shared/badges';
 import { LocalDatePipe } from '../../shared/local-date-pipe';
+import { MarkdownPipe } from '../../shared/markdown';
 import { TaskTimer } from '../../shared/task-timer';
 import { TimeAgoPipe } from '../../shared/time-ago-pipe';
 import { ActivityFeed } from './activity-feed';
+import { TaskAttachments } from './details/task-attachments';
+import { TaskChecklist } from './details/task-checklist';
+import { TaskLinks, blockersOf, linksOf } from './details/task-links';
+import { TaskPlanning } from './details/task-planning';
+import { TaskSubtasks } from './details/task-subtasks';
+import { TaskTimeLog } from './details/task-time-log';
+import { TaskWatchButton } from './details/task-watch-button';
 import { TaskActions } from './task-actions';
+import { TaskLink } from './task-peek';
 
 type StepState = 'complete' | 'current' | 'upcoming' | 'rejected' | 'held';
 const STEPS = ['created', 'approved', 'confirmed', 'done'] as const;
@@ -20,22 +36,33 @@ type StepKey = (typeof STEPS)[number] | 'rejected' | 'onHold';
 @Component({
   selector: 'app-task-details-page',
   imports: [
+    TaskLink,
     RouterLink,
     ActivityFeed,
     Avatar,
     LocalDatePipe,
+    MarkdownPipe,
     PriorityBadge,
     StatusBadge,
     TaskActions,
+    TaskAttachments,
+    TaskChecklist,
+    TaskLinks,
+    TaskPlanning,
+    TaskSubtasks,
+    TaskTimeLog,
     TaskTimer,
+    TaskWatchButton,
     TimeAgoPipe,
     TypeBadge,
   ],
   templateUrl: './task-details-page.html',
 })
 export class TaskDetailsPage {
-  /** From the route (`/tasks/:id`). */
+  /** From the route (`/tasks/:id`), or the popup (TaskPeekDialog). */
   readonly id = input.required<string>();
+  /** Shown inside the task popup: no "Back to tasks" link (the popup has its own bar). */
+  readonly embedded = input(false);
 
   protected readonly store = inject(TaskStore);
   private readonly user = inject(Session).currentUser;
@@ -60,12 +87,53 @@ export class TaskDetailsPage {
     this.i18n.plural('details.openQuestions', this.openQuestionCount()),
   );
 
+  /**
+   * What the user may do now. A task split into subtasks can't be marked done until they all are,
+   * so "Mark as done" waits (the subtasks section says why).
+   */
   protected readonly actions = computed(() => {
     const task = this.task();
     const user = this.user();
-    return task && user
-      ? availableActions(task, user, this.activity(), this.store.project(task.projectId))
-      : [];
+    if (!task || !user) return [];
+    const actions = availableActions(
+      task,
+      user,
+      this.activity(),
+      this.store.project(task.projectId),
+    );
+    const waiting = openSubtasks(task, this.store.tasks()).length > 0;
+    return waiting ? actions.filter((action) => action !== 'complete') : actions;
+  });
+
+  /** The task this one is a subtask of, if the user can see it. */
+  protected readonly parent = computed(() => {
+    const id = this.task()?.parentId;
+    return id ? this.store.task(id) : undefined;
+  });
+  protected readonly hasSubtasks = computed(() => this.store.subtasksOf(this.id()).length > 0);
+
+  protected has(action: TaskAction): boolean {
+    return this.actions().includes(action);
+  }
+
+  /** Open tasks this one waits for (they block it). */
+  protected readonly blockers = computed(() => {
+    const task = this.task();
+    return task ? blockersOf(task, this.store.tasks()) : [];
+  });
+  protected readonly blockerIds = computed(() =>
+    this.blockers()
+      .map((task) => task.id)
+      .join(', '),
+  );
+  protected readonly hasLinks = computed(() => {
+    const task = this.task();
+    return task !== undefined && linksOf(task, this.store.tasks()).length > 0;
+  });
+  /** The requirement it implements, if any. */
+  protected readonly requirement = computed(() => {
+    const id = this.task()?.requirementId;
+    return id ? this.store.requirements().find((item) => item.id === id) : undefined;
   });
 
   protected readonly overdue = computed(() => {

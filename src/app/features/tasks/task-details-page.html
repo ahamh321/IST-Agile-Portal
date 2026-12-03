@@ -1,10 +1,12 @@
 @if (task(); as current) {
-  <a
-    routerLink="/tasks"
-    class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-    ><span class="inline-block rtl:rotate-180" aria-hidden="true">←</span>
-    {{ t('common.backToTasks') }}</a
-  >
+  @if (!embedded()) {
+    <a
+      routerLink="/tasks"
+      class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+      ><span class="inline-block rtl:rotate-180" aria-hidden="true">←</span>
+      {{ t('common.backToTasks') }}</a
+    >
+  }
 
   <div class="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
     <div class="min-w-0">
@@ -18,6 +20,14 @@
         <app-status-badge [status]="current.status" />
         <app-priority-badge [priority]="current.priority" />
         <app-type-badge [type]="current.type" />
+        @if (parent(); as up) {
+          <a
+            [appTaskLink]="up.id"
+            class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 hover:underline dark:bg-sky-500/15 dark:text-sky-300"
+            [title]="up.title"
+            >{{ t('subtasks.partOf', { id: up.id }) }}</a
+          >
+        }
         @if (current.followUpOf) {
           <span
             class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -36,6 +46,29 @@
             >{{ t('common.overdue') }}</span
           >
         }
+        @if (blockers().length > 0) {
+          <span
+            class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+            [title]="blockerIds()"
+            >{{ t('links.blockedBadge') }}</span
+          >
+        }
+        @if (current.recurrence !== 'none') {
+          <span
+            class="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
+            >{{
+              t(current.recurrence === 'weekly' ? 'recurrence.weekly' : 'recurrence.monthly')
+            }}</span
+          >
+        }
+        @for (tag of current.tags; track tag) {
+          <span
+            class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            dir="auto"
+            >#{{ tag }}</span
+          >
+        }
+        <app-task-watch-button [task]="current" />
       </div>
     </div>
     <app-task-actions class="shrink-0" [task]="current" [actions]="actions()" />
@@ -115,13 +148,23 @@
         <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
           {{ t('details.description') }}
         </h2>
-        <p
-          class="mt-3 text-sm leading-6 whitespace-pre-line text-slate-700 dark:text-slate-300"
+        <!-- Formatted text, safely: see renderMarkdown -->
+        <div
+          class="mt-3 space-y-2 text-sm leading-6 break-words text-slate-700 dark:text-slate-300"
           dir="auto"
-        >
-          {{ current.description }}
-        </p>
+          [innerHTML]="current.description | markdown"
+        ></div>
       </section>
+      @if (hasSubtasks() || has('split')) {
+        <app-task-subtasks [task]="current" [canSplit]="has('split')" />
+      }
+      @if (current.checklist.length > 0 || has('checklist')) {
+        <app-task-checklist [task]="current" [editable]="has('checklist')" />
+      }
+      <app-task-attachments [task]="current" [canAttach]="has('attach')" />
+      @if (hasLinks() || has('link')) {
+        <app-task-links [task]="current" [editable]="has('link')" />
+      }
       <app-activity-feed [task]="current" [activity]="activity()" />
     </div>
 
@@ -132,6 +175,19 @@
         </h2>
         <div class="mt-3 mb-6">
           <app-task-timer [task]="current" [detailed]="true" />
+          @if (has('log-time')) {
+            <div class="mt-3">
+              <app-task-time-log [task]="current" />
+            </div>
+          }
+        </div>
+      }
+      @if (store.sprints().length > 0 || current.storyPoints !== null) {
+        <div class="mb-6">
+          <app-task-planning
+            [task]="current"
+            [editable]="has('plan') && store.can('sprints.manage')"
+          />
         </div>
       }
       <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -144,7 +200,7 @@
             <dd class="mt-0.5">
               @if (store.task(origin.id)) {
                 <a
-                  [routerLink]="['/tasks', origin.id]"
+                  [appTaskLink]="origin.id"
                   class="font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
                   >{{ origin.id }}</a
                 >
@@ -172,7 +228,7 @@
                 @for (followUp of followUps(); track followUp.id) {
                   <li>
                     <a
-                      [routerLink]="['/tasks', followUp.id]"
+                      [appTaskLink]="followUp.id"
                       class="font-mono text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
                       >{{ followUp.id }}</a
                     >
@@ -182,6 +238,17 @@
                   </li>
                 }
               </ul>
+            </dd>
+          </div>
+        }
+        @if (requirement(); as linked) {
+          <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.requirement') }}</dt>
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <a routerLink="/requirements" class="hover:underline"
+                ><span class="font-mono text-xs">{{ linked.code }}</span> ·
+                <span dir="auto">{{ linked.title }}</span></a
+              >
             </dd>
           </div>
         }
@@ -214,9 +281,7 @@
           <dd
             class="mt-0.5 font-medium"
             [class]="
-              overdue()
-                ? 'text-rose-600 dark:text-rose-400'
-                : 'text-slate-900 dark:text-slate-100'
+              overdue() ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'
             "
           >
             @if (current.dueDate) {

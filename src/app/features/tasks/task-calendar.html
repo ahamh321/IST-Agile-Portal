@@ -33,7 +33,7 @@
   <div class="overflow-x-auto">
     <div class="min-w-[640px]">
       <div
-        class="grid grid-cols-7 border-b border-slate-200/80 bg-slate-50/90 text-xs font-medium text-slate-500 dark:border-slate-800/80 dark:bg-[#161d2b]/70 dark:text-slate-400"
+        class="grid grid-cols-7 border-b border-slate-200/80 bg-slate-50/90 text-xs font-medium text-slate-500 dark:border-slate-800/80 dark:bg-night-elevated/70 dark:text-slate-400"
       >
         @for (day of weekdayNames(); track day) {
           <div class="px-2.5 py-2 text-center">{{ day }}</div>
@@ -47,8 +47,8 @@
             class="min-h-28 p-2 transition-colors"
             [class]="
               day.inMonth
-                ? 'bg-white dark:bg-[#111622]'
-                : 'bg-slate-50/60 text-slate-400 dark:bg-[#0b0f17]/70 dark:text-slate-600'
+                ? 'bg-white dark:bg-night-surface'
+                : 'bg-slate-50/60 text-slate-400 dark:bg-night-canvas/70 dark:text-slate-600'
             "
           >
             <div class="flex items-center justify-between gap-1">
@@ -71,12 +71,12 @@
                 @for (task of day.tasks.slice(0, limit); track task.id) {
                   <li>
                     <a
-                      [routerLink]="['/tasks', task.id]"
+                      [appTaskLink]="task.id"
                       class="flex items-center gap-1.5 rounded-md border px-1.5 py-1 text-xs transition-colors hover:border-brand-300 dark:hover:border-sky-400/50"
                       [class]="
                         overdue(task)
                           ? 'border-rose-200 bg-rose-50/70 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
-                          : 'border-slate-200/80 bg-slate-50/80 text-slate-800 dark:border-slate-800 dark:bg-[#161d2b] dark:text-slate-200'
+                          : 'border-slate-200/80 bg-slate-50/80 text-slate-800 dark:border-slate-800 dark:bg-night-elevated dark:text-slate-200'
                       "
                       [title]="task.id + ' · ' + task.title"
                     >
@@ -86,7 +86,9 @@
                         aria-hidden="true"
                       ></span>
                       @if (task.dueTime) {
-                        <span class="shrink-0 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                        <span
+                          class="shrink-0 font-mono text-[10px] text-slate-500 dark:text-slate-400"
+                        >
                           {{ i18n.time(task.dueTime) }}
                         </span>
                       }
@@ -118,7 +120,7 @@
 
 @if (unscheduled().length > 0) {
   <section class="card mt-4 p-4">
-    <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+    <h3 class="section-label">
       {{ t('views.unscheduled') }}
       <span class="tabular-nums">· {{ unscheduled().length }}</span>
     </h3>
@@ -126,8 +128,8 @@
       @for (task of unscheduled(); track task.id) {
         <li>
           <a
-            [routerLink]="['/tasks', task.id]"
-            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-brand-300 dark:border-slate-800 dark:bg-[#161d2b]/70 dark:hover:border-sky-400/50"
+            [appTaskLink]="task.id"
+            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-brand-300 dark:border-slate-800 dark:bg-night-elevated/70 dark:hover:border-sky-400/50"
           >
             <div class="min-w-0">
               <div class="flex items-center gap-2">
@@ -136,7 +138,10 @@
                 }}</span>
                 <app-priority-badge [priority]="task.priority" />
               </div>
-              <p class="mt-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100" dir="auto">
+              <p
+                class="mt-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+                dir="auto"
+              >
                 {{ task.title }}
               </p>
               <p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">

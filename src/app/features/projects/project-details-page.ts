@@ -3,9 +3,8 @@ import { Router, RouterLink } from "@angular/router";
 import { todayKey } from "../../core/dates";
 import { I18n } from "../../core/i18n/i18n";
 import { DelaySource, ProjectDelay, Role, User } from "../../core/models";
-import { Session } from "../../core/session";
 import { TaskStore } from "../../core/task-store";
-import { canCreateTasks, canManage, isFinal } from "../../core/task-workflow";
+import { isFinal } from "../../core/task-workflow";
 import { Avatar } from "../../shared/avatar";
 import { Modal } from "../../shared/modal";
 import { TaskListState } from "../tasks/task-list-state";
@@ -25,21 +24,16 @@ export class ProjectDetailsPage {
   readonly id = input.required<string>();
 
   private readonly router = inject(Router);
-  private readonly session = inject(Session);
   private readonly listState = inject(TaskListState);
   protected readonly store = inject(TaskStore);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
 
   protected readonly project = computed(() => this.store.project(this.id()));
-  protected readonly canEditProject = computed(() => {
-    const user = this.session.currentUser();
-    return user !== null && canManage(user);
-  });
-  protected readonly canManageDelays = computed(() => {
-    const user = this.session.currentUser();
-    return user !== null && canCreateTasks(user);
-  });
+  /** Changes the project itself, like Master data does (`masterData.manage`). */
+  protected readonly canEditProject = computed(() => this.store.can('masterData.manage'));
+  /** Records and resolves delays (`delays.manage`). */
+  protected readonly canManageDelays = computed(() => this.store.can('delays.manage'));
 
   protected readonly systems = computed(() =>
     this.store.projectSystems(this.project()),

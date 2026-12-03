@@ -1,6 +1,9 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import {
   ApprovalInput,
+  AttachmentContent,
+  AttachmentUpload,
+  ChecklistItemInput,
   DelayInput,
   LabelInput,
   MeetingInput,
@@ -12,12 +15,16 @@ import {
   NewUserInput,
   PortalApi,
   PortalData,
+  ProfileInput,
   ProjectInput,
   RequirementImportItem,
   RequirementInput,
   SopInput,
+  SprintInput,
+  SubtaskInput,
   TaskChange,
   TaskInput,
+  TaskPlanInput,
   TrackerTaskStatus,
   UserInput,
 } from './data/portal-api';
@@ -33,15 +40,18 @@ import {
   ProjectDelay,
   Requirement,
   Sop,
+  Sprint,
   Task,
   TaskActivity,
   TaskDoneBy,
+  TaskLinkType,
   TaskType,
   User,
 } from './models';
+import { Permission, RolePermissions, defaultRolePermissions, hasPermission } from './permissions';
 import { Session } from './session';
 import { canAssign, isActive, isOnTeam, openQuestions } from './task-workflow';
-import { DEFAULT_ESTIMATE_MINUTES } from './time-tracking';
+import { DEFAULT_ESTIMATE_MINUTES, DEFAULT_WORK_SCHEDULE } from './time-tracking';
 
 /** A project's team, split by role, each list by name. */
 export interface ProjectTeamMembers {
@@ -82,7 +92,11 @@ export class TaskStore {
     clients: [],
     taskTypes: [],
     priorities: [],
-    settings: { defaultEstimateMinutes: DEFAULT_ESTIMATE_MINUTES, defaultPriorityId: '' },
+    settings: {
+      defaultEstimateMinutes: DEFAULT_ESTIMATE_MINUTES,
+      defaultPriorityId: '',
+      workSchedule: DEFAULT_WORK_SCHEDULE,
+    },
     phases: [],
     tasks: [],
     activity: [],
@@ -91,7 +105,17 @@ export class TaskStore {
     meetings: [],
     requirements: [],
     delays: [],
+    sprints: [],
+    rolePermissions: defaultRolePermissions(),
   });
+
+  constructor() {
+    // Someone changed the data in another tab (later: the server pushes a change): reload, so
+    // this tab shows it and doesn't act on stale data.
+    this.api.onExternalChange(() => {
+      if (this.session.currentUser()) void this.load();
+    });
+  }
 
   // Master data. The full lists include deactivated and archived entries (their names stay on
   // tasks): use them for names and filters, and the active ones for choices on new tasks.
@@ -139,6 +163,27 @@ export class TaskStore {
   readonly meetings = computed(() => this.state().meetings);
   readonly requirements = computed(() => this.state().requirements);
   readonly delays = computed(() => this.state().delays);
+  /** Newest first. */
+  readonly sprints = computed(() => this.state().sprints);
+
+  /** What each role may open and do (see permissions.ts). */
+  readonly rolePermissions = computed(() => this.state().rolePermissions);
+  /**
+   * Whether the signed-in user may open or do `permission`. Reads signals, so templates and
+   * computeds update when the Admin changes the matrix.
+   */
+  can(permission: Permission): boolean {
+    const user = this.session.currentUser();
+    return hasPermission(user, permission, this.rolePermissions());
+  }
+  /** The sprint under way, if any (only one at a time). */
+  readonly activeSprint = computed(() =>
+    this.sprints().find((sprint) => sprint.status === 'active'),
+  );
+  /** Every tag in use on the tasks the user sees, A to Z. */
+  readonly tags = computed(() =>
+    [...new Set(this.tasks().flatMap((task) => task.tags))].sort((a, b) => a.localeCompare(b)),
+  );
 
   private readonly usersById = computed(() => byId(this.users()));
   private readonly productsById = computed(() => byId(this.products()));
@@ -237,11 +282,12 @@ export class TaskStore {
   /** All systems/products linked to a project (supports multi-system projects). */
   projectSystems(project: Project | undefined): Product[] {
     if (!project) return [];
-    const ids = project.systemIds.length > 0
-      ? project.systemIds
-      : project.productId
-        ? [project.productId]
-        : [];
+    const ids =
+      project.systemIds.length > 0
+        ? project.systemIds
+        : project.productId
+          ? [project.productId]
+          : [];
     return ids
       .map((id) => this.productsById().get(id))
       .filter((item): item is Product => item !== undefined);
@@ -575,6 +621,148 @@ export class TaskStore {
     return this.apply(this.api.setTrackerTaskStatus(taskId, status));
   }
 
+  /** Puts back a task deleted a moment ago (the Undo after deleting). */
+  async restoreTask(taskId: string): Promise<Task> {
+    await this.api.restoreTask(taskId);
+    // Restoring can touch other tasks (follow-ups get unmarked), so reload.
+    await this.load();
+    const task = this.task(taskId);
+    if (!task) throw new Error(`Task ${taskId} is missing after restoring it.`);
+    return task;
+  }
+
+  commentWithMentions(taskId: string, text: string, mentionIds: readonly string[]): Promise<Task> {
+    return this.apply(this.api.comment(taskId, text, mentionIds));
+  }
+
+  editEntry(
+    taskId: string,
+    entryId: string,
+    text: string,
+    mentionIds: readonly string[] = [],
+  ): Promise<Task> {
+    return this.apply(this.api.editEntry(taskId, entryId, text, mentionIds));
+  }
+
+  deleteEntry(taskId: string, entryId: string): Promise<Task> {
+    return this.apply(this.api.deleteEntry(taskId, entryId));
+  }
+
+  setChecklist(taskId: string, items: readonly ChecklistItemInput[]): Promise<Task> {
+    return this.apply(this.api.setChecklist(taskId, items));
+  }
+
+  addLink(taskId: string, type: TaskLinkType, otherTaskId: string): Promise<Task> {
+    return this.apply(this.api.addLink(taskId, type, otherTaskId));
+  }
+
+  removeLink(taskId: string, type: TaskLinkType, otherTaskId: string): Promise<Task> {
+    return this.apply(this.api.removeLink(taskId, type, otherTaskId));
+  }
+
+  setWatching(taskId: string, watching: boolean): Promise<Task> {
+    return this.apply(this.api.setWatching(taskId, watching));
+  }
+
+  addAttachment(taskId: string, file: AttachmentUpload): Promise<Task> {
+    return this.apply(this.api.addAttachment(taskId, file));
+  }
+
+  removeAttachment(taskId: string, attachmentId: string): Promise<Task> {
+    return this.apply(this.api.removeAttachment(taskId, attachmentId));
+  }
+
+  /** The file's content, fetched only when someone opens it. */
+  downloadAttachment(taskId: string, attachmentId: string): Promise<AttachmentContent> {
+    return this.api.downloadAttachment(taskId, attachmentId);
+  }
+
+  logTime(taskId: string, minutes: number, note: string | null): Promise<Task> {
+    return this.apply(this.api.logTime(taskId, minutes, note));
+  }
+
+  planTask(taskId: string, input: TaskPlanInput): Promise<Task> {
+    return this.apply(this.api.planTask(taskId, input));
+  }
+
+  /** Admin: splits the task; the new subtasks join the list (see TaskChange.others). */
+  addSubtasks(taskId: string, subtasks: readonly SubtaskInput[]): Promise<Task> {
+    return this.apply(this.api.addSubtasks(taskId, subtasks));
+  }
+
+  /** A task's subtasks, oldest first. */
+  subtasksOf(taskId: string): Task[] {
+    return this.tasks().filter((task) => task.parentId === taskId);
+  }
+
+  // Sprints
+
+  async createSprint(input: SprintInput): Promise<Sprint> {
+    const sprint = await this.api.createSprint(input);
+    this.patch({ sprints: [sprint, ...this.sprints()] });
+    return sprint;
+  }
+
+  /** Completing a sprint sends its unfinished tasks to the backlog, so reload. */
+  async updateSprint(sprintId: string, input: SprintInput): Promise<Sprint> {
+    const sprint = await this.api.updateSprint(sprintId, input);
+    await this.load();
+    return sprint;
+  }
+
+  async deleteSprint(sprintId: string): Promise<void> {
+    await this.api.deleteSprint(sprintId);
+    await this.load();
+  }
+
+  /** The tasks planned in a sprint. */
+  sprintTasks(sprintId: string): Task[] {
+    return this.tasks().filter((task) => task.sprintId === sprintId);
+  }
+
+  // The signed-in user's account
+
+  /** Changes the signed-in user's password; afterwards they no longer have to. */
+  async changePassword(currentPassword: string, newPassword: string): Promise<User> {
+    const user = await this.api.changePassword(currentPassword, newPassword);
+    this.patch({ users: replace(this.users(), user) });
+    this.session.refresh(user);
+    return user;
+  }
+
+  /** The signed-in user's own name and profile. */
+  async updateProfile(input: ProfileInput): Promise<User> {
+    const user = await this.api.updateProfile(input);
+    this.patch({ users: replace(this.users(), user) });
+    this.session.refresh(user);
+    return user;
+  }
+
+  /** The signed-in user's picture (a data URL), or null to remove it. */
+  async setProfilePicture(dataUrl: string | null): Promise<User> {
+    const user = await this.api.setProfilePicture(dataUrl);
+    this.patch({ users: replace(this.users(), user) });
+    return user;
+  }
+
+  /** Admin: what each role may open and do. */
+  async updateRolePermissions(matrix: RolePermissions): Promise<RolePermissions> {
+    const rolePermissions = await this.api.updateRolePermissions(matrix);
+    this.patch({ rolePermissions });
+    return rolePermissions;
+  }
+
+  /** Admin: a new temporary password for someone, to pass on to them. */
+  async resetPassword(userId: string): Promise<string> {
+    const password = await this.api.resetPassword(userId);
+    this.patch({
+      users: this.users().map((user) =>
+        user.id === userId ? { ...user, mustChangePassword: true } : user,
+      ),
+    });
+    return password;
+  }
+
   // SOP & Approvals (Req 2)
 
   async createSop(input: SopInput): Promise<Sop> {
@@ -688,12 +876,10 @@ export class TaskStore {
     const changed = new Map([...others, task].map((item) => [item.id, item]));
     this.state.update((data) => {
       const tasks = data.tasks.map((existing) => changed.get(existing.id) ?? existing);
-      if (!data.tasks.some((existing) => existing.id === task.id)) tasks.push(task);
-      return {
-        ...data,
-        tasks,
-        activity: added.length > 0 ? [...data.activity, ...added] : data.activity,
-      };
+      for (const item of changed.values()) {
+        if (!data.tasks.some((existing) => existing.id === item.id)) tasks.push(item);
+      }
+      return { ...data, tasks, activity: upsert(data.activity, added) };
     });
     return task;
   }
@@ -710,4 +896,16 @@ function replace<T extends { id: string }>(list: readonly T[], item: T): T[] {
 
 function remove<T extends { id: string }>(list: readonly T[], id: string): T[] {
   return list.filter((existing) => existing.id !== id);
+}
+
+/** `list` with `items` in place: those it has are replaced, the others added at the end. */
+function upsert<T extends { id: string }>(list: T[], items: readonly T[]): T[] {
+  if (items.length === 0) return list;
+  const byItemId = new Map(items.map((item) => [item.id, item]));
+  const updated = list.map((existing) => {
+    const item = byItemId.get(existing.id);
+    if (item) byItemId.delete(existing.id);
+    return item ?? existing;
+  });
+  return [...updated, ...byItemId.values()];
 }
