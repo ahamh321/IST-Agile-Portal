@@ -7,7 +7,6 @@
   </div>
 
   <div class="flex flex-wrap items-center gap-2.5">
-    <app-saved-views-menu />
     <!-- Segmented View Switcher: List | Board | Calendar (div[role=group] preserves nav button tests) -->
     <div
       role="group"
@@ -16,7 +15,7 @@
     >
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
+        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors pointer-coarse:min-h-10"
         [class]="
           state.viewMode() === 'list'
             ? 'bg-white text-slate-900 shadow-xs dark:bg-night-raised dark:text-sky-300'
@@ -36,7 +35,7 @@
       </button>
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
+        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors pointer-coarse:min-h-10"
         [class]="
           state.viewMode() === 'board'
             ? 'bg-white text-slate-900 shadow-xs dark:bg-night-raised dark:text-sky-300'
@@ -54,7 +53,7 @@
       </button>
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
+        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors pointer-coarse:min-h-10"
         [class]="
           state.viewMode() === 'calendar'
             ? 'bg-white text-slate-900 shadow-xs dark:bg-night-raised dark:text-sky-300'

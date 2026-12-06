@@ -113,7 +113,7 @@
                 @if (quickAction(task); as quick) {
                   <button
                     type="button"
-                    class="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50 dark:border-slate-700 dark:bg-night-elevated dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:bg-sky-500/15 dark:hover:text-sky-300"
+                    class="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] pointer-coarse:min-h-10 pointer-coarse:px-3 font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50 dark:border-slate-700 dark:bg-night-elevated dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:bg-sky-500/15 dark:hover:text-sky-300"
                     [disabled]="busyId() === task.id"
                     (click)="runQuickAction($event, task, quick.action)"
                   >

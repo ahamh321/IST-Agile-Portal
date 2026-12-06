@@ -12,7 +12,6 @@ import {
 } from '../../core/task-filters';
 import { TaskStore } from '../../core/task-store';
 import { canCreateTasks } from '../../core/task-workflow';
-import { SavedViewsMenu } from './saved-views';
 import { TaskBoard } from './task-board';
 import { TaskCalendar } from './task-calendar';
 import { TaskFilterBar } from './task-filter-bar';
@@ -22,7 +21,7 @@ import { TaskTable } from './task-table';
 /** The main screen: the role's queue tabs, filters and the task list, board, or calendar. */
 @Component({
   selector: 'app-tasks-page',
-  imports: [RouterLink, SavedViewsMenu, TaskBoard, TaskCalendar, TaskFilterBar, TaskTable],
+  imports: [RouterLink, TaskBoard, TaskCalendar, TaskFilterBar, TaskTable],
   templateUrl: './tasks-page.html',
 })
 export class TasksPage {

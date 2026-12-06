@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TrackerTaskStatus } from '../../core/data/portal-api';
 import { addDays, parseDateValue, toDateKey, todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
@@ -37,7 +36,7 @@ interface CalendarDayCell {
  */
 @Component({
   selector: 'app-calendar-page',
-  imports: [TaskLink, RouterLink, Avatar, PriorityBadge, StatusBadge, Modal],
+  imports: [TaskLink, Avatar, PriorityBadge, StatusBadge, Modal],
   templateUrl: './calendar-page.html',
 })
 export class CalendarPage {

@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { Task } from '../../core/models';
@@ -21,16 +20,7 @@ import { TaskLink, TaskPeek } from './task-peek';
  */
 @Component({
   selector: 'app-task-table',
-  imports: [
-    TaskLink,
-    RouterLink,
-    Avatar,
-    LocalDatePipe,
-    PriorityBadge,
-    StatusBadge,
-    TaskBulkBar,
-    TypeBadge,
-  ],
+  imports: [TaskLink, Avatar, LocalDatePipe, PriorityBadge, StatusBadge, TaskBulkBar, TypeBadge],
   templateUrl: './task-table.html',
 })
 export class TaskTable {

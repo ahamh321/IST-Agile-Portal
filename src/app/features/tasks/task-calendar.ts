@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { addDays, toDateKey, todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { Task } from '../../core/models';
@@ -21,7 +20,7 @@ interface CalendarDay {
 /** Monthly calendar grid grouping tasks by dueDate, plus an unscheduled tray for tasks without dates. */
 @Component({
   selector: 'app-task-calendar',
-  imports: [TaskLink, RouterLink, Avatar, PriorityBadge, StatusBadge],
+  imports: [TaskLink, Avatar, PriorityBadge, StatusBadge],
   templateUrl: './task-calendar.html',
 })
 export class TaskCalendar {

@@ -45,7 +45,7 @@
         @if (unread() > 0) {
           <button
             type="button"
-            class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+            class="text-xs font-medium text-brand-700 hover:underline pointer-coarse:min-h-11 dark:text-sky-400"
             (click)="markAllRead()"
           >
             {{ t('notifications.markAllRead') }}

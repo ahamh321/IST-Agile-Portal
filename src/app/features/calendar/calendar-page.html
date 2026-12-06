@@ -15,9 +15,9 @@
       </button>
     }
     @if (canSchedule()) {
-    <button type="button" class="btn-primary" (click)="startNewMeeting()">
-      <span aria-hidden="true">+</span> {{ t('calendar.addMeeting') }}
-    </button>
+      <button type="button" class="btn-primary" (click)="startNewMeeting()">
+        <span aria-hidden="true">+</span> {{ t('calendar.addMeeting') }}
+      </button>
     }
   </div>
 </div>
@@ -41,7 +41,7 @@
   <div class="flex items-center gap-2">
     <button
       type="button"
-      class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+      class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors pointer-coarse:min-h-11"
       [class]="
         scope() === 'mine'
           ? 'bg-brand-600 text-white dark:bg-sky-500 dark:text-slate-950'
@@ -54,7 +54,7 @@
     @if (isManager()) {
       <button
         type="button"
-        class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+        class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors pointer-coarse:min-h-11"
         [class]="
           scope() === 'team'
             ? 'bg-brand-600 text-white dark:bg-sky-500 dark:text-slate-950'
@@ -67,11 +67,13 @@
     }
   </div>
 
-  <div class="flex items-center gap-2">
+  <div class="flex flex-wrap items-center gap-2">
     <button type="button" class="btn-secondary px-2.5 py-1.5 text-xs" (click)="prevMonth()">
       {{ t('views.prevMonth') }}
     </button>
-    <span class="min-w-36 text-center text-sm font-semibold text-slate-900 dark:text-slate-100">
+    <span
+      class="order-first w-full text-sm font-semibold text-slate-900 sm:order-none sm:w-auto sm:min-w-36 sm:text-center dark:text-slate-100"
+    >
       {{ monthTitle() }}
     </span>
     <button type="button" class="btn-secondary px-2.5 py-1.5 text-xs" (click)="nextMonth()">

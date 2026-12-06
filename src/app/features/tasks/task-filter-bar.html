@@ -19,8 +19,8 @@
     </div>
 
     <!-- Sorting. On phones it takes a row of its own, under the search box and Filters. -->
-    <div class="order-last flex w-full items-end gap-2 md:order-none md:w-auto">
-      <div class="min-w-0 flex-1 md:w-44 md:flex-none">
+    <div class="order-last flex w-full flex-wrap items-end gap-2 md:order-none md:w-auto">
+      <div class="min-w-40 flex-1 md:w-44 md:flex-none">
         <label for="sort-column" class="field-label">{{ t('sort.label') }}</label>
         <select
           #sortColumn

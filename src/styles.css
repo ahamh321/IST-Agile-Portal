@@ -78,6 +78,17 @@ h3,
   letter-spacing: normal;
 }
 
+/*
+ * Grid items default to min-width: auto, so one long word, date or truncated title would stretch
+ * its whole column past a phone's screen. Letting them shrink keeps `truncate` and inner scroll
+ * containers working. In the base layer, so a min-w-* utility still wins.
+ */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
 @layer components {
   .card {
     background-color: var(--bg-surface);
@@ -148,5 +159,29 @@ h3,
 
   .sort-button {
     @apply inline-flex items-center gap-1 font-medium text-slate-500 uppercase transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100;
+  }
+
+  /*
+   * Touch screens: buttons and sort headers get a finger-sized height (44px, icon buttons as wide), and inputs 16px text so phones don't
+   * zoom in when one is focused. Mouse and trackpad layouts are unchanged.
+   */
+  @media (pointer: coarse) {
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger,
+    .btn-ghost {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+
+    .sort-button {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+
+    .field-input {
+      min-height: 2.75rem;
+      font-size: 1rem;
+    }
   }
 }

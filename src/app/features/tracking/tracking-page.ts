@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Clock } from '../../core/clock';
 import { I18n } from '../../core/i18n/i18n';
 import { Task, TaskStatus, User } from '../../core/models';
@@ -66,7 +65,7 @@ const STATUS_ORDER: Record<TaskStatus, number> = {
  */
 @Component({
   selector: 'app-tracking-page',
-  imports: [TaskLink, NgTemplateOutlet, RouterLink, Avatar, StatusBadge, TaskActions, TaskTimer],
+  imports: [TaskLink, NgTemplateOutlet, Avatar, StatusBadge, TaskActions, TaskTimer],
   templateUrl: './tracking-page.html',
 })
 export class TrackingPage {

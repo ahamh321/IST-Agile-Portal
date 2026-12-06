@@ -137,7 +137,7 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
 - **Who may do what:** `availableActions()` also gives `duplicate` (anyone who creates tasks), `checklist`, `link` and `attach` (its creator, assignee or a Manager, while it's open), `log-time` (the assignee or a Manager, once started) and `plan` (Managers, while it's open). Seeing a task only through its team still allows comments only, and final tasks stay read-only.
 - **Comments** use safe formatting (`renderMarkdown()` in `shared/markdown.ts`: it escapes everything typed, then adds bold, italic, code, lists and http(s) links) and @mentions (`CommentComposer`; only people who can see the task). Their author edits or deletes them (a Manager can delete too); an unanswered question can be edited by whoever asked. The store replaces edited entries in place.
 - **Calendar quick status** goes through the workflow (`TRACKER_ACTIONS`, `trackerAction()`): it offers only the moves allowed right now. Meetings warn when someone invited is already in another meeting at that time.
-- **Task list:** a tag filter, saved views per person (`SavedViews`, kept in the browser), and bulk changes on the table for Managers (`TaskBulkBar`: priority, sprint, add a tag, delete), each task through the normal rules. Every search box waits 300 ms after typing (`debounced()` in `shared/debounce.ts`); Enter searches at once.
+- **Task list:** a tag filter and bulk changes on the table for Managers (`TaskBulkBar`: priority, sprint, add a tag, delete), each task through the normal rules. Every search box waits 300 ms after typing (`debounced()` in `shared/debounce.ts`); Enter searches at once.
 - **Duplicate:** `/tasks/new?copy=IST-1004` starts the form from that task. The task form asks before leaving with unsaved changes (`unsavedChangesGuard`).
 - **Sprints** (`/sprints`; everyone sees them, Managers plan): `Sprint` with a status (planned, active, completed; one active at a time), `Task.sprintId` and `storyPoints`, a backlog, and a burndown (`burndown()` + `BurndownChart`). Completing or deleting a sprint sends its unfinished tasks to the backlog.
 - **Requirements** keep a Priority id from master data, and show how many tasks implement them.
@@ -355,7 +355,11 @@ npx prettier --write <files>                             # format (there is no n
 - Use the shared class whenever an element matches one, instead of writing its utilities out again. When the same class string shows up in several templates, give it a name here.
 - Tailwind only generates classes it finds written out in full in the source. Keep class strings complete, as `task-meta.ts` and `avatar.ts` do. Never build them like `bg-${color}-100`.
 - `src/styles.css` also has an unlayered `:lang(ar) { letter-spacing: normal }` rule. Arabic letters join up, and the `tracking-*` utilities would pull them apart.
-- **Responsive:** design for phones first.
+- **Responsive:** design for phones first, from 320px wide.
+  - `styles.css` gives every grid item `min-width: 0` (base layer), so long text can't stretch a column past the screen. A flex item holding long text still needs `min-w-0` (or `max-w-full` on a `shrink-0` row of buttons).
+  - On touch screens (`pointer: coarse`), the `.btn-*` classes are at least 44px high (icon buttons as wide), `.sort-button` too, and `.field-input` uses 16px text, so phones don't zoom in when it's focused. Other small buttons (tabs, segmented switches, text-link buttons) get Tailwind's `pointer-coarse:min-h-11` (or `min-h-10` inside a padded group). Mouse layouts stay as they were.
+  - Wide content (tables, the task calendar) scrolls sideways inside its own `overflow-x-auto` box, never the page. Dialogs are capped at the viewport height and scroll.
+  - Below `sm`, the header shows the logo without the name and the user menu without its arrow.
   - The task list is a table only from `md` up; below that it's a list of cards.
   - Below `lg`, the filter bar folds everything except search behind a "Filters (n)" button.
 - Never `@import 'tailwindcss'` in a component stylesheet. It copies Tailwind's base styles and utilities into that component: 5.4 kB on the bare scaffold, already over the 4 kB component-style budget.

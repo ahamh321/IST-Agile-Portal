@@ -1,13 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 
-const PRIMARY_LOGO_SRC =
-  "/assets/aistudio/Gemini_Generated_Image_iel5ptiel5ptiel5_fb53bd18.jfif";
-const FALLBACK_LOGO_SRC = "/assets/ist-logo-fallback.svg";
+const PRIMARY_LOGO_SRC = '/assets/aistudio/Gemini_Generated_Image_iel5ptiel5ptiel5_fb53bd18.jfif';
+const FALLBACK_LOGO_SRC = '/assets/ist-logo-fallback.svg';
 
 /**
  * Official "INFO SYS TECH SOFTWARE SOLUTIONS" / "ist" brand emblem + IST-Agile-Portal wordmark.
@@ -15,14 +9,12 @@ const FALLBACK_LOGO_SRC = "/assets/ist-logo-fallback.svg";
  * brushed metallic outer ring and orange core remain crisp and unclipped in both Light & Dark modes.
  */
 @Component({
-  selector: "app-brand-mark",
+  selector: 'app-brand-mark',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (size() === "lg") {
+    @if (size() === 'lg') {
       <span class="inline-flex flex-col items-center gap-3">
-        <span
-          class="inline-flex items-center justify-center rounded-full bg-white p-1.5 shadow-md"
-        >
+        <span class="inline-flex items-center justify-center rounded-full bg-white p-1.5 shadow-md">
           <img
             [src]="logoSrc()"
             alt="INFO SYS TECH Software Solutions — IST logo"
@@ -61,7 +53,10 @@ const FALLBACK_LOGO_SRC = "/assets/ist-logo-fallback.svg";
             class="h-9 w-9 rounded-full object-contain sm:h-10 sm:w-10"
           />
         </span>
-        <span class="flex flex-col leading-tight">
+        <span
+          class="flex-col leading-tight"
+          [class]="wordmarkOnPhones() ? 'flex' : 'hidden sm:flex'"
+        >
           <span
             class="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100"
             lang="en"
@@ -78,7 +73,9 @@ const FALLBACK_LOGO_SRC = "/assets/ist-logo-fallback.svg";
   `,
 })
 export class BrandMark {
-  readonly size = input<"sm" | "lg">("sm");
+  readonly size = input<'sm' | 'lg'>('sm');
+  /** Whether the small mark shows its name on phones too (the header shows only the logo there). */
+  readonly wordmarkOnPhones = input(true);
   protected readonly logoSrc = signal(PRIMARY_LOGO_SRC);
 
   protected onLogoError(): void {

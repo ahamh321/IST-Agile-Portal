@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { SubtaskInput } from '../../../core/data/portal-api';
 import { todayKey } from '../../../core/dates';
 import { I18n } from '../../../core/i18n/i18n';
@@ -29,7 +28,7 @@ interface Row {
  */
 @Component({
   selector: 'app-task-subtasks',
-  imports: [TaskLink, RouterLink, Avatar, StatusBadge],
+  imports: [TaskLink, Avatar, StatusBadge],
   templateUrl: './task-subtasks.html',
 })
 export class TaskSubtasks {

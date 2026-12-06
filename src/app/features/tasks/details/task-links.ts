@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslationKey } from '../../../core/i18n/translations-en';
 import { Task, TaskLinkType } from '../../../core/models';
@@ -52,7 +51,7 @@ export function blockersOf(task: Task, tasks: readonly Task[]): Task[] {
 /** Linked tasks: what this one blocks, is blocked by, duplicates or relates to. */
 @Component({
   selector: 'app-task-links',
-  imports: [TaskLink, RouterLink, StatusBadge],
+  imports: [TaskLink, StatusBadge],
   template: `
     <section class="card p-6">
       <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">

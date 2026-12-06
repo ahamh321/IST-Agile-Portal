@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslationKey } from '../../core/i18n/translations-en';
 import { TEXT_LIMITS } from '../../core/limits';
@@ -43,7 +42,7 @@ const ACTOR = '\u0000';
  */
 @Component({
   selector: 'app-activity-feed',
-  imports: [TaskLink, RouterLink, Avatar, CommentComposer, LocalDatePipe, MarkdownPipe, TimeAgoPipe],
+  imports: [TaskLink, Avatar, CommentComposer, LocalDatePipe, MarkdownPipe, TimeAgoPipe],
   templateUrl: './activity-feed.html',
 })
 export class ActivityFeed {

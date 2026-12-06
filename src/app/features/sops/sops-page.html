@@ -99,7 +99,7 @@
     @for (sop of visibleSops(); track sop.id) {
       <article class="card p-5" [attr.aria-label]="sop.title">
         <header class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 grow basis-64">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100" dir="auto">
                 {{ sop.title }}
@@ -152,7 +152,7 @@
           </div>
 
           <!-- Workflow actions -->
-          <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">
             @if (canSubmitSop(sop)) {
               <button
                 type="button"
@@ -287,7 +287,7 @@
         <div class="mt-3">
           <button
             type="button"
-            class="text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+            class="text-xs font-medium text-brand-700 hover:underline pointer-coarse:min-h-11 dark:text-sky-400"
             (click)="toggleRevisions(sop.id)"
           >
             {{ t('sops.revisions') }} ({{ sop.revisions.length }})

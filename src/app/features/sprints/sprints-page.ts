@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { MAX_STORY_POINTS } from '../../core/limits';
@@ -29,9 +28,9 @@ const STATUS_STYLES: Record<SprintStatus, string> = {
  */
 @Component({
   selector: 'app-sprints-page',
-  imports: [TaskLink, 
+  imports: [
+    TaskLink,
     NgTemplateOutlet,
-    RouterLink,
     Avatar,
     BurndownChart,
     PriorityBadge,
