@@ -4,7 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-IST Agile Portal is an internal task-approval app for IST. Phase 1 is a **frontend-only prototype on demo data** (Angular 22, Tailwind CSS 4, Vitest, TypeScript 6). The backend and database come after the design is approved. Until then, all data access goes through one swappable seam (see Architecture).
+IST Agile Portal is an internal task-approval app for IST. The repository has three folders:
+
+- `frontend/`: the Angular 22 app (Tailwind CSS 4, Vitest, TypeScript 6). It still runs on its mock API with demo data; all data access goes through one swappable seam (see Architecture). **Every frontend path in this file (`src/...`, `public/...`, `angular.json`) is relative to `frontend/`, and npm commands run there.**
+- `database/`: the SQL Server database (see "Database").
+- `backend/`: the ASP.NET Core API on that database (see "Backend"), being ported from the mock API.
 
 Two standing requirements apply to every screen:
 
@@ -65,8 +69,8 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - The person who acted is never notified, and each person gets at most one notification per event.
   - Deleting a task notifies its creator and its engineer.
   - The header bell shows the unread count. Opening a notification marks it read and opens its task.
-  - Also: @mentions in comments (`mentioned`), watchers (`Task.watcherIds`: comments, changes, holds, resumes and completion), due-soon and overdue reminders for the assignee (once per task and due date, sent when they load the data), meetings (invited, changed, cancelled), SOPs (submitted, approved, rejected) and project delays.
-  - A notification's `subject` is `'task'`, `'meeting'`, `'sop'` or `'project'`, and the bell opens the matching page. Reminders have no actor (`SYSTEM_ACTOR`, an empty id).
+  - Also: @mentions in comments (`mentioned`), watchers (`Task.watcherIds`: comments, changes, holds, resumes and completion), due-soon and overdue reminders for the assignee (once per task and due date, sent when they load the data), meetings (invited, changed, cancelled), SOPs (submitted, approved, rejected), project delays, and daily updates a Manager writes for someone (`daily-update-for-you`) or for a project's team (`team-daily-update`).
+  - A notification's `subject` is `'task'`, `'meeting'`, `'sop'`, `'project'` or `'daily-update'`, and the bell opens the matching page. Reminders have no actor (`SYSTEM_ACTOR`, an empty id).
 - **Tracking** (`/tracking`, Admin and engineers):
   - The Admin sees, for each engineer, the task in progress with its live countdown, the tasks on hold, and the tasks waiting for them to confirm. From there the Admin puts tasks on hold, resumes them, and decides on requests.
   - The page also lists each Tech Support member's open requests, the questions waiting for their answer, and the trips assigned to them.
@@ -80,14 +84,17 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - New people, everyone still on the published site's starting password, and anyone whose password an Admin resets have `User.mustChangePassword`: `passwordChosenGuard` sends them to `/account/password` first. Chosen passwords need 8 characters with a letter and a digit (`passwordProblem()`).
   - Five wrong passwords lock an email for 5 minutes (`too-many-attempts`). The same error is given whether or not the email exists.
   - A Manager resets someone's password from Master data → People; the temporary password is shown once.
-  - The session ends after 8 hours idle (`IDLE_TIMEOUT_MS`), and signing in or out in one tab does the same in the others. The API checks every request against the stored account, so editing the stored session gives no extra rights.
-  - The testing shortcuts exist only in the local copy, not on the published site (see "Local copy and published build"). These are the demo accounts listed on the sign-in page (a click fills in the email), the header's "Switch user" menu (no password), and "Reset demo data". The user keeps them for their own testing.
-- **Local copy and published build:** `npm start` (the development configuration) runs on the demo data, with the testing shortcuts. `npm run build` (production, what gets published) has neither.
-  - The published build starts with only the people and the master data, with empty project teams: no tasks or notifications. Everyone signs in with their email and password.
-  - The switch is the environment file. `src/environments/environment.ts` (production) has `demoData: null`. angular.json's `development` configuration replaces it with `environment.development.ts`, whose `demoData` is `createSeedData`.
-  - The `DEMO_DATA` token (`core/demo-mode.ts`) carries that, and `DEMO_MODE` (true when there is demo data) shows or hides the shortcuts. Only the development environment imports `createSeedData`, so the published bundle leaves the demo tasks out.
-  - `createStartingData()` (`seed-data.ts`) is the published start.
-  - The published build keeps its data under its own key, `PUBLISHED_DATA_STORAGE_KEY` (`ist-agile-portal.published.v2`). So bumping the demo's key doesn't wipe what people entered on the published site. Bump the published key only when the data's shape or the starting master data changes.
+  - The session ends after 8 hours idle (`IDLE_TIMEOUT_MS`), and signing in or out in one tab does the same in the others. Signing in opens a session on the API side (`openSession()` in `mock-database.ts`: a random token, kept at most 7 days, `SESSION_MAX_MS`), and the browser keeps only `{ user, token }` (`Session`, key `ist-agile-portal.session.v2`). The API finds the acting user from the token and the stored account, so editing the stored user gives no extra rights, and a made-up token signs nobody in. Signing out, deactivating, deleting, resetting a password or changing one's own password ends that person's other sessions. "Switch user" (`switchUser`) is refused by the API outside the local copy (`MockDatabase.demoMode`).
+  - The testing shortcuts exist only in the local copy, not on the published site (see "Local copy and published build"). These are the header's "Switch user" menu (no password) and "Reset demo data". The user keeps them for their own testing.
+  - The sign-in page never lists the accounts, not even in the local copy: the user asked for that. They're in `D:\ISAP\IST-Agile-Portal-Accounts.docx`, outside the project. Don't add a list back, and there's no API route that lists accounts without signing in.
+- **Local copy and published build:** both talk to the backend (`HttpPortalApi`, see Architecture), which keeps the data in SQL Server.
+  - `npm start` (the development configuration) has the testing shortcuts, and proxies `/api` to the backend on http://localhost:5205 (`proxy.conf.json`), which must be running with `Portal:DemoMode` on (`appsettings.Development.json`). "Reset demo data" sends the frontend's `createSeedData()` to `POST /api/demo/reset`, which replaces everything in the database.
+  - `npm run start:mock` (the `mock` configuration) runs without any backend, on `MockPortalApi` and localStorage, as the prototype did.
+  - `npm run build` (production, what gets published) has no shortcuts and expects the backend at `/api` on the same site.
+  - The published data starts as `database/scripts/04-starting-data.sql`: only the people and the master data, with empty project teams, no tasks or notifications. Everyone signs in with their email and password.
+  - The switch is the environment file (`Environment` in `environment-type.ts`). `src/environments/environment.ts` (production) has `demoData: null`. angular.json's `development` configuration replaces it with `environment.development.ts`, and `mock` with `environment.mock.ts`, whose `demoData` is `createSeedData`.
+  - The `DEMO_DATA` token (`core/demo-mode.ts`) carries that, and `DEMO_MODE` (true when there is demo data) shows or hides the shortcuts. Only the development and mock environments import `createSeedData`, so the published bundle leaves the demo tasks out. The backend refuses the demo calls (`not-allowed`) unless `Portal:DemoMode` is on, and refuses to start with it on outside Development.
+  - `createStartingData()` (`seed-data.ts`) is the mock's published start, and the source of `04-starting-data.sql`. In the mock, the published data has its own key, `PUBLISHED_DATA_STORAGE_KEY` (`ist-agile-portal.published.v2`).
 - **Managers and the Admin** sign in to the dashboard at `/admin`. It shows:
   - task counts, each opening the matching filtered list;
   - everyone's workload: the engineers, then Tech Support with their trips;
@@ -95,7 +102,7 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - the people who can sign in, with a link to Master data;
   - an "Export to Excel" button (see "Excel export").
 - **Excel export:** the dashboard's button downloads all the data as one `.xlsx` file, for the Managers to analyze later: `IST-Agile-Portal-<yyyy-mm-dd>-<HHmm>.xlsx`.
-  - Sheets: Tasks, Activity, People, Projects (with their teams), Products, Main clients, Task types and Priorities.
+  - Sheets: Tasks, Activity, People, Projects (with their teams), Products, Main clients, Task types, Priorities, Sprints and Daily updates.
   - Tasks has one row per task, with the names written out. That includes the project, product and main client, and who created it and has it.
   - Tasks also has when the task was created, approved, confirmed and done (from the activity), and the due date and time. Then the place, "Overdue", the estimate and hours worked, any open request, the open questions, the follow-up's original, the rejection reason, the last activity and the description.
   - Activity has every entry, oldest first: comments, questions and answers included, with a short event name (`dataExport.events.<type>`).
@@ -117,6 +124,7 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
     - A product: projects.
     - A main client: projects.
   - Deactivated people can't sign in or be given tasks. Archived entries stay where they're used, but new tasks and projects can't use them. Their names still show on old tasks, and the filters still list them.
+  - A person also has a **job title** (`User.jobTitle`: CTO, Software Engineer, Finance Manager…), set in the People form and on their profile. It's free text with suggestions from `core/job-titles.ts` (`JOB_TITLES`, names under `jobTitles.<key>` in both translation files, shown by `JobTitleOptions` as a `<datalist>`), saved as shown. It's only their position at the company: what they may do stays with the four fixed roles. Left out of `NewUserInput`/`UserInput`, it's kept; null clears it.
   - A person stays active until their active tasks (an engineer's tasks, Tech Support's trips) are reassigned. A person's role can change only while they have no history. Nobody can deactivate, delete, or change the role of their own account.
   - Task types and priorities are `Label`s: a name in English and in Arabic (`nameAr`, which falls back to English when empty) and a color from `LABEL_COLORS`. Task types also have `doneBy` (see "Trips are tasks").
   - Priorities also have a `level`. Lists show them most urgent first, sort by level, and the Admin reorders them with ↑/↓. A new priority starts at the top.
@@ -132,7 +140,7 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
 
 ## Collaboration and planning features
 
-- **On a task's page:** a checklist (`Task.checklist`), files (`Task.attachments`, see `attachments.ts`: safe types only, up to 1 MB and 5 per task; contents are fetched with `downloadAttachment`), links to other tasks (`Task.links`: blocks, relates, duplicates; the other task shows the inverse, and an open blocker shows "Blocked"), the requirement it implements (`Task.requirementId`), tags, a weekly or monthly repeat (`Task.recurrence`: marking it done creates the next one), Watch, Log time and sprint planning. Each is its own component in `features/tasks/details/`.
+- **On a task's page:** a checklist (`Task.checklist`), files (`Task.attachments`, see `attachments.ts`: safe types only, whose first bytes must match the type (`contentMatchesType()`), with a name cleaned of control and direction marks and given the type's extension (`attachmentName()`), up to 1 MB and 5 per task; contents are fetched with `downloadAttachment`), links to other tasks (`Task.links`: blocks, relates, duplicates; the other task shows the inverse, and an open blocker shows "Blocked"), the requirement it implements (`Task.requirementId`), tags, a weekly or monthly repeat (`Task.recurrence`: marking it done creates the next one), Watch, Log time and sprint planning. Each is its own component in `features/tasks/details/`.
 - **Subtasks:** a Manager splits an open task (the `split` action) into up to 10 subtasks at a time (`addSubtasks`, `MockSubtasks`). Each is a real task (`Task.parentId`) of the same project and type, assigned straight away to someone the parent could go to, with its own estimate, countdown and timeline. One level only: a subtask isn't split again. The parent can't be marked done while a subtask is open (`openSubtasks()`, `subtasks-open`), or deleted while it has subtasks (`task-has-subtasks`). Each finished subtask adds a `subtask-completed` entry to the parent, which notifies the parent's assignee and creator.
 - **Who may do what:** `availableActions()` also gives `duplicate` (anyone who creates tasks), `checklist`, `link` and `attach` (its creator, assignee or a Manager, while it's open), `log-time` (the assignee or a Manager, once started) and `plan` (Managers, while it's open). Seeing a task only through its team still allows comments only, and final tasks stay read-only.
 - **Comments** use safe formatting (`renderMarkdown()` in `shared/markdown.ts`: it escapes everything typed, then adds bold, italic, code, lists and http(s) links) and @mentions (`CommentComposer`; only people who can see the task). Their author edits or deletes them (a Manager can delete too); an unanswered question can be edited by whoever asked. The store replaces edited entries in place.
@@ -140,7 +148,12 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
 - **Task list:** a tag filter and bulk changes on the table for Managers (`TaskBulkBar`: priority, sprint, add a tag, delete), each task through the normal rules. Every search box waits 300 ms after typing (`debounced()` in `shared/debounce.ts`); Enter searches at once.
 - **Duplicate:** `/tasks/new?copy=IST-1004` starts the form from that task. The task form asks before leaving with unsaved changes (`unsavedChangesGuard`).
 - **Sprints** (`/sprints`; everyone sees them, Managers plan): `Sprint` with a status (planned, active, completed; one active at a time), `Task.sprintId` and `storyPoints`, a backlog, and a burndown (`burndown()` + `BurndownChart`). Completing or deleting a sprint sends its unfinished tasks to the backlog.
-- **Requirements** keep a Priority id from master data, and show how many tasks implement them.
+- **Daily updates** (`/daily-updates`, everyone; rules in `core/daily-updates.ts`, API `MockDailyUpdates`): a standup update with what was done (required), what's next and blockers (`DailyUpdate`).
+  - It's about one person (`userId`) or one project's team (`projectId`), never both. At most one per person, or team, and day (`daily-update-exists`), for today or earlier (`daily-update-future`).
+  - Everyone writes their own. Holders of `dailyUpdates.team` (Managers and the Admin by default) also write them for an active engineer or Tech Support member, or for a project's team, and see everyone's. The person, or the team, is notified.
+  - Others see the updates they wrote, the ones about them and their projects' team updates (`canSeeDailyUpdate`); `loadAll()` leaves out the rest, and the API calls those "not found". Only the author or a Manager changes or deletes one (`canEditDailyUpdate`).
+  - The page groups them by day, filters by day and by whose, and reminds people who haven't posted today. A person or project with daily updates counts as history, so it can't be deleted.
+- **Requirements** keep a Priority id from master data, and show how many tasks implement them. The Excel import (`core/export/excel-reader.ts`) refuses oversized files, zip bombs and huge sheets (`IMPORT_LIMITS`: 10 MB file, 50 MB unzipped, 5000 rows, 100 columns).
 - **Decided, not changed:** Rejected and Done stay final (no reopening or resubmitting).
 
 ## Role-based access control
@@ -160,15 +173,17 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
 ## Security (frontend)
 
 - No HTML from data: Angular escapes bindings, and the one `[innerHTML]` use goes through `renderMarkdown()`. Files never open inside the page: images preview through a data URL, everything else downloads.
-- The production build writes a hash-based Content-Security-Policy into `index.html` (`security.autoCsp` in angular.json). `public/web.config` adds `frame-ancestors 'none'`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and HSTS.
-- Every check in the frontend is a prototype's: real security needs the backend (server-side passwords and sessions, shared data, HTTPS-only cookies).
+- The production build writes a hash-based Content-Security-Policy into `index.html` (`security.autoCsp` in angular.json). `public/web.config` adds `frame-ancestors 'none'`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, HSTS and a second Content-Security-Policy header for everything a meta tag can't or doesn't cover (pictures, fonts, styles, requests, frames). Both policies apply. When the backend runs on another address, add it to `connect-src` there.
+- Hardened against hostile input, with tests in `core/data/security.spec.ts` and `shared/markdown.spec.ts`: sign-in takes the same time whether or not the email exists (a decoy hash), PBKDF2 uses 600,000 iterations and old hashes are upgraded at sign-in (`needsRehash()`), the lockout map can't be polluted with `__proto__`, and profile pictures must really be pictures.
+- With the backend, the checks that matter are the server's (see "Backend"): passwords and sessions live in SQL Server, the session is an HttpOnly cookie, and the browser keeps only `{ user, token: 'cookie' }`. The frontend's own checks are for the UI, and for the mock (`start:mock`), where the data, the password hashes and the session token still sit in localStorage.
 
 ## Commands
 
-npm is the package manager.
+npm is the package manager. Run these in `frontend/`.
 
 ```bash
-npm start                    # ng serve → http://localhost:4200 with live reload: the local copy, on demo data
+npm start                    # ng serve → http://localhost:3000 with live reload: the local copy, on the backend (start it first)
+npm run start:mock           # the same on port 3000, without the backend: MockPortalApi on localStorage and demo data
 npm run build                # production build (the default) → dist/IST-Agile-Portal/browser/: what gets published, without demo data
 npm run watch                # development build in watch mode
 npm test                     # Vitest: watch mode in a TTY, single run otherwise
@@ -182,7 +197,7 @@ npx prettier --write <files>                             # format (there is no n
 - **Production budgets:** initial bundle 500 kB warning / 1 MB error; each component stylesheet 4 kB warning / 8 kB error.
 - **Not configured:** linting (no `lint` target, ESLint not installed) and e2e tests (no `e2e` target).
 - **Prettier:** `.prettierrc` sets single quotes, print width 100 and the `angular` parser for HTML. `ng generate` output already uses this style. Files not touched since the scaffold (e.g. `src/main.ts` and the root JSON configs) fail `npx prettier --check`: they're unformatted and use CRLF line endings, while Prettier expects LF. Format only the files you change.
-- **Deploying to IIS:** the build output is static files, and each browser keeps its own data until the backend exists, so users don't share data. The app is published at https://istproject.istegy.com/ (IIS 10), without the demo data (see "Local copy and published build").
+- **Deploying to IIS:** the build output is static files, and it calls the backend at `/api` on the same site (the cookie is SameSite=Strict, and `connect-src` allows only the site itself). So the API must be published under the same address, for example as an IIS application at `/api` with the ASP.NET Core Hosting Bundle, with `ConnectionStrings:Portal` pointing at the server's database. The app is published at https://istproject.istegy.com/ (IIS 10), without the demo data (see "Local copy and published build").
   - Publishing means uploading the contents of `dist/IST-Agile-Portal/browser/`. The zip in `dist/IST-Agile-Portal/` has them in a `browser/` folder.
   - `public/web.config` is copied into the build. It makes `index.html` the 404 page (`httpErrors` with `responseMode="ExecuteURL"`), so refreshes and deep links work, with status 200. A standard IIS install has everything it needs.
   - Don't switch to a URL Rewrite `<rewrite>` rule. The first deploy used one, and every request to istproject.istegy.com failed with 500. That's what IIS does when the module isn't installed (500.19, 0x8007000d).
@@ -191,6 +206,35 @@ npx prettier --write <files>                             # format (there is no n
   - A build first empties `dist/IST-Agile-Portal/`, so it deletes any zip saved there. To build without touching it, pass `--output-path` with another folder.
   - To test a build locally, run it in IIS Express, which comes with Visual Studio: `"C:\Program Files\IIS Express\iisexpress.exe" /config:<file> /site:<name>`. Its template config (`config\templates\PersonalWebServer\applicationhost.config`) includes URL Rewrite. To behave like a server without it, remove the `rewrite` section group and the `RewriteModule` entries.
 - **Version control:** deliberately none for now. The project will be added to TFS once the backend exists. Don't run `git init` or add remotes. `.gitignore` is kept for later.
+
+## Database
+
+- SQL Server 2025 Express runs on the development PC as `.\SQLEXPRESS` (installed on D:, Windows authentication). The database is `ISTAgilePortal`.
+- `database/scripts/` is the source of truth: `01-create-database.sql`, `02-schema.sql` (35 tables, keys, relations, checks, indexes), `03-reference-data.sql` (roles, permissions, the starting matrix, phases, working days), `04-starting-data.sql` (the published site's starting data: people with the password `123456` hashed, master data, empty teams). `database/deploy.ps1` runs them (`-Server`, `-Recreate`).
+- `04-starting-data.sql` was generated from the frontend's `createStartingData()`. If that changes, regenerate it (export the data with a temporary spec, as `xlsx` files are checked) rather than editing by hand.
+- Conventions: string ids as in the frontend (task ids `IST-<n>` from the `TaskNumbers` sequence, never reused); UTC `datetime2(3)`; `date` and `time(0)` for days and times of day; nothing with history is deleted (people deactivated, master data archived, tasks marked `DeletedAt`); cascades only to rows owned by their parent. The collation is case-insensitive, so unique names ignore case.
+- `SopRevisions` has its own identity `Id`, because submitting, approving or rejecting an SOP adds a revision without a new version.
+- Rules the database enforces itself: one Admin (`UX_Users_OneAdmin`), one task in progress per person (`UX_Tasks_OneInProgress`), one active sprint, one daily update per person or team and day, the assignee matching the status, and the frontend's exact values for every fixed list (CHECK constraints).
+- `database/docs/IST-Agile-Portal-Database-Design.docx` has the diagrams (overview ERD, one per area, task statuses, sign-in), every relationship and the data dictionary. It's generated from the installed database by `database/docs/generator/` (see its README): rebuild it after a schema change.
+
+## Backend
+
+- `backend/IstAgilePortal.slnx`: `src/IstAgilePortal.Api` (ASP.NET Core, .NET 10, controllers, EF Core 10 on SQL Server) and `tests/IstAgilePortal.Api.Tests` (xUnit integration tests through `WebApplicationFactory`).
+- The .NET 10 SDK is installed in `D:\ISAP\dotnet` (not on PATH; C: is nearly full). Run it as `D:/ISAP/dotnet/dotnet.exe` with `NUGET_PACKAGES=D:\ISAP
+uget-packages` and `DOTNET_CLI_HOME=D:\ISAP\dotnet-home`, so nothing lands on C:.
+- `dotnet build`, `dotnet test` (rebuilds the `ISTAgilePortal_Tests` database from `database/scripts` each run; tests share it and run in one collection, so use separate people or data per test), `dotnet run --project src/IstAgilePortal.Api` (http://localhost:5205).
+- `Data/Entities.cs` and `Data/PortalDbContext.cs` map to `02-schema.sql` without migrations: change the script, the entity and the mapping together. `Task` is `TaskItem` in C#.
+- `Contracts/Models.cs`: the JSON is field for field `models.ts`. Times are written like `toISOString()` (`Map.Iso`, always milliseconds and `Z`, since the frontend compares ISO strings), days `yyyy-mm-dd`, times `HH:mm`.
+- Errors are `ApiException(code)` → `{ code, params }` with the frontend's `ErrorCode`s; the status comes from the code (`ApiException.Status`). Never send English text or exception details.
+- Security: sign-in sessions are an HttpOnly, SameSite=Strict `ist_session` cookie holding a random 256-bit token; `UserSessions` stores only its SHA-256 (8 h idle, 7 days at most). Every POST/PUT/DELETE must carry the `X-IST-Client` header (`RequireClientHeaderMiddleware`, against cross-site requests). Passwords use the same PBKDF2 format as `passwords.ts`. The acting user is `CurrentUser.Actor`; permissions go through `CurrentUser.RequireAsync(permission, code)`.
+- The whole `PortalApi` is ported; `HttpPortalApi` in the frontend lists every route.
+  - `SessionController` (sign-in, sign-out, password, profile), `DataController` (`GET /api/data` with the visibility rules, due-soon and overdue reminders, marking notifications read), `MasterDataController` (master data, permissions, password resets).
+  - `TasksController` (create, edit, delete and restore within 10 minutes, the workflow actions, comments, questions and answers) and `TaskDetailsController` (`api/tasks/{id}/…`: entries, checklist, links, watching, time, plan, attachments, subtasks).
+  - `PlanningControllers.cs`: sprints, SOPs, meetings, requirements (with the import), delays, daily updates.
+  - `DemoController` (`api/demo`: switch user, reset), only with `Portal:DemoMode`.
+- `Workflow/`: the ports of the frontend's pure rules. `TaskRules.cs` is `task-workflow.ts`, `NotificationRules.cs` is `notifications.ts`; change them together with the TypeScript. `TaskWorkspace` (scoped) holds the shared lookups, the assignment checks, the timer and `CommitAsync()` (the timeline entries and their notifications in one save). `PortalTime` gives the office's "now", "today" and working minutes in `Portal:TimeZone` (Africa/Cairo by default).
+- Putting a task in progress runs in a transaction and saves the other task's hold first, because of `UX_Tasks_OneInProgress`. A row changed by someone else meanwhile gives `stale-data` (409); a missing or expired session gives `sign-in-required` (401), which signs the frontend out.
+- Tests: `SessionTests`, `MasterDataTests`, `WorkflowTests`, `PlanningTests`, and `DemoTests` (its own `DemoApiFactory` and database `ISTAgilePortal_DemoTests`, resetting with `demo-data.json`, the exported `createSeedData()`; regenerate it when the seed data changes).
 
 ## Architecture
 
@@ -204,7 +248,7 @@ npx prettier --write <files>                             # format (there is no n
   - `MockPortalApi` implements it on localStorage with ~150 ms simulated latency (`MOCK_LATENCY_MS`). It's only a facade: each call goes to its domain's handler in `core/data/mock/` (`mock-session`, `mock-master-data`, `mock-tasks`, `mock-sops`, `mock-meetings`, `mock-requirements`, `mock-delays`).
     - The handlers share one `MockDatabase` (`mock-database.ts`): the stored data, saving, ids, the latency and the acting user (`actor()`, `requireAdmin()`). Always read `db.data` afresh, since a reset replaces it.
     - `task-journal.ts` writes the timeline entries and their notifications (`commit()`). `validation.ts` holds the pure input checks (`requireText`, `validDueDate`, `uniqueName`…).
-  - In the local copy, the storage key is `DEMO_DATA_STORAGE_KEY`, currently `ist-agile-portal.data.v14`. Bump its version whenever the seed data changes, or browsers keep the old data. The published build uses `PUBLISHED_DATA_STORAGE_KEY` (see "Local copy and published build"). Password hashes are stored beside the data (`StoredData.passwords`) and are never returned by any method.
+  - In the local copy, the storage key is `DEMO_DATA_STORAGE_KEY`, currently `ist-agile-portal.data.v15`. Bump its version whenever the seed data changes, or browsers keep the old data. The published build uses `PUBLISHED_DATA_STORAGE_KEY` (see "Local copy and published build"). Password hashes are stored beside the data (`StoredData.passwords`) and are never returned by any method.
   - Data saved by an older version is filled in when it's read (`defaults.ts`, `normalize()` in `mock-database.ts`), so new fields don't need a new storage key. Add a default there for every new field.
   - A save that doesn't fit in the browser's storage is undone and refused with `storage-full`. Another tab's save reloads this tab (`onExternalChange`).
   - Text people type has limits (`TEXT_LIMITS` in `limits.ts`), checked by the API (`text-too-long`) and set as `maxlength` in the forms. New or changed due dates can't be in the past (`due-date-past`).
@@ -212,7 +256,8 @@ npx prettier --write <files>                             # format (there is no n
   - Its private `commit()` saves the new activity entries and creates their notifications in the same save, the way the backend will. Everyone's notifications are stored, but `loadAll()` returns only the signed-in user's, newest first.
   - Every command returns a `TaskChange`: the task, the activity it added, and `others`, any further tasks it changed (such as the task that went on hold when another one started).
   - Refusals are `PortalApiError`s that carry a **code** (`ErrorCode`), never English text. The UI turns a code into a message with `I18n.error()`. The real backend should return the same codes.
-  - `app.config.ts` binds it with `{ provide: PortalApi, useClass: MockPortalApi }`. The backend phase replaces that line with an HTTP implementation.
+  - `app.config.ts` binds `portalApiProvider` from `portal-api.provider.ts`, which is `HttpPortalApi`. The `mock` configuration replaces that file with `portal-api.provider.mock.ts` (`MockPortalApi`), so the mock stays out of the published bundle.
+  - `HttpPortalApi` (`http-portal-api.ts`) calls the backend with `fetch` (same-origin cookie, the `X-IST-Client` header on every change) and turns `{ code, params }` back into `PortalApiError`s: unknown codes become `unknown`, a network failure `offline`, a 401 signs out. Its `onExternalChange` checks again every 60 s and when the tab becomes visible. A new `PortalApi` method needs a route in the backend, a call here and a handler in the mock.
 - `src/app/core/data/seed-data.ts`: the demo data.
   - Users: the IST team (Manager Islam Tarek; engineers Marawan Ali, Karim Ehab, Ahmed El-Gabry, and Adham Hegazy (new: on no team and with no demo tasks yet); Tech Support Blal Eid, Ahmed Nasser), plus the one `Admin` account.
   - Products: Forwarding, Shipping, Fleet and Yard (`DEMO_PRODUCTS`, ids such as `pr-fleet`).
@@ -270,7 +315,7 @@ npx prettier --write <files>                             # format (there is no n
 - `src/app/core/session.ts` and `auth-guards.ts`: the signed-in user, remembered in localStorage.
   - `TaskStore.signIn(email, password)` checks the password through `PortalApi.signIn`.
   - The guards are `authGuard`, `permissionGuard(permission)`, `roleGuard(...roles)` (only for creating tasks, a workflow rule), `canEditTaskGuard` and `passwordChosenGuard`. `homeUrl(role)` is each role's start page: `/admin` for Managers and the Admin, `/tasks` for everyone else. Pages use `permissionGuard`.
-- `src/app/features/login/`: the email and password form. The local copy also lists the demo accounts beside it (`DEMO_MODE`).
+- `src/app/features/login/`: the email and password form, and nothing else.
 - `src/app/features/admin/`: the dashboard of the Managers and the Admin. `TaskListState.show()` lets a number open the matching filtered list. Its header has the "Export to Excel" button (`DataExport`).
 - `src/app/features/tracking/`: the tracking page. Each row uses `<app-task-actions [compact]="true">` with only the `WORK_ACTIONS`, so its buttons and dialogs are the task page's.
 - `src/app/features/projects/`: the Managers' Projects page (see "Projects" above).

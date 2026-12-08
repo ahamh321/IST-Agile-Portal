@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IstAgilePortal.Api/IstAgilePortal.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IstAgilePortal.Api.Tests/IstAgilePortal.Api.Tests.csproj" />
+  </Folder>
+</Solution>

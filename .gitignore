@@ -8,3 +8,14 @@ dist/
 # Editor and logs
 .vscode/
 *.log
+
+# .NET build output and Visual Studio files (backend/)
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Design document generator output (database/docs/generator)
+database/docs/generator/meta.json
+database/docs/generator/img/

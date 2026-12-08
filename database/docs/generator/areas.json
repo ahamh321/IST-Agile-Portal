@@ -1,0 +1,39 @@
+[
+  {
+    "id": "people",
+    "title": "People and access",
+    "tables": ["Roles", "Users", "UserSessions", "LoginAttempts", "Permissions", "RolePermissions"],
+    "width": 1400
+  },
+  {
+    "id": "master-data",
+    "title": "Master data and projects",
+    "tables": ["Products", "Clients", "ProjectPhases", "Projects", "ProjectSystems", "ProjectMembers", "TaskTypes", "Priorities", "PortalSettings", "WorkDays"],
+    "width": 1700
+  },
+  {
+    "id": "tasks",
+    "title": "Tasks and what belongs to them",
+    "tables": ["Tasks", "TaskWorkRequests", "TaskTags", "TaskChecklistItems", "TaskLinks", "TaskWatchers", "TaskAttachments"],
+    "width": 2000
+  },
+  {
+    "id": "timeline",
+    "title": "Timeline and notifications",
+    "tables": ["TaskActivities", "ActivityMentions", "Notifications"],
+    "width": 1500
+  },
+  {
+    "id": "planning",
+    "title": "Sprints and requirements",
+    "tables": ["Sprints", "Requirements"],
+    "inbound": ["Tasks"],
+    "width": 1400
+  },
+  {
+    "id": "collaboration",
+    "title": "SOPs, meetings, delays and daily updates",
+    "tables": ["Sops", "SopSteps", "SopRevisions", "Meetings", "MeetingAttendees", "ProjectDelays", "DailyUpdates"],
+    "width": 1900
+  }
+]

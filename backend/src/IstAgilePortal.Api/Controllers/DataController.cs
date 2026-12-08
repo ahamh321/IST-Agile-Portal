@@ -1,0 +1,139 @@
+using IstAgilePortal.Api.Contracts;
+using IstAgilePortal.Api.Data;
+using IstAgilePortal.Api.Security;
+using IstAgilePortal.Api.Workflow;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace IstAgilePortal.Api.Controllers;
+
+public sealed record MarkReadRequest(IReadOnlyList<string>? Ids, bool All = false);
+
+/// <summary>Loading the portal's data, and the signed-in user's notifications.</summary>
+[ApiController]
+[Route("api")]
+[Authorize]
+public sealed class DataController(PortalDbContext db, CurrentUser current, TimeProvider clock, TaskWorkspace work) : ControllerBase
+{
+    /// <summary>
+    /// What the signed-in user may see: all master data (deactivated and archived entries too, since
+    /// their names stay on tasks), their own tasks and their projects' tasks (Managers: all), and
+    /// only their own notifications. Any other task doesn't exist for them.
+    /// </summary>
+    [HttpGet("data")]
+    public async Task<PortalDataDto> LoadAll()
+    {
+        var viewer = current.Actor;
+        var manager = Roles.CanManage(viewer.RoleCode);
+        await SendDueRemindersAsync(viewer);
+
+        var users = await db.Users.AsNoTracking().OrderBy(u => u.Name).ToListAsync();
+        var projects = await db.Projects.AsNoTracking().Include(p => p.Systems).Include(p => p.Members)
+            .Include(p => p.Phase).AsSplitQuery().OrderBy(p => p.Name).ToListAsync();
+        var myProjectIds = projects.Where(p => p.Members.Any(m => m.UserId == viewer.Id)).Select(p => p.Id).ToHashSet();
+
+        var visibleTasks = db.Tasks.AsNoTracking().Where(t => t.DeletedAt == null);
+        if (!manager)
+        {
+            var isTechSupport = viewer.RoleCode == Roles.TechSupport;
+            visibleTasks = visibleTasks.Where(t =>
+                t.AssigneeId == viewer.Id ||
+                (isTechSupport && t.CreatedById == viewer.Id) ||
+                myProjectIds.Contains(t.ProjectId));
+        }
+        var tasks = await visibleTasks
+            .Include(t => t.Request).Include(t => t.Tags).Include(t => t.Checklist).Include(t => t.Links)
+            .Include(t => t.Watchers)
+            .AsSplitQuery().OrderBy(t => t.Number).ToListAsync();
+        var taskIds = tasks.Select(t => t.Id).ToHashSet();
+        // Attachment contents are fetched one at a time (downloadAttachment), never with the list.
+        var files = await db.TaskAttachments.AsNoTracking().Where(a => taskIds.Contains(a.TaskId))
+            .Select(a => new TaskAttachment
+            {
+                Id = a.Id, TaskId = a.TaskId, FileName = a.FileName, ContentType = a.ContentType, SizeBytes = a.SizeBytes,
+                UploadedById = a.UploadedById, UploadedAt = a.UploadedAt,
+            }).ToListAsync();
+        foreach (var task in tasks) task.Attachments = files.Where(f => f.TaskId == task.Id).ToList();
+        var deletedIds = (await db.Tasks.AsNoTracking().Where(t => t.DeletedAt != null).Select(t => t.Id).ToListAsync()).ToHashSet();
+
+        var activity = await db.TaskActivities.AsNoTracking().Include(a => a.Mentions)
+            .Where(a => taskIds.Contains(a.TaskId)).OrderBy(a => a.At).ToListAsync();
+
+        var matrix = await current.MatrixAsync();
+        var seesAllUpdates = await current.CanAsync(PermissionCodes.DailyUpdatesTeam);
+        var updates = await db.DailyUpdates.AsNoTracking()
+            .Where(u => seesAllUpdates || u.AuthorId == viewer.Id || u.UserId == viewer.Id ||
+                        (u.ProjectId != null && myProjectIds.Contains(u.ProjectId)))
+            .OrderByDescending(u => u.UpdateDate).ThenByDescending(u => u.UpdatedAt).ToListAsync();
+
+        var settings = await db.PortalSettings.AsNoTracking().SingleAsync();
+        var workDays = await db.WorkDays.AsNoTracking().ToListAsync();
+
+        return new PortalDataDto(
+            users.Select(u => u.ToDto()).ToList(),
+            (await db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync()).Select(p => p.ToDto()).ToList(),
+            projects.Select(p => p.ToDto()).ToList(),
+            (await db.Clients.AsNoTracking().OrderBy(c => c.Name).ToListAsync()).Select(c => c.ToDto()).ToList(),
+            (await db.TaskTypes.AsNoTracking().OrderBy(t => t.Name).ToListAsync()).Select(t => t.ToDto()).ToList(),
+            (await db.Priorities.AsNoTracking().OrderByDescending(p => p.Level).ToListAsync()).Select(p => p.ToDto()).ToList(),
+            settings.ToDto(workDays),
+            await db.ProjectPhases.AsNoTracking().OrderBy(p => p.SortOrder).Select(p => p.Name).ToListAsync(),
+            tasks.Select(t => t.ToDto(deletedIds)).ToList(),
+            activity.Select(a => a.ToDto()).ToList(),
+            (await db.Notifications.AsNoTracking().Where(n => n.UserId == viewer.Id).OrderByDescending(n => n.At).ToListAsync())
+                .Select(n => n.ToDto()).ToList(),
+            (await db.Sops.AsNoTracking().Include(s => s.Steps).Include(s => s.Revisions).AsSplitQuery().OrderByDescending(s => s.CreatedAt).ToListAsync())
+                .Select(s => s.ToDto()).ToList(),
+            (await db.Meetings.AsNoTracking().Include(m => m.Attendees).OrderBy(m => m.MeetingDate).ThenBy(m => m.MeetingTime).ToListAsync())
+                .Select(m => m.ToDto()).ToList(),
+            (await db.Requirements.AsNoTracking().OrderByDescending(r => r.CreatedAt).ToListAsync()).Select(r => r.ToDto()).ToList(),
+            (await db.ProjectDelays.AsNoTracking().OrderByDescending(d => d.CreatedAt).ToListAsync()).Select(d => d.ToDto()).ToList(),
+            (await db.Sprints.AsNoTracking().OrderByDescending(s => s.StartDate).ToListAsync()).Select(s => s.ToDto()).ToList(),
+            updates.Select(u => u.ToDto()).ToList(),
+            matrix.ToDictionary(
+                pair => pair.Key,
+                pair => (IReadOnlyList<string>)pair.Value.Order(StringComparer.Ordinal).ToList()));
+    }
+
+    /// <summary>
+    /// Due-soon and overdue reminders for the signed-in assignee, sent when they load the data:
+    /// once per task, type and due date (the date is the notification's text).
+    /// </summary>
+    private async Task SendDueRemindersAsync(User viewer)
+    {
+        var today = work.Time.Today;
+        var tomorrow = today.AddDays(1);
+        var due = await db.Tasks.AsNoTracking()
+            .Where(t => t.DeletedAt == null && t.AssigneeId == viewer.Id && t.DueDate != null && t.DueDate <= tomorrow &&
+                        (t.Status == Statuses.Assigned || t.Status == Statuses.InProgress || t.Status == Statuses.OnHold))
+            .Select(t => new { t.Id, t.Title, DueDate = t.DueDate!.Value }).ToListAsync();
+        if (due.Count == 0) return;
+        var ids = due.Select(t => t.Id).ToList();
+        var sent = await db.Notifications.AsNoTracking()
+            .Where(n => n.UserId == viewer.Id && ids.Contains(n.SubjectId) && (n.Type == "task-overdue" || n.Type == "task-due-soon"))
+            .Select(n => new { n.Type, n.SubjectId, n.Text }).ToListAsync();
+        var added = false;
+        foreach (var task in due)
+        {
+            var type = task.DueDate < today ? "task-overdue" : "task-due-soon";
+            var day = Map.Day(task.DueDate);
+            if (sent.Any(n => n.Type == type && n.SubjectId == task.Id && n.Text == day)) continue;
+            await work.NotifyAsync([new NotificationDraft(viewer.Id, type, Text: day)], "task", task.Id, task.Title, null);
+            added = true;
+        }
+        if (added) await db.SaveChangesAsync();
+    }
+
+    [HttpPost("notifications/read")]
+    public async Task<NoContentResult> MarkRead(MarkReadRequest request)
+    {
+        var viewer = current.Actor;
+        var now = clock.GetUtcNow().UtcDateTime;
+        var ids = request.Ids ?? [];
+        await db.Notifications
+            .Where(n => n.UserId == viewer.Id && n.ReadAt == null && (request.All || ids.Contains(n.Id)))
+            .ExecuteUpdateAsync(set => set.SetProperty(n => n.ReadAt, now));
+        return NoContent();
+    }
+}

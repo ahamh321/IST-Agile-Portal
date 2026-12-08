@@ -1,0 +1,19 @@
+# Requests to try the API from Visual Studio or VS Code (REST Client).
+# Every change needs the X-IST-Client header (see RequireClientHeaderMiddleware).
+@api = http://localhost:5205/api
+
+GET {{api}}/health
+
+###
+POST {{api}}/session
+Content-Type: application/json
+X-IST-Client: portal
+
+{ "email": "admin@ist.example", "password": "123456" }
+
+###
+GET {{api}}/data
+
+###
+DELETE {{api}}/session
+X-IST-Client: portal
