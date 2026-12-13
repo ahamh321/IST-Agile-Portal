@@ -26,8 +26,8 @@ export class TaskJournal {
       actorId: actor.id,
       at: new Date().toISOString(),
       text: null,
-      assigneeId: null,
-      previousAssigneeId: null,
+      assigneeIds: [],
+      previousAssigneeIds: [],
       questionId: null,
       relatedTaskId: null,
       changedFields: null,
@@ -60,7 +60,14 @@ export class TaskJournal {
           ? task
           : data.tasks.find((candidate) => candidate.id === entry.taskId);
       if (!subject) continue;
-      const drafts = notificationsFor(entry, subject, this.activityOf(subject.id), data.users);
+      const project = data.projects.find((item) => item.id === subject.projectId);
+      const drafts = notificationsFor(
+        entry,
+        subject,
+        this.activityOf(subject.id),
+        data.users,
+        project,
+      );
       this.notify(drafts, subject, entry.actorId);
     }
     this.db.persist();

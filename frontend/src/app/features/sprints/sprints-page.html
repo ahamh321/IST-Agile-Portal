@@ -186,8 +186,8 @@
             >
             <app-priority-badge [priority]="task.priority" />
             <app-status-badge [status]="task.status" />
-            @if (task.assigneeId) {
-              <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+            @for (id of task.assigneeIds; track id) {
+              <app-avatar [name]="store.userName(id)" [userId]="id" size="sm" />
             }
             @if (canPlan() && task.status !== 'rejected') {
               <label class="sr-only" [for]="'points-' + task.id">{{ t('planning.points') }}</label>

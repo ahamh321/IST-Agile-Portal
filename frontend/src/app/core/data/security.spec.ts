@@ -103,7 +103,8 @@ describe('Security: sessions', () => {
     // The lock still works for that "email", and for nobody else.
     expect(await refusal(api.signIn('__proto__', 'x'))).toBe('too-many-attempts');
     expect((await api.signIn('karim.ehab@ist.example', '123456')).user.id).toBe('u-karim');
-  });
+    // 14 sign-ins at 600,000 PBKDF2 rounds each: slow while the whole suite runs.
+  }, 30_000);
 
   it('switches user without a password in the local copy only', async () => {
     signInAs('u-karim');

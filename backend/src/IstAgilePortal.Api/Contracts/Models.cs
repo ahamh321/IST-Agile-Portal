@@ -9,15 +9,44 @@ namespace IstAgilePortal.Api.Contracts;
 
 public sealed record UserDto(
     string Id, string Name, string Email, string Role, bool Active, bool MustChangePassword,
-    string? Phone, string? JobTitle, string? Bio, string? Avatar);
+    string? Phone, string? JobTitle, string? Bio, string? Avatar, string? SecondaryEmail, string? JoinedOn,
+    IReadOnlyList<string>? Permissions = null, bool HasOverrides = false);
+
+/// <summary>An individual permission (the frontend's PermissionOverride).</summary>
+public sealed record PermissionOverrideDto(
+    string UserId, string Permission, string Effect, string? Reason, string GrantedById, string CreatedAt, string UpdatedAt);
+
+/// <summary>One change to someone's individual permissions (the frontend's PermissionAuditEntry).</summary>
+public sealed record PermissionAuditDto(
+    int Id, string UserId, string Permission, string PreviousState, string NewState, string ChangedById,
+    string? Reason, string At);
+
+/// <summary>
+/// A person's access (the frontend's UserAccess): the user (whose permissions are the effective
+/// ones), what their role gives, their individual settings and the history of those, newest first.
+/// </summary>
+public sealed record UserAccessDto(
+    UserDto User, IReadOnlyList<string> RoleDefaults, IReadOnlyList<PermissionOverrideDto> Overrides,
+    IReadOnlyList<PermissionAuditDto> Audit);
+
+/// <summary>A role the Admin defines (the frontend's Role).</summary>
+public sealed record RoleDto(string Id, string Name, string NameAr, bool Active);
+
+public sealed record ProjectLookupDto(string Id, string Kind, string Name, bool Active);
 
 public sealed record ProductDto(string Id, string Name, bool Active);
 
-public sealed record ClientDto(string Id, string Name, bool Active);
+// Fields added later are nullable here so older data (the demo reset's JSON) without them still
+// binds; the API always sends them filled in.
+public sealed record ClientDto(
+    string Id, string Name, bool Active, string? Email, string? Phone, string? Address, string? ContactName,
+    string? ContactPhone, string? ContactEmail, string? JoinedOn);
 
 public sealed record ProjectDto(
     string Id, string Name, string? ProductId, IReadOnlyList<string> SystemIds, string? ClientId,
-    IReadOnlyList<string> MemberIds, string? Phase, string? TargetGoLiveDate, bool Active);
+    IReadOnlyList<string> MemberIds, string? Phase, string? TargetGoLiveDate, bool Active, string? Description,
+    string? StartDate, string? EndDate, IReadOnlyList<string>? Phases, string? ManagementLevelId, string? SupportLevelId,
+    IReadOnlyList<string>? ProgrammeIds, string? ParentId, IReadOnlyDictionary<string, string>? MemberJoinedOn);
 
 public sealed record TaskTypeDto(string Id, string Name, string NameAr, string Color, bool Active, string DoneBy);
 
@@ -40,15 +69,16 @@ public sealed record AttachmentDto(string Id, string Name, string Type, int Size
 public sealed record TaskDto(
     string Id, string Title, string Description, string Type, string Priority, string ProjectId,
     string? DueDate, string? DueTime, string? Location, string Status, string CreatedById,
-    string? AssigneeId, string? RejectionReason, FollowUpOfDto? FollowUpOf, int? EstimateMinutes,
+    IReadOnlyList<string> AssigneeIds, IReadOnlyList<string> ConfirmedIds, string? RejectionReason, FollowUpOfDto? FollowUpOf, int? EstimateMinutes,
     int WorkedMinutes, string? WorkStartedAt, WorkRequestDto? Request, IReadOnlyList<string> Tags,
     IReadOnlyList<ChecklistItemDto> Checklist, IReadOnlyList<TaskLinkDto> Links, string? RequirementId,
     IReadOnlyList<string> WatcherIds, IReadOnlyList<AttachmentDto> Attachments, string Recurrence,
-    string? SprintId, int? StoryPoints, string? ParentId, string CreatedAt, string UpdatedAt);
+    string? SprintId, int? StoryPoints, string? ParentId, string CreatedAt, string UpdatedAt, string? StartDate,
+    string? Phase);
 
 public sealed record TaskActivityDto(
-    string Id, string TaskId, string Type, string ActorId, string At, string? Text, string? AssigneeId,
-    string? PreviousAssigneeId, string? QuestionId, string? RelatedTaskId, IReadOnlyList<string>? ChangedFields,
+    string Id, string TaskId, string Type, string ActorId, string At, string? Text, IReadOnlyList<string> AssigneeIds,
+    IReadOnlyList<string> PreviousAssigneeIds, string? QuestionId, string? RelatedTaskId, IReadOnlyList<string>? ChangedFields,
     IReadOnlyList<string>? MentionIds, int? Minutes, string? EditedAt, string? DeletedAt);
 
 public sealed record NotificationDto(
@@ -94,7 +124,8 @@ public sealed record PortalDataDto(
     IReadOnlyList<TaskActivityDto> Activity, IReadOnlyList<NotificationDto> Notifications,
     IReadOnlyList<SopDto> Sops, IReadOnlyList<MeetingDto> Meetings, IReadOnlyList<RequirementDto> Requirements,
     IReadOnlyList<ProjectDelayDto> Delays, IReadOnlyList<SprintDto> Sprints,
-    IReadOnlyList<DailyUpdateDto> DailyUpdates, IReadOnlyDictionary<string, IReadOnlyList<string>> RolePermissions);
+    IReadOnlyList<DailyUpdateDto> DailyUpdates, IReadOnlyDictionary<string, IReadOnlyList<string>> RolePermissions,
+    IReadOnlyList<ProjectLookupDto>? ProjectLookups, IReadOnlyList<RoleDto>? Roles);
 
 /// <summary>Entities to JSON contracts.</summary>
 public static class Map
@@ -112,20 +143,46 @@ public static class Map
 
     public static string? Time(TimeOnly? value) => value is { } v ? Time(v) : null;
 
-    public static UserDto ToDto(this User u) => new(
+    /// <summary>
+    /// A person as the frontend sees them: <c>permissions</c> are their effective ones (role and
+    /// individual settings). Whether they have individual settings is only told to people who
+    /// manage master data or roles (<paramref name="showAccess"/>); anyone else gets false.
+    /// </summary>
+    public static UserDto ToDto(this User u, bool showAccess = false) => new(
         u.Id, u.Name, u.Email, u.RoleCode, u.IsActive, u.MustChangePassword, u.Phone, u.JobTitle, u.Bio,
-        u.Avatar is null ? null : $"data:{u.AvatarContentType};base64,{Convert.ToBase64String(u.Avatar)}");
+        u.Avatar is null ? null : $"data:{u.AvatarContentType};base64,{Convert.ToBase64String(u.Avatar)}",
+        u.SecondaryEmail, Day(u.JoinedOn), u.Db?.PermissionsOf(u) ?? [],
+        showAccess && (u.Db?.HasOverrides(u.Id) ?? false));
+
+    public static PermissionOverrideDto ToDto(this UserPermissionOverride o) =>
+        new(o.UserId, o.PermissionCode, o.Effect, o.Reason, o.GrantedById, Iso(o.CreatedAt), Iso(o.UpdatedAt));
+
+    public static PermissionAuditDto ToDto(this PermissionAuditEntry a) =>
+        new(a.Id, a.TargetUserId, a.PermissionCode, a.PreviousState, a.NewState, a.ChangedById, a.Reason, Iso(a.ChangedAt));
+
+    public static RoleDto ToDto(this Role r) => new(r.Code, r.NameEn, r.NameAr, r.IsActive);
+
+    public static ProjectLookupDto ToDto(this ProjectLookup l) => new(l.Id, l.Kind, l.Name, l.IsActive);
 
     public static ProductDto ToDto(this Product p) => new(p.Id, p.Name, p.IsActive);
 
-    public static ClientDto ToDto(this Client c) => new(c.Id, c.Name, c.IsActive);
+    public static ClientDto ToDto(this Client c) => new(
+        c.Id, c.Name, c.IsActive, c.Email, c.Phone, c.Address, c.ContactName, c.ContactPhone, c.ContactEmail,
+        Day(c.JoinedOn));
 
     public static ProjectDto ToDto(this Project p) => new(
         p.Id, p.Name, p.ProductId,
         p.Systems.OrderBy(s => s.SortOrder).Select(s => s.ProductId).ToList(),
         p.ClientId,
         p.Members.Select(m => m.UserId).Order(StringComparer.Ordinal).ToList(),
-        p.Phase?.Name, Day(p.TargetGoLiveDate), p.IsActive);
+        p.Phase?.Name, Day(p.TargetGoLiveDate), p.IsActive, p.Description, Day(p.StartDate), Day(p.EndDate),
+        // The phases' names need ProjectPhaseLinks loaded with their Phase.
+        p.PhaseLinks.OrderBy(l => l.SortOrder).Select(l => l.Phase?.Name).OfType<string>().ToList(),
+        p.ManagementLevelId, p.SupportLevelId,
+        p.Programmes.OrderBy(x => x.SortOrder).Select(x => x.LookupId).ToList(),
+        p.ParentId,
+        p.Members.Where(m => m.JoinedOn is not null).OrderBy(m => m.UserId, StringComparer.Ordinal)
+            .ToDictionary(m => m.UserId, m => Day(m.JoinedOn!.Value)));
 
     public static TaskTypeDto ToDto(this TaskType t) => new(t.Id, t.Name, t.NameAr, t.Color, t.IsActive, t.DoneBy);
 
@@ -137,7 +194,7 @@ public static class Map
 
     public static TaskDto ToDto(this TaskItem t, ISet<string> deletedTaskIds) => new(
         t.Id, t.Title, t.Description, t.TypeId, t.PriorityId, t.ProjectId, Day(t.DueDate), Time(t.DueTime),
-        t.Location, t.Status, t.CreatedById, t.AssigneeId, t.RejectionReason,
+        t.Location, t.Status, t.CreatedById, t.AssigneeIds(), t.ConfirmedIds(), t.RejectionReason,
         t.FollowUpOfId is null ? null : new FollowUpOfDto(t.FollowUpOfId, t.FollowUpOfTitle ?? "", deletedTaskIds.Contains(t.FollowUpOfId)),
         t.EstimateMinutes, t.WorkedMinutes, Iso(t.WorkStartedAt),
         t.Request is null ? null : new WorkRequestDto(t.Request.Type, t.Request.RequestedById, Iso(t.Request.RequestedAt), t.Request.Reason),
@@ -148,10 +205,11 @@ public static class Map
         t.Watchers.Select(x => x.UserId).ToList(),
         t.Attachments.OrderBy(x => x.UploadedAt)
             .Select(x => new AttachmentDto(x.Id, x.FileName, x.ContentType, x.SizeBytes, x.UploadedById, Iso(x.UploadedAt))).ToList(),
-        t.Recurrence, t.SprintId, t.StoryPoints, t.ParentId, Iso(t.CreatedAt), Iso(t.UpdatedAt));
+        t.Recurrence, t.SprintId, t.StoryPoints, t.ParentId, Iso(t.CreatedAt), Iso(t.UpdatedAt), Day(t.StartDate),
+        t.Phase);
 
     public static TaskActivityDto ToDto(this TaskActivity a) => new(
-        a.Id, a.TaskId, a.Type, a.ActorId, Iso(a.At), a.Text, a.AssigneeId, a.PreviousAssigneeId, a.QuestionId,
+        a.Id, a.TaskId, a.Type, a.ActorId, Iso(a.At), a.Text, a.AssigneeIds(), a.AssigneeIds(previous: true), a.QuestionId,
         a.RelatedTaskId,
         a.ChangedFields is null ? null : System.Text.Json.JsonSerializer.Deserialize<List<string>>(a.ChangedFields),
         a.Type == "comment" ? a.Mentions.Select(m => m.UserId).ToList() : null,

@@ -11,7 +11,7 @@ import { futureDueDate, optionalText, requireText, validEstimate } from './valid
 /**
  * Splitting a task into subtasks (Managers and the Admin, the 'split' action). Each subtask is a
  * task like any other, of the same project and type, assigned straight away to someone the parent
- * could go to; it then follows the normal flow (confirm, work, done). The parent records each new
+ * could go to (one or more people, like any task); it then follows the normal flow (confirm, work, done). The parent records each new
  * subtask, and can't be marked done while one is still open (see MockTasks.markDone).
  */
 export class MockSubtasks implements Pick<TaskApi, 'addSubtasks'> {
@@ -35,10 +35,8 @@ export class MockSubtasks implements Pick<TaskApi, 'addSubtasks'> {
     // Everything is checked before anything is saved, so a bad row adds none of them.
     const checked = subtasks.map((input) => {
       const shape = { type: parent.type, projectId: parent.projectId, createdById: actor.id };
-      const assignee = this.access.requirePerson(input.assigneeId, shape);
-      this.access.requireAssignable(assignee, shape, actor);
       return {
-        assignee,
+        people: this.access.requireAssignees(input.assigneeIds, shape, actor),
         title: requireText(input.title, 'title-required', TEXT_LIMITS.title),
         description: optionalText(input.description, TEXT_LIMITS.description) ?? parent.description,
         dueDate: input.dueDate === null ? parent.dueDate : futureDueDate(input.dueDate, today),
@@ -62,7 +60,8 @@ export class MockSubtasks implements Pick<TaskApi, 'addSubtasks'> {
         location: parent.location,
         status: 'assigned',
         createdById: actor.id,
-        assigneeId: fields.assignee.id,
+        assigneeIds: fields.people,
+        confirmedIds: [],
         rejectionReason: null,
         followUpOf: null,
         estimateMinutes: fields.estimateMinutes,
@@ -73,6 +72,9 @@ export class MockSubtasks implements Pick<TaskApi, 'addSubtasks'> {
         requirementId: parent.requirementId,
         sprintId: parent.sprintId,
         parentId: parent.id,
+        // The parent's phase, but no start date of its own.
+        phase: parent.phase,
+        startDate: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -80,7 +82,7 @@ export class MockSubtasks implements Pick<TaskApi, 'addSubtasks'> {
       created.push(subtask);
       added.push(
         this.journal.entry(subtask, 'created', actor),
-        this.journal.entry(subtask, 'approved', actor, { assigneeId: fields.assignee.id }),
+        this.journal.entry(subtask, 'approved', actor, { assigneeIds: [...fields.people] }),
         this.journal.entry(parent, 'subtask-added', actor, { relatedTaskId: subtask.id }),
       );
     }

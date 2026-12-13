@@ -31,15 +31,11 @@
             >{{ subtask.title }}</span
           >
           <app-status-badge [status]="subtask.status" />
-          @if (subtask.assigneeId) {
-            <span class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-              <app-avatar
-                [name]="store.userName(subtask.assigneeId)"
-                [userId]="subtask.assigneeId"
-                size="sm"
-              />
-              {{ store.userName(subtask.assigneeId) }}
-            </span>
+          @if (subtask.assigneeIds.length > 0) {
+            <app-assignee-list
+              class="text-xs text-slate-600 dark:text-slate-300"
+              [ids]="subtask.assigneeIds"
+            />
           }
         </li>
       }
@@ -57,14 +53,14 @@
         {{ subtasks().length > 0 ? t('subtasks.addMore') : t('subtasks.split') }}
       </button>
     } @else {
-      <form class="mt-4 space-y-3" (submit)="$event.preventDefault(); save()">
+      <form class="mt-4 space-y-3" novalidate (submit)="$event.preventDefault(); save()">
         <p class="text-xs text-slate-500 dark:text-slate-400">{{ t('subtasks.formHint') }}</p>
         @for (row of rows(); track row.key; let index = $index) {
           <div
             class="grid gap-2 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_12rem] dark:border-slate-800"
           >
             <div class="sm:col-span-2">
-              <label [for]="'subtask-title-' + row.key" class="field-label">{{
+              <label [for]="'subtask-title-' + row.key" class="field-label required">{{
                 t('subtasks.rowTitle', { n: index + 1 })
               }}</label>
               <input
@@ -73,20 +69,29 @@
                 autocomplete="off"
                 class="field-input"
                 [id]="'subtask-title-' + row.key"
+                aria-required="true"
                 [attr.maxlength]="titleLimit"
+                [attr.aria-invalid]="check.invalid('title-' + row.key)"
                 [value]="row.title"
                 (input)="update(row.key, 'title', titleBox.value)"
+                (blur)="check.touch('title-' + row.key)"
               />
+              @if (check.message('title-' + row.key); as problem) {
+                <p class="field-error">{{ problem }}</p>
+              }
             </div>
             <div>
-              <label [for]="'subtask-assignee-' + row.key" class="field-label">{{
+              <label [for]="'subtask-assignee-' + row.key" class="field-label required">{{
                 t('form.engineer')
               }}</label>
               <select
                 #assigneeBox
                 class="field-input"
+                aria-required="true"
                 [id]="'subtask-assignee-' + row.key"
+                [attr.aria-invalid]="check.invalid('assignee-' + row.key)"
                 (change)="update(row.key, 'assigneeId', assigneeBox.value)"
+                (blur)="check.touch('assignee-' + row.key)"
               >
                 <option value="" disabled [selected]="row.assigneeId === ''">
                   {{ t('form.chooseEngineer') }}
@@ -118,12 +123,16 @@
                   }
                 }
               </select>
+              @if (check.message('assignee-' + row.key); as problem) {
+                <p class="field-error">{{ problem }}</p>
+              }
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label [for]="'subtask-hours-' + row.key" class="field-label">{{
-                  t('subtasks.hours')
-                }}</label>
+                <label [for]="'subtask-hours-' + row.key" class="field-label"
+                  >{{ t('subtasks.hours') }}
+                  <span class="field-optional">{{ t('common.optional') }}</span></label
+                >
                 <input
                   #hoursBox
                   type="number"
@@ -134,23 +143,34 @@
                   class="field-input"
                   [id]="'subtask-hours-' + row.key"
                   [placeholder]="t('subtasks.defaultHours')"
+                  [attr.aria-invalid]="check.invalid('hours-' + row.key)"
                   [value]="row.hours"
                   (input)="update(row.key, 'hours', hoursBox.value)"
+                  (blur)="check.touch('hours-' + row.key)"
                 />
+                @if (check.message('hours-' + row.key); as problem) {
+                  <p class="field-error">{{ problem }}</p>
+                }
               </div>
               <div>
-                <label [for]="'subtask-due-' + row.key" class="field-label">{{
-                  t('form.dueDate')
-                }}</label>
+                <label [for]="'subtask-due-' + row.key" class="field-label"
+                  >{{ t('form.dueDate') }}
+                  <span class="field-optional">{{ t('common.optional') }}</span></label
+                >
                 <input
                   #dueBox
                   type="date"
                   class="field-input"
                   [id]="'subtask-due-' + row.key"
                   [min]="today"
+                  [attr.aria-invalid]="check.invalid('due-' + row.key)"
                   [value]="row.dueDate"
                   (input)="update(row.key, 'dueDate', dueBox.value)"
+                  (blur)="check.touch('due-' + row.key)"
                 />
+                @if (check.message('due-' + row.key); as problem) {
+                  <p class="field-error">{{ problem }}</p>
+                }
               </div>
             </div>
             @if (rows().length > 1) {
@@ -187,7 +207,7 @@
             <button type="button" class="btn-secondary" (click)="splitting.set(false)">
               {{ t('common.cancel') }}
             </button>
-            <button type="submit" class="btn-primary" [disabled]="saving() || !ready()">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
               {{ saving() ? t('subtasks.saving') : t('subtasks.create', { count: rows().length }) }}
             </button>
           </div>

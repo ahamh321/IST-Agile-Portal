@@ -1,5 +1,5 @@
 import { DailyUpdate, Project, User } from './models';
-import { RolePermissions, hasPermission } from './permissions';
+import { doesWork, hasPermission } from './permissions';
 
 /**
  * Daily updates: pure rules, shared by the screens and the mock API.
@@ -9,16 +9,16 @@ import { RolePermissions, hasPermission } from './permissions';
  */
 
 /** Whether `user` writes updates for others and sees everyone's. */
-export function managesDailyUpdates(
-  user: Pick<User, 'role' | 'active'> | null,
-  matrix: RolePermissions,
-): boolean {
-  return hasPermission(user, 'dailyUpdates.team', matrix);
+export function managesDailyUpdates(user: Pick<User, 'permissions' | 'active'> | null): boolean {
+  return hasPermission(user, 'dailyUpdates.team');
 }
 
-/** Who a Manager can write an update for, besides themselves: active Tech Support and engineers. */
-export function canBeUpdateSubject(person: Pick<User, 'role' | 'active'>): boolean {
-  return person.active && (person.role === 'engineer' || person.role === 'tech-support');
+/**
+ * Who a Manager can write an update for, besides themselves: active people who do tasks or go on
+ * trips.
+ */
+export function canBeUpdateSubject(person: Pick<User, 'permissions' | 'active'>): boolean {
+  return person.active && doesWork(person);
 }
 
 /**
@@ -27,26 +27,24 @@ export function canBeUpdateSubject(person: Pick<User, 'role' | 'active'>): boole
  */
 export function canSeeDailyUpdate(
   update: Pick<DailyUpdate, 'authorId' | 'userId' | 'projectId'>,
-  user: Pick<User, 'id' | 'role' | 'active'>,
+  user: Pick<User, 'id' | 'permissions' | 'active'>,
   project: Pick<Project, 'memberIds'> | undefined,
-  matrix: RolePermissions,
 ): boolean {
   if (!user.active) return false;
   return (
     update.authorId === user.id ||
     update.userId === user.id ||
     (update.projectId !== null && !!project?.memberIds.includes(user.id)) ||
-    managesDailyUpdates(user, matrix)
+    managesDailyUpdates(user)
   );
 }
 
 /** Who changes or deletes an update: its author, or a Manager. */
 export function canEditDailyUpdate(
   update: Pick<DailyUpdate, 'authorId'>,
-  user: Pick<User, 'id' | 'role' | 'active'>,
-  matrix: RolePermissions,
+  user: Pick<User, 'id' | 'permissions' | 'active'>,
 ): boolean {
-  return user.active && (update.authorId === user.id || managesDailyUpdates(user, matrix));
+  return user.active && (update.authorId === user.id || managesDailyUpdates(user));
 }
 
 /** Whether `a` and `b` are about the same person, or the same team. */

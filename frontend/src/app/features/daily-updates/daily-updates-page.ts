@@ -29,9 +29,7 @@ export class DailyUpdatesPage {
   private readonly toaster = inject(Toaster);
   protected readonly t = this.i18n.t;
 
-  protected readonly manager = computed(() =>
-    managesDailyUpdates(this.store.currentUser(), this.store.rolePermissions()),
-  );
+  protected readonly manager = computed(() => managesDailyUpdates(this.store.currentUser()));
 
   protected readonly day = signal('');
   protected readonly whose = signal<WhoseFilter>('all');
@@ -109,7 +107,7 @@ export class DailyUpdatesPage {
 
   protected canEdit(update: DailyUpdate): boolean {
     const user = this.store.currentUser();
-    return !!user && canEditDailyUpdate(update, user, this.store.rolePermissions());
+    return !!user && canEditDailyUpdate(update, user);
   }
 
   protected pickWhose(value: string): void {

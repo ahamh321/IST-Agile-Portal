@@ -63,6 +63,7 @@ export class Session {
       user.name !== current.name ||
       user.email !== current.email ||
       user.role !== current.role ||
+      (user.permissions ?? []).join() !== (current.permissions ?? []).join() ||
       user.active !== current.active ||
       user.mustChangePassword !== current.mustChangePassword;
     const token = this.token();

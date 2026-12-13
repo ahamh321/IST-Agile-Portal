@@ -26,3 +26,11 @@ export const PROFILE_LIMITS = {
   jobTitle: 80,
   bio: TEXT_LIMITS.note / 2,
 } as const;
+
+/**
+ * A job title reads like one: 2 to 80 characters with at least one letter, in any language, so
+ * "123" or "???" are refused (`job-title-invalid`). The API checks the same.
+ */
+export function validJobTitle(title: string): boolean {
+  return title.length >= 2 && title.length <= PROFILE_LIMITS.jobTitle && /\p{L}/u.test(title);
+}

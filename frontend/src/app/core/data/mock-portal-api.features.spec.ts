@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signInAs } from '../../testing/demo-data';
+import { PROJECT_DETAILS, signInAs } from '../../testing/demo-data';
 import { addDays, toDateKey } from '../dates';
 import { DEMO_DATA } from '../demo-mode';
 import { MOCK_LATENCY_MS, MockPortalApi } from './mock-portal-api';
@@ -22,7 +22,7 @@ describe('MockPortalApi: edge cases and newer features', () => {
     dueDate: null,
     dueTime: null,
     location: null,
-    assigneeId: 'u-karim',
+    assigneeIds: ['u-karim'],
     estimateMinutes: 120,
     followUpOf: null,
     ...overrides,
@@ -82,6 +82,7 @@ describe('MockPortalApi: edge cases and newer features', () => {
     it('keeps people with SOPs, meetings, requirements or delays from being deleted', async () => {
       signInAs('u-admin');
       const person = await api.createUser({
+        phone: '+20 100 000 0000',
         name: 'New Engineer',
         email: 'new.engineer@ist.example',
         role: 'engineer',
@@ -102,7 +103,10 @@ describe('MockPortalApi: edge cases and newer features', () => {
 
     it('keeps projects with requirements or delays from being deleted', async () => {
       signInAs('u-islam');
-      const project = await api.createProject({ name: 'FleetNewClient' });
+      const project = await api.createProject({
+        ...PROJECT_DETAILS,
+        name: 'FleetNewClient',
+      });
       await api.createRequirement({
         projectId: project.id,
         code: '',
@@ -222,7 +226,7 @@ describe('MockPortalApi: edge cases and newer features', () => {
     it('notifies the people a comment mentions, if they can see the task', async () => {
       signInAs('u-islam');
       const { task } = await api.createTask(
-        adminTask({ projectId: 'p-tokyo-marine', assigneeId: 'u-karim' }),
+        adminTask({ projectId: 'p-tokyo-marine', assigneeIds: ['u-karim'] }),
       );
       // Marawan isn't on TokyoMarine's team, so he can't see it or be mentioned.
       await expect(api.comment(task.id, '@Marawan Ali look', ['u-marawan'])).rejects.toMatchObject({
@@ -352,7 +356,7 @@ describe('MockPortalApi: edge cases and newer features', () => {
       const next = done.others[0];
       expect(next).toMatchObject({
         status: 'assigned',
-        assigneeId: 'u-karim',
+        assigneeIds: ['u-karim'],
         dueDate: toDateKey(addDays(new Date(`${due}T00:00:00`), 7)),
         recurrence: 'weekly',
       });
@@ -467,21 +471,21 @@ describe('MockPortalApi: edge cases and newer features', () => {
     const subtask = (title: string, assigneeId: string) => ({
       title,
       description: '',
-      assigneeId,
+      assigneeIds: [assigneeId],
       estimateMinutes: 60,
       dueDate: null,
     });
 
     it('lets a Manager split a task into assigned subtasks', async () => {
       signInAs('u-islam');
-      const { task: parent } = await api.createTask(adminTask({ assigneeId: 'u-karim' }));
+      const { task: parent } = await api.createTask(adminTask({ assigneeIds: ['u-karim'] }));
       const split = await api.addSubtasks(parent.id, [
         subtask('Backend part', 'u-karim'),
         subtask('Reports part', 'u-marawan'),
       ]);
-      expect(split.others.map((item) => [item.parentId, item.status, item.assigneeId])).toEqual([
-        [parent.id, 'assigned', 'u-karim'],
-        [parent.id, 'assigned', 'u-marawan'],
+      expect(split.others.map((item) => [item.parentId, item.status, item.assigneeIds])).toEqual([
+        [parent.id, 'assigned', ['u-karim']],
+        [parent.id, 'assigned', ['u-marawan']],
       ]);
       expect(split.others[0]).toMatchObject({ projectId: parent.projectId, type: parent.type });
       expect(split.added.filter((entry) => entry.type === 'subtask-added')).toHaveLength(2);
@@ -500,7 +504,7 @@ describe('MockPortalApi: edge cases and newer features', () => {
     it('only gives subtasks to people the parent could go to', async () => {
       signInAs('u-islam');
       const { task: parent } = await api.createTask(
-        adminTask({ projectId: 'p-tokyo-marine', assigneeId: 'u-karim' }),
+        adminTask({ projectId: 'p-tokyo-marine', assigneeIds: ['u-karim'] }),
       );
       // Marawan isn't on TokyoMarine's team; nothing is added when one row is wrong.
       await expect(
@@ -512,7 +516,7 @@ describe('MockPortalApi: edge cases and newer features', () => {
 
     it('waits for every subtask before the parent can be done', async () => {
       signInAs('u-islam');
-      const { task: parent } = await api.createTask(adminTask({ assigneeId: 'u-karim' }));
+      const { task: parent } = await api.createTask(adminTask({ assigneeIds: ['u-karim'] }));
       const { others } = await api.addSubtasks(parent.id, [subtask('Part one', 'u-elgabry')]);
       const child = others[0];
 

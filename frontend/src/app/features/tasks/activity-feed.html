@@ -7,7 +7,7 @@
     @for (entry of entries(); track entry.id) {
       @let line = sentence(entry);
       <li class="flex gap-3">
-        <app-avatar [name]="store.userName(entry.actorId)" size="sm" />
+        <app-avatar [name]="store.userName(entry.actorId)" [userId]="entry.actorId" size="sm" />
         <div class="min-w-0 flex-1">
           <p class="text-sm text-slate-600 dark:text-slate-400">
             {{ line.before
@@ -316,23 +316,30 @@
 
   <form
     class="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800/80"
+    novalidate
     (submit)="$event.preventDefault(); addComment()"
   >
-    <label for="new-comment" class="field-label">{{ t('activity.commentLabel') }}</label>
+    <label for="new-comment" class="field-label required">{{ t('activity.commentLabel') }}</label>
     <app-comment-composer
       inputId="new-comment"
       [candidates]="mentionCandidates()"
       [placeholder]="t('activity.commentPlaceholder')"
       [label]="t('activity.mentionLabel')"
       [maxLength]="commentLimit"
+      [required]="true"
+      [invalid]="check.invalid('comment')"
       [(value)]="comment"
+      (blurred)="check.touch('comment')"
     />
+    @if (check.message('comment'); as problem) {
+      <p class="field-error">{{ problem }}</p>
+    }
     <p class="field-hint">{{ t('activity.formattingHint') }}</p>
     @if (error()) {
       <p class="mt-2 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
     }
     <div class="mt-3 flex justify-end">
-      <button type="submit" class="btn-primary" [disabled]="saving() || !comment().trim()">
+      <button type="submit" class="btn-primary" [disabled]="saving()">
         {{ saving() ? t('activity.posting') : t('activity.postComment') }}
       </button>
     </div>

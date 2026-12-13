@@ -40,10 +40,15 @@
   }
   <div class="mt-3 grid gap-4" [class]="isAdmin() ? 'lg:grid-cols-2 xl:grid-cols-3' : ''">
     @for (card of engineers(); track card.engineer.id) {
-      <article class="card p-5">
+      <article
+        class="card p-5"
+        appPeekCard="person"
+        [peekId]="card.engineer.id"
+        [attr.aria-label]="card.engineer.name"
+      >
         <header class="flex items-center justify-between gap-3">
           <span class="flex min-w-0 items-center gap-2.5">
-            <app-avatar [name]="card.engineer.name" />
+            <app-avatar [name]="card.engineer.name" [userId]="card.engineer.id" />
             <span class="truncate font-medium text-slate-900 dark:text-slate-100">{{
               card.engineer.name
             }}</span>
@@ -162,10 +167,15 @@
     </h2>
     <div class="mt-3 grid gap-4 md:grid-cols-2">
       @for (card of support(); track card.person.id) {
-        <article class="card p-5">
+        <article
+          class="card p-5"
+          appPeekCard="person"
+          [peekId]="card.person.id"
+          [attr.aria-label]="card.person.name"
+        >
           <header class="flex flex-wrap items-center justify-between gap-3">
             <span class="flex min-w-0 items-center gap-2.5">
-              <app-avatar [name]="card.person.name" />
+              <app-avatar [name]="card.person.name" [userId]="card.person.id" />
               <span class="truncate font-medium text-slate-900 dark:text-slate-100">{{
                 card.person.name
               }}</span>

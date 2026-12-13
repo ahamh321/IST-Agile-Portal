@@ -63,12 +63,11 @@ export class MockDailyUpdates implements DailyUpdateApi {
   /** The update, which `actor` must see and be allowed to change: its author, or a Manager. */
   private requireEditable(updateId: string, actor: User): DailyUpdate {
     const update = this.db.data.dailyUpdates.find((item) => item.id === updateId);
-    const matrix = this.db.data.rolePermissions;
     // One they can't see is "not found", as for tasks.
-    if (!update || !canSeeDailyUpdate(update, actor, this.db.projectOf(update), matrix)) {
+    if (!update || !canSeeDailyUpdate(update, actor, this.db.projectOf(update))) {
       throw new PortalApiError('daily-update-not-found');
     }
-    if (!canEditDailyUpdate(update, actor, this.db.data.rolePermissions)) {
+    if (!canEditDailyUpdate(update, actor)) {
       throw new PortalApiError('daily-update-not-allowed');
     }
     return update;
@@ -99,7 +98,7 @@ export class MockDailyUpdates implements DailyUpdateApi {
     actor: User,
     current: DailyUpdate | null,
   ): { userId: string | null; projectId: string | null } {
-    const manager = managesDailyUpdates(actor, this.db.data.rolePermissions);
+    const manager = managesDailyUpdates(actor);
     // Keeping the subject an update already has is always fine (e.g. a deactivated person's).
     const unchanged =
       current !== null &&

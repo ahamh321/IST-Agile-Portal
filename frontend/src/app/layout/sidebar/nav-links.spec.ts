@@ -1,13 +1,15 @@
-import { Role, User } from '../../core/models';
+import { RoleId, User } from '../../core/models';
 import {
   Permission,
   RolePermissions,
   defaultRolePermissions,
   hasPermission,
+  permissionsOf,
 } from '../../core/permissions';
 import { homeFor, navLinksFor } from './nav-links';
 
-function as(role: Role): User {
+/** Someone with `role`, their permissions from `matrix` (the default one unless given). */
+function as(role: RoleId, matrix: RolePermissions = defaultRolePermissions()): User {
   return {
     id: 'u',
     name: 'Someone',
@@ -19,14 +21,15 @@ function as(role: Role): User {
     jobTitle: null,
     bio: null,
     avatar: null,
+    secondaryEmail: null,
+    joinedOn: null,
+    permissions: permissionsOf(role, matrix),
   };
 }
 
-/** The links `user` gets under `matrix` (the default one unless given). */
-const urls = (user: User | null, matrix: RolePermissions = defaultRolePermissions()) =>
-  navLinksFor((permission: Permission) => hasPermission(user, permission, matrix)).map(
-    (link) => link.url,
-  );
+/** The links `user` gets. */
+const urls = (user: User | null) =>
+  navLinksFor((permission: Permission) => hasPermission(user, permission)).map((link) => link.url);
 
 describe('navLinksFor', () => {
   it('gives Managers and the Admin every page, the dashboard first', () => {
@@ -73,10 +76,10 @@ describe('navLinksFor', () => {
 describe('navLinksFor with an edited matrix', () => {
   it('follows the permissions, not the role', () => {
     const matrix = defaultRolePermissions();
-    matrix.engineer = [...matrix.engineer, 'projects.view'];
-    expect(urls(as('engineer'), matrix)).toContain('/projects');
+    matrix['engineer'] = [...matrix['engineer'], 'projects.view'];
+    expect(urls(as('engineer', matrix))).toContain('/projects');
     matrix['tech-support'] = matrix['tech-support'].filter((item) => item !== 'sprints.view');
-    expect(urls(as('tech-support'), matrix)).not.toContain('/sprints');
+    expect(urls(as('tech-support', matrix))).not.toContain('/sprints');
   });
 
   it('shows deactivated people nothing but their tasks and daily updates', () => {

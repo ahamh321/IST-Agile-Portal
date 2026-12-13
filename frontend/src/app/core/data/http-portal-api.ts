@@ -7,16 +7,19 @@ import {
   DailyUpdate,
   Meeting,
   PortalSettings,
+  Role,
   Priority,
   Product,
   Project,
   ProjectDelay,
+  ProjectLookup,
   Requirement,
   Sop,
   Sprint,
   TaskLinkType,
   TaskType,
   User,
+  UserAccess,
 } from '../models';
 import { RolePermissions, defaultRolePermissions } from '../permissions';
 import { Session } from '../session';
@@ -26,21 +29,28 @@ import {
   AttachmentContent,
   AttachmentUpload,
   ChecklistItemInput,
+  ClientInput,
   DailyUpdateInput,
   DelayInput,
   LabelInput,
   MeetingInput,
   NamedItemInput,
+  NewClientInput,
+  NewRoleInput,
   NewLabelInput,
   NewNamedItemInput,
+  NewProjectLookupInput,
   NewProjectInput,
   NewTaskInput,
   NewUserInput,
   PortalApi,
   PortalApiError,
+  PermissionOverrideInput,
   PortalData,
   ProfileInput,
   ProjectInput,
+  ProjectLookupInput,
+  RoleInput,
   RequirementImportItem,
   RequirementInput,
   SignedIn,
@@ -197,16 +207,40 @@ export class HttpPortalApi implements PortalApi {
     return this.send('POST', 'project-phases', { name });
   }
 
-  createClient(input: NewNamedItemInput): Promise<Client> {
+  createClient(input: NewClientInput): Promise<Client> {
     return this.send('POST', 'clients', input);
   }
 
-  updateClient(clientId: string, input: NamedItemInput): Promise<Client> {
+  updateClient(clientId: string, input: ClientInput): Promise<Client> {
     return this.send('PUT', `clients/${id(clientId)}`, input);
   }
 
   deleteClient(clientId: string): Promise<void> {
     return this.send('DELETE', `clients/${id(clientId)}`);
+  }
+
+  createProjectLookup(input: NewProjectLookupInput): Promise<ProjectLookup> {
+    return this.send('POST', 'project-lookups', input);
+  }
+
+  updateProjectLookup(lookupId: string, input: ProjectLookupInput): Promise<ProjectLookup> {
+    return this.send('PUT', `project-lookups/${id(lookupId)}`, input);
+  }
+
+  deleteProjectLookup(lookupId: string): Promise<void> {
+    return this.send('DELETE', `project-lookups/${id(lookupId)}`);
+  }
+
+  createRole(input: NewRoleInput): Promise<Role> {
+    return this.send('POST', 'roles', input);
+  }
+
+  updateRole(roleId: string, input: RoleInput): Promise<Role> {
+    return this.send('PUT', `roles/${id(roleId)}`, input);
+  }
+
+  deleteRole(roleId: string): Promise<void> {
+    return this.send('DELETE', `roles/${id(roleId)}`);
   }
 
   createTaskType(input: NewLabelInput): Promise<TaskType> {
@@ -243,6 +277,18 @@ export class HttpPortalApi implements PortalApi {
 
   updateRolePermissions(matrix: RolePermissions): Promise<RolePermissions> {
     return this.send('PUT', 'role-permissions', matrix);
+  }
+
+  userAccess(userId: string): Promise<UserAccess> {
+    return this.send('GET', `users/${id(userId)}/access`);
+  }
+
+  setPermissionOverride(userId: string, input: PermissionOverrideInput): Promise<UserAccess> {
+    return this.send('PUT', `users/${id(userId)}/access`, input);
+  }
+
+  resetPermissionOverrides(userId: string, reason: string | null): Promise<UserAccess> {
+    return this.send('POST', `users/${id(userId)}/access/reset`, { reason });
   }
 
   // ------------------------------------------------------------------ tasks
@@ -307,8 +353,12 @@ export class HttpPortalApi implements PortalApi {
     return this.send('POST', task(taskId, 'complete'), { note });
   }
 
-  reassign(taskId: string, assigneeId: string): Promise<TaskChange> {
-    return this.send('POST', task(taskId, 'reassign'), { assigneeId });
+  reassign(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange> {
+    return this.send('POST', task(taskId, 'reassign'), { assigneeIds });
+  }
+
+  setAssignees(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange> {
+    return this.send('POST', task(taskId, 'assignees'), { assigneeIds });
   }
 
   comment(taskId: string, text: string, mentionIds: readonly string[] = []): Promise<TaskChange> {
@@ -542,6 +592,8 @@ function emptyData(): PortalData {
       workSchedule: DEFAULT_WORK_SCHEDULE,
     },
     phases: [],
+    projectLookups: [],
+    roles: [],
     tasks: [],
     activity: [],
     notifications: [],

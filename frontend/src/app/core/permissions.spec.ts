@@ -5,30 +5,97 @@ import { loadFreshDemoData, provideDemoData, signInAndLoad, signInAs } from '../
 import { PortalApi } from './data/portal-api';
 import {
   PERMISSIONS,
+  assignableRoles,
+  builtInRoles,
   cleanRolePermissions,
   defaultRolePermissions,
   hasPermission,
+  isPowerful,
+  permissionsOf,
+  roleIdFor,
+  validRoleName,
 } from './permissions';
 
+/** The Admin's fixed column: everything but doing tasks and going on trips. */
+const ADMIN_HAS = PERMISSIONS.filter((code) => code !== 'tasks.work' && code !== 'trips.work');
+
 describe('permissions (pure rules)', () => {
-  it('keeps the Admin on every permission, and rbac.manage for the Admin alone', () => {
-    const matrix = cleanRolePermissions({
-      admin: [],
-      manager: [...PERMISSIONS],
-      engineer: ['dashboard.view', 'not-a-permission'],
-    });
-    expect(matrix.admin).toEqual([...PERMISSIONS]);
-    expect(matrix.manager).not.toContain('rbac.manage');
-    expect(matrix.engineer).toEqual(['dashboard.view']);
+  it('keeps the Admin column fixed, and rbac.manage for the Admin alone', () => {
+    const matrix = cleanRolePermissions(
+      {
+        admin: [],
+        manager: [...PERMISSIONS],
+        engineer: ['tasks.work', 'dashboard.view', 'not-a-permission'],
+      },
+      ['tech-support', 'engineer', 'manager', 'admin'],
+    );
+    expect(matrix['admin']).toEqual(ADMIN_HAS);
+    expect(matrix['manager']).not.toContain('rbac.manage');
+    expect(matrix['engineer']).toEqual(['tasks.work', 'dashboard.view']);
     // A role left out keeps its defaults.
     expect(matrix['tech-support']).toEqual(defaultRolePermissions()['tech-support']);
   });
 
   it('gives deactivated people nothing', () => {
+    const permissions = permissionsOf('manager', defaultRolePermissions());
+    expect(hasPermission({ active: true, permissions }, 'dashboard.view')).toBe(true);
+    expect(hasPermission({ active: false, permissions }, 'dashboard.view')).toBe(false);
+    expect(hasPermission(null, 'calendar.view')).toBe(false);
+  });
+
+  it('gives the built-in roles the workflow powers they had', () => {
     const matrix = defaultRolePermissions();
-    expect(hasPermission({ role: 'manager', active: true }, 'dashboard.view', matrix)).toBe(true);
-    expect(hasPermission({ role: 'manager', active: false }, 'dashboard.view', matrix)).toBe(false);
-    expect(hasPermission(null, 'calendar.view', matrix)).toBe(false);
+    expect(matrix['tech-support']).toEqual(expect.arrayContaining(['tasks.create', 'trips.work']));
+    expect(matrix['engineer']).toContain('tasks.work');
+    expect(matrix['manager']).toContain('tasks.manage');
+    expect(matrix['manager']).not.toContain('tasks.work');
+    expect(permissionsOf('admin', {})).toEqual(ADMIN_HAS);
+    // The Admin isn't on teams or given tasks.
+    expect(permissionsOf('admin', {})).not.toContain('tasks.work');
+    expect(permissionsOf('unknown', matrix)).toEqual([]);
+  });
+
+  it('adds the workflow powers to a matrix saved before they existed', () => {
+    const old = defaultRolePermissions();
+    for (const role of Object.keys(old)) {
+      old[role] = old[role].filter((code) => !code.startsWith('tasks.') && code !== 'trips.work');
+    }
+    const clean = cleanRolePermissions(old, ['tech-support', 'engineer', 'manager', 'qa']);
+    expect(clean['engineer']).toContain('tasks.work');
+    expect(clean['tech-support']).toEqual(expect.arrayContaining(['tasks.create', 'trips.work']));
+    expect(clean['manager']).toContain('tasks.manage');
+    expect(clean['qa']).toEqual([]); // a role nobody saved starts with nothing
+  });
+
+  it('makes role ids from names, and checks names', () => {
+    expect(roleIdFor('QA Engineer', [])).toBe('qa-engineer');
+    expect(roleIdFor('  QA  Engineer! ', ['qa-engineer'])).toBe('qa-engineer-2');
+    expect(roleIdFor('QA Engineer', ['qa-engineer', 'qa-engineer-2'])).toBe('qa-engineer-3');
+    expect(roleIdFor('مهندس جودة', ['role-1'])).toBe('role-2');
+    expect(validRoleName('QA')).toBe(true);
+    expect(validRoleName('Q')).toBe(false);
+    expect(validRoleName('123')).toBe(false);
+    expect(validRoleName('x'.repeat(41))).toBe(false);
+  });
+
+  it('lets only the Admin give roles that manage tasks or master data', () => {
+    const matrix = { ...defaultRolePermissions(), qa: ['tasks.work' as const] };
+    const roles = [...builtInRoles(), { id: 'qa', name: 'QA', nameAr: '', active: true }];
+    const actor = (role: string) => ({
+      role,
+      active: true,
+      permissions: permissionsOf(role, matrix),
+    });
+    const ids = (role: string) =>
+      assignableRoles(actor(role), roles, matrix).map((item) => item.id);
+    expect(ids('admin')).toEqual(['tech-support', 'engineer', 'manager', 'qa']);
+    expect(ids('manager')).toEqual(['tech-support', 'engineer', 'qa']);
+    expect(ids('engineer')).toEqual([]);
+    expect(isPowerful('manager', matrix)).toBe(true);
+    expect(isPowerful('qa', matrix)).toBe(false);
+    // An archived role can't be given anew.
+    roles[4] = { ...roles[4], active: false };
+    expect(ids('admin')).not.toContain('qa');
   });
 });
 
@@ -49,13 +116,13 @@ describe('role-based access control and profiles (API)', () => {
     });
 
     signInAs('u-admin');
-    matrix.manager = matrix.manager.filter((permission) => permission !== 'sprints.manage');
+    matrix['manager'] = matrix['manager'].filter((permission) => permission !== 'sprints.manage');
     matrix['tech-support'] = matrix['tech-support'].filter(
       (permission) => permission !== 'requirements.manage',
     );
-    matrix.admin = []; // locked: the Admin keeps everything
+    matrix['admin'] = []; // locked: the Admin keeps everything
     const saved = await api.updateRolePermissions(matrix);
-    expect(saved.admin).toEqual([...PERMISSIONS]);
+    expect(saved['admin']).toEqual(ADMIN_HAS);
 
     signInAs('u-islam');
     await expect(
@@ -135,16 +202,26 @@ describe('profile and roles screens', () => {
     await signInAndLoad('u-islam');
     let fixture = TestBed.createComponent(RolesSection);
     await fixture.whenStable();
-    let boxes = [...(fixture.nativeElement as HTMLElement).querySelectorAll('input')];
-    expect(boxes.length).toBe(PERMISSIONS.length * 4);
+    // The four built-in roles, plus the role the demo's Admin added (QA Engineer).
+    let boxes = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody input[type="checkbox"]'),
+    ] as HTMLInputElement[];
+    expect(boxes.length).toBe(PERMISSIONS.length * 5);
     expect(boxes.every((box) => box.disabled)).toBe(true);
     fixture.destroy();
 
     await signInAndLoad('u-admin');
     fixture = TestBed.createComponent(RolesSection);
     await fixture.whenStable();
-    boxes = [...(fixture.nativeElement as HTMLElement).querySelectorAll('input')];
+    boxes = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody input[type="checkbox"]'),
+    ] as HTMLInputElement[];
     // The Admin's column and the rbac.manage row stay locked; the rest can change.
-    expect(boxes.filter((box) => !box.disabled).length).toBe((PERMISSIONS.length - 1) * 3);
+    expect(boxes.filter((box) => !box.disabled).length).toBe((PERMISSIONS.length - 1) * 4);
+    // Each other column has its "Select all" above the matrix (the Admin's has none).
+    const selectAll = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'thead input[type="checkbox"]',
+    );
+    expect(selectAll.length).toBe(4);
   });
 });

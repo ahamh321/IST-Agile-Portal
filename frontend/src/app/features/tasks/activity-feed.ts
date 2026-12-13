@@ -7,6 +7,7 @@ import { Session } from '../../core/session';
 import { TaskStore } from '../../core/task-store';
 import { canAnswer, canDeleteEntry, canEditEntry, canSee } from '../../core/task-workflow';
 import { Avatar } from '../../shared/avatar';
+import { Checks, FormCheck } from '../../shared/form-check';
 import { LocalDatePipe } from '../../shared/local-date-pipe';
 import { MarkdownPipe } from '../../shared/markdown';
 import { TimeAgoPipe } from '../../shared/time-ago-pipe';
@@ -25,6 +26,8 @@ const FIELD_KEYS: Partial<Record<keyof Task, TranslationKey>> = {
   tags: 'activity.fields.tags',
   requirementId: 'activity.fields.requirementId',
   recurrence: 'activity.fields.recurrence',
+  startDate: 'activity.fields.startDate',
+  phase: 'activity.fields.phase',
   sprintId: 'activity.fields.sprintId',
   storyPoints: 'activity.fields.storyPoints',
   status: 'activity.fields.status',
@@ -93,6 +96,12 @@ export class ActivityFeed {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  private readonly checks = new Checks(this.i18n);
+  /** The new comment: required, and no longer than the limit. */
+  protected readonly check = new FormCheck(
+    computed(() => ({ comment: this.checks.text(this.comment(), TEXT_LIMITS.comment) })),
+  );
+
   protected answerTo(question: TaskActivity): TaskActivity | undefined {
     return this.answers().get(question.id);
   }
@@ -105,7 +114,8 @@ export class ActivityFeed {
     const linkType = LINK_TYPES.find((type) => type === entry.text);
     const text = this.t(this.sentenceKey(entry), {
       actor: ACTOR,
-      assignee: this.store.userName(entry.assigneeId),
+      assignee: this.names(entry.assigneeIds),
+      removed: this.names(entry.previousAssigneeIds),
       fields: this.fieldList(entry.changedFields),
       task: entry.relatedTaskId ?? '',
       time: this.i18n.duration(entry.minutes ?? 0),
@@ -170,12 +180,16 @@ export class ActivityFeed {
   }
 
   protected async addComment(): Promise<void> {
+    if (!this.check.submit()) return;
     const text = this.comment();
     const mentions = mentionedIn(text, this.mentionCandidates()).map((user) => user.id);
     const sent = await this.save(() =>
       this.store.commentWithMentions(this.task().id, text, mentions),
     );
-    if (sent) this.comment.set('');
+    if (sent) {
+      this.comment.set('');
+      this.check.reset();
+    }
   }
 
   private sentenceKey(entry: TaskActivity): TranslationKey {
@@ -186,14 +200,41 @@ export class ActivityFeed {
       case 'approved':
         return entry.changedFields ? 'activity.approvedWithChanges' : 'activity.approved';
       case 'confirmed':
-        // Confirmed while the engineer was busy with another task: it waits on hold.
-        return entry.relatedTaskId ? 'activity.confirmedWaiting' : 'activity.confirmed';
+        // Confirmed while someone on it was busy with another task: it waits on hold. On a shared
+        // task, only the first confirmation starts it; the others are recorded.
+        if (entry.relatedTaskId) return 'activity.confirmedWaiting';
+        return this.startedEarlier(entry) ? 'activity.confirmedJoined' : 'activity.confirmed';
+      case 'assignees-changed':
+        if (entry.previousAssigneeIds.length === 0) return 'activity.assigneesAdded';
+        return entry.assigneeIds.length === 0
+          ? 'activity.assigneesRemoved'
+          : 'activity.assigneesChanged';
       case 'paused':
         // On hold because an Admin started the engineer on another task.
         return entry.relatedTaskId ? 'activity.pausedFor' : 'activity.paused';
       default:
         return `activity.${entry.type}`;
     }
+  }
+
+  /** Names, as a list in the current language ("Karim and Marawan"). */
+  private names(ids: readonly string[]): string {
+    return this.i18n.list(ids.map((id) => this.store.userName(id)));
+  }
+
+  /**
+   * Whether someone confirmed this task before `entry` since it was last given out (approved or
+   * reassigned): then `entry` joined work already started.
+   */
+  private startedEarlier(entry: TaskActivity): boolean {
+    const activity = this.activity();
+    const index = activity.findIndex((item) => item.id === entry.id);
+    for (let i = index - 1; i >= 0; i--) {
+      const type = activity[i].type;
+      if (type === 'confirmed') return true;
+      if (type === 'approved' || type === 'reassigned') return false;
+    }
+    return false;
   }
 
   private fieldList(fields: readonly (keyof Task)[] | null): string {

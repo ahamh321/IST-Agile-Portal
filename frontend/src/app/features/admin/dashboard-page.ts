@@ -6,12 +6,13 @@ import { GoLiveUrgency, classifyGoLive } from '../../core/go-live';
 import { I18n } from '../../core/i18n/i18n';
 import { DelaySource, Product, Project, Task } from '../../core/models';
 import { QueueId, TaskFilters, TaskSort } from '../../core/task-filters';
-import { ROLES } from '../../core/task-meta';
 import { TaskStore } from '../../core/task-store';
-import { TEAM_ROLES, isFinal, isOverdue } from '../../core/task-workflow';
+import { isActive, isFinal, isOverdue } from '../../core/task-workflow';
+import { workSide } from '../../core/permissions';
 import { Avatar } from '../../shared/avatar';
 import { RoleBadge } from '../../shared/badges';
 import { TaskListState } from '../tasks/task-list-state';
+import { PeekCard } from '../tasks/task-peek';
 
 type StatKey =
   | 'awaitingApproval'
@@ -50,7 +51,7 @@ interface DashboardProjectRow {
  */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, Avatar, RoleBadge],
+  imports: [RouterLink, Avatar, PeekCard, RoleBadge],
   templateUrl: './dashboard-page.html',
 })
 export class DashboardPage {
@@ -123,13 +124,17 @@ export class DashboardPage {
   /** Everyone who can be given tasks: the engineers, then Tech Support (their trips). */
   protected readonly workload = computed(() => {
     const people = [...this.store.activeUsers()]
-      .filter((user) => TEAM_ROLES.includes(user.role))
-      .sort((a, b) => Number(a.role === 'tech-support') - Number(b.role === 'tech-support'));
+      .filter((user) => workSide(user) !== null)
+      .sort(
+        (a, b) => Number(workSide(a) === 'tech-support') - Number(workSide(b) === 'tech-support'),
+      );
     return people.map((person) => {
-      const mine = this.store.tasks().filter((task) => task.assigneeId === person.id);
+      // A shared task counts for each person on it; "to confirm" is their own confirmation.
+      const mine = this.store.tasks().filter((task) => task.assigneeIds.includes(person.id));
       return {
         person,
-        toConfirm: mine.filter((task) => task.status === 'assigned').length,
+        toConfirm: mine.filter((task) => isActive(task) && !task.confirmedIds.includes(person.id))
+          .length,
         inProgress: mine.filter((task) => task.status === 'in-progress').length,
         onHold: mine.filter((task) => task.status === 'on-hold').length,
         overdue: mine.filter((task) => isOverdue(task, this.today)).length,
@@ -203,10 +208,13 @@ export class DashboardPage {
 
   /** Who can sign in now; the Master data page also lists the deactivated. */
   protected readonly people = computed(() =>
-    ROLES.map((role) => ({
-      role,
-      users: this.store.activeUsers().filter((user) => user.role === role),
-    })),
+    this.store
+      .roles()
+      .map((role) => ({
+        role: role.id,
+        users: this.store.activeUsers().filter((user) => user.role === role.id),
+      }))
+      .filter((group) => group.users.length > 0),
   );
 
   protected statLabel(stat: Stat): string {
@@ -232,8 +240,13 @@ export class DashboardPage {
     void this.router.navigateByUrl('/tasks');
   }
 
-  /** Done in the last 30 days (a Done task's last update is when it was completed). */
+  /**
+   * Done in the last 30 days. The day comes from its "completed" entry: a later comment or file
+   * on a Done task changes its last update, not when it was done.
+   */
   private doneRecently(task: Task): boolean {
-    return task.status === 'done' && dateKeyOf(task.updatedAt) >= this.thirtyDaysAgo;
+    if (task.status !== 'done') return false;
+    const completed = this.store.activityFor(task.id).find((entry) => entry.type === 'completed');
+    return dateKeyOf(completed?.at ?? task.updatedAt) >= this.thirtyDaysAgo;
   }
 }

@@ -44,7 +44,7 @@ describe('Modal', () => {
     expect(root.querySelector('#inside')).not.toBeNull();
   });
 
-  it('closes on a click on the dimmed backdrop, not inside the content', async () => {
+  it('closes with its ✕ button, not on a click outside or inside the content', async () => {
     const { fixture, root, dialog } = await render();
     fixture.componentInstance.open.set(true);
     await fixture.whenStable();
@@ -53,7 +53,12 @@ describe('Modal', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.open()).toBe(true);
 
+    // A click on the dimmed backdrop lands on the <dialog> itself.
     dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.open()).toBe(true);
+
+    root.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.open()).toBe(false);
   });

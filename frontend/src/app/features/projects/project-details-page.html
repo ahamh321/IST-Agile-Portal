@@ -1,14 +1,16 @@
 @if (project(); as proj) {
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="min-w-0">
-      <a
-        routerLink="/projects"
-        class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
-      >
-        <span aria-hidden="true">&larr;</span>
-        {{ t('projects.details.backToProjects') }}
-      </a>
-      <div class="mt-2 flex flex-wrap items-center gap-3">
+      @if (!embedded()) {
+        <a
+          routerLink="/projects"
+          class="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline dark:text-sky-400"
+        >
+          <span class="inline-block rtl:rotate-180" aria-hidden="true">&larr;</span>
+          {{ t('projects.details.backToProjects') }}
+        </a>
+      }
+      <div class="flex flex-wrap items-center gap-3">
         <h1 class="page-title" dir="auto">
           {{ proj.name }}
         </h1>
@@ -16,6 +18,15 @@
           <span
             class="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >{{ t('masterData.archived') }}</span
+          >
+        }
+        @if (parent(); as main) {
+          <span
+            appPeekCard="project"
+            [peekId]="main.id"
+            class="rounded-md border border-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:text-slate-400"
+            dir="auto"
+            >{{ t('projects.details.subprojectOf', { name: main.name }) }}</span
           >
         }
         @if (proj.phase) {
@@ -126,10 +137,12 @@
           } @else {
             @for (sys of systems(); track sys.id) {
               <span
+                appPeekCard="product"
+                [peekId]="sys.id"
                 class="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-night-surface dark:text-slate-200"
+                dir="auto"
+                >{{ sys.name }}</span
               >
-                {{ sys.name }}
-              </span>
             }
           }
         </div>
@@ -140,56 +153,188 @@
           {{ t('masterData.projects.client') }}
         </p>
         <p class="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
-          {{ client()?.name ?? t('masterData.projects.noClient') }}
+          @if (client(); as main) {
+            <span appPeekCard="client" [peekId]="main.id" class="peek-tile" dir="auto">{{
+              main.name
+            }}</span>
+          } @else {
+            {{ t('masterData.projects.noClient') }}
+          }
         </p>
+      </div>
+    </div>
+
+    <div class="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800/80">
+      <p class="section-label">{{ t('projects.details.description') }}</p>
+      @if (proj.description) {
+        <p class="mt-1.5 text-sm whitespace-pre-line text-slate-700 dark:text-slate-300" dir="auto">
+          {{ proj.description }}
+        </p>
+      } @else {
+        <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          {{ t('projects.details.noDescription') }}
+        </p>
+      }
+    </div>
+
+    <dl class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <dt class="section-label">{{ t('projects.details.startDate') }}</dt>
+        <dd class="mt-1 text-sm font-medium text-slate-900 tabular-nums dark:text-slate-100">
+          {{ proj.startDate ? i18n.date(proj.startDate) : t('projects.details.noDate') }}
+        </dd>
+      </div>
+      <div>
+        <dt class="section-label">{{ t('projects.details.endDate') }}</dt>
+        <dd class="mt-1 text-sm font-medium text-slate-900 tabular-nums dark:text-slate-100">
+          {{ proj.endDate ? i18n.date(proj.endDate) : t('projects.details.noDate') }}
+        </dd>
+      </div>
+      <div>
+        <dt class="section-label">{{ t('projects.details.managementLevel') }}</dt>
+        <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100" dir="auto">
+          {{ store.lookupName(proj.managementLevelId) }}
+        </dd>
+      </div>
+      <div>
+        <dt class="section-label">{{ t('projects.details.supportLevel') }}</dt>
+        <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100" dir="auto">
+          {{ store.lookupName(proj.supportLevelId) }}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      <div>
+        <p class="section-label">{{ t('projects.details.phases') }}</p>
+        @if (proj.phases.length === 0) {
+          <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+            {{ t('projects.details.noPhases') }}
+          </p>
+        } @else {
+          <ol class="mt-2 flex flex-wrap gap-1.5">
+            @for (item of proj.phases; track item) {
+              <li
+                class="rounded-md border px-2 py-0.5 text-xs font-medium"
+                [class]="
+                  item === proj.phase
+                    ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-200'
+                    : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-night-surface dark:text-slate-300'
+                "
+                [attr.aria-current]="item === proj.phase ? 'step' : null"
+                dir="auto"
+              >
+                {{ item }}
+              </li>
+            }
+          </ol>
+        }
+      </div>
+      <div>
+        <p class="section-label">{{ t('projects.details.programmes') }}</p>
+        @if (programmes().length === 0) {
+          <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+            {{ t('projects.details.noProgrammes') }}
+          </p>
+        } @else {
+          <ul class="mt-2 flex flex-wrap gap-1.5">
+            @for (name of programmes(); track $index) {
+              <li
+                class="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-night-surface dark:text-slate-300"
+                dir="auto"
+              >
+                {{ name }}
+              </li>
+            }
+          </ul>
+        }
       </div>
     </div>
 
     <div
       class="mt-5 grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 dark:border-slate-800/80"
     >
-      <div>
-        <p class="section-label">
-          {{ i18n.role('tech-support') }}
-        </p>
-        @if (team().techSupport.length === 0) {
-          <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">—</p>
-        } @else {
+      @for (group of team().byRole; track group.roleId) {
+        <div>
+          <p class="section-label" dir="auto">{{ group.name }}</p>
           <div class="mt-2 flex flex-wrap gap-2">
-            @for (person of team().techSupport; track person.id) {
+            @for (person of group.people; track person.id) {
               <span
+                appPeekCard="person"
+                [peekId]="person.id"
                 class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800 dark:border-slate-800 dark:text-slate-200"
               >
-                <app-avatar [name]="person.name" size="sm" />
-                {{ person.name }}
+                <app-avatar [name]="person.name" [userId]="person.id" size="sm" />
+                <span class="min-w-0">
+                  <span class="block" dir="auto">{{ person.name }}</span>
+                  @if (joinedLabel(proj, person.id); as joined) {
+                    <span class="block font-normal text-slate-500 dark:text-slate-400">{{
+                      joined
+                    }}</span>
+                  }
+                </span>
               </span>
             }
           </div>
-        }
-      </div>
-      <div>
-        <p class="section-label">
-          {{ t('masterData.projects.engineers') }}
+        </div>
+      } @empty {
+        <p class="text-sm text-amber-700 dark:text-amber-300">
+          {{ t('masterData.projects.noTeam') }}
         </p>
-        @if (team().engineers.length === 0) {
-          <p class="mt-1.5 text-sm text-amber-700 dark:text-amber-300">
-            {{ t('masterData.projects.noEngineers') }}
-          </p>
-        } @else {
-          <div class="mt-2 flex flex-wrap gap-2">
-            @for (person of team().engineers; track person.id) {
-              <span
-                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800 dark:border-slate-800 dark:text-slate-200"
-              >
-                <app-avatar [name]="person.name" size="sm" />
-                {{ person.name }}
-              </span>
-            }
-          </div>
-        }
-      </div>
+      }
+      @if (team().members.length > 0 && team().engineers.length === 0) {
+        <p class="text-sm text-amber-700 dark:text-amber-300 sm:col-span-2">
+          {{ t('masterData.projects.noEngineers') }}
+        </p>
+      }
     </div>
   </section>
+
+  @if (!proj.parentId) {
+    <section class="card mt-6 p-5">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {{ t('projects.details.subprojects') }}
+      </h2>
+      @if (subprojects().length === 0) {
+        <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+          {{ t('projects.details.noSubprojects') }}
+        </p>
+      } @else {
+        <ul class="mt-3 divide-y divide-slate-100 dark:divide-slate-800/80">
+          @for (sub of subprojects(); track sub.project.id) {
+            <li
+              appPeekCard="project"
+              [peekId]="sub.project.id"
+              class="-mx-2 flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-3"
+            >
+              <span
+                class="min-w-0 truncate font-medium text-slate-900 dark:text-slate-100"
+                dir="auto"
+                >{{ sub.project.name }}</span
+              >
+              <span
+                class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+              >
+                @if (sub.project.phase) {
+                  <span
+                    class="rounded bg-brand-50 px-1.5 py-0.5 font-medium text-brand-700 dark:bg-sky-500/15 dark:text-sky-300"
+                    dir="auto"
+                    >{{ sub.project.phase }}</span
+                  >
+                }
+                @if (!sub.project.active) {
+                  <span>{{ t('masterData.archived') }}</span>
+                }
+                <span class="tabular-nums">{{
+                  t('projects.details.openTasks', { count: sub.openTasks })
+                }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
 
   <!-- Project Delay Tracking -->
   <section class="card mt-6 p-5">
@@ -349,25 +494,137 @@
 }
 
 <!-- Edit Project Modal -->
-@if (editOpen()) {
+@if (editOpen() && project(); as proj) {
   <app-modal [heading]="t('projects.details.editInfo')" [(open)]="editOpen">
-    <form class="space-y-4" (submit)="$event.preventDefault(); saveProject()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); saveProject()">
       <div>
-        <label for="detail-name" class="field-label">{{ t('masterData.projects.name') }}</label>
+        <label for="detail-name" class="field-label required">{{
+          t('masterData.projects.name')
+        }}</label>
         <input
           #nameBox
           id="detail-name"
           dir="auto"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="nameLimit"
+          [attr.aria-invalid]="projectCheck.invalid('name')"
           [value]="editName()"
-          (input)="editName.set(nameBox.value)"
+          (input)="editName.set(nameBox.value); projectCheck.edited('name')"
+          (blur)="projectCheck.touch('name')"
         />
+        @if (projectCheck.message('name'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="detail-description" class="field-label required">{{
+          t('projects.details.description')
+        }}</label>
+        <textarea
+          #descriptionBox
+          id="detail-description"
+          rows="3"
+          dir="auto"
+          aria-required="true"
+          class="field-input"
+          [attr.maxlength]="limits.description"
+          [attr.aria-invalid]="projectCheck.invalid('description')"
+          [value]="editDescription()"
+          (input)="editDescription.set(descriptionBox.value); projectCheck.edited('description')"
+          (blur)="projectCheck.touch('description')"
+        ></textarea>
+        @if (projectCheck.message('description'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="detail-start" class="field-label required">{{
+            t('projects.details.startDate')
+          }}</label>
+          <input
+            #startDateBox
+            id="detail-start"
+            type="date"
+            aria-required="true"
+            class="field-input"
+            [attr.aria-invalid]="projectCheck.invalid('startDate')"
+            [value]="editStartDate()"
+            (input)="editStartDate.set(startDateBox.value); projectCheck.edited('startDate')"
+            (blur)="projectCheck.touch('startDate')"
+          />
+          @if (projectCheck.message('startDate'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </div>
+        <div>
+          <label for="detail-end" class="field-label">
+            {{ t('projects.details.endDate') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <input
+            #endDateBox
+            id="detail-end"
+            type="date"
+            class="field-input"
+            [attr.min]="editStartDate() || null"
+            [attr.aria-invalid]="projectCheck.invalid('endDate')"
+            [value]="editEndDate()"
+            (input)="editEndDate.set(endDateBox.value); projectCheck.edited('endDate')"
+            (blur)="projectCheck.touch('endDate')"
+          />
+          @if (projectCheck.message('endDate'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </div>
+      </div>
+
+      <div>
+        <label for="detail-parent" class="field-label">
+          {{ t('projects.details.parent') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </label>
+        @if (hasSubprojects()) {
+          <p class="field-hint">{{ t('projects.details.hasSubprojectsHint') }}</p>
+        } @else {
+          <select
+            #parentSelect
+            id="detail-parent"
+            class="field-input"
+            [attr.aria-invalid]="projectCheck.invalid('parent')"
+            (change)="editParentId.set(parentSelect.value); projectCheck.edited('parent')"
+          >
+            <option value="" [selected]="editParentId() === ''">
+              {{ t('projects.details.noParent') }}
+            </option>
+            @for (option of parentOptions(); track option.id) {
+              <option [value]="option.id" [selected]="editParentId() === option.id">
+                {{ option.name }}
+              </option>
+            }
+          </select>
+          <p class="field-hint">{{ t('projects.details.parentHint') }}</p>
+          @if (projectCheck.message('parent'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        }
       </div>
 
       <fieldset>
         <legend class="field-label">
           {{ t('masterData.projects.systems') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
         </legend>
+        <app-select-all
+          class="mt-1 block"
+          [options]="productChoices()"
+          [selected]="editSystemIds()"
+          [label]="t('common.selectAllIn', { name: t('masterData.projects.systems') })"
+          (toggle)="setAllEditSystems($event)"
+        />
         <div class="mt-2 flex flex-wrap gap-2">
           @for (product of productOptions(); track product.id) {
             <label
@@ -391,48 +648,92 @@
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend class="field-label">
+          {{ t('projects.details.phases') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </legend>
+        <p class="field-hint">{{ t('projects.details.phasesHint') }}</p>
+        <app-select-all
+          class="mt-1 block"
+          [options]="store.phases()"
+          [selected]="editPhases()"
+          [label]="t('common.selectAllIn', { name: t('projects.details.phases') })"
+          (toggle)="setAllPhases($event)"
+        />
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (item of store.phases(); track item) {
+            <label
+              class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
+              [class]="
+                editPhases().includes(item)
+                  ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-200'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-night-canvas dark:text-slate-300'
+              "
+            >
+              <input
+                #phaseBox
+                type="checkbox"
+                class="size-3.5 accent-brand-600 dark:accent-sky-400"
+                [checked]="editPhases().includes(item)"
+                (change)="togglePhase(item, phaseBox.checked); projectCheck.edited('phase')"
+              />
+              <span dir="auto">{{ item }}</span>
+            </label>
+          }
+        </div>
+        <div class="mt-2 flex gap-1.5">
+          <input
+            #customPhaseInput
+            type="text"
+            dir="auto"
+            class="field-input mt-0 py-1.5 text-xs"
+            [placeholder]="t('projects.details.customPhasePlaceholder')"
+            [value]="customPhase()"
+            (input)="customPhase.set(customPhaseInput.value)"
+          />
+          <button
+            type="button"
+            class="btn-secondary px-2.5 py-1.5 text-xs"
+            [disabled]="!customPhase().trim()"
+            (click)="addCustomPhase()"
+          >
+            {{ t('projects.details.addPhase') }}
+          </button>
+        </div>
+      </fieldset>
+
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label for="detail-phase" class="field-label">{{ t('masterData.projects.phase') }}</label>
+          <label for="detail-phase" class="field-label">
+            {{ t('projects.details.currentPhase') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
           <select
             #phaseSelect
             id="detail-phase"
             class="field-input"
-            (change)="editPhase.set(phaseSelect.value)"
+            [attr.aria-invalid]="projectCheck.invalid('phase')"
+            (change)="editPhase.set(phaseSelect.value); projectCheck.edited('phase')"
           >
             <option value="" [selected]="editPhase() === ''">
               {{ t('masterData.projects.choosePhase') }}
             </option>
-            @for (item of store.phases(); track item) {
+            @for (item of currentPhaseOptions(); track item) {
               <option [value]="item" [selected]="editPhase() === item">
                 {{ item }}
               </option>
             }
           </select>
-          <div class="mt-2 flex gap-1.5">
-            <input
-              #customPhaseInput
-              type="text"
-              dir="auto"
-              class="field-input mt-0 py-1.5 text-xs"
-              [placeholder]="t('projects.details.customPhasePlaceholder')"
-              [value]="customPhase()"
-              (input)="customPhase.set(customPhaseInput.value)"
-            />
-            <button
-              type="button"
-              class="btn-secondary px-2.5 py-1.5 text-xs"
-              [disabled]="!customPhase().trim()"
-              (click)="addCustomPhase()"
-            >
-              {{ t('projects.details.addPhase') }}
-            </button>
-          </div>
+          @if (projectCheck.message('phase'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         <div>
-          <label for="detail-golive" class="field-label">{{
-            t('masterData.projects.targetGoLiveDate')
-          }}</label>
+          <label for="detail-golive" class="field-label">
+            {{ t('masterData.projects.targetGoLiveDate') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
           <input
             #goLiveInput
             id="detail-golive"
@@ -444,8 +745,100 @@
         </div>
       </div>
 
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="detail-management" class="field-label">
+            {{ t('projects.details.managementLevel') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <select
+            #managementSelect
+            id="detail-management"
+            class="field-input"
+            (change)="editManagementLevelId.set(managementSelect.value)"
+          >
+            <option value="" [selected]="editManagementLevelId() === ''">
+              {{ t('projects.details.chooseLevel') }}
+            </option>
+            @for (
+              item of lookupOptions('management-level', [proj.managementLevelId ?? '']);
+              track item.id
+            ) {
+              <option [value]="item.id" [selected]="editManagementLevelId() === item.id">
+                {{ item.name }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="detail-support" class="field-label">
+            {{ t('projects.details.supportLevel') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <select
+            #supportSelect
+            id="detail-support"
+            class="field-input"
+            (change)="editSupportLevelId.set(supportSelect.value)"
+          >
+            <option value="" [selected]="editSupportLevelId() === ''">
+              {{ t('projects.details.chooseLevel') }}
+            </option>
+            @for (
+              item of lookupOptions('support-level', [proj.supportLevelId ?? '']);
+              track item.id
+            ) {
+              <option [value]="item.id" [selected]="editSupportLevelId() === item.id">
+                {{ item.name }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend class="field-label">
+          {{ t('projects.details.programmes') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </legend>
+        @if (programmeOptions().length === 0) {
+          <p class="field-hint">{{ t('projects.details.noProgrammes') }}</p>
+        }
+        <app-select-all
+          class="mt-1 block"
+          [options]="programmeChoices()"
+          [selected]="editProgrammeIds()"
+          [label]="t('common.selectAllIn', { name: t('projects.details.programmes') })"
+          (toggle)="setAllEditProgrammes($event)"
+        />
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (item of programmeOptions(); track item.id) {
+            <label
+              class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
+              [class]="
+                editProgrammeIds().has(item.id)
+                  ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-200'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-night-canvas dark:text-slate-300'
+              "
+            >
+              <input
+                #programmeBox
+                type="checkbox"
+                class="size-3.5 accent-brand-600 dark:accent-sky-400"
+                [checked]="editProgrammeIds().has(item.id)"
+                (change)="toggleProgramme(item.id, programmeBox.checked)"
+              />
+              <span dir="auto">{{ item.name }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
       <div>
-        <label for="detail-client" class="field-label">{{ t('masterData.projects.client') }}</label>
+        <label for="detail-client" class="field-label">
+          {{ t('masterData.projects.client') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </label>
         <select
           #clientSelect
           id="detail-client"
@@ -464,13 +857,31 @@
       </div>
 
       <fieldset>
-        <legend class="field-label">{{ t('masterData.projects.team') }}</legend>
+        <legend class="field-label">
+          {{ t('masterData.projects.team') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </legend>
+        <app-select-all
+          class="mt-1 block"
+          [options]="teamChoosable()"
+          [selected]="editMemberIds()"
+          [label]="t('common.selectAllIn', { name: t('masterData.projects.team') })"
+          (toggle)="setEditMembers(teamChoosable(), $event)"
+        />
         <div class="mt-2 grid gap-4 sm:grid-cols-2">
-          @for (group of teamGroups(); track group.role) {
+          @for (group of teamGroups(); track group.roleId) {
             <div>
-              <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                {{ group.label }}
-              </p>
+              <div class="flex flex-wrap items-center justify-between gap-x-2">
+                <p class="text-xs font-semibold text-slate-600 dark:text-slate-300" dir="auto">
+                  {{ group.name }}
+                </p>
+                <app-select-all
+                  [options]="group.choosable"
+                  [selected]="editMemberIds()"
+                  [label]="t('common.selectAllIn', { name: group.name })"
+                  (toggle)="setEditMembers(group.choosable, $event)"
+                />
+              </div>
               <ul class="mt-1 max-h-36 space-y-0.5 overflow-y-auto">
                 @for (person of group.people; track person.id) {
                   <li>
@@ -495,6 +906,40 @@
           }
         </div>
       </fieldset>
+
+      @if (chosenMembers().length > 0) {
+        <fieldset>
+          <legend class="field-label">
+            {{ t('projects.details.teamDates') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </legend>
+          <p class="field-hint">{{ t('projects.details.teamDatesHint') }}</p>
+          <ul class="mt-2 space-y-2">
+            @for (person of chosenMembers(); track person.id) {
+              <li class="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  [for]="'joined-' + person.id"
+                  class="min-w-0 truncate text-sm text-slate-800 dark:text-slate-200"
+                  >{{ person.name }}</label
+                >
+                <input
+                  #joinedBox
+                  type="date"
+                  class="field-input mt-0 w-auto"
+                  [id]="'joined-' + person.id"
+                  [attr.max]="today"
+                  [attr.aria-label]="t('projects.details.joinedOn') + ': ' + person.name"
+                  [value]="editJoinedOn()[person.id] ?? ''"
+                  (input)="setJoinedOn(person.id, joinedBox.value)"
+                />
+              </li>
+            }
+          </ul>
+          @if (projectCheck.message('team'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </fieldset>
+      }
 
       <label class="flex items-center gap-2.5">
         <input
@@ -533,12 +978,16 @@
     [heading]="editingDelay() ? t('delays.editDelay') : t('delays.addDelay')"
     [(open)]="delayModalOpen"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); saveDelay()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); saveDelay()">
+      @if (delayAddedNext(); as added) {
+        <p class="notice-success" role="status">{{ added }}</p>
+      }
       <div>
-        <label for="delay-source" class="field-label">{{ t('delays.source') }}</label>
+        <label for="delay-source" class="field-label required">{{ t('delays.source') }}</label>
         <select
           #sourceSelect
           id="delay-source"
+          aria-required="true"
           class="field-input"
           (change)="setDelaySource(sourceSelect.value)"
         >
@@ -552,66 +1001,104 @@
       </div>
 
       <div>
-        <label for="delay-reason" class="field-label">{{ t('delays.reason') }}</label>
+        <label for="delay-reason" class="field-label required">{{ t('delays.reason') }}</label>
         <input
           #reasonBox
           id="delay-reason"
           dir="auto"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="limits.note"
+          [attr.aria-invalid]="delayCheck.invalid('reason')"
           [placeholder]="t('delays.reasonPlaceholder')"
           [value]="delayReason()"
-          (input)="delayReason.set(reasonBox.value)"
+          (input)="delayReason.set(reasonBox.value); delayCheck.edited('reason')"
+          (blur)="delayCheck.touch('reason')"
         />
+        @if (delayCheck.message('reason'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
 
       <div class="grid gap-4 sm:grid-cols-3">
         <div>
-          <label for="delay-start" class="field-label">{{ t('delays.startDate') }}</label>
+          <label for="delay-start" class="field-label required">{{ t('delays.startDate') }}</label>
           <input
             #startBox
             id="delay-start"
             type="date"
+            aria-required="true"
             class="field-input"
+            [attr.aria-invalid]="delayCheck.invalid('startDate')"
             [value]="delayStartDate()"
-            (input)="delayStartDate.set(startBox.value)"
+            (input)="delayStartDate.set(startBox.value); delayCheck.edited('startDate')"
+            (blur)="delayCheck.touch('startDate')"
           />
+          @if (delayCheck.message('startDate'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         <div>
-          <label for="delay-expected" class="field-label">{{ t('delays.expectedDate') }}</label>
+          <label for="delay-expected" class="field-label">
+            {{ t('delays.expectedDate') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
           <input
             #expBox
             id="delay-expected"
             type="date"
             class="field-input"
+            [attr.aria-invalid]="delayCheck.invalid('expected')"
             [value]="delayExpectedDate()"
-            (input)="delayExpectedDate.set(expBox.value)"
+            (input)="delayExpectedDate.set(expBox.value); delayCheck.edited('expected')"
+            (blur)="delayCheck.touch('expected')"
           />
+          @if (delayCheck.message('expected'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         <div>
-          <label for="delay-actual" class="field-label">{{ t('delays.actualDate') }}</label>
+          <label for="delay-actual" class="field-label">
+            {{ t('delays.actualDate') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
           <input
             #actBox
             id="delay-actual"
             type="date"
             class="field-input"
+            [attr.aria-invalid]="delayCheck.invalid('actual')"
             [value]="delayActualDate()"
-            (input)="delayActualDate.set(actBox.value)"
+            (input)="delayActualDate.set(actBox.value); delayCheck.edited('actual')"
+            (blur)="delayCheck.touch('actual')"
           />
+          @if (delayCheck.message('actual'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
       </div>
 
       <div>
-        <label for="delay-notes" class="field-label">{{ t('delays.notes') }}</label>
+        <label for="delay-notes" class="field-label">
+          {{ t('delays.notes') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </label>
         <textarea
           #notesBox
           id="delay-notes"
           rows="3"
           dir="auto"
           class="field-input"
+          [attr.maxlength]="limits.description"
+          [attr.aria-invalid]="delayCheck.invalid('notes')"
           [placeholder]="t('delays.notesPlaceholder')"
           [value]="delayNotes()"
-          (input)="delayNotes.set(notesBox.value)"
+          (input)="delayNotes.set(notesBox.value); delayCheck.edited('notes')"
+          (blur)="delayCheck.touch('notes')"
         ></textarea>
+        @if (delayCheck.message('notes'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
 
       @if (delayError()) {
@@ -624,6 +1111,16 @@
         <button type="button" class="btn-secondary" (click)="delayModalOpen.set(false)">
           {{ t('common.cancel') }}
         </button>
+        @if (!editingDelay()) {
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="savingDelay()"
+            (click)="saveDelay(true)"
+          >
+            {{ t('common.saveAndAddAnother') }}
+          </button>
+        }
         <button type="submit" class="btn-primary" [disabled]="savingDelay()">
           {{ savingDelay() ? t('masterData.saving') : t('delays.saveDelay') }}
         </button>

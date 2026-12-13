@@ -1,7 +1,6 @@
 import { Task, TaskActivity, TaskStatus, User } from './models';
 import {
   ProjectTeam,
-  assignableRoles,
   availableActions,
   canAssign,
   canEdit,
@@ -11,6 +10,12 @@ import {
   openQuestions,
 } from './task-workflow';
 import { activityExtras, taskExtras } from './data/defaults';
+import {
+  assignableRoles,
+  builtInRoles,
+  defaultRolePermissions,
+  permissionsOf,
+} from './permissions';
 
 const person = (id: string, name: string, role: User['role']): User => ({
   id,
@@ -23,6 +28,9 @@ const person = (id: string, name: string, role: User['role']): User => ({
   jobTitle: null,
   bio: null,
   avatar: null,
+  secondaryEmail: null,
+  joinedOn: null,
+  permissions: permissionsOf(role, defaultRolePermissions()),
 });
 const support = person('ts-1', 'Tess Support', 'tech-support');
 const otherSupport = person('ts-2', 'Theo Support', 'tech-support');
@@ -35,7 +43,7 @@ const otherEngineer = person('en-2', 'Eve Engineer', 'engineer');
 const noTeam: ProjectTeam = { memberIds: [] };
 
 function task(overrides: Partial<Task> = {}): Task {
-  return {
+  const sample: Omit<Task, 'confirmedIds'> = {
     id: 'IST-1001',
     title: 'Something is broken',
     description: 'Details',
@@ -47,7 +55,7 @@ function task(overrides: Partial<Task> = {}): Task {
     location: null,
     status: 'pending-approval',
     createdById: support.id,
-    assigneeId: null,
+    assigneeIds: [],
     rejectionReason: null,
     followUpOf: null,
     estimateMinutes: null,
@@ -59,6 +67,12 @@ function task(overrides: Partial<Task> = {}): Task {
     ...taskExtras(),
     ...overrides,
   };
+  // Started and done tasks were confirmed by their people, unless a test says otherwise.
+  const started = ['in-progress', 'on-hold', 'done'].includes(sample.status);
+  return {
+    ...sample,
+    confirmedIds: overrides.confirmedIds ?? (started ? [...sample.assigneeIds] : []),
+  };
 }
 
 function entry(overrides: Partial<TaskActivity>): TaskActivity {
@@ -69,8 +83,8 @@ function entry(overrides: Partial<TaskActivity>): TaskActivity {
     actorId: engineer.id,
     at: '2026-01-05T10:00:00.000Z',
     text: null,
-    assigneeId: null,
-    previousAssigneeId: null,
+    assigneeIds: [],
+    previousAssigneeIds: [],
     questionId: null,
     relatedTaskId: null,
     changedFields: null,
@@ -80,7 +94,7 @@ function entry(overrides: Partial<TaskActivity>): TaskActivity {
 }
 
 const assigned = (overrides: Partial<Task> = {}) =>
-  task({ status: 'assigned', assigneeId: engineer.id, ...overrides });
+  task({ status: 'assigned', assigneeIds: [engineer.id], ...overrides });
 
 /** availableActions for a task of `project` (by default one with no team). */
 const actions = (
@@ -119,7 +133,7 @@ describe('task workflow', () => {
     expect(actions(assigned({ status: 'in-progress' }), otherEngineer, [], team)).toEqual([
       'comment',
     ]);
-    const done = task({ status: 'done', assigneeId: engineer.id });
+    const done = task({ status: 'done', assigneeIds: [engineer.id] });
     expect(actions(done, otherSupport, [], team)).toEqual(['follow-up', 'comment', 'duplicate']);
   });
 
@@ -150,7 +164,7 @@ describe('task workflow', () => {
   });
 
   it('lets Tech Support see and do the trips they go on', () => {
-    const trip = task({ type: 'trip', status: 'assigned', assigneeId: otherSupport.id });
+    const trip = task({ type: 'trip', status: 'assigned', assigneeIds: [otherSupport.id] });
     expect(canSee(trip, otherSupport, noTeam)).toBe(true);
     expect(actions(trip, otherSupport)).toEqual(expect.arrayContaining(['confirm', 'ask']));
     const going = { ...trip, status: 'in-progress' as const };
@@ -172,17 +186,19 @@ describe('task workflow', () => {
     ] as const) {
       const sample = task({
         status,
-        assigneeId: status === 'pending-approval' ? null : engineer.id,
+        assigneeIds: status === 'pending-approval' ? [] : [engineer.id],
       });
       expect(actions(sample, manager)).toEqual(actions(sample, admin));
     }
   });
 
   it('lets only the Admin give the Manager role, and nobody the Admin role', () => {
-    expect(assignableRoles(admin)).toEqual(['tech-support', 'manager', 'engineer']);
-    expect(assignableRoles(manager)).toEqual(['tech-support', 'engineer']);
-    expect(assignableRoles(support)).toEqual([]);
-    expect(assignableRoles(engineer)).toEqual([]);
+    const ids = (user: User) =>
+      assignableRoles(user, builtInRoles(), defaultRolePermissions()).map((role) => role.id);
+    expect(ids(admin)).toEqual(['tech-support', 'engineer', 'manager']);
+    expect(ids(manager)).toEqual(['tech-support', 'engineer']);
+    expect(ids(support)).toEqual([]);
+    expect(ids(engineer)).toEqual([]);
   });
 
   it('lets only an Admin approve or reject, and only while pending', () => {
@@ -238,7 +254,7 @@ describe('task workflow', () => {
   it('never gives an engineer a way to reject or delete', () => {
     const statuses: TaskStatus[] = ['pending-approval', 'assigned', 'in-progress', 'done'];
     for (const status of statuses) {
-      const found = actions(task({ status, assigneeId: engineer.id }), engineer);
+      const found = actions(task({ status, assigneeIds: [engineer.id] }), engineer);
       expect(found).not.toContain('reject');
       expect(found).not.toContain('delete');
     }
@@ -279,7 +295,7 @@ describe('task workflow', () => {
   });
 
   it('offers a follow-up on Done tasks to Tech Support and Admins', () => {
-    const done = task({ status: 'done', assigneeId: engineer.id });
+    const done = task({ status: 'done', assigneeIds: [engineer.id] });
     expect(actions(done, support)).toContain('follow-up');
     expect(actions(done, admin)).toContain('follow-up');
     expect(actions(done, engineer)).not.toContain('follow-up');
@@ -294,7 +310,7 @@ describe('task workflow', () => {
   });
 
   it('keeps final tasks read-only apart from comments, follow-ups and deleting', () => {
-    const done = task({ status: 'done', assigneeId: engineer.id });
+    const done = task({ status: 'done', assigneeIds: [engineer.id] });
     const rejected = task({ status: 'rejected' });
     expect(actions(done, engineer)).toEqual(['comment']);
     expect(actions(done, support)).toEqual(['follow-up', 'comment', 'duplicate']);
@@ -315,5 +331,55 @@ describe('task workflow', () => {
     expect(isOverdue(task({ dueDate: '2026-01-05' }), '2026-01-05')).toBe(false);
     expect(isOverdue(task({ dueDate: null }), '2026-01-05')).toBe(false);
     expect(isOverdue(task({ dueDate: '2026-01-04', status: 'done' }), '2026-01-05')).toBe(false);
+  });
+
+  describe('shared tasks (several people on one task)', () => {
+    const shared = (overrides: Partial<Task> = {}) =>
+      task({ status: 'assigned', assigneeIds: [engineer.id, otherEngineer.id], ...overrides });
+
+    it('lets each person on it confirm their own receipt, even once someone started', () => {
+      expect(actions(shared(), engineer)).toContain('confirm');
+      expect(actions(shared(), otherEngineer)).toContain('confirm');
+      const started = shared({ status: 'in-progress', confirmedIds: [engineer.id] });
+      expect(actions(started, engineer)).not.toContain('confirm');
+      expect(actions(started, otherEngineer)).toContain('confirm');
+      // Anyone on it marks it done, asks for a hold and asks questions.
+      for (const user of [engineer, otherEngineer]) {
+        expect(actions(started, user)).toEqual(
+          expect.arrayContaining(['complete', 'request-hold', 'ask', 'log-time']),
+        );
+      }
+    });
+
+    it('keeps one open request per task, withdrawn only by whoever asked', () => {
+      const asked = shared({
+        status: 'in-progress',
+        confirmedIds: [engineer.id, otherEngineer.id],
+        request: { type: 'hold', byId: engineer.id, at: '2026-01-05T10:00:00.000Z', reason: 'x' },
+      });
+      expect(actions(asked, engineer)).toContain('cancel-request');
+      expect(actions(asked, otherEngineer)).not.toContain('cancel-request');
+      expect(actions(asked, otherEngineer)).not.toContain('request-hold');
+    });
+
+    it('lets its creator, its people and the Managers change who is on it', () => {
+      const project: ProjectTeam = { memberIds: [engineer.id, otherEngineer.id, otherSupport.id] };
+      const solo = assigned();
+      expect(actions(solo, support, [], project)).toContain('assignees'); // the creator
+      expect(actions(solo, engineer, [], project)).toContain('assignees'); // on it
+      expect(actions(solo, manager, [], project)).toContain('assignees');
+      // Someone who only sees it through the team can't.
+      expect(actions(solo, otherEngineer, [], project)).not.toContain('assignees');
+      expect(actions(solo, otherSupport, [], project)).not.toContain('assignees');
+      // Only while it's active.
+      expect(actions(task(), manager)).not.toContain('assignees');
+      expect(actions(assigned({ status: 'done' }), manager)).not.toContain('assignees');
+    });
+
+    it('shows the task to everyone on it', () => {
+      for (const user of [engineer, otherEngineer]) {
+        expect(canSee(shared(), user, noTeam)).toBe(true);
+      }
+    });
   });
 });

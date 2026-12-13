@@ -1,5 +1,5 @@
 import { ErrorCode } from '../i18n/translations-en';
-import { RolePermissions } from '../permissions';
+import { Permission, PermissionState, RolePermissions } from '../permissions';
 import {
   Client,
   DailyUpdate,
@@ -13,10 +13,13 @@ import {
   Product,
   Project,
   ProjectDelay,
+  ProjectLookup,
+  ProjectLookupKind,
   Recurrence,
   Requirement,
   RequirementStatus,
   Role,
+  RoleId,
   Sop,
   SopStatus,
   Sprint,
@@ -26,6 +29,7 @@ import {
   TaskLinkType,
   TaskType,
   User,
+  UserAccess,
 } from '../models';
 
 /** Everything the signed-in user may see. Tasks they can't see are left out entirely. */
@@ -42,6 +46,10 @@ export interface PortalData {
   settings: PortalSettings;
   /** Configurable project phases (e.g. Discovery, Gap Analysis, UAT, Go-Live Preparation). */
   phases: string[];
+  /** Management levels, support levels and programmes (see ProjectLookup). */
+  projectLookups: ProjectLookup[];
+  /** Every role, archived ones included (see Role). */
+  roles: Role[];
   // The user's own work, plus their projects' tasks (see canSee in task-workflow.ts).
   tasks: Task[];
   activity: TaskActivity[];
@@ -69,6 +77,8 @@ export interface ProfileInput {
   phone: string | null;
   jobTitle: string | null;
   bio: string | null;
+  /** Left out (undefined), it's kept; null clears it. A valid email when given. */
+  secondaryEmail?: string | null;
 }
 
 /** The editable fields of a task. */
@@ -94,14 +104,19 @@ export interface TaskInput {
   requirementId?: string | null;
   /** Weekly or monthly needs a due date to count from. */
   recurrence?: Recurrence;
+  /** See Task.startDate: not after dueDate, never for trips. Left out, it's kept. */
+  startDate?: string | null;
+  /** One of the project's phases. Left out, it's kept; refused if the project doesn't have it. */
+  phase?: string | null;
 }
 
 export interface NewTaskInput extends TaskInput {
   /**
-   * Required when an Admin creates the task (it skips approval): an engineer, or Tech Support for
-   * their task types. Ignored for Tech Support, whose tasks wait for approval.
+   * Required when an Admin creates the task (it skips approval): one or more engineers, or Tech
+   * Support for their task types (at most MAX_ASSIGNEES). Ignored for Tech Support, whose tasks
+   * wait for approval.
    */
-  assigneeId: string | null;
+  assigneeIds: string[];
   /** The Admin's estimate in minutes (null: the default from Settings). */
   estimateMinutes: number | null;
   /** The Done task this one follows up, if any. */
@@ -112,9 +127,14 @@ export interface NewTaskInput extends TaskInput {
 export interface NewUserInput {
   name: string;
   email: string;
-  role: Role;
+  /** An active role (Role.id), never the Admin's. */
+  role: RoleId;
   /** Their position at the company (free text); null clears it, and leaving it out keeps it. */
   jobTitle?: string | null;
+  /** Required in the People form; left out (undefined), it's kept. */
+  phone?: string | null;
+  /** The day they joined the company: optional, not in the future. Left out, it's kept. */
+  joinedOn?: string | null;
 }
 
 /** An Admin's changes to a person. */
@@ -123,7 +143,46 @@ export interface UserInput extends NewUserInput {
   active: boolean;
 }
 
-/** A new product or main client: just its name. */
+/** A new main client: its name and contact details (see Client). */
+export interface NewClientInput {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  joinedOn: string | null;
+}
+
+export interface ClientInput extends NewClientInput {
+  /** False archives it. */
+  active: boolean;
+}
+
+/** A new entry of a project lookup list (management level, support level or programme). */
+export interface NewProjectLookupInput {
+  kind: ProjectLookupKind;
+  name: string;
+}
+
+export interface ProjectLookupInput {
+  name: string;
+  active: boolean;
+}
+
+/** A new role (see Role). Only the Admin (rbac.manage) adds or changes roles. */
+export interface NewRoleInput {
+  name: string;
+  nameAr: string;
+}
+
+export interface RoleInput extends NewRoleInput {
+  /** False archives it: its people keep it, but nobody new gets it. */
+  active: boolean;
+}
+
+/** A new product: just its name. */
 export interface NewNamedItemInput {
   name: string;
 }
@@ -143,10 +202,22 @@ export interface NewProjectInput {
   productId?: string | null;
   systemIds?: string[];
   clientId?: string | null;
-  /** Its team: active Tech Support members and engineers (see Project.memberIds). */
+  /** Its team: active people of any role (see Project.memberIds). */
   memberIds?: string[];
   phase?: string | null;
   targetGoLiveDate?: string | null;
+  // Required on create; on update, left out (undefined) keeps what the project has.
+  description?: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  phases?: string[];
+  managementLevelId?: string | null;
+  supportLevelId?: string | null;
+  programmeIds?: string[];
+  /** Makes it a subproject of a top-level project (see Project.parentId). */
+  parentId?: string | null;
+  /** By user id, for members of memberIds only; others are dropped. */
+  memberJoinedOn?: Record<string, string>;
 }
 
 export interface ProjectInput extends NewProjectInput {
@@ -167,8 +238,11 @@ export interface LabelInput extends NewLabelInput {
 }
 
 export interface ApprovalInput {
-  /** Who does it: an engineer, or a Tech Support member for their task types (trips). */
-  assigneeId: string;
+  /**
+   * Who does it: one or more engineers, or Tech Support members for their task types (trips), at
+   * most MAX_ASSIGNEES. They share it, and each confirms receipt.
+   */
+  assigneeIds: string[];
   /** A Priority id. */
   priority: string;
   dueDate: string | null;
@@ -288,7 +362,8 @@ export interface SubtaskInput {
   title: string;
   /** Empty: the parent's description. */
   description: string;
-  assigneeId: string;
+  /** One or more people, as on any task. */
+  assigneeIds: string[];
   /** Null: the default estimate (Settings). */
   estimateMinutes: number | null;
   /** Null: the parent's due date. */
@@ -370,9 +445,21 @@ export interface MasterDataApi {
   /** Adds a configurable project phase to the master list. */
   addProjectPhase(name: string): Promise<string[]>;
   /** Main clients; deleting one needs no project to use it. */
-  createClient(input: NewNamedItemInput): Promise<Client>;
-  updateClient(clientId: string, input: NamedItemInput): Promise<Client>;
+  createClient(input: NewClientInput): Promise<Client>;
+  updateClient(clientId: string, input: ClientInput): Promise<Client>;
   deleteClient(clientId: string): Promise<void>;
+  /** Management levels, support levels and programmes; deleting one needs no project to use it. */
+  createProjectLookup(input: NewProjectLookupInput): Promise<ProjectLookup>;
+  updateProjectLookup(lookupId: string, input: ProjectLookupInput): Promise<ProjectLookup>;
+  deleteProjectLookup(lookupId: string): Promise<void>;
+  /**
+   * Roles (rbac.manage: the Admin). A new one starts with no permissions; its id comes from its
+   * name. The Admin role can't be changed (`role-locked`). Deleting one needs nobody to have it
+   * (`role-in-use`: archive it instead), and removes its matrix entry.
+   */
+  createRole(input: NewRoleInput): Promise<Role>;
+  updateRole(roleId: string, input: RoleInput): Promise<Role>;
+  deleteRole(roleId: string): Promise<void>;
   /** New task types are done by engineers; only Trip is done by Tech Support, for now. */
   createTaskType(input: NewLabelInput): Promise<TaskType>;
   /** Who does the type's tasks (TaskType.doneBy) stays as it is. */
@@ -397,6 +484,27 @@ export interface MasterDataApi {
    * (see isLocked); returns the matrix as saved.
    */
   updateRolePermissions(matrix: RolePermissions): Promise<RolePermissions>;
+  /**
+   * A person's access: role defaults, individual settings, effective permissions and their
+   * history (`rbac.manage`, else `admin-only`).
+   */
+  userAccess(userId: string): Promise<UserAccess>;
+  /**
+   * Sets one individual permission ('inherit' removes it), logged with the optional reason. Not on
+   * one's own account (`own-account`), the Admin account or a locked permission
+   * (`override-not-allowed`); unknown permissions are `permission-invalid`. Someone who no longer
+   * does tasks or goes on trips leaves their teams.
+   */
+  setPermissionOverride(userId: string, input: PermissionOverrideInput): Promise<UserAccess>;
+  /** Removes every individual permission (each one logged): the role decides again. */
+  resetPermissionOverrides(userId: string, reason: string | null): Promise<UserAccess>;
+}
+
+/** One individual permission to set (see MasterDataApi.setPermissionOverride). */
+export interface PermissionOverrideInput {
+  permission: Permission;
+  state: PermissionState;
+  reason: string | null;
 }
 
 /** Tasks and their workflow (see task-workflow.ts). */
@@ -407,13 +515,14 @@ export interface TaskApi {
   approve(taskId: string, input: ApprovalInput): Promise<TaskChange>;
   reject(taskId: string, reason: string): Promise<TaskChange>;
   /**
-   * The assignee received the task: it goes In Progress and its countdown starts, or On Hold if
-   * they already have a task in progress.
+   * One of the people on the task received it. The first confirmation starts it: In Progress with
+   * its countdown running, or On Hold if anyone on it already has a task in progress. Later ones
+   * are recorded and change nothing else.
    */
   confirm(taskId: string): Promise<TaskChange>;
   /** Admin: stops work on a task in progress. */
   hold(taskId: string, note: string | null): Promise<TaskChange>;
-  /** Admin: puts a task on hold back in progress (the assignee's other one goes on hold). */
+  /** Admin: puts a task on hold back in progress (each assignee's other one goes on hold). */
   resume(taskId: string): Promise<TaskChange>;
   /** The assignee asks an Admin to put their task on hold. */
   requestHold(taskId: string, reason: string): Promise<TaskChange>;
@@ -425,7 +534,13 @@ export interface TaskApi {
   declineRequest(taskId: string, reason: string | null): Promise<TaskChange>;
   /** With an optional note: for a trip, how it went. */
   complete(taskId: string, note: string | null): Promise<TaskChange>;
-  reassign(taskId: string, assigneeId: string): Promise<TaskChange>;
+  /** Admin: replaces the people on an active task (those who stay keep their confirmation). */
+  reassign(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange>;
+  /**
+   * Its creator, its people or a Manager: the people on an active task become `assigneeIds`.
+   * Those added confirm themselves; nobody confirmed left sends a started task back to Assigned.
+   */
+  setAssignees(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange>;
   /** `mentionIds`: people the comment mentions (@name), who must be able to see the task. */
   comment(taskId: string, text: string, mentionIds?: readonly string[]): Promise<TaskChange>;
   /** The author changes a comment, or an unanswered question. */

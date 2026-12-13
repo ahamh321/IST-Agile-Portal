@@ -25,6 +25,7 @@ public sealed class ApiException(string code, IReadOnlyDictionary<string, string
     {
         "sign-in-required" => StatusCodes.Status401Unauthorized,
         "not-allowed" or "admin-only" or "admin-account" or "managers-admin-only" or "own-account"
+            or "password-change-required" or "override-not-allowed"
             => StatusCodes.Status403Forbidden,
         _ when Code.EndsWith("-not-found") || Code == "not-found" => StatusCodes.Status404NotFound,
         "too-many-attempts" => StatusCodes.Status429TooManyRequests,

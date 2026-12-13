@@ -5,6 +5,90 @@
   <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">{{ t('permissions.readOnly') }}</p>
 }
 
+@if (message()) {
+  <p class="notice-success mt-4" role="status">{{ message() }}</p>
+}
+
+<section class="card mt-4" [attr.aria-label]="t('masterData.roles.title')">
+  <div class="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
+    <div class="min-w-0 flex-1 basis-64">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        {{ t('masterData.roles.title') }}
+      </h2>
+      <p class="mt-1 max-w-2xl text-xs text-slate-500 dark:text-slate-400">
+        {{ canEdit() ? t('masterData.roles.intro') : t('masterData.roles.readOnly') }}
+      </p>
+    </div>
+    @if (canEdit()) {
+      <button type="button" class="btn-primary" (click)="startAdding()">
+        <span aria-hidden="true">+</span> {{ t('masterData.roles.add') }}
+      </button>
+    }
+  </div>
+  @if (rows().length === 0) {
+    <p class="px-4 py-5 text-sm text-slate-500 dark:text-slate-400">
+      {{ t('masterData.roles.empty') }}
+    </p>
+  } @else {
+    <ul class="mt-3 divide-y divide-slate-100 dark:divide-slate-800/80">
+      @for (row of rows(); track row.role.id) {
+        <li
+          class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5"
+          [class]="!row.role.active ? 'bg-slate-50 dark:bg-night-inset/80' : ''"
+        >
+          <div class="min-w-0 flex-1 basis-48">
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span
+                class="truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+                dir="auto"
+                >{{ roleLabel(row.role) }}</span
+              >
+              @if (!row.role.active) {
+                <span
+                  class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >{{ t('masterData.archived') }}</span
+                >
+              }
+            </p>
+            @if (row.admin) {
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                {{ t('masterData.roles.adminLocked') }}
+              </p>
+            }
+          </div>
+          <span class="text-xs text-slate-500 tabular-nums dark:text-slate-400">{{
+            row.people > 0
+              ? i18n.plural('masterData.roles.peopleCount', row.people)
+              : t('masterData.roles.noPeople')
+          }}</span>
+          @if (canEdit() && !row.admin) {
+            <div class="flex max-w-full shrink-0 gap-2">
+              <button
+                type="button"
+                class="btn-secondary px-3 py-1.5 text-xs"
+                [attr.aria-label]="t('masterData.editNamed', { name: roleLabel(row.role) })"
+                (click)="startEditing(row)"
+              >
+                {{ t('masterData.edit') }}
+              </button>
+              <button
+                type="button"
+                class="btn-ghost px-3 py-1.5 text-xs text-rose-700 hover:bg-rose-50 hover:text-rose-800 dark:text-rose-400 dark:hover:bg-rose-500/12 dark:hover:text-rose-300"
+                [attr.aria-label]="t('masterData.deleteNamed', { name: roleLabel(row.role) })"
+                [title]="row.people > 0 ? cantDelete(row) : ''"
+                [disabled]="row.people > 0"
+                (click)="startDeleting(row)"
+              >
+                {{ t('masterData.delete') }}
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
 <div class="card mt-4 overflow-hidden">
   <div class="overflow-x-auto">
     <table class="min-w-full text-sm">
@@ -13,17 +97,41 @@
           <th scope="col" class="px-4 py-3 text-start section-label">
             {{ t('permissions.permission') }}
           </th>
-          @for (role of roles; track role) {
-            <th scope="col" class="px-3 py-3 text-center section-label">{{ i18n.role(role) }}</th>
+          @for (column of columns(); track column.id) {
+            <th scope="col" class="px-3 py-3 text-center section-label" dir="auto">
+              {{ column.label }}
+              <span class="mt-0.5 block font-normal tracking-normal normal-case tabular-nums">{{
+                i18n.plural('masterData.roles.peopleCount', column.people)
+              }}</span>
+            </th>
           }
         </tr>
+        @if (canEdit()) {
+          <tr>
+            <td class="px-4 pb-2 text-start text-xs text-slate-600 dark:text-slate-300">
+              {{ t('common.selectAll') }}
+            </td>
+            @for (column of columns(); track column.id) {
+              <td class="px-3 pb-2 text-center">
+                <app-select-all
+                  [compact]="true"
+                  [options]="column.open"
+                  [selected]="draft()[column.id] ?? []"
+                  [disabled]="saving()"
+                  [label]="t('common.selectAllIn', { name: column.label })"
+                  (toggle)="toggleColumn(column, $event)"
+                />
+              </td>
+            }
+          </tr>
+        }
       </thead>
       @for (group of groups; track group.key) {
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
           <tr>
             <th
               scope="rowgroup"
-              [attr.colspan]="roles.length + 1"
+              [attr.colspan]="columns().length + 1"
               class="bg-slate-50/60 px-4 pt-4 pb-2 text-start text-xs font-semibold text-slate-700 dark:bg-night-surface dark:text-slate-300"
             >
               {{ groupLabel(group.key) }}
@@ -39,17 +147,17 @@
                   hint(permission)
                 }}</span>
               </th>
-              @for (role of roles; track role) {
+              @for (column of columns(); track column.id) {
                 <td class="px-3 py-2.5 text-center">
                   <input
                     #box
                     type="checkbox"
                     class="size-4 accent-brand-600 disabled:opacity-50 dark:accent-sky-400"
-                    [attr.aria-label]="label(permission) + ' · ' + i18n.role(role)"
-                    [title]="locked(role, permission) ? t('permissions.locked') : ''"
-                    [checked]="has(role, permission)"
-                    [disabled]="!canEdit() || locked(role, permission) || saving()"
-                    (change)="toggle(role, permission, box.checked)"
+                    [attr.aria-label]="label(permission) + ' · ' + column.label"
+                    [title]="locked(column.id, permission) ? t('permissions.locked') : ''"
+                    [checked]="has(column.id, permission)"
+                    [disabled]="!canEdit() || locked(column.id, permission) || saving()"
+                    (change)="toggle(column.id, permission, box.checked)"
                   />
                 </td>
               }
@@ -63,9 +171,6 @@
 
 @if (error()) {
   <p class="error-text mt-3" role="alert">{{ error() }}</p>
-}
-@if (message()) {
-  <p class="notice-success mt-3" role="status">{{ message() }}</p>
 }
 @if (canEdit()) {
   <div class="form-actions mt-3">
@@ -89,3 +194,150 @@
   <p class="font-medium text-slate-900 dark:text-slate-100">{{ t('permissions.workflowTitle') }}</p>
   <p class="mt-1">{{ t('permissions.workflow') }}</p>
 </div>
+
+@if (dialogOpen()) {
+  <app-modal
+    [heading]="editing() ? t('masterData.roles.editTitle') : t('masterData.roles.addTitle')"
+    [(open)]="dialogOpen"
+  >
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); saveRole()">
+      @if (addedNext()) {
+        <p class="notice-success" role="status">{{ addedNext() }}</p>
+      }
+      <div>
+        <label for="role-name" class="field-label required">{{ t('masterData.roles.name') }}</label>
+        <input
+          #roleName
+          id="role-name"
+          dir="auto"
+          autocomplete="off"
+          aria-required="true"
+          class="field-input"
+          [attr.maxlength]="nameLimit"
+          [attr.aria-invalid]="check.invalid('name')"
+          [value]="name()"
+          (input)="name.set(roleName.value); check.edited('name')"
+          (blur)="check.touch('name')"
+        />
+        @if (check.message('name'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
+        <p class="field-hint">{{ t('masterData.roles.nameHint') }}</p>
+      </div>
+      <!-- Optional: shown only when editing -->
+      @if (editing()) {
+        <div>
+          <label for="role-name-ar" class="field-label">
+            {{ t('masterData.roles.nameAr') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <input
+            #roleNameAr
+            id="role-name-ar"
+            dir="rtl"
+            lang="ar"
+            autocomplete="off"
+            class="field-input"
+            [attr.maxlength]="nameLimit"
+            [attr.aria-invalid]="check.invalid('nameAr')"
+            [value]="nameAr()"
+            (input)="nameAr.set(roleNameAr.value); check.edited('nameAr'); check.edited('name')"
+            (blur)="check.touch('nameAr')"
+          />
+          @if (check.message('nameAr'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+          <p class="field-hint">{{ t('masterData.roles.nameArHint') }}</p>
+        </div>
+      }
+      @if (editing()) {
+        <label class="flex items-start gap-3">
+          <input
+            #roleArchived
+            id="role-archived"
+            type="checkbox"
+            class="mt-0.5 size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
+            [checked]="archived()"
+            (change)="archived.set(roleArchived.checked)"
+          />
+          <span>
+            <span class="block text-sm font-medium text-slate-900 dark:text-slate-100">{{
+              t('masterData.archived')
+            }}</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400">{{
+              t('masterData.roles.archivedHint')
+            }}</span>
+          </span>
+        </label>
+      }
+      @if (roleError()) {
+        <p class="error-text" role="alert">{{ roleError() }}</p>
+      }
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        @if (editing(); as row) {
+          <button
+            type="button"
+            class="btn-ghost text-rose-700 hover:bg-rose-50 hover:text-rose-800 dark:text-rose-400 dark:hover:bg-rose-500/12 dark:hover:text-rose-300"
+            [disabled]="row.people > 0"
+            (click)="askToDelete()"
+          >
+            {{ t('masterData.delete') }}
+          </button>
+        }
+        <div class="ms-auto flex gap-3">
+          <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">
+            {{ t('common.cancel') }}
+          </button>
+          @if (!editing()) {
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="roleSaving()"
+              (click)="saveRole(true)"
+            >
+              {{ t('common.saveAndAddAnother') }}
+            </button>
+          }
+          <button type="submit" class="btn-primary" [disabled]="roleSaving()">
+            @if (roleSaving()) {
+              {{ t('masterData.saving') }}
+            } @else if (editing()) {
+              {{ t('masterData.save') }}
+            } @else {
+              {{ t('masterData.roles.add') }}
+            }
+          </button>
+        </div>
+      </div>
+      @if (editing(); as row) {
+        @if (row.people > 0) {
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            {{ cantDelete(row) }}
+          </p>
+        }
+      }
+    </form>
+  </app-modal>
+}
+
+@if (deleteOpen()) {
+  <app-modal
+    [heading]="t('masterData.deleteDialog.title', { name: editing()?.role?.name ?? '' })"
+    [description]="t('masterData.deleteDialog.description')"
+    [(open)]="deleteOpen"
+  >
+    @if (roleError()) {
+      <p class="mb-4 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ roleError() }}</p>
+    }
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn-secondary" (click)="deleteOpen.set(false)">
+        {{ t('common.cancel') }}
+      </button>
+      <button type="button" class="btn-danger" [disabled]="roleSaving()" (click)="confirmDelete()">
+        {{
+          roleSaving() ? t('masterData.deleteDialog.working') : t('masterData.deleteDialog.confirm')
+        }}
+      </button>
+    </div>
+  </app-modal>
+}

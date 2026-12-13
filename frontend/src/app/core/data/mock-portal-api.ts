@@ -8,12 +8,15 @@ import {
   Product,
   Project,
   ProjectDelay,
+  ProjectLookup,
   Requirement,
+  Role,
   Sop,
   Sprint,
   TaskLinkType,
   TaskType,
   User,
+  UserAccess,
 } from '../models';
 import { RolePermissions } from '../permissions';
 import { MockAttachments } from './mock/mock-attachments';
@@ -36,20 +39,27 @@ import {
   AttachmentContent,
   AttachmentUpload,
   ChecklistItemInput,
+  ClientInput,
   DailyUpdateInput,
   DelayInput,
   LabelInput,
   MeetingInput,
   NamedItemInput,
+  NewClientInput,
+  NewRoleInput,
   NewLabelInput,
   NewNamedItemInput,
+  NewProjectLookupInput,
   NewProjectInput,
   NewTaskInput,
   NewUserInput,
   PortalApi,
+  PermissionOverrideInput,
   PortalData,
   ProfileInput,
   ProjectInput,
+  ProjectLookupInput,
+  RoleInput,
   RequirementImportItem,
   RequirementInput,
   SopInput,
@@ -173,14 +183,32 @@ export class MockPortalApi implements PortalApi {
   addProjectPhase(name: string): Promise<string[]> {
     return this.masterData.addProjectPhase(name);
   }
-  createClient(input: NewNamedItemInput): Promise<Client> {
+  createClient(input: NewClientInput): Promise<Client> {
     return this.masterData.createClient(input);
   }
-  updateClient(clientId: string, input: NamedItemInput): Promise<Client> {
+  updateClient(clientId: string, input: ClientInput): Promise<Client> {
     return this.masterData.updateClient(clientId, input);
   }
   deleteClient(clientId: string): Promise<void> {
     return this.masterData.deleteClient(clientId);
+  }
+  createProjectLookup(input: NewProjectLookupInput): Promise<ProjectLookup> {
+    return this.masterData.createProjectLookup(input);
+  }
+  updateProjectLookup(lookupId: string, input: ProjectLookupInput): Promise<ProjectLookup> {
+    return this.masterData.updateProjectLookup(lookupId, input);
+  }
+  deleteProjectLookup(lookupId: string): Promise<void> {
+    return this.masterData.deleteProjectLookup(lookupId);
+  }
+  createRole(input: NewRoleInput): Promise<Role> {
+    return this.masterData.createRole(input);
+  }
+  updateRole(roleId: string, input: RoleInput): Promise<Role> {
+    return this.masterData.updateRole(roleId, input);
+  }
+  deleteRole(roleId: string): Promise<void> {
+    return this.masterData.deleteRole(roleId);
   }
   createTaskType(input: NewLabelInput): Promise<TaskType> {
     return this.masterData.createTaskType(input);
@@ -211,6 +239,15 @@ export class MockPortalApi implements PortalApi {
   }
   updateRolePermissions(matrix: RolePermissions): Promise<RolePermissions> {
     return this.masterData.updateRolePermissions(matrix);
+  }
+  userAccess(userId: string): Promise<UserAccess> {
+    return this.masterData.userAccess(userId);
+  }
+  setPermissionOverride(userId: string, input: PermissionOverrideInput): Promise<UserAccess> {
+    return this.masterData.setPermissionOverride(userId, input);
+  }
+  resetPermissionOverrides(userId: string, reason: string | null): Promise<UserAccess> {
+    return this.masterData.resetPermissionOverrides(userId, reason);
   }
 
   // Tasks
@@ -257,8 +294,12 @@ export class MockPortalApi implements PortalApi {
   complete(taskId: string, note: string | null): Promise<TaskChange> {
     return this.tasks.complete(taskId, note);
   }
-  reassign(taskId: string, assigneeId: string): Promise<TaskChange> {
-    return this.tasks.reassign(taskId, assigneeId);
+  reassign(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange> {
+    return this.tasks.reassign(taskId, assigneeIds);
+  }
+
+  setAssignees(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange> {
+    return this.tasks.setAssignees(taskId, assigneeIds);
   }
   comment(taskId: string, text: string, mentionIds?: readonly string[]): Promise<TaskChange> {
     return this.tasks.comment(taskId, text, mentionIds);

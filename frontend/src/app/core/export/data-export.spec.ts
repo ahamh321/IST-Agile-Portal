@@ -78,6 +78,8 @@ describe('DataExport', () => {
       'Priorities',
       'Sprints',
       'Daily updates',
+      'Project lists',
+      'Roles',
     ]);
     // Every row has a cell for each column.
     for (const sheet of sheets) {
@@ -199,45 +201,95 @@ describe('DataExport', () => {
       'Email',
       'Role',
       'Job title',
+      'Phone',
+      'Additional email',
+      'Joined on',
       'Active',
       'Projects',
+      'Permissions',
+      'Individual permissions',
     ]);
     expect(people).toHaveLength(8);
     expect(people.find((row) => row['Name'] === 'Blal Eid')).toMatchObject({
       Email: 'blal.eid@ist.example',
       Role: 'Tech Support',
+      Phone: '+20 100 234 5678',
       Active: 'Yes',
+      'Individual permissions': 'No',
     });
+    expect(people.find((row) => row['Name'] === 'Ahmed Nasser')?.['Additional email']).toBe(
+      'ahmed.nasser@personal.example',
+    );
+    expect(people.find((row) => row['Name'] === 'Blal Eid')?.['Joined on']).toBeInstanceOf(Date);
     expect(String(people.find((row) => row['Name'] === 'Blal Eid')?.['Projects'])).toContain(
       'FleetEgyco',
     );
     // Managers aren't on teams.
     expect(people.find((row) => row['Name'] === 'Islam Tarek')?.['Projects']).toBeNull();
 
-    expect(sheetNamed(sheets, 'Projects').find((row) => row['Name'] === 'FleetEgyco')).toEqual({
+    expect(
+      sheetNamed(sheets, 'Projects').find((row) => row['Name'] === 'FleetEgyco'),
+    ).toMatchObject({
       Name: 'FleetEgyco',
       Product: 'Fleet',
       'Main client': 'Egyco',
       Active: 'Yes',
       'Tech Support': 'Blal Eid',
       Engineers: 'Ahmed El-Gabry, Marawan Ali',
+      'Subproject of': null,
+      Description: 'Fleet for Egyco’s trucks, with GPS integration.',
+      Phase: 'Integration & Testing',
+      'Management level': 'Project manager',
+      'Support level': 'Silver',
+      Programmes: 'ERP Rollout',
     });
+    expect(
+      sheetNamed(sheets, 'Projects').find((row) => row['Name'] === 'FleetEagleTrans-Mobile'),
+    ).toMatchObject({ 'Subproject of': 'FleetEagleTrans', 'Tech Support': 'Ahmed Nasser' });
     expect(sheetNamed(sheets, 'Products').find((row) => row['Name'] === 'Fleet')).toEqual({
       Name: 'Fleet',
       Active: 'Yes',
-      Projects: 'ElmisreaFleet, FleetEagleTrans, FleetEgyco',
+      Projects: 'ElmisreaFleet, FleetEagleTrans, FleetEagleTrans-Mobile, FleetEgyco',
     });
-    expect(sheetNamed(sheets, 'Main clients').find((row) => row['Name'] === 'Egyco')).toEqual({
-      Name: 'Egyco',
+    expect(sheetNamed(sheets, 'Main clients').find((row) => row['Name'] === 'Egyco')).toMatchObject(
+      {
+        Name: 'Egyco',
+        Email: 'info@egyco.example',
+        'Person responsible': 'Sara Hamdy',
+        Active: 'Yes',
+        Projects: 'FleetEgyco, YardEgyco',
+      },
+    );
+    expect(sheetNamed(sheets, 'Project lists').find((row) => row['Name'] === 'Gold')).toMatchObject(
+      {
+        List: 'Support levels',
+        Active: 'Yes',
+      },
+    );
+    const roles = sheetNamed(sheets, 'Roles');
+    expect(roles.map((row) => row['Name (English)'])).toEqual([
+      'Admin',
+      'Manager',
+      'QA Engineer',
+      'Software Engineer',
+      'Tech Support',
+    ]);
+    expect(roles.find((row) => row['Name (English)'] === 'QA Engineer')).toEqual({
+      'Name (English)': 'QA Engineer',
+      'Name (Arabic)': 'مهندس ضمان الجودة',
       Active: 'Yes',
-      Projects: 'FleetEgyco, YardEgyco',
+      Permissions: 'Do tasks, Calendar, Sprints, Requirements',
+      People: null,
     });
+    expect(roles.find((row) => row['Name (English)'] === 'Manager')?.['People']).toBe(
+      'Islam Tarek',
+    );
     expect(
       sheetNamed(sheets, 'Task types').find((row) => row['Name (English)'] === 'Trip'),
     ).toEqual({
       'Name (English)': 'Trip',
       'Name (Arabic)': 'زيارة',
-      'Done by': 'Tech Support',
+      'Done by': 'People who go on trips',
       Active: 'Yes',
     });
     // Most urgent first; Medium is the default.
@@ -271,6 +323,8 @@ describe('DataExport', () => {
       'الأولويات',
       'السبرنتات',
       'التحديثات اليومية',
+      'قوائم المشاريع',
+      'الأدوار',
     ]);
     const trip = taskTitled(store, 'Review the new fleet reports');
     expect(sheetNamed(sheets, 'المهام').find((row) => row['الرقم'] === trip.id)).toMatchObject({
@@ -294,7 +348,7 @@ describe('DataExport', () => {
     expect(saved.type).toBe(XLSX_MIME_TYPE);
     expect(saved.files.get('docProps/core.xml')).toContain('<dc:creator>Islam Tarek</dc:creator>');
     const workbook = xmlPart(saved.files, 'xl/workbook.xml');
-    expect(workbook.getElementsByTagName('sheet')).toHaveLength(10);
+    expect(workbook.getElementsByTagName('sheet')).toHaveLength(12);
     const tasks = xmlPart(saved.files, 'xl/worksheets/sheet1.xml');
     expect(tasks.getElementsByTagName('row')).toHaveLength(38); // the header and 37 tasks
     expect(tasks.getElementsByTagName('sheetView')[0].hasAttribute('rightToLeft')).toBe(false);

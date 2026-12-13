@@ -4,7 +4,8 @@
 
 .DESCRIPTION
   Runs scripts\01-create-database.sql to 04-starting-data.sql in order, with Windows
-  authentication. Needs no extra tools: it uses the SqlClient that comes with Windows PowerShell.
+  authentication. A database that already has its tables gets only scripts\upgrade\*.sql (each
+  additive and safe to run again), in name order. Needs no extra tools: it uses the SqlClient that comes with Windows PowerShell.
 
 .EXAMPLE
   .\deploy.ps1                                  # .\SQLEXPRESS on this PC
@@ -56,7 +57,15 @@ $check.CommandText = "SELECT COUNT(*) FROM sys.tables WHERE name = 'Users'"
 $hasTables = [int] $check.ExecuteScalar() -gt 0
 $exists.Dispose()
 if ($hasTables) {
-  Write-Host "$Database already has its tables: nothing else to do. Use -Recreate to start again."
+  # An existing database gets only the upgrade scripts: each is additive and safe to run again.
+  $upgrades = Join-Path $scripts 'upgrade'
+  if (Test-Path $upgrades) {
+    foreach ($file in Get-ChildItem $upgrades -Filter '*.sql' | Sort-Object Name) {
+      Write-Host "upgrade\$($file.Name)"
+      Invoke-SqlBatches $target (Get-Content $file.FullName -Raw -Encoding UTF8)
+    }
+  }
+  Write-Host "$Database already had its tables: upgrades applied. Use -Recreate to start again."
   return
 }
 

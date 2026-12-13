@@ -57,5 +57,5 @@ export function navLinksFor(can: (permission: Permission) => boolean): NavLink[]
 
 /** Where the brand mark leads: the signed-in role's start page. */
 export function homeFor(user: User | null): string {
-  return user ? homeUrl(user.role) : '/tasks';
+  return user ? homeUrl(user) : '/tasks';
 }

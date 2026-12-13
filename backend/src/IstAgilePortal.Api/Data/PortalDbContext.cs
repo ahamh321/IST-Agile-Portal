@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace IstAgilePortal.Api.Data;
@@ -10,11 +11,16 @@ namespace IstAgilePortal.Api.Data;
 public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) : DbContext(options)
 {
     public DbSet<Role> Roles => Set<Role>();
+    public DbSet<ProjectLookup> ProjectLookups => Set<ProjectLookup>();
+    public DbSet<ProjectPhaseLink> ProjectPhaseLinks => Set<ProjectPhaseLink>();
+    public DbSet<ProjectProgramme> ProjectProgrammes => Set<ProjectProgramme>();
     public DbSet<User> Users => Set<User>();
     public DbSet<UserSession> UserSessions => Set<UserSession>();
     public DbSet<LoginAttempt> LoginAttempts => Set<LoginAttempt>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<UserPermissionOverride> UserPermissionOverrides => Set<UserPermissionOverride>();
+    public DbSet<PermissionAuditEntry> PermissionAuditLog => Set<PermissionAuditEntry>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<ProjectPhase> ProjectPhases => Set<ProjectPhase>();
@@ -36,6 +42,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
     public DbSet<TaskAttachment> TaskAttachments => Set<TaskAttachment>();
     public DbSet<TaskActivity> TaskActivities => Set<TaskActivity>();
     public DbSet<ActivityMention> ActivityMentions => Set<ActivityMention>();
+    public DbSet<TaskAssignee> TaskAssignees => Set<TaskAssignee>();
+    public DbSet<ActivityAssignee> ActivityAssignees => Set<ActivityAssignee>();
     public DbSet<Sop> Sops => Set<Sop>();
     public DbSet<SopStep> SopSteps => Set<SopStep>();
     public DbSet<SopRevision> SopRevisions => Set<SopRevision>();
@@ -51,6 +59,111 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
             .SqlQueryRaw<int>("SELECT NEXT VALUE FOR dbo.TaskNumbers AS [Value]")
             .ToListAsync(cancellationToken))[0];
 
+    private Dictionary<string, HashSet<string>>? matrix;
+
+    /// <summary>
+    /// The role matrix (RolePermissions), read once per request (a context lives for one) and
+    /// again after <see cref="ForgetPermissions"/>.
+    /// </summary>
+    public IReadOnlyDictionary<string, HashSet<string>> Matrix
+    {
+        get
+        {
+            if (matrix is not null) return matrix;
+            matrix = RolePermissions.AsNoTracking().AsEnumerable()
+                .GroupBy(r => r.RoleCode)
+                .ToDictionary(g => g.Key, g => g.Select(r => r.PermissionCode).ToHashSet());
+            return matrix;
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="roleCode"/>'s column has <paramref name="permission"/>
+    /// (the Admin's is fixed: everything but doing tasks and trips).
+    /// </summary>
+    public bool RoleHas(string roleCode, string permission) =>
+        roleCode == Security.Roles.Admin
+            ? Security.PermissionCodes.AdminHas(permission)
+            : Matrix.TryGetValue(roleCode, out var granted) && granted.Contains(permission);
+
+    private Dictionary<string, Dictionary<string, string>>? overrides;
+
+    /// <summary>
+    /// Everyone's individual permissions (UserPermissionOverrides): user id → permission → "allow"
+    /// or "deny". Read once per request, like the matrix, so a change applies from the next request.
+    /// </summary>
+    public IReadOnlyDictionary<string, Dictionary<string, string>> Overrides
+    {
+        get
+        {
+            if (overrides is not null) return overrides;
+            overrides = UserPermissionOverrides.AsNoTracking().AsEnumerable()
+                .GroupBy(o => o.UserId)
+                .ToDictionary(g => g.Key, g => g.ToDictionary(o => o.PermissionCode, o => o.Effect));
+            return overrides;
+        }
+    }
+
+    /// <summary>
+    /// What a person may do: deny wins, then allow, then their role. Locked permissions (the
+    /// Admin's column, rbac.manage) always go by the role, whatever a row says.
+    /// </summary>
+    public bool UserHas(string userId, string roleCode, string permission)
+    {
+        if (Security.PermissionCodes.IsLocked(roleCode, permission)) return RoleHas(roleCode, permission);
+        if (Overrides.TryGetValue(userId, out var mine) && mine.TryGetValue(permission, out var effect))
+            return effect == Security.PermissionCodes.Allow;
+        return RoleHas(roleCode, permission);
+    }
+
+    /// <summary>Whether the person has any individual permission.</summary>
+    public bool HasOverrides(string userId) => Overrides.TryGetValue(userId, out var mine) && mine.Count > 0;
+
+    private List<string>? allPermissions;
+
+    /// <summary>Every permission code, in the matrix's order.</summary>
+    public IReadOnlyList<string> AllPermissions => allPermissions ??=
+        Permissions.AsNoTracking().OrderBy(p => p.SortOrder).Select(p => p.Code).ToList();
+
+    /// <summary>A role's permissions, in the matrix's order.</summary>
+    public IReadOnlyList<string> PermissionsOf(string roleCode) =>
+        AllPermissions.Where(p => RoleHas(roleCode, p)).ToList();
+
+    /// <summary>A person's permissions (their role and individual settings), in the matrix's order.</summary>
+    public IReadOnlyList<string> PermissionsOf(User user) => AllPermissions.Where(user.Has).ToList();
+
+    /// <summary>
+    /// The matrix or someone's individual permissions changed (or a role was deleted): read them
+    /// again when next needed.
+    /// </summary>
+    public void ForgetPermissions()
+    {
+        matrix = null;
+        overrides = null;
+    }
+
+    /// <summary>Lets users answer <see cref="User.Has"/> after they're added.</summary>
+    public User Attach(User user)
+    {
+        user.Db = this;
+        return user;
+    }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options) =>
+        options.AddInterceptors(UserContextInterceptor.Instance);
+
+    /// <summary>Gives every user EF reads its context, so <see cref="User.Has"/> can read the matrix.</summary>
+    private sealed class UserContextInterceptor : IMaterializationInterceptor
+    {
+        public static readonly UserContextInterceptor Instance = new();
+
+        public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
+        {
+            if (entity is User user) user.Db = (PortalDbContext)materializationData.Context;
+            return entity;
+        }
+    }
+
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
         // Every time is stored in UTC; read back, it's marked as UTC so JSON ends it with "Z".
@@ -63,7 +176,12 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
     {
         model.HasSequence<int>("TaskNumbers").StartsAt(1001);
 
-        model.Entity<Role>(e => e.HasKey(x => x.Code));
+        model.Entity<Role>(e =>
+        {
+            e.HasKey(x => x.Code);
+            e.Property(x => x.Code).IsUnicode(false);
+        });
+        model.Entity<ProjectLookup>(e => e.Property(x => x.Kind).IsUnicode(false));
 
         model.Entity<User>(e =>
         {
@@ -86,7 +204,31 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
         model.Entity<RolePermission>(e =>
         {
             e.HasKey(x => new { x.RoleCode, x.PermissionCode });
-            e.HasOne<Role>().WithMany().HasForeignKey(x => x.RoleCode).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<Role>().WithMany().HasForeignKey(x => x.RoleCode).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Permission>().WithMany().HasForeignKey(x => x.PermissionCode).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<UserPermissionOverride>(e =>
+        {
+            e.HasKey(x => new { x.UserId, x.PermissionCode });
+            e.Property(x => x.UserId).IsUnicode(false);
+            e.Property(x => x.PermissionCode).IsUnicode(false);
+            e.Property(x => x.Effect).IsUnicode(false);
+            e.Property(x => x.GrantedById).IsUnicode(false);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.GrantedById).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<Permission>().WithMany().HasForeignKey(x => x.PermissionCode).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<PermissionAuditEntry>(e =>
+        {
+            e.ToTable("PermissionAuditLog");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.TargetUserId).IsUnicode(false);
+            e.Property(x => x.PermissionCode).IsUnicode(false);
+            e.Property(x => x.PreviousState).IsUnicode(false);
+            e.Property(x => x.NewState).IsUnicode(false);
+            e.Property(x => x.ChangedById).IsUnicode(false);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.TargetUserId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.ChangedById).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Permission>().WithMany().HasForeignKey(x => x.PermissionCode).OnDelete(DeleteBehavior.NoAction);
         });
 
@@ -97,6 +239,21 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
             e.HasOne(x => x.Phase).WithMany().HasForeignKey(x => x.PhaseId).OnDelete(DeleteBehavior.NoAction);
             e.HasMany(x => x.Systems).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Members).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.PhaseLinks).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Programmes).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.ManagementLevelId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.SupportLevelId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<ProjectPhaseLink>(e =>
+        {
+            e.HasKey(x => new { x.ProjectId, x.PhaseId });
+            e.HasOne(x => x.Phase).WithMany().HasForeignKey(x => x.PhaseId).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<ProjectProgramme>(e =>
+        {
+            e.HasKey(x => new { x.ProjectId, x.LookupId });
+            e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.LookupId).OnDelete(DeleteBehavior.NoAction);
         });
         model.Entity<ProjectSystem>(e =>
         {
@@ -109,8 +266,6 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
-        model.Entity<TaskType>(e =>
-            e.HasOne<Role>().WithMany().HasForeignKey(x => x.DoneBy).OnDelete(DeleteBehavior.NoAction));
         model.Entity<PortalSettings>(e =>
         {
             e.Property(x => x.Id).ValueGeneratedNever();
@@ -138,18 +293,24 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
             e.HasOne<Priority>().WithMany().HasForeignKey(x => x.PriorityId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.NoAction);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.AssigneeId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.DeletedById).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<TaskItem>().WithMany().HasForeignKey(x => x.FollowUpOfId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<TaskItem>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Requirement>().WithMany().HasForeignKey(x => x.RequirementId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Sprint>().WithMany().HasForeignKey(x => x.SprintId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne(x => x.Request).WithOne().HasForeignKey<TaskWorkRequest>(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Assignees).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Tags).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Checklist).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Links).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Watchers).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Attachments).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
+        });
+        model.Entity<TaskAssignee>(e =>
+        {
+            e.HasKey(x => new { x.TaskId, x.UserId });
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.AddedById).OnDelete(DeleteBehavior.NoAction);
         });
         model.Entity<TaskWorkRequest>(e =>
         {
@@ -174,11 +335,15 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
         {
             e.HasOne<TaskItem>().WithMany().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.ActorId).OnDelete(DeleteBehavior.NoAction);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.AssigneeId).OnDelete(DeleteBehavior.NoAction);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.PreviousAssigneeId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<TaskActivity>().WithMany().HasForeignKey(x => x.QuestionId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<TaskItem>().WithMany().HasForeignKey(x => x.RelatedTaskId).OnDelete(DeleteBehavior.NoAction);
             e.HasMany(x => x.Mentions).WithOne().HasForeignKey(x => x.ActivityId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Assignees).WithOne().HasForeignKey(x => x.ActivityId).OnDelete(DeleteBehavior.Cascade);
+        });
+        model.Entity<ActivityAssignee>(e =>
+        {
+            e.HasKey(x => new { x.ActivityId, x.Previous, x.UserId });
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
         });
         model.Entity<ActivityMention>(e =>
         {

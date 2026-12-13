@@ -6,7 +6,7 @@ const MINUTE = 60_000;
 const now = Date.parse('2026-01-05T12:00:00.000Z');
 
 function task(overrides: Partial<Task>): Task {
-  return {
+  const sample: Omit<Task, 'confirmedIds'> = {
     id: 'IST-1001',
     title: 'Task',
     description: '',
@@ -18,7 +18,7 @@ function task(overrides: Partial<Task>): Task {
     location: null,
     status: 'in-progress',
     createdById: 'ts-1',
-    assigneeId: 'en-1',
+    assigneeIds: ['en-1'],
     rejectionReason: null,
     followUpOf: null,
     estimateMinutes: 240,
@@ -29,6 +29,12 @@ function task(overrides: Partial<Task>): Task {
     updatedAt: '2026-01-05T09:00:00.000Z',
     ...taskExtras(),
     ...overrides,
+  };
+  // Started and done tasks were confirmed by their people, unless a test says otherwise.
+  const started = ['in-progress', 'on-hold', 'done'].includes(sample.status);
+  return {
+    ...sample,
+    confirmedIds: overrides.confirmedIds ?? (started ? [...sample.assigneeIds] : []),
   };
 }
 

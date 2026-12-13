@@ -5,18 +5,18 @@ import { byName } from '../../core/collections';
 import { todayKey } from '../../core/dates';
 import { GoLiveUrgency, classifyGoLive } from '../../core/go-live';
 import { I18n } from '../../core/i18n/i18n';
+import { AssigneeList } from '../../shared/assignee-list';
 import { Product, Project, Task, TaskStatus, User } from '../../core/models';
 import { taskNumber } from '../../core/task-filters';
 import { ProjectTeamMembers, TaskStore } from '../../core/task-store';
-import { TEAM_ROLES, isFinal } from '../../core/task-workflow';
+import { isFinal } from '../../core/task-workflow';
 import { remainingMinutes } from '../../core/time-tracking';
-import { Avatar } from '../../shared/avatar';
 import { StatusBadge } from '../../shared/badges';
 import { TaskTimer } from '../../shared/task-timer';
 import { TaskListState } from '../tasks/task-list-state';
 import { TEXT_LIMITS } from '../../core/limits';
 import { debounced } from '../../shared/debounce';
-import { TaskLink } from '../tasks/task-peek';
+import { PeekCard, TaskLink } from '../tasks/task-peek';
 
 /** How many of a project's other open tasks its card lists; the rest are a link away. */
 const LISTED = 5;
@@ -53,7 +53,7 @@ interface ProjectCard {
  */
 @Component({
   selector: 'app-projects-page',
-  imports: [TaskLink, RouterLink, Avatar, StatusBadge, TaskTimer],
+  imports: [TaskLink, PeekCard, RouterLink, AssigneeList, StatusBadge, TaskTimer],
   templateUrl: './projects-page.html',
 })
 export class ProjectsPage {
@@ -77,10 +77,8 @@ export class ProjectsPage {
 
   protected readonly products = computed(() => byName(this.store.products()));
   protected readonly clients = computed(() => byName(this.store.clients()));
-  /** Everyone who can be on a team, for the team member filter. */
-  protected readonly members = computed(() =>
-    byName(this.store.activeUsers().filter((user) => TEAM_ROLES.includes(user.role))),
-  );
+  /** Everyone active (anyone can be on a team), for the team member filter. */
+  protected readonly members = computed(() => byName(this.store.activeUsers()));
 
   /**
    * Active projects, and archived ones only while they still have open tasks. Those being worked
@@ -176,15 +174,20 @@ export class ProjectsPage {
     this.openOnly.set(false);
   }
 
+  /** Opens the task list on the project's tasks: the open ones, or all with `withDone`. */
+  protected openTasks(projectId: string, withDone: boolean): void {
+    this.listState.show('all', { projectId, showDone: withDone ? 'yes' : '' });
+    void this.router.navigateByUrl('/tasks');
+  }
+
   /** "Blal Eid and Ahmed Nasser" */
   protected names(people: readonly User[]): string {
     return this.i18n.list(people.map((person) => person.name));
   }
 
-  /** Opens the task list on the project's tasks: the open ones, or all with `withDone`. */
-  protected openTasks(projectId: string, withDone: boolean): void {
-    this.listState.show('all', { projectId, showDone: withDone ? 'yes' : '' });
-    void this.router.navigateByUrl('/tasks');
+  /** The people on a task, by id, as a list in the current language. */
+  protected assigneeNames(ids: readonly string[]): string {
+    return this.i18n.list(ids.map((id) => this.store.userName(id)));
   }
 }
 

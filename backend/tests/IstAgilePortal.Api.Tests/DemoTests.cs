@@ -45,7 +45,7 @@ public sealed class DemoTests(DemoApiFactory api)
         {
             title = "After the reset", description = "A new one.", type = "bug", priority = "medium",
             projectId = "p-fleet-eagle-trans", dueDate = (string?)null, dueTime = (string?)null, location = (string?)null,
-            assigneeId = "u-marawan", estimateMinutes = 60, followUpOf = (string?)null,
+            assigneeIds = new[] { "u-marawan" }, estimateMinutes = 60, followUpOf = (string?)null,
         });
         var body = await created.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(created.IsSuccessStatusCode, body.ToString());

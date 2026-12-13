@@ -5,11 +5,16 @@ import {
   canSeeDailyUpdate,
   managesDailyUpdates,
 } from './daily-updates';
-import { DailyUpdate, Role } from './models';
-import { defaultRolePermissions } from './permissions';
+import { DailyUpdate, RoleId } from './models';
+import { RolePermissions, defaultRolePermissions, permissionsOf } from './permissions';
 
 const matrix = defaultRolePermissions();
-const person = (id: string, role: Role, active = true) => ({ id, role, active });
+const person = (id: string, role: RoleId, active = true, roles: RolePermissions = matrix) => ({
+  id,
+  role,
+  active,
+  permissions: permissionsOf(role, roles),
+});
 
 const KARIM = person('u-karim', 'engineer');
 const BLAL = person('u-blal', 'tech-support');
@@ -34,13 +39,15 @@ function update(fields: Partial<DailyUpdate>): DailyUpdate {
 
 describe('daily update rules', () => {
   it('lets Managers and the Admin write for the team, by default', () => {
-    expect(managesDailyUpdates(ISLAM, matrix)).toBe(true);
-    expect(managesDailyUpdates(person('u-admin', 'admin'), matrix)).toBe(true);
-    expect(managesDailyUpdates(KARIM, matrix)).toBe(false);
-    expect(managesDailyUpdates(BLAL, matrix)).toBe(false);
-    expect(managesDailyUpdates({ ...ISLAM, active: false }, matrix)).toBe(false);
+    expect(managesDailyUpdates(ISLAM)).toBe(true);
+    expect(managesDailyUpdates(person('u-admin', 'admin'))).toBe(true);
+    expect(managesDailyUpdates(KARIM)).toBe(false);
+    expect(managesDailyUpdates(BLAL)).toBe(false);
+    expect(managesDailyUpdates({ ...ISLAM, active: false })).toBe(false);
     // It follows the matrix, not the role.
-    expect(managesDailyUpdates(KARIM, { ...matrix, engineer: ['dailyUpdates.team'] })).toBe(true);
+    expect(
+      managesDailyUpdates(person('u-karim', 'engineer', true, { engineer: ['dailyUpdates.team'] })),
+    ).toBe(true);
   });
 
   it('writes updates only for active engineers and Tech Support', () => {
@@ -53,28 +60,28 @@ describe('daily update rules', () => {
 
   it('shows a person’s update to them, its author and the Managers only', () => {
     const written = update({ authorId: ISLAM.id });
-    expect(canSeeDailyUpdate(written, KARIM, undefined, matrix)).toBe(true);
-    expect(canSeeDailyUpdate(written, ISLAM, undefined, matrix)).toBe(true);
-    expect(canSeeDailyUpdate(written, BLAL, undefined, matrix)).toBe(false);
-    expect(canSeeDailyUpdate(written, { ...KARIM, active: false }, undefined, matrix)).toBe(false);
+    expect(canSeeDailyUpdate(written, KARIM, undefined)).toBe(true);
+    expect(canSeeDailyUpdate(written, ISLAM, undefined)).toBe(true);
+    expect(canSeeDailyUpdate(written, BLAL, undefined)).toBe(false);
+    expect(canSeeDailyUpdate(written, { ...KARIM, active: false }, undefined)).toBe(false);
   });
 
   it('shows a team update to the project’s team', () => {
     const team = update({ userId: null, projectId: 'p-1', authorId: ISLAM.id });
     const project = { memberIds: [KARIM.id, BLAL.id] };
-    expect(canSeeDailyUpdate(team, KARIM, project, matrix)).toBe(true);
-    expect(canSeeDailyUpdate(team, BLAL, project, matrix)).toBe(true);
-    expect(canSeeDailyUpdate(team, OUTSIDER, project, matrix)).toBe(false);
+    expect(canSeeDailyUpdate(team, KARIM, project)).toBe(true);
+    expect(canSeeDailyUpdate(team, BLAL, project)).toBe(true);
+    expect(canSeeDailyUpdate(team, OUTSIDER, project)).toBe(false);
   });
 
   it('lets its author or a Manager change it, not the person it’s about', () => {
     const written = update({ authorId: ISLAM.id });
-    expect(canEditDailyUpdate(written, ISLAM, matrix)).toBe(true);
-    expect(canEditDailyUpdate(written, KARIM, matrix)).toBe(false);
+    expect(canEditDailyUpdate(written, ISLAM)).toBe(true);
+    expect(canEditDailyUpdate(written, KARIM)).toBe(false);
     const own = update({});
-    expect(canEditDailyUpdate(own, KARIM, matrix)).toBe(true);
-    expect(canEditDailyUpdate(own, ISLAM, matrix)).toBe(true);
-    expect(canEditDailyUpdate(own, BLAL, matrix)).toBe(false);
+    expect(canEditDailyUpdate(own, KARIM)).toBe(true);
+    expect(canEditDailyUpdate(own, ISLAM)).toBe(true);
+    expect(canEditDailyUpdate(own, BLAL)).toBe(false);
   });
 
   it('sorts the newest day first, then the latest change', () => {

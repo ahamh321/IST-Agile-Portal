@@ -2,15 +2,32 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { PERMISSIONS, Permission } from '../../core/permissions';
-import { PROFILE_LIMITS, PROFILE_PICTURE_SIZE, PROFILE_PICTURE_TYPES } from '../../core/profile';
+import {
+  PHONE,
+  PROFILE_LIMITS,
+  PROFILE_PICTURE_SIZE,
+  PROFILE_PICTURE_TYPES,
+} from '../../core/profile';
 import { Session } from '../../core/session';
 import { TaskStore } from '../../core/task-store';
 import { isActive } from '../../core/task-workflow';
+import { Task } from '../../core/models';
 import { Avatar } from '../../shared/avatar';
 import { RoleBadge } from '../../shared/badges';
+import { Checks, FormCheck } from '../../shared/form-check';
 import { JobTitleOptions } from '../../shared/job-title-options';
 import { squarePicture } from '../../shared/image';
+import { LocalDatePipe } from '../../shared/local-date-pipe';
 import { Toaster } from '../../shared/toaster';
+import { PeekCard } from '../tasks/task-peek';
+
+/** The API's refusals that are about one field of the form, shown under it. */
+const PROFILE_FIELDS = {
+  'name-required': 'name',
+  'job-title-invalid': 'jobTitle',
+  'phone-invalid': 'phone',
+  'secondary-email-invalid': 'secondaryEmail',
+} as const;
 
 /**
  * The signed-in user's own page: their picture and details, which they edit themselves (email and
@@ -19,7 +36,7 @@ import { Toaster } from '../../shared/toaster';
  */
 @Component({
   selector: 'app-profile-page',
-  imports: [RouterLink, Avatar, JobTitleOptions, RoleBadge],
+  imports: [RouterLink, Avatar, JobTitleOptions, LocalDatePipe, PeekCard, RoleBadge],
   templateUrl: './profile-page.html',
 })
 export class ProfilePage {
@@ -41,6 +58,8 @@ export class ProfilePage {
   protected readonly jobTitle = linkedSignal(() => this.me()?.jobTitle ?? '');
   protected readonly phone = linkedSignal(() => this.me()?.phone ?? '');
   protected readonly bio = linkedSignal(() => this.me()?.bio ?? '');
+  /** A second address to reach them; signing in stays with the main email. */
+  protected readonly secondaryEmail = linkedSignal(() => this.me()?.secondaryEmail ?? '');
   protected readonly changed = computed(() => {
     const me = this.me();
     return (
@@ -48,7 +67,8 @@ export class ProfilePage {
       (this.name() !== me.name ||
         this.jobTitle() !== (me.jobTitle ?? '') ||
         this.phone() !== (me.phone ?? '') ||
-        this.bio() !== (me.bio ?? ''))
+        this.bio() !== (me.bio ?? '') ||
+        this.secondaryEmail() !== (me.secondaryEmail ?? ''))
     );
   });
 
@@ -56,6 +76,26 @@ export class ProfilePage {
   protected readonly pictureBusy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly pictureError = signal<string | null>(null);
+
+  private readonly checks = new Checks(this.i18n);
+  /** Each field's problem, shown in red under it. Only the name is required. */
+  protected readonly check = new FormCheck(
+    computed(() => {
+      const phone = this.phone().trim();
+      const secondary = this.secondaryEmail().trim();
+      const own = this.me()?.email.toLowerCase();
+      return {
+        secondaryEmail:
+          secondary && (this.checks.email(secondary) !== null || secondary.toLowerCase() === own)
+            ? this.t('errors.secondary-email-invalid')
+            : null,
+        name: this.checks.text(this.name(), PROFILE_LIMITS.name),
+        jobTitle: this.checks.jobTitle(this.jobTitle()),
+        phone: phone && !PHONE.test(phone) ? this.t('errors.phone-invalid') : null,
+        bio: this.checks.optionalText(this.bio(), PROFILE_LIMITS.bio),
+      };
+    }),
+  );
 
   protected readonly projects = computed(() => {
     const me = this.me();
@@ -66,10 +106,11 @@ export class ProfilePage {
   protected readonly work = computed(() => {
     const id = this.me()?.id;
     const tasks = this.store.tasks();
+    const mine = (task: Task) => id !== undefined && task.assigneeIds.includes(id);
     return {
       created: tasks.filter((task) => task.createdById === id).length,
-      active: tasks.filter((task) => task.assigneeId === id && isActive(task)).length,
-      done: tasks.filter((task) => task.assigneeId === id && task.status === 'done').length,
+      active: tasks.filter((task) => mine(task) && isActive(task)).length,
+      done: tasks.filter((task) => mine(task) && task.status === 'done').length,
     };
   });
 
@@ -83,6 +124,7 @@ export class ProfilePage {
   }
 
   protected async save(): Promise<void> {
+    if (!this.check.submit()) return;
     this.saving.set(true);
     this.error.set(null);
     try {
@@ -91,10 +133,13 @@ export class ProfilePage {
         jobTitle: this.jobTitle() || null,
         phone: this.phone() || null,
         bio: this.bio() || null,
+        secondaryEmail: this.secondaryEmail().trim() || null,
       });
       this.toaster.show(this.t('profile.saved'));
+      this.check.reset();
     } catch (error) {
-      this.error.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      this.error.set(this.check.refuseFrom(error, PROFILE_FIELDS, message) ? null : message);
     } finally {
       this.saving.set(false);
     }

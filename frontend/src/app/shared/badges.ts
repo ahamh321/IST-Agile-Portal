@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../core/i18n/i18n';
-import { Role, TaskStatus } from '../core/models';
-import { LABEL_COLORS, ROLE_META, STATUS_META } from '../core/task-meta';
+import { RoleId, TaskStatus } from '../core/models';
+import { LABEL_COLORS, STATUS_META, roleColors } from '../core/task-meta';
 import { TaskStore } from '../core/task-store';
 
 const PILL =
@@ -59,8 +59,9 @@ export class TypeBadge {
   template: `<span [class]="classes()">{{ label() }}</span>`,
 })
 export class RoleBadge {
-  readonly role = input.required<Role>();
-  private readonly i18n = inject(I18n);
-  protected readonly label = computed(() => this.i18n.role(this.role()));
-  protected readonly classes = computed(() => `${PILL} ${ROLE_META[this.role()].classes}`);
+  /** A role id: its name shows, in the current language. */
+  readonly role = input.required<RoleId>();
+  private readonly store = inject(TaskStore);
+  protected readonly label = computed(() => this.store.roleName(this.role()));
+  protected readonly classes = computed(() => `${PILL} ${roleColors(this.role()).classes}`);
 }

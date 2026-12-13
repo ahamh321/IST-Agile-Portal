@@ -1,5 +1,6 @@
 import {
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
@@ -8,6 +9,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { byName } from '../../core/collections';
 import { canBeUpdateSubject, managesDailyUpdates, sameSubject } from '../../core/daily-updates';
@@ -17,6 +19,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { TEXT_LIMITS } from '../../core/limits';
 import { DailyUpdate } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
+import { Checks, FormCheck } from '../../shared/form-check';
 import { Modal } from '../../shared/modal';
 
 /**
@@ -24,6 +27,16 @@ import { Modal } from '../../shared/modal';
  * 'p:<projectId>' for a project's team.
  */
 export type UpdateSubjectKey = 'self' | `u:${string}` | `p:${string}`;
+
+/** The API's refusals that are about one field of the form, shown under it. */
+const UPDATE_FIELDS = {
+  'daily-update-person-invalid': 'subject',
+  'date-required': 'date',
+  'invalid-due-date': 'date',
+  'daily-update-future': 'date',
+  'daily-update-exists': 'date',
+  'daily-update-done-required': 'done',
+} as const;
 
 /**
  * Adds a daily update, or edits `update`. Everyone writes their own; Managers also pick a team
@@ -37,17 +50,24 @@ export type UpdateSubjectKey = 'self' | `u:${string}` | `p:${string}`;
       [heading]="editing() ? t('dailyUpdates.form.editTitle') : t('dailyUpdates.form.newTitle')"
       [(open)]="open"
     >
-      <form class="space-y-4" (submit)="$event.preventDefault(); save()">
+      <form class="space-y-4" novalidate (submit)="$event.preventDefault(); save()">
+        @if (addedNext()) {
+          <p class="notice-success" role="status">{{ addedNext() }}</p>
+        }
         <div class="grid gap-4 sm:grid-cols-2">
           @if (manager()) {
             <div>
-              <label for="du-for" class="field-label">{{ t('dailyUpdates.form.for') }}</label>
+              <label for="du-for" class="field-label required">{{
+                t('dailyUpdates.form.for')
+              }}</label>
               <select
                 #forBox
                 id="du-for"
+                aria-required="true"
                 class="field-input"
                 [disabled]="editing() !== null"
-                (change)="pickSubject(forBox.value)"
+                [attr.aria-invalid]="check.invalid('subject')"
+                (change)="pickSubject(forBox.value); check.edited('subject'); check.edited('date')"
               >
                 <option value="self" [selected]="subject() === 'self'">
                   {{ t('dailyUpdates.form.myself') }}
@@ -77,19 +97,30 @@ export type UpdateSubjectKey = 'self' | `u:${string}` | `p:${string}`;
                   </optgroup>
                 }
               </select>
+              @if (check.message('subject'); as problem) {
+                <p class="field-error" role="alert">{{ problem }}</p>
+              }
             </div>
           }
           <div>
-            <label for="du-date" class="field-label">{{ t('dailyUpdates.form.date') }}</label>
+            <label for="du-date" class="field-label required">{{
+              t('dailyUpdates.form.date')
+            }}</label>
             <input
               #dateBox
               id="du-date"
               type="date"
+              aria-required="true"
               class="field-input"
               [max]="today"
+              [attr.aria-invalid]="check.invalid('date')"
               [value]="date()"
-              (input)="date.set(dateBox.value)"
+              (input)="date.set(dateBox.value); check.edited('date')"
+              (blur)="check.touch('date')"
             />
+            @if (check.message('date'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
         </div>
 
@@ -110,58 +141,77 @@ export type UpdateSubjectKey = 'self' | `u:${string}` | `p:${string}`;
         }
 
         <div>
-          <label for="du-done" class="field-label">{{ t('dailyUpdates.form.done') }}</label>
+          <label for="du-done" class="field-label required">{{
+            t('dailyUpdates.form.done')
+          }}</label>
           <textarea
             #doneBox
             id="du-done"
             rows="3"
             dir="auto"
+            aria-required="true"
             class="field-input"
             [attr.maxlength]="limits.note"
+            [attr.aria-invalid]="check.invalid('done')"
             [placeholder]="t('dailyUpdates.form.donePlaceholder')"
             [value]="done()"
-            (input)="done.set(doneBox.value)"
+            (input)="done.set(doneBox.value); check.edited('done')"
+            (blur)="check.touch('done')"
           ></textarea>
+          @if (check.message('done'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
-        <div>
-          <label for="du-next" class="field-label"
-            >{{ t('dailyUpdates.form.next') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span></label
-          >
-          <textarea
-            #nextBox
-            id="du-next"
-            rows="2"
-            dir="auto"
-            class="field-input"
-            [attr.maxlength]="limits.note"
-            [placeholder]="t('dailyUpdates.form.nextPlaceholder')"
-            [value]="next()"
-            (input)="next.set(nextBox.value)"
-          ></textarea>
-        </div>
-        <div>
-          <label for="du-blockers" class="field-label"
-            >{{ t('dailyUpdates.form.blockers') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span></label
-          >
-          <textarea
-            #blockersBox
-            id="du-blockers"
-            rows="2"
-            dir="auto"
-            class="field-input"
-            aria-describedby="du-blockers-hint"
-            [attr.maxlength]="limits.note"
-            [value]="blockers()"
-            (input)="blockers.set(blockersBox.value)"
-          ></textarea>
-          <p id="du-blockers-hint" class="field-hint">{{ t('dailyUpdates.form.blockersHint') }}</p>
-        </div>
+        <!-- Optional details show only when editing: adding asks for what was done -->
+        @if (editing()) {
+          <div>
+            <label for="du-next" class="field-label"
+              >{{ t('dailyUpdates.form.next') }}
+              <span class="field-optional">{{ t('common.optional') }}</span></label
+            >
+            <textarea
+              #nextBox
+              id="du-next"
+              rows="2"
+              dir="auto"
+              class="field-input"
+              [attr.maxlength]="limits.note"
+              [attr.aria-invalid]="check.invalid('next')"
+              [placeholder]="t('dailyUpdates.form.nextPlaceholder')"
+              [value]="next()"
+              (input)="next.set(nextBox.value); check.edited('next')"
+              (blur)="check.touch('next')"
+            ></textarea>
+            @if (check.message('next'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+          <div>
+            <label for="du-blockers" class="field-label"
+              >{{ t('dailyUpdates.form.blockers') }}
+              <span class="field-optional">{{ t('common.optional') }}</span></label
+            >
+            <textarea
+              #blockersBox
+              id="du-blockers"
+              rows="2"
+              dir="auto"
+              class="field-input"
+              aria-describedby="du-blockers-hint"
+              [attr.maxlength]="limits.note"
+              [attr.aria-invalid]="check.invalid('blockers')"
+              [value]="blockers()"
+              (input)="blockers.set(blockersBox.value); check.edited('blockers')"
+              (blur)="check.touch('blockers')"
+            ></textarea>
+            @if (check.message('blockers'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+            <p id="du-blockers-hint" class="field-hint">
+              {{ t('dailyUpdates.form.blockersHint') }}
+            </p>
+          </div>
+        }
 
         @if (error()) {
           <p class="error-text" role="alert">{{ error() }}</p>
@@ -170,11 +220,17 @@ export type UpdateSubjectKey = 'self' | `u:${string}` | `p:${string}`;
           <button type="button" class="btn-secondary" (click)="open.set(false)">
             {{ t('common.cancel') }}
           </button>
-          <button
-            type="submit"
-            class="btn-primary"
-            [disabled]="saving() || !done().trim() || !date() || existing() !== null"
-          >
+          @if (canAddAnother()) {
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="saving() || existing() !== null"
+              (click)="save(true)"
+            >
+              {{ t('common.saveAndAddAnother') }}
+            </button>
+          }
+          <button type="submit" class="btn-primary" [disabled]="saving() || existing() !== null">
             {{ saving() ? t('dailyUpdates.form.saving') : t('dailyUpdates.form.save') }}
           </button>
         </div>
@@ -195,9 +251,7 @@ export class DailyUpdateFormDialog {
   protected readonly today = todayKey();
 
   /** Writes for team members and project teams too. */
-  protected readonly manager = computed(() =>
-    managesDailyUpdates(this.store.currentUser(), this.store.rolePermissions()),
-  );
+  protected readonly manager = computed(() => managesDailyUpdates(this.store.currentUser()));
   /** Active Tech Support members and engineers, besides the Manager themselves. */
   protected readonly people = computed(() => {
     const me = this.store.currentUser()?.id;
@@ -224,6 +278,29 @@ export class DailyUpdateFormDialog {
   protected readonly blockers = signal('');
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** After "Save & add another": whose update was just added, shown in the emptied form. */
+  protected readonly addedNext = signal<string | null>(null);
+  private readonly doneBox = viewChild<ElementRef<HTMLTextAreaElement>>('doneBox');
+
+  /** A Manager adding one for someone else or a team can go on to the next person or team. */
+  protected readonly canAddAnother = computed(
+    () => this.manager() && this.editing() === null && this.subject() !== 'self',
+  );
+
+  private readonly checks = new Checks(this.i18n);
+  /** Each field's problem, shown in red under it. */
+  protected readonly check = new FormCheck(
+    computed(() => ({
+      subject: null,
+      date: this.checks.first(
+        this.checks.required(this.date()),
+        this.date() > todayKey() ? this.t('validation.dateFuture') : null,
+      ),
+      done: this.checks.text(this.done(), TEXT_LIMITS.note),
+      next: this.checks.optionalText(this.next(), TEXT_LIMITS.note),
+      blockers: this.checks.optionalText(this.blockers(), TEXT_LIMITS.note),
+    })),
+  );
 
   /** When adding: the update this person or team already has for the chosen day, if any. */
   protected readonly existing = computed(() => {
@@ -253,6 +330,8 @@ export class DailyUpdateFormDialog {
           this.blockers.set('');
         }
         this.error.set(null);
+        this.addedNext.set(null);
+        this.check.reset();
       });
     });
   }
@@ -272,6 +351,8 @@ export class DailyUpdateFormDialog {
     this.next.set(update.next);
     this.blockers.set(update.blockers);
     this.error.set(null);
+    this.addedNext.set(null);
+    this.check.reset();
   }
 
   protected pickSubject(value: string): void {
@@ -287,7 +368,13 @@ export class DailyUpdateFormDialog {
     return { userId: this.store.currentUser()?.id ?? null, projectId: null };
   }
 
-  protected async save(): Promise<void> {
+  /**
+   * Saves the update. `addAnother` (a Manager adding one for someone else or a team) keeps the
+   * form open on the same day, emptied for the next person or team.
+   */
+  protected async save(addAnother = false): Promise<void> {
+    this.addedNext.set(null);
+    if (!this.check.submit()) return;
     this.saving.set(true);
     this.error.set(null);
     const input: DailyUpdateInput = {
@@ -302,12 +389,37 @@ export class DailyUpdateFormDialog {
       const update = current
         ? await this.store.updateDailyUpdate(current.id, input)
         : await this.store.createDailyUpdate(input);
-      this.open.set(false);
       this.saved.emit(update);
+      if (addAnother && !current) {
+        this.startNext();
+        return;
+      }
+      this.open.set(false);
     } catch (error) {
-      this.error.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      this.error.set(this.check.refuseFrom(error, UPDATE_FIELDS, message) ? null : message);
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** Empties the texts for the next person or team, keeping the day. */
+  private startNext(): void {
+    const added = this.subjectName();
+    this.done.set('');
+    this.next.set('');
+    this.blockers.set('');
+    this.check.reset();
+    this.addedNext.set(this.t('validation.addedNext', { name: added }));
+    setTimeout(() => this.doneBox()?.nativeElement.focus());
+  }
+
+  /** Who the chosen subject is, as the "For" select shows it. */
+  private subjectName(): string {
+    const { userId, projectId } = this.subjectFields();
+    if (projectId) {
+      return this.t('dailyUpdates.teamOf', { project: this.store.project(projectId)?.name ?? '' });
+    }
+    return this.store.user(userId ?? '')?.name ?? '';
   }
 }

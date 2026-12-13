@@ -14,8 +14,9 @@ import {
   homeUrl,
   passwordChosenGuard,
   permissionGuard,
-  roleGuard,
+  taskCreatorGuard,
 } from './auth-guards';
+import { defaultRolePermissions, permissionsOf } from './permissions';
 import { Session } from './session';
 
 const route = (id?: string) =>
@@ -38,10 +39,16 @@ describe('auth guards', () => {
   });
 
   it('homeUrl starts Managers and the Admin on the dashboard, others on tasks', () => {
-    expect(homeUrl('manager')).toBe('/admin');
-    expect(homeUrl('admin')).toBe('/admin');
-    expect(homeUrl('engineer')).toBe('/tasks');
-    expect(homeUrl('tech-support')).toBe('/tasks');
+    const as = (role: string) => ({
+      active: true,
+      permissions: permissionsOf(role, defaultRolePermissions()),
+    });
+    expect(homeUrl(as('manager'))).toBe('/admin');
+    expect(homeUrl(as('admin'))).toBe('/admin');
+    expect(homeUrl(as('engineer'))).toBe('/tasks');
+    expect(homeUrl(as('tech-support'))).toBe('/tasks');
+    // A role the Admin added with the dashboard starts there too.
+    expect(homeUrl({ active: true, permissions: ['dashboard.view'] })).toBe('/admin');
   });
 
   it('authGuard sends visitors who are signed out to the sign-in page', async () => {
@@ -50,8 +57,8 @@ describe('auth guards', () => {
     expect(run(() => authGuard(route(), state('/tasks')))).toBe(true);
   });
 
-  it('roleGuard lets only the listed roles in', async () => {
-    const guard = roleGuard('tech-support', 'manager', 'admin');
+  it('taskCreatorGuard lets in only people who create tasks', async () => {
+    const guard = taskCreatorGuard;
     expect(run(() => guard(route(), state('/tasks/new')))).toBe('/tasks'); // signed out
     await signInAndLoad('u-karim');
     expect(run(() => guard(route(), state('/tasks/new')))).toBe('/tasks');
@@ -90,7 +97,7 @@ describe('auth guards', () => {
 
   it('canEditTaskGuard keeps engineers out of editing', async () => {
     const store = await signInAndLoad('u-karim');
-    const task = store.tasks().find((candidate) => candidate.assigneeId === 'u-karim')!;
+    const task = store.tasks().find((candidate) => candidate.assigneeIds.includes('u-karim'))!;
     expect(run(() => canEditTaskGuard(route(task.id), state(`/tasks/${task.id}/edit`)))).toBe(
       `/tasks/${task.id}`,
     );

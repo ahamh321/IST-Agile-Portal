@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { TaskStore } from '../../core/task-store';
 import { LabelListSection } from './label-list-section';
+import { LookupListsSection } from './lookup-lists-section';
 import { NamedListSection } from './named-list-section';
 import { PeopleSection } from './people-section';
 import { ProjectsSection } from './projects-section';
@@ -14,6 +15,7 @@ type Section =
   | 'projects'
   | 'products'
   | 'clients'
+  | 'project-lists'
   | 'types'
   | 'priorities'
   | 'roles'
@@ -23,6 +25,7 @@ const SECTIONS: readonly Section[] = [
   'projects',
   'products',
   'clients',
+  'project-lists',
   'types',
   'priorities',
   'roles',
@@ -39,6 +42,7 @@ const SECTIONS: readonly Section[] = [
   imports: [
     RouterLink,
     LabelListSection,
+    LookupListsSection,
     NamedListSection,
     PeopleSection,
     ProjectsSection,
@@ -67,6 +71,7 @@ export class MasterDataPage {
       projects: this.store.projects().length,
       products: this.store.products().length,
       clients: this.store.clients().length,
+      'project-lists': this.store.projectLookups().length,
       types: this.store.taskTypes().length,
       priorities: this.store.priorities().length,
       roles: null,
@@ -74,7 +79,7 @@ export class MasterDataPage {
     };
     return SECTIONS.map((id) => ({
       id,
-      label: this.t(`masterData.tabs.${id}`),
+      label: this.t(`masterData.tabs.${id === 'project-lists' ? 'projectLists' : id}`),
       count: counts[id],
     }));
   });

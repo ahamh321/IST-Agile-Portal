@@ -4,80 +4,94 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IstAgilePortal.Api.Security;
 
-/// <summary>The role codes the workflow is built on (table Roles).</summary>
+/// <summary>
+/// Roles are data the Admin defines (table Roles); only 'admin' is fixed. TaskType.DoneBy keeps
+/// the old role names as its two values: 'engineer' (people with tasks.work) and 'tech-support'
+/// (people with trips.work).
+/// </summary>
 public static class Roles
 {
+    public const string Admin = "admin";
+
+    /// <summary>TaskType.DoneBy values.</summary>
+    public const string DoneByWorkers = "engineer";
+    public const string DoneByTrips = "tech-support";
+
+    /// <summary>The roles that started the portal (they can be renamed or deleted, except admin).</summary>
     public const string TechSupport = "tech-support";
     public const string Engineer = "engineer";
     public const string Manager = "manager";
-    public const string Admin = "admin";
 
-    public static readonly string[] All = [TechSupport, Engineer, Manager, Admin];
-    /// <summary>The roles a project's team is made of.</summary>
-    public static readonly string[] Team = [TechSupport, Engineer];
+    /// <summary>The permission a type's assignee needs (TaskType.DoneBy).</summary>
+    public static string WorkPermission(string doneBy) =>
+        doneBy == DoneByTrips ? PermissionCodes.TripsWork : PermissionCodes.TasksWork;
 
-    /// <summary>Managers and the Admin run the workflow and the master data.</summary>
-    public static bool CanManage(string role) => role is Manager or Admin;
+    /// <summary>Whether someone does work: tasks or trips (project teams take anyone).</summary>
+    public static bool DoesWork(User user) =>
+        user.Has(PermissionCodes.TasksWork) || user.Has(PermissionCodes.TripsWork);
 
-    /// <summary>
-    /// The roles <paramref name="actorRole"/> can give people. Only the Admin adds or changes
-    /// Managers, and nobody can make another Admin.
-    /// </summary>
-    public static string[] Assignable(string actorRole) => actorRole switch
-    {
-        Admin => [TechSupport, Manager, Engineer],
-        Manager => [TechSupport, Engineer],
-        _ => [],
-    };
+    /// <summary>Approving, assigning, holds, deleting any task: what Managers did.</summary>
+    public static bool CanManage(User user) => user.Has(PermissionCodes.TasksManage);
 }
 
 /// <summary>Every permission (table Permissions), as in the frontend's permissions.ts.</summary>
 public static class PermissionCodes
 {
+    public const string TasksCreate = "tasks.create";
+    public const string TasksManage = "tasks.manage";
+    public const string TasksWork = "tasks.work";
+    public const string TripsWork = "trips.work";
     public const string DashboardView = "dashboard.view";
     public const string MasterDataManage = "masterData.manage";
     public const string PeopleResetPassword = "people.resetPassword";
     public const string RbacManage = "rbac.manage";
     public const string DailyUpdatesTeam = "dailyUpdates.team";
 
+    /// <summary>A person's individual setting for a permission (UserPermissionOverrides.Effect, and "inherit": no row).</summary>
+    public const string Allow = "allow";
+    public const string Deny = "deny";
+    public const string Inherit = "inherit";
+
     /// <summary>Only the Admin changes the matrix itself, and it can't be given to another role.</summary>
     public static readonly string[] AdminOnly = [RbacManage];
 
-    /// <summary>Locked so nobody is locked out: the Admin has everything, Admin-only goes to nobody else.</summary>
+    /// <summary>
+    /// What the Admin never has: the Admin isn't on project teams and isn't given tasks
+    /// (it can still assign anyone).
+    /// </summary>
+    public static readonly string[] NotAdmin = [TasksWork, TripsWork];
+
+    /// <summary>The Admin's locked column: every permission except <see cref="NotAdmin"/>.</summary>
+    public static bool AdminHas(string permission) => !NotAdmin.Contains(permission);
+
+    /// <summary>
+    /// Locked so nobody is locked out: the Admin's column is fixed (everything except
+    /// <see cref="NotAdmin"/>), and Admin-only goes to nobody else.
+    /// </summary>
     public static bool IsLocked(string role, string permission) =>
         role == Roles.Admin || AdminOnly.Contains(permission);
 }
 
 /// <summary>The signed-in user of this request, and what they may do.</summary>
-public sealed class CurrentUser(IHttpContextAccessor accessor, PortalDbContext db)
+public sealed class CurrentUser(IHttpContextAccessor accessor)
 {
-    private Dictionary<string, HashSet<string>>? matrix;
-
     /// <summary>The signed-in user (tracked, so changes to it are saved), or null.</summary>
     public User? Signed => accessor.HttpContext?.Items[SessionAuthenticationHandler.UserItem] as User;
 
     /// <summary>The signed-in user, or "sign-in-required".</summary>
     public User Actor => Signed ?? throw new ApiException("sign-in-required");
 
-    public bool IsManager => Roles.CanManage(Actor.RoleCode);
-
-    public async Task<Dictionary<string, HashSet<string>>> MatrixAsync()
-    {
-        if (matrix is not null) return matrix;
-        var rows = await db.RolePermissions.AsNoTracking().ToListAsync();
-        matrix = Roles.All.ToDictionary(
-            role => role,
-            role => rows.Where(r => r.RoleCode == role).Select(r => r.PermissionCode).ToHashSet());
-        return matrix;
-    }
+    /// <summary>Whether they run the task workflow (tasks.manage).</summary>
+    public bool IsManager => Actor.IsActive && Roles.CanManage(Actor);
 
     /// <summary>Whether the signed-in user has <paramref name="permission"/> (deactivated people have none).</summary>
-    public async Task<bool> CanAsync(string permission)
+    public Task<bool> CanAsync(string permission)
     {
         var user = Actor;
-        if (!user.IsActive) return false;
-        if (user.RoleCode == Roles.Admin) return true;
-        return (await MatrixAsync()).TryGetValue(user.RoleCode, out var granted) && granted.Contains(permission);
+        if (!user.IsActive) return Task.FromResult(false);
+        if (user.RoleCode == Roles.Admin) return Task.FromResult(PermissionCodes.AdminHas(permission));
+        if (PermissionCodes.AdminOnly.Contains(permission)) return Task.FromResult(false);
+        return Task.FromResult(user.Has(permission));
     }
 
     /// <summary>The signed-in user, if they have the permission; otherwise <paramref name="code"/>.</summary>
@@ -91,7 +105,7 @@ public sealed class CurrentUser(IHttpContextAccessor accessor, PortalDbContext d
     public User RequireManager(string code = "admin-only")
     {
         var user = Actor;
-        if (!Roles.CanManage(user.RoleCode)) throw new ApiException(code);
+        if (!user.IsActive || !Roles.CanManage(user)) throw new ApiException(code);
         return user;
     }
 }

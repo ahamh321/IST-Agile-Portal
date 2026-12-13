@@ -39,7 +39,7 @@ public sealed class PlanningTests(PortalApiFactory api)
         var task = await Ok(manager.PostAsJsonAsync("/api/tasks", new
         {
             title = "Planned work", description = "In the sprint.", type = "feature", priority = "low", projectId = "p-yard-egyco",
-            dueDate = (string?)null, dueTime = (string?)null, location = (string?)null, assigneeId = "u-karim", estimateMinutes = 60, followUpOf = (string?)null,
+            dueDate = (string?)null, dueTime = (string?)null, location = (string?)null, assigneeIds = new[] { "u-karim" }, estimateMinutes = 60, followUpOf = (string?)null,
         }));
         var taskId = task.GetProperty("task").GetProperty("id").GetString();
         var planned = await Ok(manager.PutAsJsonAsync($"/api/tasks/{taskId}/plan", new { sprintId = id, storyPoints = 5 }));
@@ -76,9 +76,13 @@ public sealed class PlanningTests(PortalApiFactory api)
         Assert.Equal(2, updated.GetProperty("version").GetInt32());
         Assert.Equal(steps[1].GetProperty("id").GetString(), updated.GetProperty("steps")[0].GetProperty("id").GetString());
 
+        // Only a submitted SOP is approved or rejected.
+        Assert.Equal("sop-not-allowed", await (await manager.PostAsync($"/api/sops/{id}/approve", null)).ErrorCode(HttpStatusCode.BadRequest));
         await Ok(manager.PostAsync($"/api/sops/{id}/submit", null));
+        Assert.Equal("sop-not-allowed", await (await manager.PostAsync($"/api/sops/{id}/submit", null)).ErrorCode(HttpStatusCode.BadRequest));
         var approved = await Ok(manager.PostAsync($"/api/sops/{id}/approve", null));
         Assert.Equal("approved", approved.GetProperty("status").GetString());
+        Assert.Equal("sop-not-allowed", await (await manager.PostAsJsonAsync($"/api/sops/{id}/reject", new { reason = "Too late" })).ErrorCode(HttpStatusCode.BadRequest));
         Assert.Equal(["Initial version", "Reordered", "Submitted for approval", "Approved SOP"],
             approved.GetProperty("revisions").EnumerateArray().Select(r => r.GetProperty("summary").GetString()));
     }

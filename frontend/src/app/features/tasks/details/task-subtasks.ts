@@ -7,7 +7,8 @@ import { Task } from '../../../core/models';
 import { Session } from '../../../core/session';
 import { TaskStore } from '../../../core/task-store';
 import { isFinal } from '../../../core/task-workflow';
-import { Avatar } from '../../../shared/avatar';
+import { AssigneeList } from '../../../shared/assignee-list';
+import { Checks, FormCheck } from '../../../shared/form-check';
 import { StatusBadge } from '../../../shared/badges';
 import { TaskLink } from '../task-peek';
 
@@ -28,7 +29,7 @@ interface Row {
  */
 @Component({
   selector: 'app-task-subtasks',
-  imports: [TaskLink, Avatar, StatusBadge],
+  imports: [TaskLink, AssigneeList, StatusBadge],
   templateUrl: './task-subtasks.html',
 })
 export class TaskSubtasks {
@@ -76,14 +77,27 @@ export class TaskSubtasks {
   protected readonly error = signal<string | null>(null);
   private nextKey = 1;
 
-  protected readonly ready = computed(
-    () =>
-      this.rows().length > 0 &&
-      this.rows().every((row) => row.title.trim() !== '' && row.assigneeId !== ''),
+  private readonly checks = new Checks(this.i18n);
+  /**
+   * Each row's problems, shown in red under its fields. The fields are named after the row's key
+   * (`title-3`, `assignee-3`, `hours-3`, `due-3`), since rows come and go.
+   */
+  protected readonly check = new FormCheck<string>(
+    computed(() => {
+      const problems: Record<string, string | null> = {};
+      for (const row of this.rows()) {
+        problems[`title-${row.key}`] = this.checks.text(row.title, TEXT_LIMITS.title);
+        problems[`assignee-${row.key}`] = row.assigneeId ? null : this.t('form.engineerError');
+        problems[`hours-${row.key}`] = this.checks.number(row.hours, 0.5, 200);
+        problems[`due-${row.key}`] = this.checks.dateFrom(row.dueDate, this.today);
+      }
+      return problems;
+    }),
   );
 
   protected startSplit(): void {
     this.error.set(null);
+    this.check.reset();
     this.rows.set([this.newRow(), this.newRow()]);
     this.splitting.set(true);
   }
@@ -103,10 +117,12 @@ export class TaskSubtasks {
   }
 
   protected async save(): Promise<void> {
+    if (this.rows().length === 0 || !this.check.submit()) return;
     const subtasks: SubtaskInput[] = this.rows().map((row) => ({
       title: row.title,
       description: '',
-      assigneeId: row.assigneeId,
+      // One person per subtask here; more can be added on the subtask (People).
+      assigneeIds: [row.assigneeId],
       estimateMinutes: row.hours.trim() === '' ? null : Math.round(Number(row.hours) * 60),
       dueDate: row.dueDate || null,
     }));

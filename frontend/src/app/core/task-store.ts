@@ -4,13 +4,17 @@ import {
   AttachmentContent,
   AttachmentUpload,
   ChecklistItemInput,
+  ClientInput,
   DailyUpdateInput,
   DelayInput,
   LabelInput,
   MeetingInput,
   NamedItemInput,
+  NewClientInput,
+  NewRoleInput,
   NewLabelInput,
   NewNamedItemInput,
+  NewProjectLookupInput,
   NewProjectInput,
   NewTaskInput,
   NewUserInput,
@@ -18,6 +22,8 @@ import {
   PortalData,
   ProfileInput,
   ProjectInput,
+  ProjectLookupInput,
+  RoleInput,
   RequirementImportItem,
   RequirementInput,
   SopInput,
@@ -28,6 +34,7 @@ import {
   TaskPlanInput,
   TrackerTaskStatus,
   UserInput,
+  PermissionOverrideInput,
 } from './data/portal-api';
 import { byNewestDay } from './daily-updates';
 import { I18n } from './i18n/i18n';
@@ -40,6 +47,10 @@ import {
   Product,
   Project,
   ProjectDelay,
+  ProjectLookup,
+  ProjectLookupKind,
+  Role,
+  RoleId,
   DailyUpdate,
   Requirement,
   Sop,
@@ -50,15 +61,44 @@ import {
   TaskLinkType,
   TaskType,
   User,
+  UserAccess,
 } from './models';
-import { Permission, RolePermissions, defaultRolePermissions, hasPermission } from './permissions';
+import {
+  BUILT_IN_ROLES,
+  Permission,
+  RolePermissions,
+  assignableRoles,
+  defaultRolePermissions,
+  doesTasks,
+  goesOnTrips,
+  hasPermission,
+  roleLabel,
+} from './permissions';
 import { Session } from './session';
 import { canAssign, isActive, isOnTeam, openQuestions } from './task-workflow';
 import { DEFAULT_ESTIMATE_MINUTES, DEFAULT_WORK_SCHEDULE } from './time-tracking';
 
-/** A project's team, split by role, each list by name. */
+/** People who share a role, for lists grouped by role (see `TaskStore.groupByRole`). */
+export interface RoleGroup {
+  roleId: RoleId;
+  /** The role's name in the current language. */
+  name: string;
+  /** By name. */
+  people: User[];
+}
+
+/**
+ * A project's team, each list by name. Anyone can be on a team; `techSupport` and `engineers`
+ * are who of them can be given its trips and its other tasks.
+ */
 export interface ProjectTeamMembers {
+  /** Everyone on the team. */
+  members: User[];
+  /** The same, grouped under their role (see `TaskStore.groupByRole`). */
+  byRole: RoleGroup[];
+  /** People who go on trips but don't do tasks. */
   techSupport: User[];
+  /** People who do tasks. */
   engineers: User[];
 }
 
@@ -101,6 +141,8 @@ export class TaskStore {
       workSchedule: DEFAULT_WORK_SCHEDULE,
     },
     phases: [],
+    projectLookups: [],
+    roles: [],
     tasks: [],
     activity: [],
     notifications: [],
@@ -127,10 +169,11 @@ export class TaskStore {
   readonly currentUser = this.session.currentUser;
   readonly users = computed(() => this.state().users);
   readonly activeUsers = computed(() => this.users().filter((user) => user.active));
-  /** The engineers tasks can be given to (active ones). Filters use every engineer. */
-  readonly engineers = computed(() =>
-    this.activeUsers().filter((user) => user.role === 'engineer'),
-  );
+  /**
+   * The active people who do tasks (tasks.work): who engineers' tasks can be given to. Filters
+   * use everyone.
+   */
+  readonly engineers = computed(() => this.activeUsers().filter((user) => doesTasks(user)));
   /** IST's products: Forwarding, Shipping, Fleet… */
   readonly products = computed(() => this.state().products);
   readonly activeProducts = computed(() => this.products().filter((product) => product.active));
@@ -155,6 +198,58 @@ export class TaskStore {
   );
   readonly settings = computed(() => this.state().settings);
   readonly phases = computed(() => this.state().phases);
+  /** Management levels, support levels and programmes, archived ones included. */
+  readonly projectLookups = computed(() => this.state().projectLookups);
+  /** Every role (see Role), archived ones included, in the order they were added. */
+  readonly roles = computed(() => this.state().roles);
+  /** The roles that can be given to someone now (the Admin's included: filter it as needed). */
+  readonly activeRoles = computed(() => this.roles().filter((role) => role.active));
+  /** The roles the signed-in user may give people in Master data (see assignableRoles). */
+  readonly assignableRoles = computed(() => {
+    const me = this.currentUser();
+    return me ? assignableRoles(me, this.roles(), this.rolePermissions()) : [];
+  });
+  private readonly lookupsById = computed(() => byId(this.projectLookups()));
+  private readonly rolesById = computed(() => byId(this.roles()));
+
+  /** One kind of lookup list, archived entries included (for names and filters), A to Z. */
+  lookups(kind: ProjectLookupKind): ProjectLookup[] {
+    return this.projectLookups()
+      .filter((item) => item.kind === kind)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** The entries of one kind a project can newly choose, A to Z. */
+  activeLookups(kind: ProjectLookupKind): ProjectLookup[] {
+    return this.lookups(kind).filter((item) => item.active);
+  }
+
+  lookup(id: string | null | undefined): ProjectLookup | undefined {
+    return id ? this.lookupsById().get(id) : undefined;
+  }
+
+  /** A lookup's name, or '—'. */
+  lookupName(id: string | null | undefined): string {
+    return this.lookup(id)?.name ?? '—';
+  }
+
+  /** A project's subprojects (archived ones included), by name. */
+  subprojectsOf(projectId: string): Project[] {
+    return this.projects()
+      .filter((project) => project.parentId === projectId)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  role(id: string | null | undefined): Role | undefined {
+    return id ? this.rolesById().get(id) : undefined;
+  }
+
+  /** A role's name in the current language: of a person (their role) or of a role id. */
+  roleName(roleOf: Pick<User, 'role'> | RoleId): string {
+    const id = typeof roleOf === 'string' ? roleOf : roleOf.role;
+    const role = this.role(id);
+    return role ? roleLabel(role, this.i18n.lang()) : id;
+  }
 
   readonly tasks = computed(() => this.state().tasks);
   readonly activity = computed(() => this.state().activity);
@@ -180,7 +275,9 @@ export class TaskStore {
    */
   can(permission: Permission): boolean {
     const user = this.session.currentUser();
-    return hasPermission(user, permission, this.rolePermissions());
+    // Reading the matrix makes callers update when the Admin changes it (the store reloads).
+    this.rolePermissions();
+    return hasPermission(user, permission);
   }
   /** The sprint under way, if any (only one at a time). */
   readonly activeSprint = computed(() =>
@@ -245,9 +342,9 @@ export class TaskStore {
   readonly activeTaskCounts = computed<ReadonlyMap<string, number>>(() => {
     const counts = new Map<string, number>();
     for (const task of this.tasks()) {
-      if (task.assigneeId && isActive(task)) {
-        counts.set(task.assigneeId, (counts.get(task.assigneeId) ?? 0) + 1);
-      }
+      // A shared task counts for each person on it.
+      if (!isActive(task)) continue;
+      for (const id of task.assigneeIds) counts.set(id, (counts.get(id) ?? 0) + 1);
     }
     return counts;
   });
@@ -323,16 +420,44 @@ export class TaskStore {
     return clientId ? this.clientsById().get(clientId) : undefined;
   }
 
-  /** Who is on a project's team, Tech Support and engineers apart, by name. */
+  /** Who is on a project's team: everyone, by role, and who can take its trips and tasks. */
   projectTeam(projectId: string | null): ProjectTeamMembers {
     const members = (this.project(projectId)?.memberIds ?? [])
       .map((id) => this.usersById().get(id))
       .filter((user) => user !== undefined)
       .sort((a, b) => a.name.localeCompare(b.name));
     return {
-      techSupport: members.filter((user) => user.role === 'tech-support'),
-      engineers: members.filter((user) => user.role === 'engineer'),
+      members,
+      byRole: this.groupByRole(members),
+      // People who go on trips, then people who do tasks (someone who does both counts there).
+      techSupport: members.filter((user) => goesOnTrips(user) && !doesTasks(user)),
+      engineers: members.filter((user) => doesTasks(user)),
     };
+  }
+
+  /**
+   * People grouped under their role, for lists such as the team pickers: the built-in roles
+   * first, in their usual order (Tech Support, Software Engineer, Manager, Admin), then the
+   * others by name in the current language. Each group by name; roles nobody has are left out.
+   */
+  groupByRole(people: readonly User[]): RoleGroup[] {
+    const groups = new Map<RoleId, User[]>();
+    for (const person of people) {
+      const list = groups.get(person.role);
+      if (list) list.push(person);
+      else groups.set(person.role, [person]);
+    }
+    const builtIn = (id: RoleId) => {
+      const index = BUILT_IN_ROLES.findIndex((role) => role.id === id);
+      return index === -1 ? BUILT_IN_ROLES.length : index;
+    };
+    return [...groups]
+      .map(([roleId, members]) => ({
+        roleId,
+        name: this.roleName(roleId),
+        people: [...members].sort((a, b) => a.name.localeCompare(b.name)),
+      }))
+      .sort((a, b) => builtIn(a.roleId) - builtIn(b.roleId) || a.name.localeCompare(b.name));
   }
 
   /** The projects whose team `userId` is on, by name. */
@@ -503,13 +628,13 @@ export class TaskStore {
     return phases;
   }
 
-  async createClient(input: NewNamedItemInput): Promise<Client> {
+  async createClient(input: NewClientInput): Promise<Client> {
     const client = await this.api.createClient(input);
     this.patch({ clients: [...this.clients(), client] });
     return client;
   }
 
-  async updateClient(clientId: string, input: NamedItemInput): Promise<Client> {
+  async updateClient(clientId: string, input: ClientInput): Promise<Client> {
     const client = await this.api.updateClient(clientId, input);
     this.patch({ clients: replace(this.clients(), client) });
     return client;
@@ -518,6 +643,43 @@ export class TaskStore {
   async deleteClient(clientId: string): Promise<void> {
     await this.api.deleteClient(clientId);
     this.patch({ clients: remove(this.clients(), clientId) });
+  }
+
+  async createProjectLookup(input: NewProjectLookupInput): Promise<ProjectLookup> {
+    const lookup = await this.api.createProjectLookup(input);
+    this.patch({ projectLookups: [...this.projectLookups(), lookup] });
+    return lookup;
+  }
+
+  async updateProjectLookup(lookupId: string, input: ProjectLookupInput): Promise<ProjectLookup> {
+    const lookup = await this.api.updateProjectLookup(lookupId, input);
+    this.patch({ projectLookups: replace(this.projectLookups(), lookup) });
+    return lookup;
+  }
+
+  async deleteProjectLookup(lookupId: string): Promise<void> {
+    await this.api.deleteProjectLookup(lookupId);
+    this.patch({ projectLookups: remove(this.projectLookups(), lookupId) });
+  }
+
+  /** Admin: adds a role, then reloads, since it also adds its (empty) column to the matrix. */
+  async createRole(input: NewRoleInput): Promise<Role> {
+    const role = await this.api.createRole(input);
+    await this.load();
+    return role;
+  }
+
+  /** Admin: renames or archives a role. */
+  async updateRole(roleId: string, input: RoleInput): Promise<Role> {
+    const role = await this.api.updateRole(roleId, input);
+    this.patch({ roles: replace(this.roles(), role) });
+    return role;
+  }
+
+  /** Admin: deletes a role nobody has, then reloads (its column leaves the matrix). */
+  async deleteRole(roleId: string): Promise<void> {
+    await this.api.deleteRole(roleId);
+    await this.load();
   }
 
   async createTaskType(input: NewLabelInput): Promise<TaskType> {
@@ -625,8 +787,12 @@ export class TaskStore {
     return this.apply(this.api.complete(taskId, note));
   }
 
-  reassign(taskId: string, assigneeId: string): Promise<Task> {
-    return this.apply(this.api.reassign(taskId, assigneeId));
+  reassign(taskId: string, assigneeIds: readonly string[]): Promise<Task> {
+    return this.apply(this.api.reassign(taskId, assigneeIds));
+  }
+
+  setAssignees(taskId: string, assigneeIds: readonly string[]): Promise<Task> {
+    return this.apply(this.api.setAssignees(taskId, assigneeIds));
   }
 
   comment(taskId: string, text: string): Promise<Task> {
@@ -740,8 +906,12 @@ export class TaskStore {
   }
 
   /** The tasks planned in a sprint. */
+  /**
+   * A sprint's tasks. Rejected ones are left out: they'll never be done, so they'd keep the
+   * burndown above zero (rejecting a task also takes it out of its sprint).
+   */
   sprintTasks(sprintId: string): Task[] {
-    return this.tasks().filter((task) => task.sprintId === sprintId);
+    return this.tasks().filter((task) => task.sprintId === sprintId && task.status !== 'rejected');
   }
 
   // The signed-in user's account
@@ -772,8 +942,31 @@ export class TaskStore {
   /** Admin: what each role may open and do. */
   async updateRolePermissions(matrix: RolePermissions): Promise<RolePermissions> {
     const rolePermissions = await this.api.updateRolePermissions(matrix);
-    this.patch({ rolePermissions });
+    // Everyone's permissions (and maybe teams) follow the matrix: load them afresh.
+    await this.load();
     return rolePermissions;
+  }
+
+  /** Admin: someone's access (role defaults, individual settings, their history). */
+  userAccess(userId: string): Promise<UserAccess> {
+    return this.api.userAccess(userId);
+  }
+
+  /**
+   * Admin: one individual permission for someone. Their permissions (and maybe their teams)
+   * change, so the data is loaded afresh.
+   */
+  async setPermissionOverride(userId: string, input: PermissionOverrideInput): Promise<UserAccess> {
+    const access = await this.api.setPermissionOverride(userId, input);
+    await this.load();
+    return access;
+  }
+
+  /** Admin: back to the role's permissions for someone. */
+  async resetPermissionOverrides(userId: string, reason: string | null): Promise<UserAccess> {
+    const access = await this.api.resetPermissionOverrides(userId, reason);
+    await this.load();
+    return access;
   }
 
   /** Admin: a new temporary password for someone, to pass on to them. */

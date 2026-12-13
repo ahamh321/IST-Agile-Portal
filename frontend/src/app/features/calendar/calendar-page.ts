@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { TrackerTaskStatus } from '../../core/data/portal-api';
 import { addDays, parseDateValue, toDateKey, todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
+import { TEXT_LIMITS } from '../../core/limits';
 import { Meeting, MeetingStatus, Task } from '../../core/models';
 import { Session } from '../../core/session';
 import { TaskStore } from '../../core/task-store';
@@ -11,36 +12,94 @@ import {
   availableActions,
   canCreateTasks,
   canManage,
+  isAssignee,
   trackerAction,
 } from '../../core/task-workflow';
 import { Avatar } from '../../shared/avatar';
 import { PriorityBadge, StatusBadge } from '../../shared/badges';
+import { Checks, FormCheck } from '../../shared/form-check';
 import { Modal } from '../../shared/modal';
-import { TaskLink } from '../tasks/task-peek';
+import { SelectAll, withAll } from '../../shared/select-all';
+import { TaskLink, TaskPeek } from '../tasks/task-peek';
+import {
+  DaySpan,
+  ProjectMilestone,
+  ProjectMilestoneKind,
+  coversDay,
+  isMultiDay,
+  projectMilestones,
+  taskDaySpan,
+} from './calendar-items';
+
+/** How many items a month cell lists before "+n more". */
+const CELL_ITEMS = 3;
+
+/** The API's refusals about one field of the meeting form, shown under it. */
+const MEETING_FIELDS = {
+  'title-required': 'title',
+  'date-required': 'date',
+  'invalid-due-date': 'date',
+} as const;
+
+/** The same for the quick task form. */
+const QUICK_TASK_FIELDS = {
+  'title-required': 'title',
+  'description-required': 'description',
+  'project-required': 'project',
+  'project-archived': 'project',
+  'type-required': 'type',
+  'type-archived': 'type',
+  'date-required': 'dueDate',
+  'due-date-past': 'dueDate',
+  'invalid-due-date': 'dueDate',
+  'engineer-required': 'assignee',
+  'tech-support-required': 'assignee',
+  'assignee-not-on-team': 'assignee',
+  'assignee-required': 'assignee',
+} as const;
+
+/** A task in the calendar, with the days it covers. */
+interface ScheduledTask {
+  task: Task;
+  span: DaySpan;
+}
+
+/** One line in a month cell: a project's key date, a meeting or a task. */
+interface CellItem {
+  key: string;
+  kind: 'milestone' | 'meeting' | 'task';
+  label: string;
+}
 
 interface CalendarDayCell {
   dateKey: string;
   dayNumber: number;
   inMonth: boolean;
   isToday: boolean;
-  meetings: Meeting[];
-  tasks: Task[];
+  /** The first CELL_ITEMS items of the day. */
+  items: CellItem[];
+  /** How many more the day has. */
+  more: number;
 }
 
 /**
  * Meetings & Tasks Tracker Calendar:
- * - Personalized "My Calendar" view (assigned meetings & tasks), plus "Team Calendar" for Managers/Admin.
- * - Click any date to inspect that day's meetings & tasks in the Day Agenda panel.
+ * - "My Calendar": my meetings, the tasks I have or created and my projects' tasks, plus my
+ *   projects' key dates (start, target go-live, end); "Team Calendar" (Managers/Admin) has all.
+ * - A task shows on every day from its start date to its due date (see taskDaySpan).
+ * - Click any date to inspect that day's items in the Day Agenda panel; a project date opens the
+ *   project in the popup.
  * - Create/edit/delete meetings, create quick tasks, open item details, and update task statuses
  *   (Pending / In Progress / Completed), automatically syncing with the Dashboard.
  */
 @Component({
   selector: 'app-calendar-page',
-  imports: [TaskLink, Avatar, PriorityBadge, StatusBadge, Modal],
+  imports: [TaskLink, Avatar, PriorityBadge, StatusBadge, Modal, SelectAll],
   templateUrl: './calendar-page.html',
 })
 export class CalendarPage {
   private readonly session = inject(Session);
+  private readonly peek = inject(TaskPeek);
   protected readonly store = inject(TaskStore);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
@@ -90,14 +149,44 @@ export class CalendarPage {
     return all.filter((m) => m.assigneeIds.includes(user.id) || m.createdById === user.id);
   });
 
-  /** Scheduled tasks visible in the active scope ('mine' vs 'team'). */
-  protected readonly scopedTasks = computed(() => {
+  /**
+   * The tasks in the active scope, each with the days it shows on (see taskDaySpan). "My
+   * Calendar" has the tasks I have or created, and those of the projects whose team I'm on; the
+   * Managers' "Team Calendar" has every task they see.
+   */
+  protected readonly scopedTasks = computed<ScheduledTask[]>(() => {
     const user = this.currentUser();
-    const all = this.store.tasks().filter((t) => t.dueDate !== null);
-    if (this.scope() === 'team' && this.isManager()) return all;
     if (!user) return [];
-    return all.filter((t) => t.assigneeId === user.id || t.createdById === user.id);
+    const all = this.store.tasks();
+    const team = this.scope() === 'team' && this.isManager();
+    const mine = this.store.myProjectIds();
+    return all
+      .filter(
+        (task) =>
+          team ||
+          isAssignee(task, user) ||
+          task.createdById === user.id ||
+          mine.has(task.projectId),
+      )
+      .map((task) => ({ task, span: taskDaySpan(task) }));
   });
+
+  /**
+   * The key dates (start, target go-live, end) of the active projects in the active scope: my
+   * projects, or every project in the Team Calendar.
+   */
+  protected readonly scopedMilestones = computed<ProjectMilestone[]>(() => {
+    const team = this.scope() === 'team' && this.isManager();
+    const mine = this.store.myProjectIds();
+    return this.store
+      .projects()
+      .filter((project) => project.active && (team || mine.has(project.id)))
+      .flatMap(projectMilestones);
+  });
+
+  protected milestoneLabel(kind: ProjectMilestoneKind): string {
+    return this.t(`calendar.projectDates.${kind}`);
+  }
 
   protected readonly calendarGrid = computed<CalendarDayCell[]>(() => {
     const firstOfMonth = this.cursorMonth();
@@ -105,6 +194,8 @@ export class CalendarPage {
     const month = firstOfMonth.getMonth();
     const startOffset = firstOfMonth.getDay();
     const startCell = addDays(firstOfMonth, -startOffset);
+    const firstKey = toDateKey(startCell);
+    const lastKey = toDateKey(addDays(startCell, 41));
 
     const meetingsByDate = new Map<string, Meeting[]>();
     for (const mtg of this.scopedMeetings()) {
@@ -112,30 +203,49 @@ export class CalendarPage {
       if (list) list.push(mtg);
       else meetingsByDate.set(mtg.date, [mtg]);
     }
-
-    const tasksByDate = new Map<string, Task[]>();
-    for (const task of this.scopedTasks()) {
-      if (!task.dueDate) continue;
-      const list = tasksByDate.get(task.dueDate);
-      if (list) list.push(task);
-      else tasksByDate.set(task.dueDate, [task]);
+    const milestonesByDate = new Map<string, ProjectMilestone[]>();
+    for (const item of this.scopedMilestones()) {
+      const list = milestonesByDate.get(item.date);
+      if (list) list.push(item);
+      else milestonesByDate.set(item.date, [item]);
     }
+    // Only the tasks that touch the six weeks shown.
+    const tasks = this.scopedTasks().filter(
+      ({ span }) => span.start <= lastKey && span.end >= firstKey,
+    );
 
     const cells: CalendarDayCell[] = [];
     for (let i = 0; i < 42; i++) {
       const date = addDays(startCell, i);
       const dateKey = toDateKey(date);
-      const meetings = [...(meetingsByDate.get(dateKey) ?? [])].sort((a, b) =>
-        a.time.localeCompare(b.time),
-      );
-      const tasks = [...(tasksByDate.get(dateKey) ?? [])];
+      const items: CellItem[] = [
+        ...(milestonesByDate.get(dateKey) ?? []).map((item) => ({
+          key: `p:${item.projectId}:${item.kind}`,
+          kind: 'milestone' as const,
+          label: `${this.milestoneLabel(item.kind)}: ${item.projectName}`,
+        })),
+        ...[...(meetingsByDate.get(dateKey) ?? [])]
+          .sort((a, b) => a.time.localeCompare(b.time))
+          .map((mtg) => ({
+            key: `m:${mtg.id}`,
+            kind: 'meeting' as const,
+            label: `${mtg.time} ${mtg.title}`.trim(),
+          })),
+        ...tasks
+          .filter(({ span }) => coversDay(span, dateKey))
+          .map(({ task }) => ({
+            key: `t:${task.id}`,
+            kind: 'task' as const,
+            label: `${task.id}: ${task.title}`,
+          })),
+      ];
       cells.push({
         dateKey,
         dayNumber: date.getDate(),
         inMonth: date.getMonth() === month && date.getFullYear() === year,
         isToday: dateKey === this.today,
-        meetings,
-        tasks,
+        items: items.slice(0, CELL_ITEMS),
+        more: Math.max(0, items.length - CELL_ITEMS),
       });
     }
     return cells;
@@ -148,10 +258,34 @@ export class CalendarPage {
       .sort((a, b) => a.time.localeCompare(b.time));
   });
 
+  /** The selected day's tasks, those due that day first. */
   protected readonly dayTasks = computed(() => {
     const date = this.selectedDate();
-    return this.scopedTasks().filter((t) => t.dueDate === date);
+    return this.scopedTasks()
+      .filter(({ span }) => coversDay(span, date))
+      .sort((a, b) => Number(b.span.end === date) - Number(a.span.end === date));
   });
+
+  protected readonly dayMilestones = computed(() => {
+    const date = this.selectedDate();
+    return this.scopedMilestones()
+      .filter((item) => item.date === date)
+      .sort((a, b) => a.projectName.localeCompare(b.projectName));
+  });
+
+  /** How a task spanning several days says its days, e.g. "Nov 8 – Nov 11". */
+  protected spanLabel(span: DaySpan): string | null {
+    return isMultiDay(span)
+      ? this.t('calendar.taskDays', {
+          start: this.i18n.date(span.start),
+          end: this.i18n.date(span.end),
+        })
+      : null;
+  }
+
+  protected openProject(projectId: string): void {
+    this.peek.show('project', projectId);
+  }
 
   protected readonly selectedDateLabel = computed(() => {
     const locale = this.i18n.lang() === 'ar' ? 'ar-EG' : 'en-US';
@@ -169,6 +303,7 @@ export class CalendarPage {
   protected readonly activeUsers = computed(() =>
     [...this.store.activeUsers()].sort((a, b) => a.name.localeCompare(b.name)),
   );
+  protected readonly activeUserIds = computed(() => this.activeUsers().map((user) => user.id));
   protected readonly priorities = computed(() => this.store.activePriorities());
   protected readonly taskTypes = computed(() => this.store.activeTaskTypes());
 
@@ -189,6 +324,20 @@ export class CalendarPage {
   protected readonly mtgAssignees = signal<ReadonlySet<string>>(new Set());
   protected readonly savingMeeting = signal(false);
   protected readonly mtgError = signal<string | null>(null);
+  /** After "Save & add another": the meeting just added, named at the top of the emptied form. */
+  protected readonly mtgAddedNext = signal<string | null>(null);
+  private readonly mtgTitleBox = viewChild<ElementRef<HTMLInputElement>>('mTitle');
+  protected readonly limits = TEXT_LIMITS;
+  private readonly checks = new Checks(this.i18n);
+  /** Each meeting field's problem, shown in red under it. The title and the date are required. */
+  protected readonly mtgCheck = new FormCheck(
+    computed(() => ({
+      title: this.checks.text(this.mtgTitle(), TEXT_LIMITS.title),
+      description: this.checks.optionalText(this.mtgDescription(), TEXT_LIMITS.description),
+      date: this.checks.required(this.mtgDate()),
+      location: this.checks.optionalText(this.mtgLocation(), TEXT_LIMITS.location),
+    })),
+  );
 
   // View Meeting Details Modal
   protected readonly detailMeeting = signal<Meeting | null>(null);
@@ -204,6 +353,27 @@ export class CalendarPage {
   protected readonly taskAssigneeId = signal('');
   protected readonly savingTask = signal(false);
   protected readonly taskError = signal<string | null>(null);
+
+  /** Whether the quick task's type is done by Tech Support (a trip), which needs a date. */
+  protected readonly quickTaskIsTrip = computed(
+    () => this.store.doneBy(this.taskTypeId()) === 'tech-support',
+  );
+  /** Each quick task field's problem. Everything is required but the due date (except a trip's). */
+  protected readonly taskCheck = new FormCheck(
+    computed(() => {
+      const choose = (value: string) =>
+        this.checks.required(value) ? this.t('validation.choose') : null;
+      return {
+        title: this.checks.text(this.taskTitle(), TEXT_LIMITS.title),
+        description: this.checks.text(this.taskDescription(), TEXT_LIMITS.description),
+        project: choose(this.taskProjectId()),
+        type: choose(this.taskTypeId()),
+        priority: choose(this.taskPriorityId()),
+        dueDate: this.checks.dateFrom(this.taskDueDate(), this.today, this.quickTaskIsTrip()),
+        assignee: this.isManager() ? choose(this.taskAssigneeId()) : null,
+      };
+    }),
+  );
 
   protected readonly quickTaskAssignees = computed(() => {
     const type = this.taskTypeId() || this.taskTypes()[0]?.id || '';
@@ -324,12 +494,15 @@ export class CalendarPage {
     this.mtgTitle.set('');
     this.mtgDescription.set('');
     this.mtgDate.set(this.selectedDate());
-    this.mtgTime.set('10:00');
+    // The optional details (time, description, place, project) are added when editing.
+    this.mtgTime.set('');
     this.mtgLocation.set('');
     this.mtgProjectId.set('');
     this.mtgStatus.set('scheduled');
     this.mtgAssignees.set(new Set(me ? [me.id] : []));
     this.mtgError.set(null);
+    this.mtgAddedNext.set(null);
+    this.mtgCheck.reset();
     this.meetingFormOpen.set(true);
   }
 
@@ -345,7 +518,14 @@ export class CalendarPage {
     this.mtgStatus.set(meeting.status);
     this.mtgAssignees.set(new Set(meeting.assigneeIds));
     this.mtgError.set(null);
+    this.mtgAddedNext.set(null);
+    this.mtgCheck.reset();
     this.meetingFormOpen.set(true);
+  }
+
+  /** "Select all" on the invited people: every active person, or nobody. */
+  protected setAllMeetingAssignees(on: boolean): void {
+    this.mtgAssignees.set(withAll(this.mtgAssignees(), this.activeUserIds(), on));
   }
 
   protected toggleMeetingAssignee(userId: string, on: boolean): void {
@@ -366,7 +546,12 @@ export class CalendarPage {
     }
   }
 
-  protected async saveMeeting(): Promise<void> {
+  /**
+   * Saves the meeting. With `addAnother` (only while adding), the form stays open for the next
+   * one: same day, time, project and people, with the title, description and place emptied.
+   */
+  protected async saveMeeting(addAnother = false): Promise<void> {
+    if (!this.mtgCheck.submit()) return;
     this.savingMeeting.set(true);
     this.mtgError.set(null);
     const input = {
@@ -387,13 +572,29 @@ export class CalendarPage {
         await this.store.createMeeting(input);
       }
       this.selectedDate.set(input.date);
+      if (addAnother && !existing) {
+        this.startNextMeeting(input.title.trim());
+        return;
+      }
       this.meetingFormOpen.set(false);
       this.bannerMessage.set(this.t('calendar.meetingSaved'));
     } catch (err) {
-      this.mtgError.set(this.i18n.error(err));
+      const message = this.i18n.error(err);
+      this.mtgError.set(this.mtgCheck.refuseFrom(err, MEETING_FIELDS, message) ? null : message);
     } finally {
       this.savingMeeting.set(false);
     }
+  }
+
+  private startNextMeeting(added: string): void {
+    this.mtgTitle.set('');
+    this.mtgTime.set('');
+    this.mtgProjectId.set('');
+    this.mtgDescription.set('');
+    this.mtgLocation.set('');
+    this.mtgCheck.reset();
+    this.mtgAddedNext.set(this.t('validation.addedNext', { name: added }));
+    setTimeout(() => this.mtgTitleBox()?.nativeElement.focus());
   }
 
   protected async deleteMeeting(meetingId: string): Promise<void> {
@@ -427,10 +628,12 @@ export class CalendarPage {
     });
     this.taskAssigneeId.set(choices.team[0]?.id ?? choices.others[0]?.id ?? '');
     this.taskError.set(null);
+    this.taskCheck.reset();
     this.taskModalOpen.set(true);
   }
 
   protected async saveQuickTask(): Promise<void> {
+    if (!this.taskCheck.submit()) return;
     this.savingTask.set(true);
     this.taskError.set(null);
     const manager = this.isManager();
@@ -444,7 +647,7 @@ export class CalendarPage {
         dueDate: this.taskDueDate() || null,
         dueTime: null,
         location: null,
-        assigneeId: manager ? this.taskAssigneeId() || null : null,
+        assigneeIds: manager && this.taskAssigneeId() ? [this.taskAssigneeId()] : [],
         estimateMinutes: null,
         followUpOf: null,
       });
@@ -452,7 +655,10 @@ export class CalendarPage {
       this.taskModalOpen.set(false);
       this.bannerMessage.set(this.t('calendar.taskCreated', { id: created.id }));
     } catch (err) {
-      this.taskError.set(this.i18n.error(err));
+      const message = this.i18n.error(err);
+      this.taskError.set(
+        this.taskCheck.refuseFrom(err, QUICK_TASK_FIELDS, message) ? null : message,
+      );
     } finally {
       this.savingTask.set(false);
     }

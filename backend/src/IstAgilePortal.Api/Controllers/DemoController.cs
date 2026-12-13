@@ -59,12 +59,30 @@ public static class DemoImport
     // Children first, so no foreign key is left pointing at a deleted row.
     private static readonly string[] Tables =
     [
-        "ActivityMentions", "TaskActivities", "TaskAttachments", "TaskWatchers", "TaskLinks", "TaskChecklistItems",
+        "ActivityAssignees", "ActivityMentions", "TaskActivities", "TaskAssignees", "TaskAttachments", "TaskWatchers", "TaskLinks", "TaskChecklistItems",
         "TaskTags", "TaskWorkRequests", "Notifications", "Tasks", "DailyUpdates", "ProjectDelays", "MeetingAttendees",
         "Meetings", "SopRevisions", "SopSteps", "Sops", "Requirements", "Sprints", "ProjectMembers", "ProjectSystems",
-        "Projects", "ProjectPhases", "Clients", "PortalSettings", "Priorities", "TaskTypes", "Products", "WorkDays",
-        "RolePermissions", "LoginAttempts", "UserSessions", "Users",
+        "ProjectPhaseLinks", "ProjectProgrammes", "Projects", "ProjectLookups", "ProjectPhases", "Clients",
+        "PortalSettings", "Priorities", "TaskTypes", "Products", "WorkDays", "RolePermissions",
+        "PermissionAuditLog", "UserPermissionOverrides", "LoginAttempts", "UserSessions", "Users", "Roles",
     ];
+
+    /// <summary>The roles the portal starts with (03-reference-data.sql).</summary>
+    private static readonly Role[] StartingRoles =
+    [
+        new() { Code = Roles.TechSupport, NameEn = "Tech Support", NameAr = "الدعم الفني" },
+        new() { Code = Roles.Engineer, NameEn = "Engineer", NameAr = "مهندس" },
+        new() { Code = Roles.Manager, NameEn = "Manager", NameAr = "المدير" },
+        new() { Code = Roles.Admin, NameEn = "Admin", NameAr = "مسؤول النظام" },
+    ];
+
+    /// <summary>What the four starting roles could do in the task workflow when it was built on them.</summary>
+    private static readonly Dictionary<string, string[]> StartingWorkflow = new()
+    {
+        [Roles.TechSupport] = [PermissionCodes.TasksCreate, PermissionCodes.TripsWork],
+        [Roles.Engineer] = [PermissionCodes.TasksWork],
+        [Roles.Manager] = [PermissionCodes.TasksManage],
+    };
 
     public static async Task ReplaceAllAsync(PortalDbContext db, PortalDataDto data, string password)
     {
@@ -78,14 +96,31 @@ public static class DemoImport
         db.ChangeTracker.Clear();
 
         var now = DateTime.UtcNow;
+        // Data saved before a field existed leaves it out: it gets its default.
+        // Data saved before roles were the Admin's has none: it gets the four it was built on.
+        var roles = data.Roles?.Select(r => new Role { Code = r.Id, NameEn = r.Name, NameAr = r.NameAr ?? "", IsActive = r.Active })
+                        .ToList()
+                    ?? StartingRoles.Select(r => new Role { Code = r.Code, NameEn = r.NameEn, NameAr = r.NameAr }).ToList();
+        if (roles.All(r => r.Code != Roles.Admin)) roles.Add(new Role { Code = Roles.Admin, NameEn = "Admin", NameAr = "مسؤول النظام" });
+        db.Roles.AddRange(roles);
         db.Users.AddRange(data.Users.Select(u => new User
         {
             Id = u.Id, Name = u.Name, Email = u.Email.ToLowerInvariant(), RoleCode = u.Role, IsActive = u.Active,
             MustChangePassword = u.MustChangePassword, PasswordHash = hash, PasswordChangedAt = now, Phone = u.Phone,
-            JobTitle = u.JobTitle, Bio = u.Bio, CreatedAt = now, UpdatedAt = now,
+            JobTitle = u.JobTitle, Bio = u.Bio, SecondaryEmail = u.SecondaryEmail, JoinedOn = Day(u.JoinedOn),
+            CreatedAt = now, UpdatedAt = now,
         }));
         db.Products.AddRange(data.Products.Select(p => new Product { Id = p.Id, Name = p.Name, IsActive = p.Active }));
-        db.Clients.AddRange(data.Clients.Select(c => new Client { Id = c.Id, Name = c.Name, IsActive = c.Active }));
+        db.Clients.AddRange(data.Clients.Select(c => new Client
+        {
+            Id = c.Id, Name = c.Name, IsActive = c.Active, Email = c.Email ?? "", Phone = c.Phone ?? "",
+            Address = c.Address ?? "", ContactName = c.ContactName ?? "", ContactPhone = c.ContactPhone ?? "",
+            ContactEmail = c.ContactEmail ?? "", JoinedOn = Day(c.JoinedOn),
+        }));
+        db.ProjectLookups.AddRange((data.ProjectLookups ?? []).Select(l => new ProjectLookup
+        {
+            Id = l.Id, Kind = l.Kind, Name = l.Name, IsActive = l.Active,
+        }));
         var phases = data.Phases.Select((name, i) => new ProjectPhase { Name = name, SortOrder = i + 1 }).ToList();
         db.ProjectPhases.AddRange(phases);
         db.TaskTypes.AddRange(data.TaskTypes.Select(t => new TaskType
@@ -104,21 +139,38 @@ public static class DemoImport
             WorkStart = TimeOnly.Parse(data.Settings.WorkSchedule.Start), WorkEnd = TimeOnly.Parse(data.Settings.WorkSchedule.End),
         });
         db.WorkDays.AddRange(data.Settings.WorkSchedule.Days.Distinct().Select(d => new WorkDay { DayOfWeek = (byte)d }));
-        foreach (var (role, permissions) in data.RolePermissions)
+        var known = (await db.Permissions.Select(p => p.Code).ToListAsync()).ToHashSet();
+        foreach (var role in roles)
         {
-            var granted = role == Roles.Admin ? await db.Permissions.Select(p => p.Code).ToListAsync() : permissions.Distinct().ToList();
-            db.RolePermissions.AddRange(granted
-                .Where(code => role == Roles.Admin || !PermissionCodes.AdminOnly.Contains(code))
-                .Select(code => new RolePermission { RoleCode = role, PermissionCode = code }));
+            var given = role.Code == Roles.Admin
+                ? known.Where(PermissionCodes.AdminHas).ToList()
+                : (data.RolePermissions.GetValueOrDefault(role.Code) ?? []).ToList();
+            // Before roles were the Admin's, the workflow went by the four fixed roles.
+            if (data.Roles is null && StartingWorkflow.TryGetValue(role.Code, out var workflow)) given.AddRange(workflow);
+            db.RolePermissions.AddRange(given.Distinct()
+                .Where(code => known.Contains(code) && (role.Code == Roles.Admin ? PermissionCodes.AdminHas(code) : !PermissionCodes.AdminOnly.Contains(code)))
+                .Select(code => new RolePermission { RoleCode = role.Code, PermissionCode = code }));
         }
-        db.Projects.AddRange(data.Projects.Select(p => new Project
+        // Projects without their parents first, so the order they're inserted in doesn't matter.
+        var projects = data.Projects.Select(p => new Project
         {
             Id = p.Id, Name = p.Name, ProductId = p.ProductId, ClientId = p.ClientId, IsActive = p.Active,
             PhaseId = null, TargetGoLiveDate = Day(p.TargetGoLiveDate),
             Phase = phases.FirstOrDefault(ph => ph.Name == p.Phase),
+            Description = p.Description ?? "", StartDate = Day(p.StartDate), EndDate = Day(p.EndDate),
+            ManagementLevelId = p.ManagementLevelId, SupportLevelId = p.SupportLevelId,
             Systems = p.SystemIds.Distinct().Select((id, i) => new ProjectSystem { ProjectId = p.Id, ProductId = id, SortOrder = i }).ToList(),
-            Members = p.MemberIds.Distinct().Select(id => new ProjectMember { ProjectId = p.Id, UserId = id }).ToList(),
-        }));
+            Members = p.MemberIds.Distinct().Select(id => new ProjectMember
+            {
+                ProjectId = p.Id, UserId = id,
+                JoinedOn = p.MemberJoinedOn is not null && p.MemberJoinedOn.TryGetValue(id, out var day) ? Day(day) : null,
+            }).ToList(),
+            PhaseLinks = (p.Phases ?? []).Distinct().Select(name => phases.FirstOrDefault(ph => ph.Name == name)).OfType<ProjectPhase>()
+                .Select((ph, i) => new ProjectPhaseLink { ProjectId = p.Id, Phase = ph, SortOrder = i + 1 }).ToList(),
+            Programmes = (p.ProgrammeIds ?? []).Distinct()
+                .Select((id, i) => new ProjectProgramme { ProjectId = p.Id, LookupId = id, SortOrder = i + 1 }).ToList(),
+        }).ToList();
+        db.Projects.AddRange(projects);
         db.Sprints.AddRange(data.Sprints.Select(s => new Sprint
         {
             Id = s.Id, Name = s.Name, Goal = s.Goal ?? "", StartDate = Day(s.StartDate)!.Value, EndDate = Day(s.EndDate)!.Value,
@@ -130,6 +182,9 @@ public static class DemoImport
             Module = r.Module ?? "", PriorityId = r.Priority, Status = r.Status, Source = r.Source, CreatedById = r.CreatedById,
             CreatedAt = Time(r.CreatedAt), UpdatedAt = Time(r.UpdatedAt),
         }));
+        await db.SaveChangesAsync();
+
+        foreach (var (project, dto) in projects.Zip(data.Projects)) project.ParentId = dto.ParentId;
         await db.SaveChangesAsync();
 
         // Tasks without their links to other tasks first, so the order they're inserted in doesn't matter.
@@ -152,11 +207,14 @@ public static class DemoImport
         var activity = data.Activity.OrderBy(a => a.Type == "answer" ? 1 : 0).Select(a => new TaskActivity
         {
             Id = a.Id, TaskId = a.TaskId, Type = a.Type, ActorId = a.ActorId, At = Time(a.At), Text = a.Text,
-            AssigneeId = a.AssigneeId, PreviousAssigneeId = a.PreviousAssigneeId, QuestionId = a.QuestionId,
+            QuestionId = a.QuestionId,
             RelatedTaskId = a.RelatedTaskId,
             ChangedFields = a.ChangedFields is null ? null : TaskWorkspace.Fields(a.ChangedFields),
             Minutes = a.Minutes, EditedAt = TimeOrNull(a.EditedAt), DeletedAt = TimeOrNull(a.DeletedAt),
             Mentions = (a.MentionIds ?? []).Distinct().Select(id => new ActivityMention { ActivityId = a.Id, UserId = id }).ToList(),
+            Assignees = (a.AssigneeIds ?? []).Distinct().Select((id, i) => new ActivityAssignee { ActivityId = a.Id, UserId = id, Seq = i + 1 })
+                .Concat((a.PreviousAssigneeIds ?? []).Distinct().Select((id, i) => new ActivityAssignee { ActivityId = a.Id, UserId = id, Previous = true, Seq = i + 1 }))
+                .ToList(),
         }).ToList();
         db.TaskActivities.AddRange(activity.Where(a => a.Type != "answer"));
         await db.SaveChangesAsync();
@@ -223,9 +281,14 @@ public static class DemoImport
     private static TaskItem ToTask(TaskDto t) => new()
     {
         Id = t.Id, Number = int.Parse(t.Id["IST-".Length..]), Title = t.Title, Description = t.Description, TypeId = t.Type,
-        PriorityId = t.Priority, ProjectId = t.ProjectId, DueDate = Day(t.DueDate),
+        PriorityId = t.Priority, ProjectId = t.ProjectId, DueDate = Day(t.DueDate), StartDate = Day(t.StartDate), Phase = t.Phase,
         DueTime = string.IsNullOrEmpty(t.DueTime) || t.DueDate is null ? null : TimeOnly.Parse(t.DueTime),
-        Location = t.Location, Status = t.Status, CreatedById = t.CreatedById, AssigneeId = t.AssigneeId,
+        Location = t.Location, Status = t.Status, CreatedById = t.CreatedById,
+        Assignees = (t.AssigneeIds ?? []).Distinct().Select((id, i) => new TaskAssignee
+        {
+            TaskId = t.Id, UserId = id, Seq = i + 1, AddedAt = Time(t.CreatedAt), AddedById = t.CreatedById,
+            ConfirmedAt = (t.ConfirmedIds ?? []).Contains(id) ? Time(t.UpdatedAt) : null,
+        }).ToList(),
         RejectionReason = t.RejectionReason, RequirementId = t.RequirementId, SprintId = t.SprintId,
         StoryPoints = t.StoryPoints, EstimateMinutes = t.EstimateMinutes, WorkedMinutes = t.WorkedMinutes,
         WorkStartedAt = TimeOrNull(t.WorkStartedAt), Recurrence = t.Recurrence ?? "none",

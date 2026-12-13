@@ -24,6 +24,12 @@ public static partial class Validation
         public const int JobTitle = 80;
         public const int Bio = 500;
         public const int Email = 254;
+        public const int Address = 300;
+        public const int LookupName = 80;
+        public const int RoleName = 40;
+        public const int Phone = 120;
+        /// <summary>Why someone's individual permissions changed (UserPermissionOverrides, PermissionAuditLog).</summary>
+        public const int AccessReason = 300;
         public const int MaxEstimateMinutes = 200 * 60;
     }
 
@@ -52,6 +58,19 @@ public static partial class Validation
         return text.Length == 0 ? null : LimitText(text, max);
     }
 
+    /// <summary>
+    /// An optional job title: empty clears it, otherwise 2 to 80 characters with at least one
+    /// letter, in any language ("123" or "???" are refused), as validJobTitle() in the frontend.
+    /// </summary>
+    public static string? OptionalJobTitle(string? value)
+    {
+        var text = value?.Trim() ?? "";
+        if (text.Length == 0) return null;
+        if (text.Length < 2 || text.Length > Limits.JobTitle || !text.Any(char.IsLetter))
+            throw new ApiException("job-title-invalid");
+        return text;
+    }
+
     public static string LimitText(string text, int? max)
     {
         if (max is { } limit && text.Length > limit)
@@ -71,6 +90,30 @@ public static partial class Validation
         var phone = OptionalText(value, Limits.Title);
         if (phone is not null && !PhonePattern().IsMatch(phone)) throw new ApiException("phone-invalid");
         return phone;
+    }
+
+    /// <summary>An email of the users' shape (trimmed, as typed), or <paramref name="code"/>.</summary>
+    public static string RequireEmailShape(string? value, string code)
+    {
+        var email = (value ?? "").Trim();
+        if (email.Length == 0 || email.Length > Limits.Email || !EmailPattern().IsMatch(email)) throw new ApiException(code);
+        return email;
+    }
+
+    /// <summary>A phone number of the profile's shape, or <paramref name="code"/> when missing or badly shaped.</summary>
+    public static string RequirePhoneShape(string? value, string code)
+    {
+        var phone = (value ?? "").Trim();
+        if (phone.Length == 0 || !PhonePattern().IsMatch(phone)) throw new ApiException(code);
+        return phone;
+    }
+
+    /// <summary>An optional day that isn't after <paramref name="today"/> ("joined-on-invalid").</summary>
+    public static DateOnly? JoinedOn(string? value, DateOnly today)
+    {
+        var day = ValidDate(value, "joined-on-invalid");
+        if (day > today) throw new ApiException("joined-on-invalid");
+        return day;
     }
 
     /// <summary>A 'yyyy-mm-dd' day, or null when empty.</summary>

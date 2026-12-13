@@ -1,0 +1,244 @@
+<section class="card mt-4 p-5" [attr.aria-label]="t('access.title')">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0 flex-1 basis-64">
+      <h2 class="section-label">{{ t('access.title') }}</h2>
+      <p class="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+        {{ t('access.intro', { name: user().name }) }}
+      </p>
+      @if (access()) {
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          {{
+            customizedCount() > 0
+              ? i18n.plural('access.customizedCount', customizedCount())
+              : t('access.noneCustomized')
+          }}
+        </p>
+      }
+    </div>
+    @if (access()) {
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="customizedCount() === 0 || saving() !== null"
+        (click)="startReset()"
+      >
+        {{ t('access.resetAll') }}
+      </button>
+    }
+  </div>
+
+  @if (loadError()) {
+    <p class="error-text mt-4" role="alert">{{ loadError() }}</p>
+  } @else if (!access()) {
+    <p class="mt-4 text-sm text-slate-500 dark:text-slate-400" role="status">
+      {{ t('access.loading') }}
+    </p>
+  } @else {
+    <div class="mt-4 flex flex-wrap items-end gap-3">
+      <div class="min-w-0 flex-1 basis-48">
+        <label for="access-search" class="field-label">{{ t('access.search') }}</label>
+        <input
+          #searchBox
+          id="access-search"
+          type="search"
+          dir="auto"
+          autocomplete="off"
+          class="field-input"
+          [attr.maxlength]="searchLimit"
+          [value]="search()"
+          (input)="searchSoon(searchBox.value)"
+          (keydown.enter)="searchSoon.flush()"
+        />
+      </div>
+      <div class="min-w-0 flex-1 basis-40">
+        <label for="access-source" class="field-label">{{ t('access.source') }}</label>
+        <!-- Each option sets [selected] itself (see task-filter-bar.html). -->
+        <select
+          #sourceSelect
+          id="access-source"
+          class="field-input"
+          (change)="setSource(sourceSelect.value)"
+        >
+          <option value="all" [selected]="source() === 'all'">{{ t('access.allSources') }}</option>
+          @for (item of sources; track item) {
+            <option [value]="item" [selected]="source() === item">{{ sourceLabel(item) }}</option>
+          }
+        </select>
+      </div>
+      <label class="flex items-center gap-2 pb-2 text-sm text-slate-700 dark:text-slate-300">
+        <input
+          #onlyBox
+          type="checkbox"
+          class="size-4 accent-brand-600 dark:accent-sky-400"
+          [checked]="onlyCustomized()"
+          (change)="onlyCustomized.set(onlyBox.checked)"
+        />
+        {{ t('access.onlyCustomized') }}
+      </label>
+    </div>
+
+    <div class="mt-3">
+      <label for="access-reason" class="field-label">
+        {{ t('access.reason') }}
+        <span class="field-optional">{{ t('common.optional') }}</span>
+      </label>
+      <input
+        #reasonBox
+        id="access-reason"
+        dir="auto"
+        autocomplete="off"
+        class="field-input"
+        [attr.maxlength]="reasonLimit"
+        [value]="reason()"
+        (input)="reason.set(reasonBox.value)"
+      />
+      <p class="field-hint">{{ t('access.reasonHint') }}</p>
+    </div>
+
+    @if (message()) {
+      <p class="notice-success mt-3" role="status">{{ message() }}</p>
+    }
+    @if (error() && !resetOpen()) {
+      <p class="error-text mt-3" role="alert">{{ error() }}</p>
+    }
+
+    @if (groups().length === 0) {
+      <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">{{ t('access.empty') }}</p>
+    }
+    @for (group of groups(); track group.key) {
+      <h3 class="mt-5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+        {{ group.label }}
+      </h3>
+      <ul class="mt-1 divide-y divide-slate-100 dark:divide-slate-800/80">
+        @for (row of group.rows; track row.permission) {
+          <li
+            class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
+            [attr.data-permission]="row.permission"
+          >
+            <div class="min-w-0 flex-1 basis-56">
+              <p class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ row.label }}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">{{ row.hint }}</p>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {{
+                  t('access.roleDefault', {
+                    value: row.roleHas ? t('access.allowed') : t('access.notAllowed'),
+                  })
+                }}
+              </p>
+            </div>
+            <div
+              role="group"
+              class="inline-flex shrink-0 items-center rounded-lg border border-slate-200/90 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-night-surface"
+              [attr.aria-label]="t('access.setting', { permission: row.label })"
+              [title]="row.locked ? t('permissions.locked') : ''"
+            >
+              @for (state of states; track state) {
+                <button
+                  type="button"
+                  class="rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-10"
+                  [class]="
+                    row.state === state
+                      ? state === 'deny'
+                        ? 'bg-white text-rose-700 shadow-xs dark:bg-night-raised dark:text-rose-300'
+                        : state === 'allow'
+                          ? 'bg-white text-emerald-700 shadow-xs dark:bg-night-raised dark:text-emerald-300'
+                          : 'bg-white text-slate-900 shadow-xs dark:bg-night-raised dark:text-sky-300'
+                      : 'text-slate-600 hover:text-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-200'
+                  "
+                  [attr.aria-pressed]="row.state === state"
+                  [disabled]="row.locked || saving() !== null"
+                  (click)="set(row, state)"
+                >
+                  {{ stateLabel(state) }}
+                </button>
+              }
+            </div>
+            <div class="w-full text-start sm:w-44">
+              <p
+                class="text-sm font-medium"
+                [class]="
+                  row.allowed
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-slate-500 dark:text-slate-400'
+                "
+              >
+                {{ row.allowed ? t('access.allowed') : t('access.notAllowed') }}
+              </p>
+              <p class="text-xs text-slate-500 dark:text-slate-400" data-source>
+                {{ row.locked ? t('permissions.locked') : sourceLabel(row.source) }}
+              </p>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    <details class="mt-5 rounded-lg border border-slate-200 px-4 py-3 dark:border-slate-800">
+      <summary class="cursor-pointer text-sm font-medium text-slate-900 dark:text-slate-100">
+        {{ t('access.history') }}
+        <span class="font-normal text-slate-500 tabular-nums dark:text-slate-400"
+          >· {{ history().length }}</span
+        >
+      </summary>
+      @if (history().length === 0) {
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          {{ t('access.historyEmpty') }}
+        </p>
+      } @else {
+        <ol class="mt-2 divide-y divide-slate-100 dark:divide-slate-800/80">
+          @for (entry of history(); track entry.id) {
+            <li class="py-2 text-sm">
+              <p class="text-slate-800 dark:text-slate-200">{{ entry.text }}</p>
+              @if (entry.reason) {
+                <p class="mt-0.5 text-slate-600 dark:text-slate-400" dir="auto">
+                  {{ entry.reason }}
+                </p>
+              }
+              <p class="mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                {{ entry.at }}
+              </p>
+            </li>
+          }
+        </ol>
+      }
+    </details>
+  }
+</section>
+
+@if (resetOpen()) {
+  <app-modal
+    [heading]="t('access.resetTitle', { name: user().name })"
+    [description]="t('access.resetDescription')"
+    [(open)]="resetOpen"
+  >
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); reset()">
+      <div>
+        <label for="access-reset-reason" class="field-label">
+          {{ t('access.reason') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </label>
+        <input
+          #resetReasonBox
+          id="access-reset-reason"
+          dir="auto"
+          autocomplete="off"
+          class="field-input"
+          [attr.maxlength]="reasonLimit"
+          [value]="resetReason()"
+          (input)="resetReason.set(resetReasonBox.value)"
+        />
+      </div>
+      @if (error()) {
+        <p class="error-text" role="alert">{{ error() }}</p>
+      }
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="resetOpen.set(false)">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-danger" [disabled]="saving() !== null">
+          {{ saving() === 'reset' ? t('access.resetting') : t('access.resetConfirm') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

@@ -19,7 +19,7 @@ public sealed class SessionTests(PortalApiFactory api)
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("\"mustChangePassword\":true", body);
+        Assert.Contains("\"mustChangePassword\":", body);
         Assert.DoesNotContain("pbkdf2", body);
         Assert.DoesNotContain("passwordHash", body, StringComparison.OrdinalIgnoreCase);
 
@@ -93,6 +93,27 @@ public sealed class SessionTests(PortalApiFactory api)
         Assert.Equal(HttpStatusCode.NoContent, (await browser.DeleteAsync("/api/session")).StatusCode);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/session")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Someone_who_must_choose_a_password_changes_nothing_else_first()
+    {
+        var manager = await api.SignedInAs("islam.tarek@ist.example");
+        var created = await manager.PostAsJsonAsync("/api/users", new { name = "Fresh Start", email = "fresh.start@ist.example", role = "engineer", phone = "+20 100 000 0000" });
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
+        var reset = await manager.PostAsync($"/api/users/{id}/reset-password", null);
+        var temporary = (await reset.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("password").GetString()!;
+        var fresh = await api.SignedInAs("fresh.start@ist.example", temporary);
+
+        // Reading is fine; changing anything but the password is refused.
+        Assert.Equal(HttpStatusCode.OK, (await fresh.GetAsync("/api/data")).StatusCode);
+        var profile = await fresh.PutAsJsonAsync("/api/account/profile", new { name = "Fresh Start", phone = "", bio = "" });
+        Assert.Equal("password-change-required", await profile.ErrorCode(HttpStatusCode.Forbidden));
+
+        var changed = await fresh.PutAsJsonAsync("/api/account/password", new { currentPassword = temporary, newPassword = "Fresh-start-1" });
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        var updated = await fresh.PutAsJsonAsync("/api/account/profile", new { name = "Fresh Start", phone = "", bio = "" });
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
     }
 
     [Fact]

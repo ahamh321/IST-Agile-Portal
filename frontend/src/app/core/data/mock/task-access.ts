@@ -1,4 +1,6 @@
+import { MAX_ASSIGNEES } from '../../limits';
 import { Task, TaskDoneBy, User } from '../../models';
+import { doesTasksFor } from '../../permissions';
 import { TaskAction, availableActions, canAssign, canSee } from '../../task-workflow';
 import { PortalApiError } from '../portal-api';
 import { MockDatabase } from './mock-database';
@@ -43,13 +45,13 @@ export class TaskAccess {
   }
 
   /**
-   * Someone active with the role `task`'s type is done by: an engineer, or a Tech Support member
-   * for a trip. Deactivated people can't be given tasks.
+   * Someone active whose role does `task`'s type (tasks.work, or trips.work for a trip).
+   * Deactivated people can't be given tasks.
    */
   requirePerson(userId: string | null, task: Pick<Task, 'type'>): User {
     const doneBy = this.doneBy(task.type);
     const person = this.db.data.users.find(
-      (user) => user.id === userId && user.role === doneBy && user.active,
+      (user) => user.id === userId && doesTasksFor(user, doneBy) && user.active,
     );
     if (!person) {
       throw new PortalApiError(
@@ -74,6 +76,30 @@ export class TaskAccess {
         project: this.db.projectOf(task)?.name ?? '',
       });
     }
+  }
+
+  /**
+   * The people a task is given (approving, creating, subtasks, reassigning, adding people):
+   * repeats dropped, order kept; at least one (`assignee-required`) and at most MAX_ASSIGNEES.
+   * Everyone not already on the task (`task.assigneeIds`) must be able to have it (requirePerson,
+   * requireAssignable); those already on it aren't checked again.
+   */
+  requireAssignees(
+    ids: readonly (string | null)[] | null | undefined,
+    task: Pick<Task, 'type' | 'projectId' | 'createdById'> & Partial<Pick<Task, 'assigneeIds'>>,
+    actor: User,
+  ): string[] {
+    const list = [...new Set((ids ?? []).filter((id): id is string => !!id))];
+    if (list.length === 0) throw new PortalApiError('assignee-required');
+    if (list.length > MAX_ASSIGNEES) {
+      throw new PortalApiError('too-many-assignees', { max: String(MAX_ASSIGNEES) });
+    }
+    for (const id of list) {
+      if (task.assigneeIds?.includes(id)) continue;
+      const person = this.requirePerson(id, task);
+      this.requireAssignable(person, task, actor);
+    }
+    return list;
   }
 
   isAssignable(

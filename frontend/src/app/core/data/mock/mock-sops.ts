@@ -74,7 +74,8 @@ export class MockSops implements SopApi {
     const steps = this.validSteps(input.steps);
     const projectId = input.projectId ? this.db.requireProjectId(input.projectId) : null;
     const nextStatus = input.status ?? sop.status;
-    if (nextStatus === 'approved' && !this.db.may(actor, 'sops.approve')) {
+    const approving = nextStatus === 'approved' || nextStatus === 'rejected';
+    if (approving && nextStatus !== previousStatus && !this.db.may(actor, 'sops.approve')) {
       throw new PortalApiError('sop-not-allowed');
     }
 
@@ -91,6 +92,8 @@ export class MockSops implements SopApi {
       sop.rejectionReason = null;
     } else if (nextStatus === 'draft' || nextStatus === 'pending-approval') {
       sop.rejectionReason = null;
+      sop.approvedById = null;
+      sop.approvedAt = null;
     }
     this.addRevision(
       sop,
@@ -115,9 +118,14 @@ export class MockSops implements SopApi {
     if (!this.db.may(actor, 'sops.approve') && !own) {
       throw new PortalApiError('sop-not-allowed');
     }
+    if (sop.status !== 'draft' && sop.status !== 'rejected') {
+      throw new PortalApiError('sop-not-allowed');
+    }
     if (sop.steps.length === 0) throw new PortalApiError('sop-steps-required');
     sop.status = 'pending-approval';
     sop.rejectionReason = null;
+    sop.approvedById = null;
+    sop.approvedAt = null;
     this.addRevision(
       sop,
       actor,
@@ -133,6 +141,7 @@ export class MockSops implements SopApi {
     await this.db.delay();
     const actor = this.db.requirePermission('sops.approve', 'sop-not-allowed');
     const sop = this.requireSop(sopId);
+    if (sop.status !== 'pending-approval') throw new PortalApiError('sop-not-allowed');
     const now = new Date().toISOString();
     sop.status = 'approved';
     sop.approvedById = actor.id;
@@ -147,6 +156,7 @@ export class MockSops implements SopApi {
     await this.db.delay();
     const actor = this.db.requirePermission('sops.approve', 'sop-not-allowed');
     const sop = this.requireSop(sopId);
+    if (sop.status !== 'pending-approval') throw new PortalApiError('sop-not-allowed');
     const text = requireText(reason, 'reason-required', TEXT_LIMITS.note);
     sop.status = 'rejected';
     sop.rejectionReason = text;

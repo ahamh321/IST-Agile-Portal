@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   IMPORT_LIMITS,
   ParsedRequirementRow,
@@ -12,9 +21,19 @@ import { I18n } from '../../core/i18n/i18n';
 import { Requirement, RequirementStatus } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
 import { PriorityBadge } from '../../shared/badges';
+import { Checks, FormCheck } from '../../shared/form-check';
 import { Modal } from '../../shared/modal';
 import { TEXT_LIMITS } from '../../core/limits';
 import { debounced } from '../../shared/debounce';
+
+/** The longest requirement code the API keeps (REQ-001…). */
+const REQUIREMENT_CODE_LIMIT = 40;
+
+/** The API's refusals that are about one field of the form, shown under it. */
+const REQUIREMENT_FIELDS = {
+  'title-required': 'title',
+  'requirement-duplicate': 'title',
+} as const;
 
 /**
  * Project Requirements & Excel Import screen:
@@ -99,6 +118,22 @@ export class RequirementsPage {
   protected readonly formStatus = signal<RequirementStatus>('draft');
   protected readonly savingReq = signal(false);
   protected readonly modalError = signal<string | null>(null);
+  protected readonly limits = TEXT_LIMITS;
+  /** The longest code the API keeps. */
+  protected readonly codeLimit = REQUIREMENT_CODE_LIMIT;
+  /** After "Save & add another": which requirement was just added, shown in the emptied form. */
+  protected readonly addedNext = signal<string | null>(null);
+  private readonly titleBox = viewChild<ElementRef<HTMLInputElement>>('titleBox');
+  private readonly checks = new Checks(this.i18n);
+  /** Each field's problem, shown in red under it. */
+  protected readonly check = new FormCheck(
+    computed(() => ({
+      code: this.checks.optionalText(this.formCode(), REQUIREMENT_CODE_LIMIT),
+      title: this.checks.text(this.formTitle(), TEXT_LIMITS.title),
+      description: this.checks.optionalText(this.formDescription(), TEXT_LIMITS.description),
+      module: this.checks.optionalText(this.formModule(), TEXT_LIMITS.title),
+    })),
+  );
 
   // Excel Preview & Edit Modal
   protected readonly previewOpen = signal(false);
@@ -284,6 +319,8 @@ export class RequirementsPage {
     this.formPriority.set(this.store.settings().defaultPriorityId);
     this.formStatus.set('draft');
     this.modalError.set(null);
+    this.addedNext.set(null);
+    this.check.reset();
     this.reqModalOpen.set(true);
   }
 
@@ -296,12 +333,20 @@ export class RequirementsPage {
     this.formPriority.set(req.priority);
     this.formStatus.set(req.status);
     this.modalError.set(null);
+    this.addedNext.set(null);
+    this.check.reset();
     this.reqModalOpen.set(true);
   }
 
-  protected async saveRequirement(): Promise<void> {
+  /**
+   * Saves the requirement. `addAnother` (only while adding) keeps the form open, emptied for the
+   * next one of the same project, keeping the priority and status chosen.
+   */
+  protected async saveRequirement(addAnother = false): Promise<void> {
     const pid = this.selectedProjectId();
     if (!pid) return;
+    this.addedNext.set(null);
+    if (!this.check.submit()) return;
     this.savingReq.set(true);
     this.modalError.set(null);
     const input = {
@@ -318,14 +363,30 @@ export class RequirementsPage {
       if (existing) {
         await this.store.updateRequirement(existing.id, input);
       } else {
-        await this.store.createRequirement(input);
+        const created = await this.store.createRequirement(input);
+        if (addAnother) {
+          this.startNextRequirement(created.title);
+          return;
+        }
       }
       this.reqModalOpen.set(false);
     } catch (err) {
-      this.modalError.set(this.i18n.error(err));
+      const message = this.i18n.error(err);
+      this.modalError.set(this.check.refuseFrom(err, REQUIREMENT_FIELDS, message) ? null : message);
     } finally {
       this.savingReq.set(false);
     }
+  }
+
+  /** Empties the form for the next requirement and puts the cursor in its title. */
+  private startNextRequirement(addedTitle: string): void {
+    this.formCode.set('');
+    this.formTitle.set('');
+    this.formDescription.set('');
+    this.formModule.set('');
+    this.check.reset();
+    this.addedNext.set(this.t('validation.addedNext', { name: addedTitle }));
+    setTimeout(() => this.titleBox()?.nativeElement.focus());
   }
 
   protected async deleteRequirement(reqId: string): Promise<void> {

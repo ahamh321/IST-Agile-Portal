@@ -16,11 +16,13 @@
 <ul class="card mt-4 divide-y divide-slate-100 dark:divide-slate-800/80">
   @for (row of rows(); track row.user.id) {
     <li
+      appPeekCard="person"
+      [peekId]="row.user.id"
       class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5"
       [class]="!row.user.active ? 'bg-slate-50 dark:bg-night-inset/80' : ''"
     >
       <div class="flex min-w-0 flex-1 basis-56 items-center gap-3">
-        <app-avatar [name]="row.user.name" />
+        <app-avatar [name]="row.user.name" [userId]="row.user.id" />
         <div class="min-w-0">
           <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span
@@ -40,6 +42,14 @@
                 >{{ t('masterData.inactive') }}</span
               >
             }
+            @if (row.user.hasOverrides) {
+              <span
+                class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                [title]="t('masterData.people.customizedHint')"
+                data-custom-access
+                >{{ t('masterData.people.customized') }}</span
+              >
+            }
           </p>
           @if (row.user.jobTitle) {
             <p class="truncate text-xs text-slate-700 dark:text-slate-300" dir="auto">
@@ -48,14 +58,24 @@
           }
           <p class="truncate text-xs text-slate-500 dark:text-slate-400">
             <bdi>{{ row.user.email }}</bdi>
+            @if (row.user.phone) {
+              · <bdi dir="ltr">{{ row.user.phone }}</bdi>
+            }
           </p>
-          @if (row.user.active && row.projects; as projects) {
-            @if (projects.length > 0) {
+          @if (row.user.joinedOn) {
+            <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+              {{ t('masterData.people.joined', { date: row.user.joinedOn | localDate }) }}
+            </p>
+          }
+          @if (row.user.active) {
+            @if (row.projects.length > 0) {
               <p class="truncate text-xs text-slate-500 dark:text-slate-400">
                 {{ t('masterData.people.projects') }}:
-                <span class="text-slate-700 dark:text-slate-300">{{ projectNames(projects) }}</span>
+                <span class="text-slate-700 dark:text-slate-300">
+                  {{ projectNames(row.projects) }}
+                </span>
               </p>
-            } @else {
+            } @else if (row.works) {
               <p class="text-xs font-medium text-amber-700 dark:text-amber-300">
                 {{ t('masterData.people.noProjects') }}
               </p>
@@ -89,57 +109,104 @@
     [description]="editing() ? '' : t('masterData.people.addDescription')"
     [(open)]="dialogOpen"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); save()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); save()">
+      @if (addedNext()) {
+        <p class="notice-success" role="status">{{ addedNext() }}</p>
+      }
       <div>
-        <label for="person-name" class="field-label">{{ t('masterData.people.name') }}</label>
+        <label for="person-name" class="field-label required">{{
+          t('masterData.people.name')
+        }}</label>
         <input
           #personName
           id="person-name"
           dir="auto"
           autocomplete="off"
-          maxlength="80"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="nameLimit"
+          [attr.aria-invalid]="check.invalid('name')"
           [value]="name()"
-          (input)="name.set(personName.value)"
+          (input)="name.set(personName.value); check.edited('name')"
+          (blur)="check.touch('name')"
         />
+        @if (check.message('name'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       <div>
-        <label for="person-email" class="field-label">{{ t('masterData.people.email') }}</label>
+        <label for="person-email" class="field-label required">{{
+          t('masterData.people.email')
+        }}</label>
         <input
           #personEmail
           id="person-email"
           type="email"
           dir="ltr"
           autocomplete="off"
+          aria-required="true"
           class="field-input rtl:text-right"
+          [attr.aria-invalid]="check.invalid('email')"
           [value]="email()"
-          (input)="email.set(personEmail.value)"
+          (input)="email.set(personEmail.value); check.edited('email')"
+          (blur)="check.touch('email')"
         />
+        @if (check.message('email'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
+      </div>
+      <div>
+        <label for="person-phone" class="field-label required">{{
+          t('masterData.people.phone')
+        }}</label>
+        <input
+          #personPhone
+          id="person-phone"
+          type="tel"
+          dir="ltr"
+          autocomplete="off"
+          aria-required="true"
+          class="field-input rtl:text-right"
+          [attr.aria-invalid]="check.invalid('phone')"
+          [value]="phone()"
+          (input)="phone.set(personPhone.value); check.edited('phone')"
+          (blur)="check.touch('phone')"
+        />
+        @if (check.message('phone'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (editing(); as row) {
         @if (fixedRole()) {
           <div>
             <p class="field-label">{{ t('masterData.people.role') }}</p>
-            <p class="text-sm text-slate-700 dark:text-slate-300">{{ i18n.role(row.user.role) }}</p>
+            <p class="text-sm text-slate-700 dark:text-slate-300">{{ roleName(row.user) }}</p>
           </div>
         }
       }
       @if (!fixedRole()) {
         <div>
-          <label for="person-role" class="field-label">{{ t('masterData.people.role') }}</label>
+          <label for="person-role" class="field-label required">{{
+            t('masterData.people.role')
+          }}</label>
           <select
             #personRole
             id="person-role"
+            aria-required="true"
             class="field-input"
-            [disabled]="roleLocked()"
+            [attr.aria-invalid]="check.invalid('role')"
+            [disabled]="roleChoices().length < 2"
             (change)="setRole(personRole.value)"
           >
-            @for (option of roles(); track option) {
-              <option [value]="option" [selected]="role() === option">
-                {{ i18n.role(option) }}
+            @for (option of roleChoices(); track option.id) {
+              <option [value]="option.id" [selected]="role() === option.id">
+                {{ roleName(option.id) }}
               </option>
             }
           </select>
+          @if (check.message('role'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
           @if (roleLocked()) {
             <p class="field-hint">
               {{ t('masterData.people.roleLocked') }}
@@ -147,34 +214,114 @@
           }
         </div>
       }
-      <div>
-        <label for="person-job-title" class="field-label">{{
-          t('masterData.people.jobTitle')
-        }}</label>
-        <input
-          #personJobTitle
-          id="person-job-title"
-          list="person-job-titles"
-          dir="auto"
-          autocomplete="off"
-          class="field-input"
-          [attr.maxlength]="jobTitleLimit"
-          [placeholder]="t('masterData.people.jobTitlePlaceholder')"
-          [value]="jobTitle()"
-          (input)="jobTitle.set(personJobTitle.value)"
-        />
-        <app-job-title-options listId="person-job-titles" />
-        <p class="field-hint">{{ t('masterData.people.jobTitleHint') }}</p>
-      </div>
+      <!-- Optional details show only when editing: adding asks for the required ones -->
+      @if (editing()) {
+        <div>
+          <label for="person-joined-on" class="field-label">
+            {{ t('masterData.people.joinedOn') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <input
+            #personJoinedOn
+            id="person-joined-on"
+            type="date"
+            class="field-input"
+            [attr.aria-invalid]="check.invalid('joinedOn')"
+            [value]="joinedOn()"
+            (input)="joinedOn.set(personJoinedOn.value); check.edited('joinedOn')"
+            (blur)="check.touch('joinedOn')"
+          />
+          @if (check.message('joinedOn'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+          <p class="field-hint">{{ t('masterData.people.joinedOnHint') }}</p>
+        </div>
+        <div>
+          <label for="person-job-title" class="field-label">
+            {{ t('masterData.people.jobTitle') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <input
+            #personJobTitle
+            id="person-job-title"
+            list="person-job-titles"
+            dir="auto"
+            autocomplete="off"
+            class="field-input"
+            [attr.maxlength]="jobTitleLimit"
+            [attr.aria-invalid]="check.invalid('jobTitle')"
+            [placeholder]="t('masterData.people.jobTitlePlaceholder')"
+            [value]="jobTitle()"
+            (input)="jobTitle.set(personJobTitle.value); check.edited('jobTitle')"
+            (blur)="check.touch('jobTitle')"
+          />
+          <app-job-title-options listId="person-job-titles" />
+          @if (check.message('jobTitle'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+          <p class="field-hint">{{ t('masterData.people.jobTitleHint') }}</p>
+        </div>
+      }
       @if (editing(); as row) {
-        @if (row.projects; as projects) {
+        @if (projectsEditable()) {
+          <fieldset>
+            <legend class="field-label">
+              {{ t('masterData.people.projects') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </legend>
+            <p class="field-hint">{{ t('masterData.people.projectsChooseHint') }}</p>
+            @if (projectChoices().length === 0) {
+              <p class="field-hint">{{ t('masterData.people.noProjects') }}</p>
+            } @else {
+              <app-select-all
+                class="mt-1 block"
+                [options]="projectChoiceIds()"
+                [selected]="projectIds()"
+                [label]="t('common.selectAllIn', { name: t('masterData.people.projects') })"
+                (toggle)="setAllProjects($event)"
+              />
+              <ul class="mt-1 max-h-44 space-y-0.5 overflow-y-auto">
+                @for (project of projectChoices(); track project.id) {
+                  <li>
+                    <label
+                      class="flex cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1 hover:bg-slate-50 dark:hover:bg-night-elevated"
+                    >
+                      <input
+                        #projectBox
+                        type="checkbox"
+                        class="size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
+                        [checked]="projectIds().has(project.id)"
+                        (change)="setProject(project.id, projectBox.checked)"
+                      />
+                      <span
+                        class="min-w-0 truncate text-sm text-slate-800 dark:text-slate-200"
+                        dir="auto"
+                        >{{ project.name }}</span
+                      >
+                      @if (!project.active) {
+                        <span class="shrink-0 text-xs text-slate-500 dark:text-slate-400">{{
+                          t('masterData.archived')
+                        }}</span>
+                      }
+                    </label>
+                  </li>
+                }
+              </ul>
+            }
+          </fieldset>
+        } @else {
+          @let projects = row.projects;
           <div>
             <p class="field-label">{{ t('masterData.people.projects') }}</p>
             <p class="text-sm text-slate-700 dark:text-slate-300">
               {{ projects.length > 0 ? projectNames(projects) : t('masterData.people.noProjects') }}
             </p>
             <p class="field-hint">
-              {{ t('masterData.people.projectsHint') }}
+              {{
+                role() !== row.user.role
+                  ? t('masterData.people.projectsAfterRole')
+                  : t('masterData.people.projectsHint')
+              }}
             </p>
           </div>
         }
@@ -221,6 +368,11 @@
           <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">
             {{ t('common.cancel') }}
           </button>
+          @if (!editing()) {
+            <button type="button" class="btn-secondary" [disabled]="saving()" (click)="save(true)">
+              {{ t('common.saveAndAddAnother') }}
+            </button>
+          }
           <button type="submit" class="btn-primary" [disabled]="saving()">
             @if (saving()) {
               {{ t('masterData.saving') }}

@@ -6,7 +6,7 @@ import { Session } from '../../core/session';
 import { STATUSES, STATUS_META } from '../../core/task-meta';
 import { TaskStore } from '../../core/task-store';
 import { TaskAction, availableActions, isOverdue } from '../../core/task-workflow';
-import { Avatar } from '../../shared/avatar';
+import { AssigneeList } from '../../shared/assignee-list';
 import { PriorityBadge, TypeBadge } from '../../shared/badges';
 import { LocalDatePipe } from '../../shared/local-date-pipe';
 import { TaskListState } from './task-list-state';
@@ -26,7 +26,7 @@ interface BoardColumn {
  */
 @Component({
   selector: 'app-task-board',
-  imports: [TaskLink, Avatar, PriorityBadge, TypeBadge, LocalDatePipe],
+  imports: [TaskLink, AssigneeList, PriorityBadge, TypeBadge, LocalDatePipe],
   templateUrl: './task-board.html',
 })
 export class TaskBoard {

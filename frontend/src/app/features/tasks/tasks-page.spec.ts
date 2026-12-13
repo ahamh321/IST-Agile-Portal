@@ -55,7 +55,7 @@ describe('TasksPage', () => {
     // Blal also goes on trips: the tasks assigned to them.
     expect(blalTabs).toEqual([
       'My requests 12',
-      'Assigned to me 1',
+      'Assigned to me 2', // one of them shared with Ahmed Nasser
       'Needs my answer 2',
       expect.stringMatching(/^My projects \d+$/),
     ]);

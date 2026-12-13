@@ -1,14 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
-import { Role } from './models';
-import { Permission } from './permissions';
+import { User } from './models';
+import { Permission, hasPermission } from './permissions';
 import { Session } from './session';
 import { TaskStore } from './task-store';
-import { MANAGING_ROLES, canEdit } from './task-workflow';
+import { canCreateTasks, canEdit } from './task-workflow';
 
-/** Where each role starts after signing in: Managers and the Admin on the dashboard, others on tasks. */
-export function homeUrl(role: Role): string {
-  return MANAGING_ROLES.includes(role) ? '/admin' : '/tasks';
+/** Where someone starts after signing in: the dashboard when their role opens it, else tasks. */
+export function homeUrl(user: Pick<User, 'permissions' | 'active'>): string {
+  return hasPermission(user, 'dashboard.view') ? '/admin' : '/tasks';
 }
 
 /** Sends visitors who haven't signed in to the sign-in page. */
@@ -17,14 +17,12 @@ export const authGuard: CanActivateFn = () => {
   return inject(Session).currentUser() ? true : router.createUrlTree(['/login']);
 };
 
-/** Only lets the given roles in; everyone else goes back to the tasks list. */
-export function roleGuard(...roles: Role[]): CanActivateFn {
-  return () => {
-    const router = inject(Router);
-    const user = inject(Session).currentUser();
-    return user && roles.includes(user.role) ? true : router.createUrlTree(['/tasks']);
-  };
-}
+/** Only lets in people whose role creates tasks (see canCreateTasks); others go to the list. */
+export const taskCreatorGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  const user = inject(Session).currentUser();
+  return user && canCreateTasks(user) ? true : router.createUrlTree(['/tasks']);
+};
 
 /** The edit page is only for people allowed to edit that task right now. */
 export const canEditTaskGuard: CanActivateFn = (route) => {

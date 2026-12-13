@@ -4,10 +4,9 @@ import {
   canEditTaskGuard,
   passwordChosenGuard,
   permissionGuard,
-  roleGuard,
+  taskCreatorGuard,
 } from './core/auth-guards';
 import { TranslationKey } from './core/i18n/translations-en';
-import { MANAGING_ROLES } from './core/task-workflow';
 import { unsavedChangesGuard } from './core/unsaved-changes';
 
 /** The browser tab title is a translation key, filled in by TranslatedTitleStrategy. */
@@ -90,6 +89,23 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/projects/project-details-page').then((m) => m.ProjectDetailsPage),
       },
+      // Everything about a person, main client or product. Anyone signed in may open them: the
+      // tasks they list are only the ones the viewer can see.
+      {
+        path: 'people/:id',
+        data: titled('titles.person'),
+        loadComponent: () => import('./features/people/person-page').then((m) => m.PersonPage),
+      },
+      {
+        path: 'clients/:id',
+        data: titled('titles.client'),
+        loadComponent: () => import('./features/clients/client-page').then((m) => m.ClientPage),
+      },
+      {
+        path: 'products/:id',
+        data: titled('titles.product'),
+        loadComponent: () => import('./features/products/product-page').then((m) => m.ProductPage),
+      },
       {
         path: 'sops',
         canActivate: [permissionGuard('sops.view')],
@@ -117,7 +133,7 @@ export const routes: Routes = [
       {
         path: 'tasks/new',
         data: titled('titles.newTask'),
-        canActivate: [roleGuard('tech-support', ...MANAGING_ROLES)],
+        canActivate: [taskCreatorGuard],
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./features/tasks/task-form-page').then((m) => m.TaskFormPage),
       },

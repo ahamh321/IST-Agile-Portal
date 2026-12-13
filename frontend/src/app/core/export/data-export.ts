@@ -4,7 +4,8 @@ import { parseDateValue, toDateKey } from '../dates';
 import { saveFile } from '../files';
 import { I18n } from '../i18n/i18n';
 import type { EN } from '../i18n/translations-en';
-import { ActivityType, Task } from '../models';
+import { ActivityType, ProjectLookupKind, Task } from '../models';
+import { permissionsOf } from '../permissions';
 import { taskNumber } from '../task-filters';
 import { TaskStore } from '../task-store';
 import { isOverdue, openQuestions } from '../task-workflow';
@@ -36,6 +37,8 @@ const FIELD_COLUMNS: Partial<Record<keyof Task, ColumnKey>> = {
   dueDate: 'dueDate',
   dueTime: 'dueTime',
   location: 'location',
+  startDate: 'startDate',
+  phase: 'phase',
 };
 
 /**
@@ -74,6 +77,8 @@ export class DataExport {
       this.priorities(),
       this.sprints(),
       this.dailyUpdates(),
+      this.lookups(),
+      this.roles(),
     ];
   }
 
@@ -108,7 +113,11 @@ export class DataExport {
         header: 'createdBy',
         value: (task) => store.userName(task.createdById),
       },
-      { header: 'assignee', value: (task) => this.person(task.assigneeId) },
+      // A shared task lists everyone on it, in one cell.
+      {
+        header: 'assignee',
+        value: (task) => this.names(task.assigneeIds.map((id) => ({ name: store.userName(id) }))),
+      },
       {
         header: 'createdOn',
         format: 'dateTime',
@@ -134,10 +143,16 @@ export class DataExport {
             : null,
       },
       {
+        header: 'startDate',
+        format: 'date',
+        value: (task) => (task.startDate ? parseDateValue(task.startDate) : null),
+      },
+      {
         header: 'dueDate',
         format: 'date',
         value: (task) => (task.dueDate ? parseDateValue(task.dueDate) : null),
       },
+      { header: 'phase', value: (task) => task.phase },
       {
         header: 'dueTime',
         format: 'time',
@@ -293,7 +308,10 @@ export class DataExport {
         value: (entry) => this.t(`dataExport.events.${entry.type}`),
       },
       { header: 'by', value: (entry) => store.userName(entry.actorId) },
-      { header: 'assignee', value: (entry) => this.person(entry.assigneeId) },
+      {
+        header: 'assignee',
+        value: (entry) => this.names(entry.assigneeIds.map((id) => ({ name: store.userName(id) }))),
+      },
       {
         header: 'changed',
         value: (entry) => entry.changedFields && this.fieldNames(entry.changedFields),
@@ -309,13 +327,29 @@ export class DataExport {
     return this.sheet('people', byName(store.users()), [
       { header: 'name', value: (user) => user.name },
       { header: 'email', value: (user) => user.email },
-      { header: 'role', value: (user) => this.i18n.role(user.role) },
+      { header: 'role', value: (user) => store.roleName(user) },
       { header: 'jobTitle', value: (user) => user.jobTitle },
+      { header: 'phone', value: (user) => user.phone },
+      { header: 'secondaryEmail', value: (user) => user.secondaryEmail },
+      {
+        header: 'joinedOn',
+        format: 'date',
+        value: (user) => (user.joinedOn ? parseDateValue(user.joinedOn) : null),
+      },
       { header: 'active', value: (user) => this.yesNo(user.active) },
       {
         header: 'projects',
         value: (user) => this.names(store.projectsOf(user.id)),
       },
+      // What they may do (their role with any individual settings), and whether they have any.
+      {
+        header: 'permissions',
+        value: (user) =>
+          user.permissions
+            .map((permission) => this.t(`permissions.names.${permission}`))
+            .join(', '),
+      },
+      { header: 'customAccess', value: (user) => this.yesNo(!!user.hasOverrides) },
     ]);
   }
 
@@ -340,6 +374,69 @@ export class DataExport {
         header: 'engineers',
         value: (project) => this.names(store.projectTeam(project.id).engineers),
       },
+      {
+        // Anyone can be on a team: the members who neither do tasks nor go on trips, with their role.
+        header: 'otherTeamMembers',
+        value: (project) => {
+          const team = store.projectTeam(project.id);
+          const workers = new Set([...team.techSupport, ...team.engineers]);
+          return (
+            team.members
+              .filter((member) => !workers.has(member))
+              .map((member) => `${member.name} (${store.roleName(member)})`)
+              .join(this.t('dataExport.separator')) || null
+          );
+        },
+      },
+      {
+        header: 'parentProject',
+        value: (project) => (project.parentId ? store.projectName(project.parentId) : null),
+      },
+      { header: 'description', width: LONG_TEXT, value: (project) => project.description || null },
+      {
+        header: 'startDate',
+        format: 'date',
+        value: (project) => (project.startDate ? parseDateValue(project.startDate) : null),
+      },
+      {
+        header: 'endDate',
+        format: 'date',
+        value: (project) => (project.endDate ? parseDateValue(project.endDate) : null),
+      },
+      { header: 'phase', value: (project) => project.phase },
+      {
+        header: 'phases',
+        value: (project) => project.phases.join(this.t('dataExport.separator')) || null,
+      },
+      {
+        header: 'managementLevel',
+        value: (project) => store.lookup(project.managementLevelId)?.name ?? null,
+      },
+      {
+        header: 'supportLevel',
+        value: (project) => store.lookup(project.supportLevelId)?.name ?? null,
+      },
+      {
+        header: 'programmes',
+        value: (project) =>
+          this.names(
+            project.programmeIds.flatMap((id) => {
+              const programme = store.lookup(id);
+              return programme ? [programme] : [];
+            }),
+          ),
+      },
+      {
+        header: 'teamJoined',
+        width: LONG_TEXT,
+        value: (project) =>
+          project.memberIds
+            .map((id) => {
+              const day = project.memberJoinedOn[id];
+              return day ? `${store.userName(id)} (${day})` : store.userName(id);
+            })
+            .join(this.t('dataExport.separator')) || null,
+      },
     ]);
   }
 
@@ -360,10 +457,67 @@ export class DataExport {
     const projects = byName(this.store.projects());
     return this.sheet('clients', byName(this.store.clients()), [
       { header: 'name', value: (client) => client.name },
+      { header: 'email', value: (client) => client.email || null },
+      { header: 'phone', value: (client) => client.phone || null },
+      { header: 'address', width: LONG_TEXT, value: (client) => client.address || null },
+      { header: 'contactName', value: (client) => client.contactName || null },
+      { header: 'contactPhone', value: (client) => client.contactPhone || null },
+      { header: 'contactEmail', value: (client) => client.contactEmail || null },
+      {
+        header: 'joinedOn',
+        format: 'date',
+        value: (client) => (client.joinedOn ? parseDateValue(client.joinedOn) : null),
+      },
       { header: 'active', value: (client) => this.yesNo(client.active) },
       {
         header: 'projects',
         value: (client) => this.names(projects.filter((project) => project.clientId === client.id)),
+      },
+    ]);
+  }
+
+  /** Management levels, support levels and programmes, with the projects that use each. */
+  private lookups(): Sheet {
+    const projects = byName(this.store.projects());
+    const kinds: ProjectLookupKind[] = ['management-level', 'support-level', 'programme'];
+    const items = kinds.flatMap((kind) => this.store.lookups(kind));
+    return this.sheet('lookups', items, [
+      { header: 'list', value: (item) => this.t(`dataExport.lookupKinds.${item.kind}`) },
+      { header: 'name', value: (item) => item.name },
+      { header: 'active', value: (item) => this.yesNo(item.active) },
+      {
+        header: 'projects',
+        value: (item) =>
+          this.names(
+            projects.filter(
+              (project) =>
+                project.managementLevelId === item.id ||
+                project.supportLevelId === item.id ||
+                project.programmeIds.includes(item.id),
+            ),
+          ),
+      },
+    ]);
+  }
+
+  /** The roles, with what each may do and who has them. */
+  private roles(): Sheet {
+    const users = byName(this.store.users());
+    const matrix = this.store.rolePermissions();
+    return this.sheet('roles', byName(this.store.roles()), [
+      { header: 'nameEn', value: (role) => role.name },
+      { header: 'nameAr', value: (role) => role.nameAr || null },
+      { header: 'active', value: (role) => this.yesNo(role.active) },
+      {
+        header: 'permissions',
+        value: (role) =>
+          permissionsOf(role.id, matrix)
+            .map((permission) => this.t(`permissions.names.${permission}`))
+            .join(', ') || null,
+      },
+      {
+        header: 'people',
+        value: (role) => this.names(users.filter((user) => user.role === role.id)),
       },
     ]);
   }

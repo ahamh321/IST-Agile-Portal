@@ -165,3 +165,24 @@ public sealed class RequireClientHeaderMiddleware(RequestDelegate next)
         return next(context);
     }
 }
+
+/// <summary>
+/// Someone who must choose a password first (a new account, a reset, the starting password) can
+/// read, sign out and change their password, but change nothing else until they have. The
+/// frontend sends them to the password page (passwordChosenGuard); this is the server's check.
+/// </summary>
+public sealed class RequirePasswordChosenMiddleware(RequestDelegate next)
+{
+    private static readonly string[] Allowed = ["/api/session", "/api/account/password", "/api/demo"];
+
+    public Task InvokeAsync(HttpContext context)
+    {
+        var method = context.Request.Method;
+        var safe = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
+        if (!safe &&
+            context.Items[SessionAuthenticationHandler.UserItem] is User { MustChangePassword: true } &&
+            !Allowed.Any(path => context.Request.Path.StartsWithSegments(path)))
+            throw new ApiException("password-change-required");
+        return next(context);
+    }
+}

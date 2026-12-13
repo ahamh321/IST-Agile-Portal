@@ -4,6 +4,13 @@ import { TEXT_LIMITS } from '../../../core/limits';
 import { Task } from '../../../core/models';
 import { TaskStore } from '../../../core/task-store';
 import { MAX_LOG_MINUTES } from '../../../core/time-tracking';
+import { Checks, FormCheck } from '../../../shared/form-check';
+
+/** The API's refusals about one field, shown under it. */
+const LOG_FIELDS = {
+  'log-time-invalid': 'hours',
+  'text-too-long': 'note',
+} as const;
 
 /**
  * "Log time": adds work done away from the countdown (a call in the evening, a site visit) to the
@@ -21,10 +28,10 @@ import { MAX_LOG_MINUTES } from '../../../core/time-tracking';
         {{ t('timeLog.open') }}
       </button>
     } @else {
-      <form class="space-y-3" (submit)="$event.preventDefault(); save()">
+      <form class="space-y-3" novalidate (submit)="$event.preventDefault(); save()">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label for="log-hours" class="field-label">{{ t('timeLog.hours') }}</label>
+            <label for="log-hours" class="field-label required">{{ t('timeLog.hours') }}</label>
             <input
               #hoursBox
               id="log-hours"
@@ -34,12 +41,18 @@ import { MAX_LOG_MINUTES } from '../../../core/time-tracking';
               step="1"
               inputmode="numeric"
               class="field-input"
+              aria-required="true"
+              [attr.aria-invalid]="check.invalid('hours')"
               [value]="hours()"
-              (input)="hours.set(hoursBox.value)"
+              (input)="hours.set(hoursBox.value); check.edited('hours')"
+              (blur)="check.touch('hours')"
             />
+            @if (check.message('hours'); as problem) {
+              <p class="field-error">{{ problem }}</p>
+            }
           </div>
           <div>
-            <label for="log-minutes" class="field-label">{{ t('timeLog.minutes') }}</label>
+            <label for="log-minutes" class="field-label required">{{ t('timeLog.minutes') }}</label>
             <input
               #minutesBox
               id="log-minutes"
@@ -49,17 +62,21 @@ import { MAX_LOG_MINUTES } from '../../../core/time-tracking';
               step="5"
               inputmode="numeric"
               class="field-input"
+              aria-required="true"
+              [attr.aria-invalid]="check.invalid('minutes')"
               [value]="minutes()"
-              (input)="minutes.set(minutesBox.value)"
+              (input)="minutes.set(minutesBox.value); check.edited('hours')"
+              (blur)="check.touch('minutes')"
             />
+            @if (check.message('minutes'); as problem) {
+              <p class="field-error">{{ problem }}</p>
+            }
           </div>
         </div>
         <div>
           <label for="log-note" class="field-label"
             >{{ t('timeLog.note') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span></label
+            <span class="field-optional">{{ t('common.optional') }}</span></label
           >
           <input
             #noteBox
@@ -67,9 +84,14 @@ import { MAX_LOG_MINUTES } from '../../../core/time-tracking';
             dir="auto"
             class="field-input"
             [attr.maxlength]="noteLimit"
+            [attr.aria-invalid]="check.invalid('note')"
             [value]="note()"
-            (input)="note.set(noteBox.value)"
+            (input)="note.set(noteBox.value); check.edited('note')"
+            (blur)="check.touch('note')"
           />
+          @if (check.message('note'); as problem) {
+            <p class="field-error">{{ problem }}</p>
+          }
         </div>
         @if (error()) {
           <p class="error-text" role="alert">{{ error() }}</p>
@@ -78,7 +100,7 @@ import { MAX_LOG_MINUTES } from '../../../core/time-tracking';
           <button type="button" class="btn-ghost" (click)="close()">
             {{ t('common.cancel') }}
           </button>
-          <button type="submit" class="btn-primary" [disabled]="saving() || total() <= 0">
+          <button type="submit" class="btn-primary" [disabled]="saving()">
             {{ saving() ? t('timeLog.saving') : t('timeLog.save') }}
           </button>
         </div>
@@ -101,6 +123,25 @@ export class TaskTimeLog {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  private readonly checks = new Checks(this.i18n);
+  /**
+   * Hours (0–24) and minutes (0–59) are both needed, together at least a minute and at most a day
+   * (that problem shows under the hours); the note is optional.
+   */
+  protected readonly check = new FormCheck(
+    computed(() => {
+      const hours = this.checks.number(this.hours(), 0, 24, true);
+      const minutes = this.checks.number(this.minutes(), 0, 59, true);
+      const raw = Number(this.hours() || 0) * 60 + Number(this.minutes() || 0);
+      const total = !hours && !minutes && (raw < 1 || raw > MAX_LOG_MINUTES);
+      return {
+        hours: hours ?? (total ? this.t('errors.log-time-invalid') : null),
+        minutes,
+        note: this.checks.optionalText(this.note(), TEXT_LIMITS.note),
+      };
+    }),
+  );
+
   /** Minutes to log, whole; at most a day. */
   protected readonly total = computed(() => {
     const total = Number(this.hours() || 0) * 60 + Number(this.minutes() || 0);
@@ -110,9 +151,11 @@ export class TaskTimeLog {
   protected close(): void {
     this.open.set(false);
     this.error.set(null);
+    this.check.reset();
   }
 
   protected async save(): Promise<void> {
+    if (!this.check.submit()) return;
     this.saving.set(true);
     this.error.set(null);
     try {
@@ -120,7 +163,9 @@ export class TaskTimeLog {
       this.note.set('');
       this.close();
     } catch (error) {
-      this.error.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      const pinned = this.check.refuseFrom(error, LOG_FIELDS, message);
+      this.error.set(pinned ? null : message);
     } finally {
       this.saving.set(false);
     }

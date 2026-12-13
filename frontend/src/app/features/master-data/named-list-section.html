@@ -19,6 +19,8 @@
   <ul class="card mt-4 divide-y divide-slate-100 dark:divide-slate-800/80">
     @for (row of rows(); track row.item.id) {
       <li
+        [appPeekCard]="kind()"
+        [peekId]="row.item.id"
         class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5"
         [class]="!row.item.active ? 'bg-slate-50 dark:bg-night-inset/80' : ''"
       >
@@ -36,6 +38,14 @@
               >
             }
           </p>
+          @if (contact(row.item); as client) {
+            <p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+              <span dir="auto">{{
+                t('masterData.clients.contact', { name: client.contactName })
+              }}</span>
+              · <bdi dir="ltr">{{ client.contactPhone }}</bdi>
+            </p>
+          }
           @if (row.projects.length > 0) {
             <ul
               class="mt-1.5 flex flex-wrap gap-1.5"
@@ -46,7 +56,7 @@
                   class="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-night-elevated dark:text-slate-300"
                   [class.line-through]="!project.active"
                 >
-                  {{ project.name }}
+                  <span dir="auto">{{ project.name }}</span>
                 </li>
               }
             </ul>
@@ -81,20 +91,189 @@
 
 @if (dialogOpen()) {
   <app-modal [heading]="editing() ? t(text().editTitle) : t(text().addTitle)" [(open)]="dialogOpen">
-    <form class="space-y-4" (submit)="$event.preventDefault(); save()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); save()">
+      @if (addedNext()) {
+        <p class="notice-success" role="status">{{ addedNext() }}</p>
+      }
       <div>
-        <label for="item-name" class="field-label">{{ t(text().name) }}</label>
+        <label for="item-name" class="field-label required">{{ t(text().name) }}</label>
         <input
           #itemName
           id="item-name"
           dir="auto"
           autocomplete="off"
-          maxlength="80"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="nameLimit"
+          [attr.aria-invalid]="check.invalid('name')"
           [value]="name()"
-          (input)="name.set(itemName.value)"
+          (input)="name.set(itemName.value); check.edited('name')"
+          (blur)="check.touch('name')"
         />
+        @if (check.message('name'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
+      @if (isClient()) {
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="client-email" class="field-label required"
+              >{{ t('masterData.clients.email') }}
+            </label>
+            <input
+              #client_email
+              id="client-email"
+              type="email"
+              dir="ltr"
+              autocomplete="off"
+              aria-required="true"
+              class="field-input rtl:text-right"
+              [attr.aria-invalid]="check.invalid('email')"
+              [value]="email()"
+              (input)="email.set(client_email.value); check.edited('email')"
+              (blur)="check.touch('email')"
+            />
+            @if (check.message('email'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+          <div>
+            <label for="client-phone" class="field-label required"
+              >{{ t('masterData.clients.phone') }}
+            </label>
+            <input
+              #client_phone
+              id="client-phone"
+              type="tel"
+              dir="ltr"
+              autocomplete="off"
+              aria-required="true"
+              class="field-input rtl:text-right"
+              [attr.aria-invalid]="check.invalid('phone')"
+              [value]="phone()"
+              (input)="phone.set(client_phone.value); check.edited('phone')"
+              (blur)="check.touch('phone')"
+            />
+            @if (check.message('phone'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+        </div>
+        <div>
+          <label for="client-address" class="field-label required"
+            >{{ t('masterData.clients.address') }}
+          </label>
+          <input
+            #client_address
+            id="client-address"
+            dir="auto"
+            autocomplete="off"
+            aria-required="true"
+            class="field-input"
+            [attr.maxlength]="addressLimit"
+            [attr.aria-invalid]="check.invalid('address')"
+            [value]="address()"
+            (input)="address.set(client_address.value); check.edited('address')"
+            (blur)="check.touch('address')"
+          />
+          @if (check.message('address'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </div>
+        <fieldset class="space-y-4 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+          <legend class="px-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+            {{ t('masterData.clients.contactTitle') }}
+          </legend>
+          <div>
+            <label for="client-contact-name" class="field-label required"
+              >{{ t('masterData.clients.contactName') }}
+            </label>
+            <input
+              #client_contact_name
+              id="client-contact-name"
+              dir="auto"
+              autocomplete="off"
+              aria-required="true"
+              class="field-input"
+              [attr.maxlength]="contactNameLimit"
+              [attr.aria-invalid]="check.invalid('contactName')"
+              [value]="contactName()"
+              (input)="contactName.set(client_contact_name.value); check.edited('contactName')"
+              (blur)="check.touch('contactName')"
+            />
+            @if (check.message('contactName'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="client-contact-phone" class="field-label required"
+                >{{ t('masterData.clients.contactPhone') }}
+              </label>
+              <input
+                #client_contact_phone
+                id="client-contact-phone"
+                type="tel"
+                dir="ltr"
+                autocomplete="off"
+                aria-required="true"
+                class="field-input rtl:text-right"
+                [attr.aria-invalid]="check.invalid('contactPhone')"
+                [value]="contactPhone()"
+                (input)="contactPhone.set(client_contact_phone.value); check.edited('contactPhone')"
+                (blur)="check.touch('contactPhone')"
+              />
+              @if (check.message('contactPhone'); as problem) {
+                <p class="field-error" role="alert">{{ problem }}</p>
+              }
+            </div>
+            <div>
+              <label for="client-contact-email" class="field-label required"
+                >{{ t('masterData.clients.contactEmail') }}
+              </label>
+              <input
+                #client_contact_email
+                id="client-contact-email"
+                type="email"
+                dir="ltr"
+                autocomplete="off"
+                aria-required="true"
+                class="field-input rtl:text-right"
+                [attr.aria-invalid]="check.invalid('contactEmail')"
+                [value]="contactEmail()"
+                (input)="contactEmail.set(client_contact_email.value); check.edited('contactEmail')"
+                (blur)="check.touch('contactEmail')"
+              />
+              @if (check.message('contactEmail'); as problem) {
+                <p class="field-error" role="alert">{{ problem }}</p>
+              }
+            </div>
+          </div>
+        </fieldset>
+        <!-- Optional: shown only when editing -->
+        @if (editing()) {
+          <div>
+            <label for="client-joined-on" class="field-label"
+              >{{ t('masterData.clients.joinedOn') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #client_joined_on
+              id="client-joined-on"
+              type="date"
+              autocomplete="off"
+              class="field-input"
+              [attr.aria-invalid]="check.invalid('joinedOn')"
+              [value]="joinedOn()"
+              (input)="joinedOn.set(client_joined_on.value); check.edited('joinedOn')"
+              (blur)="check.touch('joinedOn')"
+            />
+            @if (check.message('joinedOn'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+        }
+      }
       @if (editing(); as row) {
         <p class="text-sm text-slate-600 dark:text-slate-400">{{ usage(row) }}</p>
         <label class="flex items-start gap-3">
@@ -134,6 +313,11 @@
           <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">
             {{ t('common.cancel') }}
           </button>
+          @if (!editing()) {
+            <button type="button" class="btn-secondary" [disabled]="saving()" (click)="save(true)">
+              {{ t('common.saveAndAddAnother') }}
+            </button>
+          }
           <button type="submit" class="btn-primary" [disabled]="saving()">
             @if (saving()) {
               {{ t('masterData.saving') }}

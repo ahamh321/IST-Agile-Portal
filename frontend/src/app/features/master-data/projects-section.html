@@ -76,6 +76,8 @@
   <ul class="card mt-4 divide-y divide-slate-100 dark:divide-slate-800/80">
     @for (row of rows(); track row.project.id) {
       <li
+        appPeekCard="project"
+        [peekId]="row.project.id"
         class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5"
         [class]="!row.project.active ? 'bg-slate-50 dark:bg-night-inset/80' : ''"
       >
@@ -92,6 +94,18 @@
                 >{{ t('masterData.archived') }}</span
               >
             }
+            @if (row.parent; as parent) {
+              <span
+                class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-night-elevated dark:text-slate-300"
+                dir="auto"
+                >{{ t('masterData.projects.subprojectOf', { name: parent.name }) }}</span
+              >
+            }
+            @if (row.subprojects.length > 0) {
+              <span class="text-xs text-slate-500 dark:text-slate-400">{{
+                i18n.plural('masterData.projects.subprojectCount', row.subprojects.length)
+              }}</span>
+            }
             @if (row.project.phase) {
               <span
                 class="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-sky-500/15 dark:text-sky-300"
@@ -105,8 +119,8 @@
               <span>({{ i18n.plural('projects.systemCount', row.systems.length) }})</span>
             }
             ·
-            @if (row.client) {
-              <span class="text-slate-700 dark:text-slate-300">{{ row.client }}</span>
+            @if (row.client && row.project.clientId) {
+              <span class="text-slate-700 dark:text-slate-300" dir="auto">{{ row.client }}</span>
             } @else {
               {{ t('masterData.projects.noClient') }}
             }
@@ -118,21 +132,20 @@
             }
           </p>
           <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            @if (row.team.techSupport.length + row.team.engineers.length === 0) {
+            @if (row.team.members.length === 0) {
               <span class="font-medium text-amber-700 dark:text-amber-300">{{
                 t('masterData.projects.noTeam')
               }}</span>
             } @else {
-              {{ i18n.role('tech-support') }}:
-              <span class="text-slate-700 dark:text-slate-300">{{
-                row.team.techSupport.length > 0 ? names(row.team.techSupport) : '—'
-              }}</span>
-              · {{ t('masterData.projects.engineers') }}:
-              @if (row.team.engineers.length > 0) {
-                <span class="text-slate-700 dark:text-slate-300">{{
-                  names(row.team.engineers)
-                }}</span>
-              } @else {
+              @for (group of row.team.byRole; track group.roleId) {
+                @if (!$first) {
+                  ·
+                }
+                <span dir="auto">{{ group.name }}</span>:
+                <span class="text-slate-700 dark:text-slate-300">{{ names(group.people) }}</span>
+              }
+              @if (row.team.engineers.length === 0) {
+                ·
                 <span class="font-medium text-amber-700 dark:text-amber-300">{{
                   t('masterData.projects.noEngineers')
                 }}</span>
@@ -168,216 +181,496 @@
     [description]="t('masterData.projects.dialogDescription')"
     [(open)]="dialogOpen"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); save()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); save()">
+      @if (addedNext()) {
+        <p class="notice-success" role="status">{{ addedNext() }}</p>
+      }
       <div>
-        <label for="project-name" class="field-label">{{ t('masterData.projects.name') }}</label>
+        <label for="project-name" class="field-label required">{{
+          t('masterData.projects.name')
+        }}</label>
         <input
           #projectName
           id="project-name"
           dir="auto"
           autocomplete="off"
-          maxlength="80"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="nameLimit"
+          [attr.aria-invalid]="check.invalid('name')"
           [value]="name()"
-          (input)="name.set(projectName.value)"
+          (input)="name.set(projectName.value); check.edited('name')"
+          (blur)="check.touch('name')"
         />
+        @if (check.message('name'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
           {{ t('masterData.projects.nameHint') }}
         </p>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label for="project-product" class="field-label">
-            {{ t('masterData.projects.product') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span>
-          </label>
-          <select
-            #projectProduct
-            id="project-product"
-            class="field-input"
-            (change)="setProduct(projectProduct.value)"
-          >
-            <option value="" [selected]="productId() === ''">
-              {{ t('masterData.projects.chooseProduct') }}
-            </option>
-            @for (product of productOptions(); track product.id) {
-              <option [value]="product.id" [selected]="productId() === product.id">
-                {{ product.name }}
-              </option>
-            }
-          </select>
-        </div>
-        <div>
-          <label for="project-client" class="field-label">
-            {{ t('masterData.projects.client') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span>
-          </label>
-          <select
-            #projectClient
-            id="project-client"
-            class="field-input"
-            (change)="setClient(projectClient.value)"
-          >
-            <option value="" [selected]="clientId() === ''">
-              {{ t('masterData.projects.noClient') }}
-            </option>
-            @for (client of clientOptions(); track client.id) {
-              <option [value]="client.id" [selected]="clientId() === client.id">
-                {{ client.name }}
-              </option>
-            }
-          </select>
-        </div>
+      <div>
+        <label for="project-description" class="field-label required">{{
+          t('masterData.projects.description')
+        }}</label>
+        <textarea
+          #projectDescription
+          id="project-description"
+          rows="3"
+          dir="auto"
+          aria-required="true"
+          class="field-input"
+          [attr.maxlength]="descriptionLimit"
+          [attr.aria-invalid]="check.invalid('description')"
+          [value]="description()"
+          (input)="description.set(projectDescription.value); check.edited('description')"
+          (blur)="check.touch('description')"
+        ></textarea>
+        @if (check.message('description'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
 
-      <!-- Multi-system association -->
-      <fieldset>
-        <legend class="field-label">
-          {{ t('masterData.projects.systems') }}
-          <span class="font-normal text-slate-400 dark:text-slate-500">{{
-            t('common.optional')
-          }}</span>
-        </legend>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          {{ t('masterData.projects.systemsHint') }}
-        </p>
-        <div class="mt-2 flex flex-wrap gap-2">
-          @for (product of productOptions(); track product.id) {
-            <label
-              class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors"
-              [class]="
-                systemIds().has(product.id)
-                  ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-200'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-night-canvas dark:text-slate-300 dark:hover:bg-night-elevated'
-              "
-            >
-              <input
-                #sysBox
-                type="checkbox"
-                class="size-3.5 accent-brand-600 dark:accent-sky-400"
-                [checked]="systemIds().has(product.id)"
-                (change)="setSystem(product.id, sysBox.checked)"
-              />
-              <span>{{ product.name }}</span>
-            </label>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="project-start" class="field-label required">{{
+            t('masterData.projects.startDate')
+          }}</label>
+          <input
+            #projectStart
+            id="project-start"
+            type="date"
+            aria-required="true"
+            class="field-input"
+            [attr.aria-invalid]="check.invalid('startDate')"
+            [value]="startDate()"
+            (input)="startDate.set(projectStart.value); check.edited('startDate')"
+            (blur)="check.touch('startDate')"
+          />
+          @if (check.message('startDate'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
           }
         </div>
-      </fieldset>
-
-      <!-- Phase & Target Go-Live Date -->
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label for="project-phase" class="field-label">
-            {{ t('masterData.projects.phase') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span>
-          </label>
-          <select
-            #projectPhase
-            id="project-phase"
-            class="field-input"
-            (change)="phase.set(projectPhase.value)"
-          >
-            <option value="" [selected]="phase() === ''">
-              {{ t('masterData.projects.choosePhase') }}
-            </option>
-            @for (item of phases(); track item) {
-              <option [value]="item" [selected]="phase() === item">{{ item }}</option>
-            }
-          </select>
-          <div class="mt-2 flex gap-1.5">
+        <!-- Optional details show only when editing: adding asks for the required ones -->
+        @if (editing()) {
+          <div>
+            <label for="project-end" class="field-label">
+              {{ t('masterData.projects.endDate') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
             <input
-              #customPhaseBox
-              type="text"
-              dir="auto"
-              class="field-input mt-0 py-1.5 text-xs"
-              [placeholder]="t('projects.details.customPhasePlaceholder')"
-              [value]="customPhase()"
-              (input)="customPhase.set(customPhaseBox.value)"
+              #projectEnd
+              id="project-end"
+              type="date"
+              class="field-input"
+              [attr.min]="startDate() || null"
+              [attr.aria-invalid]="check.invalid('endDate')"
+              [value]="endDate()"
+              (input)="endDate.set(projectEnd.value); check.edited('endDate')"
+              (blur)="check.touch('endDate')"
             />
-            <button
-              type="button"
-              class="btn-secondary px-2.5 py-1.5 text-xs"
-              [disabled]="!customPhase().trim()"
-              (click)="addCustomPhase()"
-            >
-              {{ t('projects.details.addPhase') }}
-            </button>
+            @if (check.message('endDate'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
-        </div>
-        <div>
-          <label for="project-golive" class="field-label">
-            {{ t('masterData.projects.targetGoLiveDate') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span>
-          </label>
-          <input
-            #goLiveBox
-            id="project-golive"
-            type="date"
-            class="field-input"
-            [value]="targetGoLiveDate()"
-            (input)="targetGoLiveDate.set(goLiveBox.value)"
-          />
-        </div>
+        }
       </div>
 
-      <fieldset>
-        <legend class="field-label">{{ t('masterData.projects.team') }}</legend>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          {{ t('masterData.projects.teamHint') }}
-        </p>
-        <div class="mt-3 grid gap-4 sm:grid-cols-2">
-          @for (group of teamGroups(); track group.role) {
-            <div>
-              <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                {{ group.label }}
-              </p>
-              @if (group.people.length === 0) {
-                <p class="field-hint">
-                  {{ t('masterData.projects.nobodyToChoose') }}
-                </p>
-              } @else {
-                <ul class="mt-1.5 max-h-44 space-y-0.5 overflow-y-auto">
-                  @for (person of group.people; track person.id) {
-                    <li>
-                      <label
-                        class="flex cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1 hover:bg-slate-50 dark:hover:bg-night-elevated"
-                      >
-                        <input
-                          #memberBox
-                          type="checkbox"
-                          class="size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
-                          [checked]="memberIds().has(person.id)"
-                          (change)="setMember(person.id, memberBox.checked)"
-                        />
-                        <app-avatar [name]="person.name" size="sm" />
-                        <span
-                          class="min-w-0 truncate text-sm text-slate-800 dark:text-slate-200"
-                          dir="auto"
-                          >{{ person.name }}</span
-                        >
-                        @if (!person.active) {
-                          <span class="shrink-0 text-xs text-slate-500 dark:text-slate-400">{{
-                            t('masterData.inactive')
-                          }}</span>
-                        }
-                      </label>
-                    </li>
-                  }
-                </ul>
+      @if (editing()) {
+        <div>
+          <label for="project-parent" class="field-label">
+            {{ t('masterData.projects.parent') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <select
+            #projectParent
+            id="project-parent"
+            class="field-input"
+            [disabled]="parentLocked()"
+            [attr.aria-invalid]="check.invalid('parent')"
+            (change)="parentId.set(projectParent.value); check.edited('parent')"
+          >
+            <option value="" [selected]="parentId() === ''">
+              {{ t('masterData.projects.noParent') }}
+            </option>
+            @for (option of parentOptions(); track option.id) {
+              <option [value]="option.id" [selected]="parentId() === option.id">
+                {{ option.name }}
+              </option>
+            }
+          </select>
+          @if (check.message('parent'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+          <p class="field-hint">
+            {{
+              parentLocked()
+                ? t('masterData.projects.parentLocked')
+                : t('masterData.projects.parentHint')
+            }}
+          </p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="project-product" class="field-label">
+              {{ t('masterData.projects.product') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              #projectProduct
+              id="project-product"
+              class="field-input"
+              (change)="setProduct(projectProduct.value)"
+            >
+              <option value="" [selected]="productId() === ''">
+                {{ t('masterData.projects.chooseProduct') }}
+              </option>
+              @for (product of productOptions(); track product.id) {
+                <option [value]="product.id" [selected]="productId() === product.id">
+                  {{ product.name }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="project-client" class="field-label">
+              {{ t('masterData.projects.client') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              #projectClient
+              id="project-client"
+              class="field-input"
+              (change)="setClient(projectClient.value)"
+            >
+              <option value="" [selected]="clientId() === ''">
+                {{ t('masterData.projects.noClient') }}
+              </option>
+              @for (client of clientOptions(); track client.id) {
+                <option [value]="client.id" [selected]="clientId() === client.id">
+                  {{ client.name }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Multi-system association -->
+        <fieldset>
+          <legend class="field-label">
+            {{ t('masterData.projects.systems') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </legend>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            {{ t('masterData.projects.systemsHint') }}
+          </p>
+          <app-select-all
+            class="mt-1 block"
+            [options]="productChoices()"
+            [selected]="systemIds()"
+            [label]="t('common.selectAllIn', { name: t('masterData.projects.systems') })"
+            (toggle)="setAllSystems($event)"
+          />
+          <div class="mt-2 flex flex-wrap gap-2">
+            @for (product of productOptions(); track product.id) {
+              <label
+                class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors"
+                [class]="
+                  systemIds().has(product.id)
+                    ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-200'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-night-canvas dark:text-slate-300 dark:hover:bg-night-elevated'
+                "
+              >
+                <input
+                  #sysBox
+                  type="checkbox"
+                  class="size-3.5 accent-brand-600 dark:accent-sky-400"
+                  [checked]="systemIds().has(product.id)"
+                  (change)="setSystem(product.id, sysBox.checked)"
+                />
+                <span>{{ product.name }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="field-label">
+            {{ t('masterData.projects.phases') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </legend>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            {{ t('masterData.projects.phasesHint') }}
+          </p>
+          @if (phases().length === 0) {
+            <p class="field-hint">{{ t('masterData.projects.noPhases') }}</p>
+          } @else {
+            <app-select-all
+              class="mt-1 block"
+              [options]="phases()"
+              [selected]="chosenPhases()"
+              [label]="t('common.selectAllIn', { name: t('masterData.projects.phases') })"
+              (toggle)="setAllPhases($event)"
+            />
+            <div class="mt-2 flex flex-wrap gap-2">
+              @for (item of phases(); track item) {
+                <label
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors"
+                  [class]="
+                    chosenPhases().has(item)
+                      ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-200'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-night-canvas dark:text-slate-300 dark:hover:bg-night-elevated'
+                  "
+                >
+                  <input
+                    #phaseBox
+                    type="checkbox"
+                    class="size-3.5 accent-brand-600 dark:accent-sky-400"
+                    [checked]="chosenPhases().has(item)"
+                    (change)="setPhaseChosen(item, phaseBox.checked)"
+                  />
+                  <span dir="auto">{{ item }}</span>
+                </label>
               }
             </div>
           }
+          @if (check.message('phases'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </fieldset>
+
+        <!-- Phase & Target Go-Live Date -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="project-phase" class="field-label">
+              {{ t('masterData.projects.phase') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              #projectPhase
+              id="project-phase"
+              class="field-input"
+              (change)="phase.set(projectPhase.value)"
+            >
+              <option value="" [selected]="phase() === ''">
+                {{ t('masterData.projects.choosePhase') }}
+              </option>
+              @for (item of currentPhaseOptions(); track item) {
+                <option [value]="item" [selected]="phase() === item">{{ item }}</option>
+              }
+            </select>
+            <div class="mt-2 flex gap-1.5">
+              <input
+                #customPhaseBox
+                type="text"
+                dir="auto"
+                class="field-input mt-0 py-1.5 text-xs"
+                [placeholder]="t('projects.details.customPhasePlaceholder')"
+                [value]="customPhase()"
+                (input)="customPhase.set(customPhaseBox.value)"
+              />
+              <button
+                type="button"
+                class="btn-secondary px-2.5 py-1.5 text-xs"
+                [disabled]="!customPhase().trim()"
+                (click)="addCustomPhase()"
+              >
+                {{ t('projects.details.addPhase') }}
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="project-golive" class="field-label">
+              {{ t('masterData.projects.targetGoLiveDate') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #goLiveBox
+              id="project-golive"
+              type="date"
+              class="field-input"
+              [value]="targetGoLiveDate()"
+              (input)="targetGoLiveDate.set(goLiveBox.value)"
+            />
+          </div>
         </div>
-      </fieldset>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="project-management-level" class="field-label">
+              {{ t('masterData.projects.managementLevel') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              #project_management_level
+              id="project-management-level"
+              class="field-input"
+              (change)="
+                managementLevelId.set(project_management_level.value); check.edited('lookups')
+              "
+            >
+              <option value="" [selected]="managementLevelId() === ''">
+                {{ t('masterData.projects.noLookup') }}
+              </option>
+              @for (item of managementLevels(); track item.id) {
+                <option [value]="item.id" [selected]="managementLevelId() === item.id">
+                  {{ item.name }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="project-support-level" class="field-label">
+              {{ t('masterData.projects.supportLevel') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              #project_support_level
+              id="project-support-level"
+              class="field-input"
+              (change)="supportLevelId.set(project_support_level.value); check.edited('lookups')"
+            >
+              <option value="" [selected]="supportLevelId() === ''">
+                {{ t('masterData.projects.noLookup') }}
+              </option>
+              @for (item of supportLevels(); track item.id) {
+                <option [value]="item.id" [selected]="supportLevelId() === item.id">
+                  {{ item.name }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend class="field-label">
+            {{ t('masterData.projects.programmes') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </legend>
+          @if (programmes().length === 0) {
+            <p class="field-hint">{{ t('masterData.projects.noLookups') }}</p>
+          } @else {
+            <app-select-all
+              class="mt-1 block"
+              [options]="programmeChoices()"
+              [selected]="programmeIds()"
+              [label]="t('common.selectAllIn', { name: t('masterData.projects.programmes') })"
+              (toggle)="setAllProgrammes($event)"
+            />
+            <div class="mt-2 flex flex-wrap gap-2">
+              @for (item of programmes(); track item.id) {
+                <label
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors"
+                  [class]="
+                    programmeIds().has(item.id)
+                      ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-200'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-night-canvas dark:text-slate-300 dark:hover:bg-night-elevated'
+                  "
+                >
+                  <input
+                    #programmeBox
+                    type="checkbox"
+                    class="size-3.5 accent-brand-600 dark:accent-sky-400"
+                    [checked]="programmeIds().has(item.id)"
+                    (change)="setProgramme(item.id, programmeBox.checked)"
+                  />
+                  <span dir="auto">{{ item.name }}</span>
+                </label>
+              }
+            </div>
+          }
+          @if (check.message('lookups'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </fieldset>
+
+        <fieldset>
+          <legend class="field-label">
+            {{ t('masterData.projects.team') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </legend>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            {{ t('masterData.projects.teamHint') }}
+          </p>
+          <app-select-all
+            class="mt-1 block"
+            [options]="teamChoosable()"
+            [selected]="memberIds()"
+            [label]="t('common.selectAllIn', { name: t('masterData.projects.team') })"
+            (toggle)="setMembers(teamChoosable(), $event)"
+          />
+          <div class="mt-3 grid gap-4 sm:grid-cols-2">
+            @for (group of teamGroups(); track group.roleId) {
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-x-2">
+                  <p class="text-xs font-semibold text-slate-600 dark:text-slate-300" dir="auto">
+                    {{ group.name }}
+                  </p>
+                  <app-select-all
+                    [options]="group.choosable"
+                    [selected]="memberIds()"
+                    [label]="t('common.selectAllIn', { name: group.name })"
+                    (toggle)="setMembers(group.choosable, $event)"
+                  />
+                </div>
+                @if (group.people.length > 0) {
+                  <ul class="mt-1.5 max-h-44 space-y-0.5 overflow-y-auto">
+                    @for (person of group.people; track person.id) {
+                      <li>
+                        <label
+                          class="flex cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1 hover:bg-slate-50 dark:hover:bg-night-elevated"
+                        >
+                          <input
+                            #memberBox
+                            type="checkbox"
+                            class="size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
+                            [checked]="memberIds().has(person.id)"
+                            (change)="setMember(person.id, memberBox.checked)"
+                          />
+                          <app-avatar [name]="person.name" size="sm" />
+                          <span
+                            class="min-w-0 truncate text-sm text-slate-800 dark:text-slate-200"
+                            dir="auto"
+                            >{{ person.name }}</span
+                          >
+                          @if (!person.active) {
+                            <span class="shrink-0 text-xs text-slate-500 dark:text-slate-400">{{
+                              t('masterData.inactive')
+                            }}</span>
+                          }
+                        </label>
+                        @if (memberIds().has(person.id)) {
+                          <label class="flex items-center gap-2 ps-8 pb-1">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{
+                              t('masterData.projects.memberJoinedOn')
+                            }}</span>
+                            <input
+                              #joinedBox
+                              type="date"
+                              class="field-input mt-0 w-auto py-1 text-xs"
+                              [attr.aria-label]="
+                                t('masterData.projects.memberJoinedOnFor', { name: person.name })
+                              "
+                              [value]="memberJoinedOn()[person.id] ?? ''"
+                              (input)="setJoinedOn(person.id, joinedBox.value)"
+                              (blur)="check.touch('team')"
+                            />
+                          </label>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+          </div>
+          @if (check.message('team'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </fieldset>
+      }
       @if (editing(); as row) {
         <p class="text-sm text-slate-600 dark:text-slate-400">{{ usage(row) }}</p>
         <label class="flex items-start gap-3">
@@ -417,6 +710,11 @@
           <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">
             {{ t('common.cancel') }}
           </button>
+          @if (!editing()) {
+            <button type="button" class="btn-secondary" [disabled]="saving()" (click)="save(true)">
+              {{ t('common.saveAndAddAnother') }}
+            </button>
+          }
           <button type="submit" class="btn-primary" [disabled]="saving()">
             @if (saving()) {
               {{ t('masterData.saving') }}
@@ -429,9 +727,13 @@
         </div>
       </div>
       @if (editing(); as row) {
-        @if (inUse(row)) {
+        @if (row.tasks > 0) {
           <p class="text-xs text-slate-500 dark:text-slate-400">
             {{ t('masterData.projects.cantDelete') }}
+          </p>
+        } @else if (row.subprojects.length > 0) {
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            {{ t('masterData.projects.hasSubprojects') }}
           </p>
         }
       }

@@ -1,6 +1,7 @@
 import { ActivityType, Task, TaskActivity, User } from './models';
 import { deletionNotifications, notificationsFor } from './notifications';
 import { activityExtras, taskExtras } from './data/defaults';
+import { defaultRolePermissions, permissionsOf } from './permissions';
 
 const person = (id: string, name: string, role: User['role']): User => ({
   id,
@@ -13,6 +14,9 @@ const person = (id: string, name: string, role: User['role']): User => ({
   jobTitle: null,
   bio: null,
   avatar: null,
+  secondaryEmail: null,
+  joinedOn: null,
+  permissions: permissionsOf(role, defaultRolePermissions()),
 });
 const support = person('ts-1', 'Tess Support', 'tech-support');
 const admin = person('ad-1', 'Ada Admin', 'admin');
@@ -23,7 +27,7 @@ const otherEngineer = person('en-2', 'Eve Engineer', 'engineer');
 const users = [support, admin, manager, engineer, otherEngineer];
 
 function task(overrides: Partial<Task> = {}): Task {
-  return {
+  const sample: Omit<Task, 'confirmedIds'> = {
     id: 'IST-1001',
     title: 'Something is broken',
     description: 'Details',
@@ -35,7 +39,7 @@ function task(overrides: Partial<Task> = {}): Task {
     location: null,
     status: 'assigned',
     createdById: support.id,
-    assigneeId: engineer.id,
+    assigneeIds: [engineer.id],
     rejectionReason: null,
     followUpOf: null,
     estimateMinutes: 240,
@@ -47,6 +51,12 @@ function task(overrides: Partial<Task> = {}): Task {
     ...taskExtras(),
     ...overrides,
   };
+  // Started and done tasks were confirmed by their people, unless a test says otherwise.
+  const started = ['in-progress', 'on-hold', 'done'].includes(sample.status);
+  return {
+    ...sample,
+    confirmedIds: overrides.confirmedIds ?? (started ? [...sample.assigneeIds] : []),
+  };
 }
 
 function entry(type: ActivityType, actor: User, overrides: Partial<TaskActivity> = {}) {
@@ -57,8 +67,8 @@ function entry(type: ActivityType, actor: User, overrides: Partial<TaskActivity>
     actorId: actor.id,
     at: '2026-01-05T10:00:00.000Z',
     text: null,
-    assigneeId: null,
-    previousAssigneeId: null,
+    assigneeIds: [],
+    previousAssigneeIds: [],
     questionId: null,
     relatedTaskId: null,
     changedFields: null,
@@ -70,14 +80,14 @@ function entry(type: ActivityType, actor: User, overrides: Partial<TaskActivity>
 
 /** Who gets what, as "userId:type", for compact expectations. */
 function notified(item: TaskActivity, subject = task(), activity: TaskActivity[] = []): string[] {
-  return notificationsFor(item, subject, activity, users).map(
+  return notificationsFor(item, subject, activity, users, undefined).map(
     (draft) => `${draft.userId}:${draft.type}`,
   );
 }
 
 describe('notification rules', () => {
   it('sends a task submitted by Tech Support to every Admin', () => {
-    const pending = task({ status: 'pending-approval', assigneeId: null });
+    const pending = task({ status: 'pending-approval', assigneeIds: [] });
     expect(notified(entry('created', support), pending)).toEqual([
       'ad-1:task-submitted',
       'ad-2:task-submitted',
@@ -89,10 +99,11 @@ describe('notification rules', () => {
 
   it('tells the engineer they got a task, and the creator who it went to', () => {
     const approved = notificationsFor(
-      entry('approved', admin, { assigneeId: engineer.id }),
+      entry('approved', admin, { assigneeIds: [engineer.id] }),
       task(),
       [],
       users,
+      undefined,
     );
     expect(approved).toEqual([
       { userId: engineer.id, type: 'task-assigned', assigneeId: null, text: null },
@@ -101,7 +112,7 @@ describe('notification rules', () => {
     // When an Admin creates the task, the Admin is the creator and isn't told about their own act.
     expect(
       notified(
-        entry('approved', admin, { assigneeId: engineer.id }),
+        entry('approved', admin, { assigneeIds: [engineer.id] }),
         task({ createdById: admin.id }),
       ),
     ).toEqual(['en-1:task-assigned']);
@@ -110,9 +121,10 @@ describe('notification rules', () => {
   it('gives the creator the reason for a rejection', () => {
     const drafts = notificationsFor(
       entry('rejected', admin, { text: 'Out of scope.' }),
-      task({ status: 'rejected', assigneeId: null }),
+      task({ status: 'rejected', assigneeIds: [] }),
       [],
       users,
+      undefined,
     );
     expect(drafts).toEqual([
       { userId: support.id, type: 'task-rejected', assigneeId: null, text: 'Out of scope.' },
@@ -121,10 +133,14 @@ describe('notification rules', () => {
 
   it('tells both engineers about a reassignment', () => {
     const drafts = notificationsFor(
-      entry('reassigned', admin, { assigneeId: otherEngineer.id, previousAssigneeId: engineer.id }),
-      task({ assigneeId: otherEngineer.id }),
+      entry('reassigned', admin, {
+        assigneeIds: [otherEngineer.id],
+        previousAssigneeIds: [engineer.id],
+      }),
+      task({ assigneeIds: [otherEngineer.id] }),
       [],
       users,
+      undefined,
     );
     expect(drafts.map((draft) => `${draft.userId}:${draft.type}`)).toEqual([
       'en-2:task-assigned',
@@ -164,7 +180,7 @@ describe('notification rules', () => {
       'ts-1:comment-added',
     ]);
     // The creator commenting on a task nobody has yet: no one to tell.
-    const pending = task({ status: 'pending-approval', assigneeId: null });
+    const pending = task({ status: 'pending-approval', assigneeIds: [] });
     expect(notified(entry('comment', support), pending)).toEqual([]);
   });
 
@@ -219,13 +235,13 @@ describe('notification rules', () => {
       engineer.id,
     ]);
     // Tech Support deleting their own pending task: nobody else is involved yet.
-    expect(deletionNotifications(task({ assigneeId: null }), support.id)).toEqual([]);
+    expect(deletionNotifications(task({ assigneeIds: [] }), support.id)).toEqual([]);
   });
 
   it('tells Tech Support about a trip they go on, but nobody about what they did themselves', () => {
     // Tess scheduled the trip and goes on it: the creator and the assignee are the same person.
-    const trip = task({ type: 'trip', assigneeId: support.id, dueTime: '10:00' });
-    expect(notified(entry('approved', admin, { assigneeId: support.id }), trip)).toEqual([
+    const trip = task({ type: 'trip', assigneeIds: [support.id], dueTime: '10:00' });
+    expect(notified(entry('approved', admin, { assigneeIds: [support.id] }), trip)).toEqual([
       'ts-1:task-assigned',
     ]);
     expect(notified(entry('confirmed', support), { ...trip, status: 'in-progress' })).toEqual([]);
@@ -233,5 +249,53 @@ describe('notification rules', () => {
       'ad-1:task-completed',
       'ad-2:task-completed',
     ]);
+  });
+
+  describe('shared tasks', () => {
+    const shared = task({
+      status: 'in-progress',
+      assigneeIds: [engineer.id, otherEngineer.id],
+    });
+
+    it('tells everyone on it what a single assignee was told, never the actor', () => {
+      expect(notified(entry('comment', engineer, { text: 'Hi' }), shared)).toEqual([
+        `${support.id}:comment-added`,
+        `${otherEngineer.id}:comment-added`,
+      ]);
+      expect(notified(entry('paused', admin), shared)).toEqual([
+        `${engineer.id}:task-on-hold`,
+        `${otherEngineer.id}:task-on-hold`,
+        `${support.id}:task-on-hold`,
+      ]);
+      expect(
+        notified(entry('approved', admin, { assigneeIds: [engineer.id, otherEngineer.id] })),
+      ).toEqual([
+        `${engineer.id}:task-assigned`,
+        `${otherEngineer.id}:task-assigned`,
+        `${support.id}:task-approved`,
+      ]);
+      expect(deletionNotifications(shared, admin.id).map((draft) => draft.userId)).toEqual([
+        support.id,
+        engineer.id,
+        otherEngineer.id,
+      ]);
+    });
+
+    it('tells the people added and the people taken off', () => {
+      const changed = entry('assignees-changed', support, {
+        assigneeIds: [otherEngineer.id],
+        previousAssigneeIds: [engineer.id],
+      });
+      expect(notified(changed, shared)).toEqual([
+        `${otherEngineer.id}:task-assigned`,
+        `${engineer.id}:task-removed`,
+      ]);
+      // Reassigning replaces the set: whoever stays hears nothing.
+      const reassigned = entry('reassigned', admin, {
+        assigneeIds: [engineer.id, otherEngineer.id],
+        previousAssigneeIds: [engineer.id],
+      });
+      expect(notified(reassigned, shared)).toEqual([`${otherEngineer.id}:task-assigned`]);
+    });
   });
 });

@@ -62,8 +62,9 @@ import { TimeAgoPipe } from '../../../shared/time-ago-pipe';
                   >{{ file.name }}</span
                 >
                 <span class="block text-xs text-slate-500 dark:text-slate-400"
-                  >{{ size(file.size) }} · {{ store.userName(file.uploadedById) }} ·
-                  {{ file.at | timeAgo }}</span
+                  >{{ size(file.size) }} ·
+                  {{ store.userName(file.uploadedById) }}
+                  · {{ file.at | timeAgo }}</span
                 >
               </span>
               <button

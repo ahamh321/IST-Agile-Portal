@@ -1,6 +1,8 @@
 import { dateKeyOf } from './dates';
-import { Project, Role, Task, TaskStatus, User } from './models';
+import { Project, Task, TaskStatus, User } from './models';
+import { createsTasks, doesTasks, goesOnTrips, managesTasks } from './permissions';
 import { STATUSES } from './task-meta';
+import { isActive, isAssignee } from './task-workflow';
 
 /** Filter values; '' means "any". Dates are 'yyyy-mm-dd' and inclusive. */
 export interface TaskFilters {
@@ -71,7 +73,8 @@ export function applyFilters(
         (projects.get(task.projectId)?.systemIds.includes(filters.productId) ?? false)) &&
       (filters.clientId === '' || projects.get(task.projectId)?.clientId === filters.clientId) &&
       (filters.projectId === '' || task.projectId === filters.projectId) &&
-      (filters.assigneeId === '' || task.assigneeId === filters.assigneeId) &&
+      // A shared task matches the filter for any of its people.
+      (filters.assigneeId === '' || task.assigneeIds.includes(filters.assigneeId)) &&
       (filters.createdById === '' || task.createdById === filters.createdById) &&
       (filters.createdFrom === '' || dateKeyOf(task.createdAt) >= filters.createdFrom) &&
       (filters.createdTo === '' || dateKeyOf(task.createdAt) <= filters.createdTo) &&
@@ -129,20 +132,22 @@ export const QUEUES: Record<QueueId, QueueDefinition> = {
       task.createdById === user.id && openQuestionTaskIds.has(task.id),
   },
   'to-confirm': {
-    matches: (task, { user }) => task.assigneeId === user.id && task.status === 'assigned',
+    // Shared tasks wait for each person's own confirmation, even once someone else started.
+    matches: (task, { user }) =>
+      isAssignee(task, user) && isActive(task) && !task.confirmedIds.includes(user.id),
   },
   'my-in-progress': {
-    matches: (task, { user }) => task.assigneeId === user.id && task.status === 'in-progress',
+    matches: (task, { user }) => isAssignee(task, user) && task.status === 'in-progress',
   },
   'my-on-hold': {
-    matches: (task, { user }) => task.assigneeId === user.id && task.status === 'on-hold',
+    matches: (task, { user }) => isAssignee(task, user) && task.status === 'on-hold',
   },
   'my-tasks': {
-    matches: (task, { user }) => task.assigneeId === user.id,
+    matches: (task, { user }) => isAssignee(task, user),
   },
   /** Tech Support: the tasks they do themselves, such as the trips they go on. */
   'assigned-to-me': {
-    matches: (task, { user }) => task.assigneeId === user.id,
+    matches: (task, { user }) => isAssignee(task, user),
   },
   /** Every task of the projects whose team the user is on, whoever created or works on it. */
   'my-projects': {
@@ -154,16 +159,28 @@ export const QUEUES: Record<QueueId, QueueDefinition> = {
 };
 
 /**
- * Tech Support sees their own requests, the trips they go on and their projects' tasks, so
- * between them "My requests", "Assigned to me" and "My projects" hold everything they see. The
- * same goes for an engineer's "All my tasks" and "My projects".
+ * The queue tabs a person gets, from what their role does in the workflow:
+ * - managing tasks: what waits for a decision, then everything;
+ * - creating tasks: their own requests, and the questions waiting for their answer;
+ * - going on trips: the trips assigned to them;
+ * - doing tasks: what waits for them to confirm, what's in progress, on hold, and all of theirs;
+ * - and their projects' tasks (anyone can be on a team).
+ * Between them these hold everything the person sees (see canSee). Someone whose role does
+ * none of these sees only their projects' tasks, so "My projects" is all they get.
  */
-export const ROLE_QUEUES: Record<Role, QueueId[]> = {
-  'tech-support': ['my-requests', 'assigned-to-me', 'needs-my-answer', 'my-projects'],
-  manager: ['awaiting-approval', 'requests', 'open-questions', 'all'],
-  admin: ['awaiting-approval', 'requests', 'open-questions', 'all'],
-  engineer: ['to-confirm', 'my-in-progress', 'my-on-hold', 'my-tasks', 'my-projects'],
-};
+export function queuesFor(user: Pick<User, 'permissions'>): QueueId[] {
+  const queues: QueueId[] = [];
+  const manages = managesTasks(user);
+  const creates = createsTasks(user) && !manages;
+  if (manages) queues.push('awaiting-approval', 'requests', 'open-questions');
+  if (creates) queues.push('my-requests');
+  if (goesOnTrips(user)) queues.push('assigned-to-me');
+  if (creates) queues.push('needs-my-answer');
+  if (doesTasks(user)) queues.push('to-confirm', 'my-in-progress', 'my-on-hold', 'my-tasks');
+  if (!manages) queues.push('my-projects');
+  if (manages) queues.push('all');
+  return queues;
+}
 
 // Sorting: the "Sort by" control and the table's column headers.
 
@@ -272,7 +289,8 @@ function sortValue(task: Task, column: SortColumn, context: SortContext): SortVa
     case 'project':
       return context.projectName(task.projectId);
     case 'assignee':
-      return task.assigneeId ? context.userName(task.assigneeId) : null;
+      // A shared task sorts by the first name it shows (its first person).
+      return task.assigneeIds.length > 0 ? context.userName(task.assigneeIds[0]) : null;
     case 'createdBy':
       return context.userName(task.createdById);
     case 'type':

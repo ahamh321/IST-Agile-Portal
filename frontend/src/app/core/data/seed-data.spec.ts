@@ -26,13 +26,20 @@ describe('createSeedData', () => {
 
   it('keeps each status consistent with who has the task', () => {
     for (const task of data.tasks) {
-      const assignee = data.users.find((user) => user.id === task.assigneeId);
+      const people = task.assigneeIds.map((id) => data.users.find((user) => user.id === id));
       const doneBy = data.taskTypes.find((type) => type.id === task.type)?.doneBy;
-      if (task.status === 'pending-approval') expect(task.assigneeId).toBeNull();
-      // An engineer, or Tech Support for a trip.
-      if (['assigned', 'in-progress', 'done'].includes(task.status)) {
-        expect(assignee?.role).toBe(doneBy);
+      if (['pending-approval', 'rejected'].includes(task.status)) {
+        expect(task.assigneeIds).toEqual([]);
       }
+      // Engineers, or Tech Support for a trip; nobody confirmed until it starts.
+      if (['assigned', 'in-progress', 'on-hold', 'done'].includes(task.status)) {
+        expect(people.length).toBeGreaterThan(0);
+        for (const person of people) expect(person?.role).toBe(doneBy);
+      }
+      expect(task.confirmedIds.every((id) => task.assigneeIds.includes(id))).toBe(true);
+      expect(task.confirmedIds.length > 0).toBe(
+        ['in-progress', 'on-hold', 'done'].includes(task.status),
+      );
       if (task.status === 'rejected') expect(task.rejectionReason).toBeTruthy();
     }
   });
@@ -76,9 +83,9 @@ describe('createSeedData', () => {
       expect(roles).toContain('tech-support');
       expect(roles).toContain('engineer');
     }
-    for (const task of data.tasks.filter((item) => item.assigneeId)) {
+    for (const task of data.tasks) {
       const project = data.projects.find((item) => item.id === task.projectId);
-      expect(project?.memberIds).toContain(task.assigneeId);
+      for (const id of task.assigneeIds) expect(project?.memberIds).toContain(id);
     }
     // Not everyone is on every team, so the restriction shows in the demo.
     expect(data.projects.some((project) => !project.memberIds.includes('u-marawan'))).toBe(true);
@@ -118,7 +125,16 @@ describe('createSeedData', () => {
       count('on-hold'),
       count('done'),
       count('rejected'),
-    ]).toEqual([9, 10, 3, 4, 7, 4]);
+    ]).toEqual([9, 9, 4, 4, 7, 4]);
+    // Some tasks are shared: one waiting for both people, one started by one of them, and a trip
+    // two people go on together, in progress.
+    const shared = data.tasks.filter((task) => task.assigneeIds.length > 1);
+    expect(shared.map((task) => task.status).sort()).toEqual([
+      'assigned',
+      'in-progress',
+      'on-hold',
+    ]);
+    expect(shared.some((task) => task.confirmedIds.length === 1)).toBe(true);
     const withOpenQuestions = data.tasks.filter(
       (task) => openQuestions(data.activity.filter((entry) => entry.taskId === task.id)).length > 0,
     );
@@ -137,15 +153,20 @@ describe('createSeedData', () => {
       if (task.status === 'assigned') expect(task.workedMinutes).toBe(0);
     }
     const inProgress = data.tasks.filter((task) => task.status === 'in-progress');
-    const engineers = inProgress.map((task) => task.assigneeId);
-    expect(new Set(engineers).size).toBe(engineers.length);
+    // One task in progress per person, counting shared tasks for each of their people.
+    const people = inProgress.flatMap((task) => task.assigneeIds);
+    expect(new Set(people).size).toBe(people.length);
+    const engineers = people.filter(
+      (id) => data.users.find((user) => user.id === id)?.role === 'engineer',
+    );
     // Every engineer with started work has one task in progress. A new engineer with no demo
     // tasks yet (Adham Hegazy) has none.
     const working = data.users.filter(
       (user) =>
         user.role === 'engineer' &&
         data.tasks.some(
-          (task) => task.assigneeId === user.id && ['in-progress', 'on-hold'].includes(task.status),
+          (task) =>
+            task.assigneeIds.includes(user.id) && ['in-progress', 'on-hold'].includes(task.status),
         ),
     );
     expect(engineers).toHaveLength(working.length);
@@ -156,7 +177,7 @@ describe('createSeedData', () => {
     const requested = data.tasks.filter((task) => task.request);
     expect(requested.map((task) => task.request?.type).sort()).toEqual(['hold', 'resume']);
     for (const task of requested) {
-      expect(task.request?.byId).toBe(task.assigneeId);
+      expect(task.assigneeIds).toContain(task.request?.byId);
       expect(task.status).toBe(task.request?.type === 'hold' ? 'in-progress' : 'on-hold');
     }
   });
@@ -214,7 +235,9 @@ describe('createSeedData', () => {
       (user) =>
         user.role === 'manager' ||
         user.role === 'admin' ||
-        data.tasks.some((task) => task.createdById === user.id || task.assigneeId === user.id),
+        data.tasks.some(
+          (task) => task.createdById === user.id || task.assigneeIds.includes(user.id),
+        ),
     );
     for (const user of involved) {
       const unread = data.notifications.filter(

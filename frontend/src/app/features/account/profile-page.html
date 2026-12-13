@@ -51,6 +51,7 @@
       <!-- What they edit themselves -->
       <form
         class="card space-y-5 p-5 sm:p-6 lg:col-span-2"
+        novalidate
         (submit)="$event.preventDefault(); save()"
       >
         <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -58,20 +59,29 @@
         </h2>
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
-            <label for="profile-name" class="field-label">{{ t('profile.name') }}</label>
+            <label for="profile-name" class="field-label required">{{ t('profile.name') }}</label>
             <input
               #nameBox
               id="profile-name"
               dir="auto"
               autocomplete="name"
+              aria-required="true"
               class="field-input"
               [attr.maxlength]="limits.name"
+              [attr.aria-invalid]="check.invalid('name')"
               [value]="name()"
-              (input)="name.set(nameBox.value)"
+              (input)="name.set(nameBox.value); check.edited('name')"
+              (blur)="check.touch('name')"
             />
+            @if (check.message('name'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
           <div>
-            <label for="profile-title" class="field-label">{{ t('profile.jobTitle') }}</label>
+            <label for="profile-title" class="field-label">
+              {{ t('profile.jobTitle') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
             <input
               #titleBox
               id="profile-title"
@@ -80,14 +90,22 @@
               autocomplete="organization-title"
               class="field-input"
               [attr.maxlength]="limits.jobTitle"
+              [attr.aria-invalid]="check.invalid('jobTitle')"
               [placeholder]="t('profile.jobTitlePlaceholder')"
               [value]="jobTitle()"
-              (input)="jobTitle.set(titleBox.value)"
+              (input)="jobTitle.set(titleBox.value); check.edited('jobTitle')"
+              (blur)="check.touch('jobTitle')"
             />
             <app-job-title-options listId="profile-job-titles" />
+            @if (check.message('jobTitle'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
           <div>
-            <label for="profile-phone" class="field-label">{{ t('profile.phone') }}</label>
+            <label for="profile-phone" class="field-label">
+              {{ t('profile.phone') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
             <input
               #phoneBox
               id="profile-phone"
@@ -96,18 +114,57 @@
               autocomplete="tel"
               maxlength="30"
               class="field-input"
+              [attr.aria-invalid]="check.invalid('phone')"
               [value]="phone()"
-              (input)="phone.set(phoneBox.value)"
+              (input)="phone.set(phoneBox.value); check.edited('phone')"
+              (blur)="check.touch('phone')"
             />
+            @if (check.message('phone'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
           <div>
             <span class="field-label">{{ t('profile.email') }}</span>
             <p class="mt-1 py-2 text-sm text-slate-700 dark:text-slate-300">{{ user.email }}</p>
             <p class="field-hint mt-0">{{ t('profile.emailHint') }}</p>
           </div>
+          <div>
+            <label for="profile-secondary-email" class="field-label">
+              {{ t('profile.secondaryEmail') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #secondaryEmailBox
+              id="profile-secondary-email"
+              type="email"
+              dir="ltr"
+              autocomplete="email"
+              maxlength="254"
+              class="field-input"
+              [attr.aria-invalid]="check.invalid('secondaryEmail')"
+              [value]="secondaryEmail()"
+              (input)="secondaryEmail.set(secondaryEmailBox.value); check.edited('secondaryEmail')"
+              (blur)="check.touch('secondaryEmail')"
+            />
+            <p class="field-hint">{{ t('profile.secondaryEmailHint') }}</p>
+            @if (check.message('secondaryEmail'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+          @if (user.joinedOn) {
+            <div>
+              <span class="field-label">{{ t('profile.joinedOn') }}</span>
+              <p class="mt-1 py-2 text-sm text-slate-700 dark:text-slate-300">
+                {{ user.joinedOn | localDate }}
+              </p>
+            </div>
+          }
         </div>
         <div>
-          <label for="profile-bio" class="field-label">{{ t('profile.bio') }}</label>
+          <label for="profile-bio" class="field-label">
+            {{ t('profile.bio') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
           <textarea
             #bioBox
             id="profile-bio"
@@ -115,10 +172,15 @@
             dir="auto"
             class="field-input"
             [attr.maxlength]="limits.bio"
+            [attr.aria-invalid]="check.invalid('bio')"
             [placeholder]="t('profile.bioPlaceholder')"
             [value]="bio()"
-            (input)="bio.set(bioBox.value)"
+            (input)="bio.set(bioBox.value); check.edited('bio')"
+            (blur)="check.touch('bio')"
           ></textarea>
+          @if (check.message('bio'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         @if (error()) {
           <p class="error-text" role="alert">{{ error() }}</p>
@@ -161,7 +223,10 @@
             <ul class="mt-2 flex flex-wrap gap-1.5">
               @for (project of projects(); track project.id) {
                 <li
+                  appPeekCard="project"
+                  [peekId]="project.id"
                   class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  dir="auto"
                 >
                   {{ project.name }}
                 </li>

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { DataExport } from '../../core/export/data-export';
 import { TaskStore } from '../../core/task-store';
 import {
+  PROJECT_DETAILS,
   findButton,
   loadFreshDemoData,
   provideDemoData,
@@ -33,8 +34,8 @@ describe('DashboardPage', () => {
     expect(stats).toEqual([
       '9 Awaiting approval',
       '2 Hold & resume requests',
-      '10 Waiting for confirmation',
-      '3 In progress',
+      '9 Waiting for confirmation',
+      '4 In progress',
       '4 On hold',
       '4 Overdue',
       '3 Open questions',
@@ -81,12 +82,19 @@ describe('DashboardPage', () => {
     const { fixture, root } = await render();
     // Someone who leaves (with nothing assigned to them) is deactivated.
     const leaving = await store.createUser({
+      phone: '+20 100 000 0000',
       name: 'Sara Leaving',
       email: 'sara@ist.example',
       role: 'tech-support',
     });
     await store.updateUser(leaving.id, { ...leaving, active: false });
-    const fields = { name: 'YardNile', productId: 'pr-yard', clientId: null, memberIds: [] };
+    const fields = {
+      ...PROJECT_DETAILS,
+      name: 'YardNile',
+      productId: 'pr-yard',
+      clientId: null,
+      memberIds: [],
+    };
     const project = await store.createProject(fields);
     await fixture.whenStable();
     // The people section is the last one.

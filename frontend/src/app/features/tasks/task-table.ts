@@ -6,7 +6,7 @@ import { SortColumn } from '../../core/task-filters';
 import { Session } from '../../core/session';
 import { TaskStore } from '../../core/task-store';
 import { canManage, isOverdue } from '../../core/task-workflow';
-import { Avatar } from '../../shared/avatar';
+import { AssigneeList } from '../../shared/assignee-list';
 import { PriorityBadge, StatusBadge, TypeBadge } from '../../shared/badges';
 import { LocalDatePipe } from '../../shared/local-date-pipe';
 import { TaskBulkBar } from './task-bulk-bar';
@@ -20,7 +20,15 @@ import { TaskLink, TaskPeek } from './task-peek';
  */
 @Component({
   selector: 'app-task-table',
-  imports: [TaskLink, Avatar, LocalDatePipe, PriorityBadge, StatusBadge, TaskBulkBar, TypeBadge],
+  imports: [
+    TaskLink,
+    AssigneeList,
+    LocalDatePipe,
+    PriorityBadge,
+    StatusBadge,
+    TaskBulkBar,
+    TypeBadge,
+  ],
   templateUrl: './task-table.html',
 })
 export class TaskTable {

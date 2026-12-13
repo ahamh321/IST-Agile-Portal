@@ -2,6 +2,7 @@ import { ErrorCode } from '../../i18n/translations-en';
 import { Label } from '../../models';
 import { LABEL_COLOR_NAMES } from '../../task-meta';
 import { MAX_ESTIMATE_MINUTES } from '../../time-tracking';
+import { PHONE, validJobTitle } from '../../profile';
 import { NewLabelInput, PortalApiError } from '../portal-api';
 
 // Pure input checks for the mock backend. Each returns the cleaned value or throws a
@@ -115,4 +116,61 @@ export function validLabel(
   const name = uniqueName(list, input.name, taken, ownId);
   if (!LABEL_COLOR_NAMES.includes(input.color)) throw new PortalApiError('color-invalid');
   return { name, nameAr: input.nameAr.trim(), color: input.color };
+}
+
+/** An optional job title: empty clears it, otherwise it must read like one (`validJobTitle()`). */
+export function optionalJobTitle(value: string | null | undefined): string | null {
+  const title = value?.trim() ?? '';
+  if (!title) return null;
+  if (!validJobTitle(title)) throw new PortalApiError('job-title-invalid');
+  return title;
+}
+
+/** A real 'yyyy-mm-dd' day (the calendar date exists), or false. */
+export function isRealDay(value: string): boolean {
+  if (!DATE_KEY.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
+/** An optional real day that isn't after `today` (a joining date): null when empty. */
+export function optionalPastDay(
+  value: string | null | undefined,
+  today: string,
+  code: ErrorCode = 'joined-on-invalid',
+): string | null {
+  if (value === null || value === undefined || value.trim() === '') return null;
+  const day = value.trim();
+  if (!isRealDay(day) || day > today) throw new PortalApiError(code);
+  return day;
+}
+
+/** An optional real day: null when empty, `code` when malformed. */
+export function optionalDay(value: string | null | undefined, code: ErrorCode): string | null {
+  if (value === null || value === undefined || value.trim() === '') return null;
+  const day = value.trim();
+  if (!isRealDay(day)) throw new PortalApiError(code);
+  return day;
+}
+
+/** A required email shape, trimmed (and lower-cased unless `keepCase`), else `code`. */
+export function emailShape(
+  value: string | null | undefined,
+  code: ErrorCode,
+  keepCase = false,
+): string {
+  const trimmed = (value ?? '').trim();
+  const email = keepCase ? trimmed : trimmed.toLowerCase();
+  if (!EMAIL.test(email) || email.length > 254) throw new PortalApiError(code);
+  return email;
+}
+
+/** A required phone number (the profile's PHONE shape), else `code`. */
+export function phoneShape(value: string | null | undefined, code: ErrorCode): string {
+  const phone = (value ?? '').trim();
+  if (!PHONE.test(phone)) throw new PortalApiError(code);
+  return phone;
 }

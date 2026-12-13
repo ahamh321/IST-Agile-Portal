@@ -27,32 +27,43 @@
         <h2 class="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
           {{ t('login.title') }}
         </h2>
-        <form class="mt-5 space-y-4" (submit)="$event.preventDefault(); signIn()">
+        <form class="mt-5 space-y-4" novalidate (submit)="$event.preventDefault(); signIn()">
           <div>
-            <label for="login-email" class="field-label">{{ t('login.email') }}</label>
+            <label for="login-email" class="field-label required">{{ t('login.email') }}</label>
             <input
               #emailInput
               id="login-email"
               type="email"
               autocomplete="username"
               dir="ltr"
+              aria-required="true"
               class="field-input rtl:text-right"
+              [attr.aria-invalid]="check.invalid('email')"
               [value]="email()"
               (input)="email.set(emailInput.value)"
+              (blur)="check.touch('email')"
             />
+            @if (check.message('email'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
           <div>
-            <label for="login-password" class="field-label">{{ t('login.password') }}</label>
+            <label for="login-password" class="field-label required">{{
+              t('login.password')
+            }}</label>
             <div class="relative">
               <input
                 #passwordInput
                 id="login-password"
                 autocomplete="current-password"
                 dir="ltr"
+                aria-required="true"
                 class="field-input pe-16 rtl:text-right"
                 [type]="showPassword() ? 'text' : 'password'"
+                [attr.aria-invalid]="check.invalid('password')"
                 [value]="password()"
                 (input)="password.set(passwordInput.value)"
+                (blur)="check.touch('password')"
               />
               <button
                 type="button"
@@ -62,6 +73,9 @@
                 {{ showPassword() ? t('login.hidePassword') : t('login.showPassword') }}
               </button>
             </div>
+            @if (check.message('password'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
           @if (error()) {
             <p

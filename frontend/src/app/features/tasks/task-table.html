@@ -14,7 +14,7 @@
           <span dir="auto">{{ task.title }}</span>
         </p>
         <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          {{ store.projectName(task.projectId) }}
+          <span dir="auto">{{ store.projectName(task.projectId) }}</span>
         </p>
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <app-priority-badge [priority]="task.priority" />
@@ -43,11 +43,11 @@
         <div
           class="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800/80"
         >
-          @if (task.assigneeId) {
-            <span class="flex min-w-0 items-center gap-1.5 text-slate-700 dark:text-slate-300">
-              <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
-              <span class="truncate">{{ store.userName(task.assigneeId) }}</span>
-            </span>
+          @if (task.assigneeIds.length > 0) {
+            <app-assignee-list
+              class="text-slate-700 dark:text-slate-300"
+              [ids]="task.assigneeIds"
+            />
           } @else {
             <span class="text-slate-400 dark:text-slate-500">{{ t('common.notAssigned') }}</span>
           }
@@ -222,20 +222,18 @@
                 >
               }
               <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                {{ store.projectName(task.projectId) }}
+                <span dir="auto">{{ store.projectName(task.projectId) }}</span>
               </p>
             </td>
             <td class="px-4 py-3"><app-type-badge [type]="task.type" /></td>
             <td class="px-4 py-3"><app-priority-badge [priority]="task.priority" /></td>
             <td class="px-4 py-3"><app-status-badge [status]="task.status" /></td>
             <td class="px-4 py-3">
-              @if (task.assigneeId) {
-                <span
-                  class="flex items-center gap-2 whitespace-nowrap text-slate-800 dark:text-slate-200"
-                >
-                  <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
-                  {{ store.userName(task.assigneeId) }}
-                </span>
+              @if (task.assigneeIds.length > 0) {
+                <app-assignee-list
+                  class="whitespace-nowrap text-slate-800 dark:text-slate-200"
+                  [ids]="task.assigneeIds"
+                />
               } @else {
                 <span class="text-slate-400 dark:text-slate-500">{{
                   t('common.notAssigned')

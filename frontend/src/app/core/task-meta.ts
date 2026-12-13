@@ -1,4 +1,4 @@
-import { LabelColor, Role, TaskStatus } from './models';
+import { LabelColor, RoleId, TaskStatus } from './models';
 
 /**
  * Colors for statuses and roles (their labels are translations, see I18n), and the palette task
@@ -123,7 +123,11 @@ export const LABEL_COLOR_NAMES: LabelColor[] = [
   'slate',
 ];
 
-export const ROLE_META: Record<Role, BadgeColors> = {
+/**
+ * Role badge colors. The built-in roles keep theirs; any other role gets one of ROLE_PALETTE,
+ * picked from its id (see roleColors), so a role always has the same color.
+ */
+export const ROLE_META: Record<string, BadgeColors> = {
   'tech-support': {
     classes:
       'bg-sky-50 text-sky-800 ring-sky-600/25 dark:bg-sky-500/12 dark:text-sky-300 dark:ring-sky-400/25',
@@ -142,6 +146,39 @@ export const ROLE_META: Record<Role, BadgeColors> = {
   },
 };
 
+/** Colors for roles the Admin adds. Full class strings, so Tailwind generates them. */
+const ROLE_PALETTE: readonly BadgeColors[] = [
+  {
+    classes:
+      'bg-emerald-50 text-emerald-800 ring-emerald-600/25 dark:bg-emerald-500/12 dark:text-emerald-300 dark:ring-emerald-400/25',
+  },
+  {
+    classes:
+      'bg-violet-50 text-violet-800 ring-violet-600/25 dark:bg-violet-500/12 dark:text-violet-300 dark:ring-violet-400/25',
+  },
+  {
+    classes:
+      'bg-rose-50 text-rose-800 ring-rose-600/25 dark:bg-rose-500/12 dark:text-rose-300 dark:ring-rose-400/25',
+  },
+  {
+    classes:
+      'bg-teal-50 text-teal-800 ring-teal-600/25 dark:bg-teal-500/12 dark:text-teal-300 dark:ring-teal-400/25',
+  },
+  {
+    classes:
+      'bg-orange-50 text-orange-800 ring-orange-600/25 dark:bg-orange-500/12 dark:text-orange-300 dark:ring-orange-400/25',
+  },
+];
+
+/** A role's badge colors: a built-in role's own, or one from the palette by its id. */
+export function roleColors(roleId: RoleId): BadgeColors {
+  const own = ROLE_META[roleId];
+  if (own) return own;
+  let hash = 0;
+  for (const char of roleId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return ROLE_PALETTE[hash % ROLE_PALETTE.length];
+}
+
 /** Workflow order. */
 export const STATUSES: TaskStatus[] = [
   'pending-approval',
@@ -151,5 +188,3 @@ export const STATUSES: TaskStatus[] = [
   'done',
   'rejected',
 ];
-/** Workflow order: who creates, who approves, who does the work; then the fallback Admin. */
-export const ROLES: Role[] = ['tech-support', 'manager', 'engineer', 'admin'];

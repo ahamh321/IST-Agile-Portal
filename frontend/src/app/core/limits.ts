@@ -15,6 +15,8 @@ export const TEXT_LIMITS = {
   sprintGoal: 300,
   fileName: 120,
   search: 100,
+  /** Why someone's individual permissions changed. */
+  accessReason: 300,
 } as const;
 
 /** At most this many tags on a task… */
@@ -23,6 +25,9 @@ export const MAX_TAGS = 10;
 export const MAX_CHECKLIST_ITEMS = 30;
 /** At most this many subtasks are added in one go. */
 export const MAX_SUBTASKS = 10;
+
+/** At most this many people share one task (Task.assigneeIds): `too-many-assignees`. */
+export const MAX_ASSIGNEES = 10;
 /** The largest story point value (planning poker's 100 is the usual top). */
 export const MAX_STORY_POINTS = 100;
 

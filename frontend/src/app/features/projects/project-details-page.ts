@@ -1,13 +1,48 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
-import { Router, RouterLink } from "@angular/router";
-import { todayKey } from "../../core/dates";
-import { I18n } from "../../core/i18n/i18n";
-import { DelaySource, ProjectDelay, Role, User } from "../../core/models";
-import { TaskStore } from "../../core/task-store";
-import { isFinal } from "../../core/task-workflow";
-import { Avatar } from "../../shared/avatar";
-import { Modal } from "../../shared/modal";
-import { TaskListState } from "../tasks/task-list-state";
+import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { todayKey } from '../../core/dates';
+import { I18n } from '../../core/i18n/i18n';
+import { TEXT_LIMITS } from '../../core/limits';
+import {
+  DelaySource,
+  Project,
+  ProjectDelay,
+  ProjectLookup,
+  ProjectLookupKind,
+  User,
+} from '../../core/models';
+import { TaskStore } from '../../core/task-store';
+import { isFinal } from '../../core/task-workflow';
+import { Avatar } from '../../shared/avatar';
+import { Checks, FormCheck } from '../../shared/form-check';
+import { Modal } from '../../shared/modal';
+import { SelectAll, withAll } from '../../shared/select-all';
+import { TaskListState } from '../tasks/task-list-state';
+import { PeekCard } from '../tasks/task-peek';
+
+/** A project's name: at most 80 characters, as in Master data. */
+const NAME_LIMIT = 80;
+
+/** The API's refusals about one field of the project form, shown under it. */
+const PROJECT_FIELDS = {
+  'name-required': 'name',
+  'project-exists': 'name',
+  'description-required': 'description',
+  'start-date-required': 'startDate',
+  'invalid-due-date': 'startDate',
+  'project-dates-invalid': 'endDate',
+  'phase-invalid': 'phase',
+  'parent-invalid': 'parent',
+  'joined-on-invalid': 'team',
+} as const;
+
+/** The API's refusals about one field of the delay form, shown under it. */
+const DELAY_FIELDS = {
+  'delay-reason-required': 'reason',
+  'date-required': 'startDate',
+  'invalid-due-date': 'startDate',
+  'delay-dates-invalid': 'expected',
+} as const;
 
 /**
  * Full view & editor for one project: delivery metadata (phase, associated systems + count,
@@ -15,13 +50,15 @@ import { TaskListState } from "../tasks/task-list-state";
  * client-vs-internal delay tracking with active & resolved history.
  */
 @Component({
-  selector: "app-project-details-page",
-  imports: [RouterLink, Avatar, Modal],
-  templateUrl: "./project-details-page.html",
+  selector: 'app-project-details-page',
+  imports: [RouterLink, Avatar, Modal, PeekCard, SelectAll],
+  templateUrl: './project-details-page.html',
 })
 export class ProjectDetailsPage {
   /** Bound from route `:id`. */
   readonly id = input.required<string>();
+  /** Shown inside the popup (TaskPeek), which has its own bar: no link back to the projects. */
+  readonly embedded = input(false);
 
   private readonly router = inject(Router);
   private readonly listState = inject(TaskListState);
@@ -35,12 +72,8 @@ export class ProjectDetailsPage {
   /** Records and resolves delays (`delays.manage`). */
   protected readonly canManageDelays = computed(() => this.store.can('delays.manage'));
 
-  protected readonly systems = computed(() =>
-    this.store.projectSystems(this.project()),
-  );
-  protected readonly client = computed(() =>
-    this.store.projectClient(this.id()),
-  );
+  protected readonly systems = computed(() => this.store.projectSystems(this.project()));
+  protected readonly client = computed(() => this.store.projectClient(this.id()));
   protected readonly team = computed(() => this.store.projectTeam(this.id()));
   protected readonly projectTasks = computed(() =>
     this.store.tasks().filter((task) => task.projectId === this.id()),
@@ -52,10 +85,26 @@ export class ProjectDetailsPage {
     () => this.store.projectRequirements(this.id()).length,
   );
 
+  /** The main project this one belongs to, when it's a subproject. */
+  protected readonly parent = computed(() => {
+    const parentId = this.project()?.parentId;
+    return parentId ? this.store.project(parentId) : undefined;
+  });
+  /** Its subprojects, each with how many of its tasks are still open. */
+  protected readonly subprojects = computed(() =>
+    this.store.subprojectsOf(this.id()).map((project) => ({
+      project,
+      openTasks: this.store
+        .tasks()
+        .filter((task) => task.projectId === project.id && !isFinal(task)).length,
+    })),
+  );
+  protected readonly programmes = computed(() =>
+    (this.project()?.programmeIds ?? []).map((id) => this.store.lookupName(id)),
+  );
+
   protected readonly delays = computed(() =>
-    [...this.store.projectDelays(this.id())].sort((a, b) =>
-      b.startDate.localeCompare(a.startDate),
-    ),
+    [...this.store.projectDelays(this.id())].sort((a, b) => b.startDate.localeCompare(a.startDate)),
   );
   protected readonly activeDelays = computed(() =>
     this.delays().filter((d) => d.actualResolutionDate === null),
@@ -64,35 +113,92 @@ export class ProjectDetailsPage {
     this.delays().filter((d) => d.actualResolutionDate !== null),
   );
 
-  protected readonly delayTab = signal<"active" | "resolved">("active");
+  protected readonly delayTab = signal<'active' | 'resolved'>('active');
 
   protected readonly goLiveStatus = computed(() => {
     const date = this.project()?.targetGoLiveDate ?? null;
-    if (!date) return { state: "none" as const, days: null };
+    if (!date) return { state: 'none' as const, days: null };
     const today = todayKey();
     const diff = Math.round(
-      (new Date(`${date}T00:00:00`).getTime() -
-        new Date(`${today}T00:00:00`).getTime()) /
+      (new Date(`${date}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) /
         86_400_000,
     );
-    if (diff < 0) return { state: "past" as const, days: diff };
-    if (diff <= 30) return { state: "upcoming" as const, days: diff };
-    return { state: "scheduled" as const, days: diff };
+    if (diff < 0) return { state: 'past' as const, days: diff };
+    if (diff <= 30) return { state: 'upcoming' as const, days: diff };
+    return { state: 'scheduled' as const, days: diff };
   });
 
   // Edit Project modal state
   protected readonly editOpen = signal(false);
-  protected readonly editName = signal("");
-  protected readonly editClientId = signal("");
+  protected readonly editName = signal('');
+  protected readonly editClientId = signal('');
   protected readonly editSystemIds = signal<ReadonlySet<string>>(new Set());
-  protected readonly editPhase = signal("");
-  protected readonly customPhase = signal("");
-  protected readonly editGoLiveDate = signal("");
+  protected readonly editPhase = signal('');
+  protected readonly customPhase = signal('');
+  protected readonly editGoLiveDate = signal('');
   protected readonly editMemberIds = signal<ReadonlySet<string>>(new Set());
   protected readonly editArchived = signal(false);
+  protected readonly editDescription = signal('');
+  protected readonly editStartDate = signal('');
+  protected readonly editEndDate = signal('');
+  /** The phases it goes through, in the master list's order. */
+  protected readonly editPhases = signal<readonly string[]>([]);
+  protected readonly editManagementLevelId = signal('');
+  protected readonly editSupportLevelId = signal('');
+  protected readonly editProgrammeIds = signal<ReadonlySet<string>>(new Set());
+  protected readonly editParentId = signal('');
+  /** Each member's joining day, by user id ('' when not given). */
+  protected readonly editJoinedOn = signal<Readonly<Record<string, string>>>({});
   protected readonly savingProject = signal(false);
   protected readonly projectError = signal<string | null>(null);
   protected readonly projectMessage = signal<string | null>(null);
+
+  protected readonly nameLimit = NAME_LIMIT;
+  protected readonly limits = TEXT_LIMITS;
+  private readonly checks = new Checks(this.i18n);
+  protected readonly today = todayKey();
+  /**
+   * The project form's problems: the name, description and start date are required, and the end
+   * can't be before the start.
+   */
+  protected readonly projectCheck = new FormCheck(
+    computed(() => {
+      const joined = Object.values(this.editJoinedOn());
+      return {
+        name: this.checks.text(this.editName(), NAME_LIMIT),
+        description: this.checks.text(this.editDescription(), TEXT_LIMITS.description),
+        startDate: this.checks.required(this.editStartDate()),
+        endDate: this.checks.dateOrder(this.editStartDate(), this.editEndDate()),
+        phase: null,
+        parent: null,
+        team: joined.some((day) => day > this.today) ? this.t('errors.joined-on-invalid') : null,
+      };
+    }),
+  );
+
+  /** The current phase's choices: the chosen phases, or every phase when none is chosen. */
+  protected readonly currentPhaseOptions = computed(() => {
+    const chosen = this.editPhases();
+    return chosen.length > 0 ? chosen : this.store.phases();
+  });
+  /** Main projects it can become a subproject of (its current parent stays, even archived). */
+  protected readonly parentOptions = computed(() => {
+    const self = this.project();
+    return [...this.store.projects()]
+      .filter(
+        (p) => p.id !== self?.id && p.parentId === null && (p.active || p.id === self?.parentId),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+  protected readonly hasSubprojects = computed(() => this.subprojects().length > 0);
+  /** The team chosen in the form, by name, for their joining dates. */
+  protected readonly chosenMembers = computed(() => {
+    const ids = this.editMemberIds();
+    return this.store
+      .users()
+      .filter((user) => ids.has(user.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
 
   protected readonly productOptions = computed(() => {
     const currentIds = new Set(this.systems().map((s) => s.id));
@@ -106,33 +212,93 @@ export class ProjectDetailsPage {
       .filter((c) => c.active || c.id === currentId)
       .sort((a, b) => a.name.localeCompare(b.name));
   });
-  protected readonly teamGroups = computed(() => [
-    {
-      role: "tech-support" as Role,
-      label: this.i18n.role("tech-support"),
-      people: this.teamOptions("tech-support"),
-    },
-    {
-      role: "engineer" as Role,
-      label: this.t("masterData.projects.engineers"),
-      people: this.teamOptions("engineer"),
-    },
-  ]);
+  /**
+   * The team picker: everyone who can be on the team, grouped under their role. `choosable`: who
+   * "Select all" may tick, the active ones (inactive members stay as they are).
+   */
+  protected readonly teamGroups = computed(() =>
+    this.store.groupByRole(this.teamOptions()).map((group) => ({
+      ...group,
+      choosable: group.people.filter((person) => person.active).map((person) => person.id),
+    })),
+  );
+
+  protected readonly teamChoosable = computed(() =>
+    this.teamGroups().flatMap((group) => group.choosable),
+  );
+  protected readonly productChoices = computed(() => this.productOptions().map((p) => p.id));
+  protected readonly programmeOptions = computed(() =>
+    this.lookupOptions('programme', this.project()?.programmeIds ?? []),
+  );
+  protected readonly programmeChoices = computed(() =>
+    this.programmeOptions().map((item) => item.id),
+  );
 
   // Delay modal state
   protected readonly delayModalOpen = signal(false);
   protected readonly editingDelay = signal<ProjectDelay | null>(null);
-  protected readonly delaySource = signal<DelaySource>("client");
-  protected readonly delayReason = signal("");
-  protected readonly delayStartDate = signal("");
-  protected readonly delayExpectedDate = signal("");
-  protected readonly delayActualDate = signal("");
-  protected readonly delayNotes = signal("");
+  protected readonly delaySource = signal<DelaySource>('client');
+  protected readonly delayReason = signal('');
+  protected readonly delayStartDate = signal('');
+  protected readonly delayExpectedDate = signal('');
+  protected readonly delayActualDate = signal('');
+  protected readonly delayNotes = signal('');
   protected readonly savingDelay = signal(false);
   protected readonly delayError = signal<string | null>(null);
+  /** After "Save & add another": the delay just added, named at the top of the emptied form. */
+  protected readonly delayAddedNext = signal<string | null>(null);
+  private readonly reasonBox = viewChild<ElementRef<HTMLInputElement>>('reasonBox');
+  /**
+   * Each delay field's problem, shown in red under it. The reason and the start date are
+   * required; the resolution dates can't be before the start.
+   */
+  protected readonly delayCheck = new FormCheck(
+    computed(() => {
+      const start = this.delayStartDate();
+      return {
+        reason: this.checks.text(this.delayReason(), TEXT_LIMITS.note),
+        startDate: this.checks.required(start),
+        expected: this.checks.dateOrder(start, this.delayExpectedDate()),
+        actual: this.checks.dateOrder(start, this.delayActualDate()),
+        notes: this.checks.optionalText(this.delayNotes(), TEXT_LIMITS.description),
+      };
+    }),
+  );
 
   protected delaySourceLabel(source: DelaySource): string {
     return this.t(`delays.sources.${source}`);
+  }
+
+  /** A lookup list's choices: its active entries, plus the one the project already has. */
+  protected lookupOptions(kind: ProjectLookupKind, currentIds: readonly string[]): ProjectLookup[] {
+    return this.store.lookups(kind).filter((item) => item.active || currentIds.includes(item.id));
+  }
+
+  /** "Joined 3 Mar 2025" under a team member, or null when the day isn't known. */
+  protected joinedLabel(project: Project, userId: string): string | null {
+    const day = project.memberJoinedOn[userId];
+    return day ? this.t('projects.details.joinedProject', { date: this.i18n.date(day) }) : null;
+  }
+
+  protected togglePhase(name: string, on: boolean): void {
+    const chosen = new Set(this.editPhases());
+    if (on) chosen.add(name);
+    else chosen.delete(name);
+    this.editPhases.set(this.store.phases().filter((phase) => chosen.has(phase)));
+    // The current phase must be one of the chosen ones.
+    if (!on && this.editPhase() === name) this.editPhase.set('');
+  }
+
+  protected toggleProgramme(id: string, on: boolean): void {
+    const next = new Set(this.editProgrammeIds());
+    if (on) next.add(id);
+    else next.delete(id);
+    this.editProgrammeIds.set(next);
+  }
+
+  protected setJoinedOn(userId: string, day: string): void {
+    this.editJoinedOn.update((all) => ({ ...all, [userId]: day }));
+    this.projectCheck.edited('team');
   }
 
   protected names(people: readonly User[]): string {
@@ -142,25 +308,35 @@ export class ProjectDetailsPage {
   protected openProjectTasks(): void {
     const p = this.project();
     if (!p) return;
-    this.listState.show("all", { projectId: p.id, showDone: "yes" });
-    void this.router.navigateByUrl("/tasks");
+    this.listState.show('all', { projectId: p.id, showDone: 'yes' });
+    void this.router.navigateByUrl('/tasks');
   }
 
   protected startEditProject(): void {
     const p = this.project();
     if (!p) return;
     this.editName.set(p.name);
-    this.editClientId.set(p.clientId ?? "");
+    this.editClientId.set(p.clientId ?? '');
     const sys = new Set<string>(p.systemIds);
     if (p.productId) sys.add(p.productId);
     this.editSystemIds.set(sys);
-    this.editPhase.set(p.phase ?? "");
-    this.customPhase.set("");
-    this.editGoLiveDate.set(p.targetGoLiveDate ?? "");
+    this.editPhase.set(p.phase ?? '');
+    this.customPhase.set('');
+    this.editGoLiveDate.set(p.targetGoLiveDate ?? '');
     this.editMemberIds.set(new Set(p.memberIds));
     this.editArchived.set(!p.active);
+    this.editDescription.set(p.description);
+    this.editStartDate.set(p.startDate ?? '');
+    this.editEndDate.set(p.endDate ?? '');
+    this.editPhases.set([...p.phases]);
+    this.editManagementLevelId.set(p.managementLevelId ?? '');
+    this.editSupportLevelId.set(p.supportLevelId ?? '');
+    this.editProgrammeIds.set(new Set(p.programmeIds));
+    this.editParentId.set(p.parentId ?? '');
+    this.editJoinedOn.set({ ...p.memberJoinedOn });
     this.projectError.set(null);
     this.projectMessage.set(null);
+    this.projectCheck.reset();
     this.editOpen.set(true);
   }
 
@@ -178,35 +354,76 @@ export class ProjectDetailsPage {
     this.editMemberIds.set(next);
   }
 
+  /** "Select all" on the team or one group of it (people added without a date join today). */
+  protected setEditMembers(ids: readonly string[], on: boolean): void {
+    this.editMemberIds.set(withAll(this.editMemberIds(), ids, on));
+  }
+
+  protected setAllEditSystems(on: boolean): void {
+    this.editSystemIds.set(withAll(this.editSystemIds(), this.productChoices(), on));
+  }
+
+  protected setAllEditProgrammes(on: boolean): void {
+    this.editProgrammeIds.set(withAll(this.editProgrammeIds(), this.programmeChoices(), on));
+  }
+
+  /** "Select all" on the phases, in the master list's order; the current phase stays a chosen one. */
+  protected setAllPhases(on: boolean): void {
+    const before = this.editPhases();
+    const chosen = withAll(before, this.store.phases(), on);
+    this.editPhases.set(this.store.phases().filter((phase) => chosen.has(phase)));
+    // As when unticking it by hand: the current phase was one of those just cleared.
+    if (!on && before.includes(this.editPhase())) this.editPhase.set('');
+    this.projectCheck.edited('phase');
+  }
+
   protected async addCustomPhase(): Promise<void> {
     const value = this.customPhase().trim();
     if (!value) return;
     await this.store.addProjectPhase(value);
+    if (this.editPhases().length > 0) this.togglePhase(value, true);
     this.editPhase.set(value);
-    this.customPhase.set("");
+    this.customPhase.set('');
   }
 
   protected async saveProject(): Promise<void> {
     const p = this.project();
     if (!p) return;
+    if (!this.projectCheck.submit()) return;
     this.savingProject.set(true);
     this.projectError.set(null);
     try {
       const selectedSystems = [...this.editSystemIds()];
+      const memberIds = [...this.editMemberIds()];
+      const joined = this.editJoinedOn();
+      const memberJoinedOn: Record<string, string> = {};
+      for (const id of memberIds) if (joined[id]) memberJoinedOn[id] = joined[id];
       await this.store.updateProject(p.id, {
+        description: this.editDescription(),
+        startDate: this.editStartDate() || null,
+        endDate: this.editEndDate() || null,
+        phases: [...this.editPhases()],
+        managementLevelId: this.editManagementLevelId() || null,
+        supportLevelId: this.editSupportLevelId() || null,
+        programmeIds: [...this.editProgrammeIds()],
+        parentId: this.editParentId() || null,
+        memberJoinedOn,
         name: this.editName(),
         productId: selectedSystems[0] ?? null,
         systemIds: selectedSystems,
         clientId: this.editClientId() || null,
-        memberIds: [...this.editMemberIds()],
+        memberIds,
         phase: this.editPhase().trim() || null,
         targetGoLiveDate: this.editGoLiveDate() || null,
         active: !this.editArchived(),
       });
       this.editOpen.set(false);
-      this.projectMessage.set(this.t("projects.details.saved"));
+      this.projectMessage.set(this.t('projects.details.saved'));
     } catch (error) {
-      this.projectError.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      this.projectError.set(
+        this.projectCheck.refuseFrom(error, PROJECT_FIELDS, message) ? null : message,
+      );
     } finally {
       this.savingProject.set(false);
     }
@@ -214,18 +431,20 @@ export class ProjectDetailsPage {
 
   protected startAddDelay(): void {
     this.editingDelay.set(null);
-    this.delaySource.set("client");
-    this.delayReason.set("");
+    this.delaySource.set('client');
+    this.delayReason.set('');
     this.delayStartDate.set(todayKey());
-    this.delayExpectedDate.set("");
-    this.delayActualDate.set("");
-    this.delayNotes.set("");
+    this.delayExpectedDate.set('');
+    this.delayActualDate.set('');
+    this.delayNotes.set('');
     this.delayError.set(null);
+    this.delayAddedNext.set(null);
+    this.delayCheck.reset();
     this.delayModalOpen.set(true);
   }
 
   protected setDelaySource(value: string): void {
-    this.delaySource.set(value === "internal" ? "internal" : "client");
+    this.delaySource.set(value === 'internal' ? 'internal' : 'client');
   }
 
   protected startEditDelay(delay: ProjectDelay): void {
@@ -233,16 +452,23 @@ export class ProjectDetailsPage {
     this.delaySource.set(delay.source);
     this.delayReason.set(delay.reason);
     this.delayStartDate.set(delay.startDate);
-    this.delayExpectedDate.set(delay.expectedResolutionDate ?? "");
-    this.delayActualDate.set(delay.actualResolutionDate ?? "");
+    this.delayExpectedDate.set(delay.expectedResolutionDate ?? '');
+    this.delayActualDate.set(delay.actualResolutionDate ?? '');
     this.delayNotes.set(delay.notes);
     this.delayError.set(null);
+    this.delayAddedNext.set(null);
+    this.delayCheck.reset();
     this.delayModalOpen.set(true);
   }
 
-  protected async saveDelay(): Promise<void> {
+  /**
+   * Saves the delay. With `addAnother` (only while adding), the form stays open for the next one
+   * on the same project: the source and start date stay, the rest is emptied.
+   */
+  protected async saveDelay(addAnother = false): Promise<void> {
     const p = this.project();
     if (!p) return;
+    if (!this.delayCheck.submit()) return;
     this.savingDelay.set(true);
     this.delayError.set(null);
     const input = {
@@ -260,18 +486,35 @@ export class ProjectDetailsPage {
         await this.store.updateDelay(existing.id, input);
       } else {
         await this.store.createDelay(input);
+        if (addAnother) {
+          this.startNextDelay(input.reason.trim());
+          return;
+        }
       }
       this.delayModalOpen.set(false);
       if (input.actualResolutionDate) {
-        this.delayTab.set("resolved");
+        this.delayTab.set('resolved');
       } else {
-        this.delayTab.set("active");
+        this.delayTab.set('active');
       }
     } catch (error) {
-      this.delayError.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      this.delayError.set(
+        this.delayCheck.refuseFrom(error, DELAY_FIELDS, message) ? null : message,
+      );
     } finally {
       this.savingDelay.set(false);
     }
+  }
+
+  private startNextDelay(added: string): void {
+    this.delayReason.set('');
+    this.delayExpectedDate.set('');
+    this.delayActualDate.set('');
+    this.delayNotes.set('');
+    this.delayCheck.reset();
+    this.delayAddedNext.set(this.t('validation.addedNext', { name: added }));
+    setTimeout(() => this.reasonBox()?.nativeElement.focus());
   }
 
   protected async markDelayResolved(delay: ProjectDelay): Promise<void> {
@@ -290,10 +533,9 @@ export class ProjectDetailsPage {
     await this.store.deleteDelay(delayId);
   }
 
-  private teamOptions(role: Role): User[] {
+  /** Who can be on the team: every active person, of any role, plus the team's own members. */
+  private teamOptions(): User[] {
     const current = this.project()?.memberIds ?? [];
-    return [...this.store.users()]
-      .filter((u) => u.role === role && (u.active || current.includes(u.id)))
-      .sort((a, b) => a.name.localeCompare(b.name));
+    return this.store.users().filter((user) => user.active || current.includes(user.id));
   }
 }

@@ -1,6 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { I18n } from '../../core/i18n/i18n';
-import { loadFreshDemoData, provideDemoData, signInAndLoad } from '../../testing/demo-data';
+import {
+  findButton,
+  loadFreshDemoData,
+  offeredPeople,
+  pickedPeople,
+  pickerGroups,
+  provideDemoData,
+  tickPerson,
+  signInAndLoad,
+} from '../../testing/demo-data';
 import { TaskFormPage } from './task-form-page';
 import { addDays, toDateKey } from '../../core/dates';
 
@@ -19,6 +28,41 @@ describe('TaskFormPage', () => {
     await fixture.whenStable();
     return { fixture, root: fixture.nativeElement as HTMLElement };
   }
+
+  /** Opens the edit form of an existing task. */
+  async function renderEdit(id: string) {
+    const fixture = TestBed.createComponent(TaskFormPage);
+    fixture.componentRef.setInput('id', id);
+    await fixture.whenStable();
+    return { fixture, root: fixture.nativeElement as HTMLElement };
+  }
+
+  /** An open task (not done or rejected, not a trip) the signed-in user can see. */
+  function openTask(store: Awaited<ReturnType<typeof signInAndLoad>>) {
+    const task = store
+      .tasks()
+      .find(
+        (item) =>
+          item.status !== 'done' &&
+          item.status !== 'rejected' &&
+          item.parentId === null &&
+          store.doneBy(item.type) === 'engineer',
+      );
+    if (!task) throw new Error('No open task in the demo data');
+    return task;
+  }
+
+  /** The optional fields that show only once a task exists. */
+  const OPTIONAL_ON_EDIT = [
+    '#task-main-client',
+    '#task-start',
+    '#task-time',
+    '#task-location',
+    '#task-phase',
+    '#task-recurrence',
+    '#task-requirement',
+    '#task-tags',
+  ];
 
   async function firstDoneTask(userId: string) {
     const store = await signInAndLoad(userId);
@@ -67,7 +111,8 @@ describe('TaskFormPage', () => {
     const done = await firstDoneTask('u-islam');
     const { root } = await render(done.id);
 
-    expect(root.querySelector<HTMLSelectElement>('#task-engineer')?.value).toBe(done.assigneeId);
+    const box = root.querySelector<HTMLInputElement>(`input[data-person="${done.assigneeIds[0]}"]`);
+    expect(box?.checked).toBe(true);
   });
 
   it('lets an Admin set the estimate of a task they assign straight away', async () => {
@@ -85,7 +130,7 @@ describe('TaskFormPage', () => {
     set('#task-description', 'The fleet manager wants the monthly trips as a spreadsheet.');
     set('#task-project', 'p-fleet-egyco', 'change');
     await fixture.whenStable(); // the engineers follow the project
-    set('#task-engineer', 'u-elgabry', 'change');
+    tickPerson(root, 'task-people', 'u-elgabry');
     set('#task-estimate', '0');
     await fixture.whenStable();
     root.querySelector('form')?.requestSubmit();
@@ -98,7 +143,7 @@ describe('TaskFormPage', () => {
     await vi.waitFor(() =>
       expect(store.tasks().find((task) => task.title === 'Export trips to Excel')).toMatchObject({
         status: 'assigned',
-        assigneeId: 'u-elgabry',
+        assigneeIds: ['u-elgabry'],
         estimateMinutes: 360,
       }),
     );
@@ -108,29 +153,25 @@ describe('TaskFormPage', () => {
     await signInAndLoad('u-islam');
     const { fixture, root } = await render();
     const project = root.querySelector<HTMLSelectElement>('#task-project');
-    const engineer = () => root.querySelector<HTMLSelectElement>('#task-engineer');
-    const engineers = () =>
-      [...root.querySelectorAll<HTMLOptionElement>('#task-engineer option')]
-        .map((item) => item.value)
-        .filter(Boolean);
+    const engineers = () => offeredPeople(root, 'task-people');
     if (!project) throw new Error('No project field');
 
     // Nobody until a project is chosen.
     expect(engineers()).toEqual([]);
-    expect(engineer()?.textContent).toContain('Choose the project first');
+    expect(root.textContent).toContain('Choose the project first');
 
     project.value = 'p-tokyo-marine'; // Karim and Ahmed El-Gabry
     project.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(engineers()).toEqual(['u-elgabry', 'u-karim']);
-    expect(engineer()?.value).toBe('');
-    expect(root.querySelector('#task-engineer optgroup')).toBeNull();
+    expect(pickedPeople(root, 'task-people')).toEqual([]);
+    expect(pickerGroups(root, 'task-people').map((group) => group.label)).toEqual(['']);
 
     project.value = 'p-forwarding-unifreight'; // only Marawan
     project.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(engineers()).toEqual(['u-marawan']);
-    expect(engineer()?.value).toBe('u-marawan');
+    expect(pickedPeople(root, 'task-people')).toEqual(['u-marawan']);
   });
 
   it('lets the Admin also choose engineers from outside the project’s team', async () => {
@@ -142,19 +183,20 @@ describe('TaskFormPage', () => {
     project.dispatchEvent(new Event('change'));
     await fixture.whenStable();
 
-    const groups = [...root.querySelectorAll('#task-engineer optgroup')].map((group) => ({
-      label: group.getAttribute('label'),
-      engineers: [...group.querySelectorAll('option')].map((option) => option.value),
-    }));
-    expect(groups).toEqual([
-      { label: 'ForwardingUniFreight team', engineers: ['u-marawan'] },
-      { label: 'Not on the team (Admin only)', engineers: ['u-adham', 'u-elgabry', 'u-karim'] },
+    expect(pickerGroups(root, 'task-people')).toEqual([
+      { label: 'ForwardingUniFreight team', people: ['u-marawan'] },
+      { label: 'Not on the team (Admin only)', people: ['u-adham', 'u-elgabry', 'u-karim'] },
     ]);
   });
 
-  it('narrows the projects to the chosen main client, and shows what a project is', async () => {
-    await signInAndLoad('u-blal');
-    const { fixture, root } = await render();
+  it('narrows the projects to the chosen main client when editing, and shows what a project is', async () => {
+    const store = await signInAndLoad('u-islam');
+    const adding = await render();
+    // Only a filter, so it waits for the edit form.
+    expect(adding.root.querySelector('#task-main-client')).toBeNull();
+    adding.fixture.destroy();
+
+    const { fixture, root } = await renderEdit(openTask(store).id);
     const choose = async (selector: string, value: string) => {
       const select = root.querySelector<HTMLSelectElement>(selector);
       if (!select) throw new Error(`No ${selector}`);
@@ -217,9 +259,25 @@ describe('TaskFormPage', () => {
   });
 
   it('asks for the company and project first, then the type and priority, and the text last', async () => {
-    await signInAndLoad('u-blal');
-    const { root } = await render();
-    const order = [
+    const store = await signInAndLoad('u-islam');
+    const ids = (root: HTMLElement) =>
+      [...root.querySelectorAll('input, select, textarea')].map((field) => `#${field.id}`);
+
+    // Adding: the project, type and priority, then the text.
+    const adding = await render();
+    const addOrder = [
+      '#task-project',
+      '#task-type',
+      '#task-priority',
+      '#task-title',
+      '#task-description',
+    ];
+    expect(ids(adding.root).filter((id) => addOrder.includes(id))).toEqual(addOrder);
+    adding.fixture.destroy();
+
+    // Editing: the main client and the due date join them, in the same order.
+    const { root } = await renderEdit(openTask(store).id);
+    const editOrder = [
       '#task-main-client',
       '#task-project',
       '#task-type',
@@ -228,13 +286,10 @@ describe('TaskFormPage', () => {
       '#task-title',
       '#task-description',
     ];
-    const fields = [...root.querySelectorAll('input, select, textarea')].map(
-      (field) => `#${field.id}`,
-    );
-    expect(fields.filter((id) => order.includes(id))).toEqual(order);
+    expect(ids(root).filter((id) => editOrder.includes(id))).toEqual(editOrder);
   });
 
-  it('gives a trip a day, a time and a place, and needs the day', async () => {
+  it('needs a trip’s day when adding it, and gives it a time and a place when editing', async () => {
     const store = await signInAndLoad('u-blal');
     const { fixture, root } = await render();
     const set = (selector: string, value: string, event = 'input') => {
@@ -247,8 +302,10 @@ describe('TaskFormPage', () => {
 
     set('#task-type', 'trip', 'change');
     await fixture.whenStable();
-    expect(root.querySelector('#task-time')).not.toBeNull();
-    expect(root.querySelector('#task-location')).not.toBeNull();
+    // Adding asks only for the day; the time and place come when editing.
+    expect(root.querySelector('#task-due')).not.toBeNull();
+    expect(root.querySelector('#task-time')).toBeNull();
+    expect(root.querySelector('#task-location')).toBeNull();
     set('#task-project', 'p-fleet-egyco', 'change');
     set('#task-title', 'Review the fleet reports');
     set('#task-description', 'Walk through the reports with their operations team.');
@@ -257,20 +314,41 @@ describe('TaskFormPage', () => {
     expect(root.textContent).toContain('Please choose the date.');
 
     set('#task-due', FUTURE_DAY);
-    set('#task-time', '10:30');
-    set('#task-location', 'Egyco head office');
     await fixture.whenStable();
     root.querySelector('form')?.requestSubmit();
+    const trip = () => store.tasks().find((task) => task.title === 'Review the fleet reports');
     await vi.waitFor(() =>
-      expect(store.tasks().find((task) => task.title === 'Review the fleet reports')).toMatchObject(
-        {
-          type: 'trip',
-          status: 'pending-approval',
-          dueDate: FUTURE_DAY,
-          dueTime: '10:30',
-          location: 'Egyco head office',
-        },
-      ),
+      expect(trip()).toMatchObject({
+        type: 'trip',
+        status: 'pending-approval',
+        dueDate: FUTURE_DAY,
+        dueTime: null,
+        location: null,
+      }),
+    );
+    fixture.destroy();
+
+    const edit = await renderEdit(trip()!.id);
+    const field = (selector: string) => {
+      const found = edit.root.querySelector<HTMLInputElement>(selector);
+      if (!found) throw new Error(`No ${selector}`);
+      return found;
+    };
+    for (const [selector, value] of [
+      ['#task-time', '10:30'],
+      ['#task-location', 'Egyco head office'],
+    ]) {
+      field(selector).value = value;
+      field(selector).dispatchEvent(new Event('input'));
+    }
+    await edit.fixture.whenStable();
+    edit.root.querySelector('form')?.requestSubmit();
+    await vi.waitFor(() =>
+      expect(trip()).toMatchObject({
+        dueDate: FUTURE_DAY,
+        dueTime: '10:30',
+        location: 'Egyco head office',
+      }),
     );
   });
 
@@ -286,15 +364,173 @@ describe('TaskFormPage', () => {
     };
     await choose('#task-project', 'p-tokyo-marine'); // Blal and Ahmed Nasser
     await choose('#task-type', 'trip');
-    const people = [...root.querySelectorAll<HTMLOptionElement>('#task-engineer option')]
-      .map((option) => option.value)
-      .filter(Boolean);
-    expect(people).toEqual(['u-nasser', 'u-blal']);
+    expect(offeredPeople(root, 'task-people')).toEqual(['u-nasser', 'u-blal']);
   });
 
   it('leaves the estimate to the Admin when Tech Support creates a task', async () => {
     await signInAndLoad('u-blal');
     const { root } = await render();
     expect(root.querySelector('#task-estimate')).toBeNull();
+  });
+  it('stars the required fields, leaves the optional ones to editing, and says what is missing', async () => {
+    const store = await signInAndLoad('u-islam');
+    const edit = await renderEdit(openTask(store).id);
+    const tags = edit.root.querySelector(`label[for="task-tags"]`);
+    expect(tags?.textContent).toContain('(optional)');
+    expect(tags?.classList.contains('required')).toBe(false);
+    edit.fixture.destroy();
+
+    const { fixture, root } = await render();
+    const label = (id: string) => root.querySelector<HTMLLabelElement>(`label[for="${id}"]`);
+
+    for (const id of [
+      'task-project',
+      'task-type',
+      'task-priority',
+      'task-title',
+      'task-description',
+    ]) {
+      expect(label(id)?.classList.contains('required')).toBe(true);
+    }
+    // Nothing optional while adding.
+    for (const selector of OPTIONAL_ON_EDIT) expect(root.querySelector(selector)).toBeNull();
+    expect(root.querySelector('#task-due')).toBeNull(); // not a trip
+    expect(root.querySelector('.field-optional')).toBeNull();
+
+    const title = root.querySelector<HTMLInputElement>('#task-title');
+    expect(title?.getAttribute('aria-invalid')).toBeNull();
+    root.querySelector('form')?.requestSubmit();
+    await fixture.whenStable();
+    expect(title?.getAttribute('aria-invalid')).toBe('true');
+    expect(title?.parentElement?.querySelector('.field-error')?.textContent).toContain(
+      'This field is required.',
+    );
+  });
+
+  it('saves and empties the form for the next task, keeping the project', async () => {
+    const store = await signInAndLoad('u-islam');
+    const { fixture, root } = await render();
+    const set = (selector: string, value: string, event = 'input') => {
+      const field = root.querySelector<HTMLInputElement | HTMLSelectElement>(selector);
+      if (!field) throw new Error(`No ${selector}`);
+      field.value = value;
+      field.dispatchEvent(new Event(event));
+    };
+
+    set('#task-project', 'p-forwarding-unifreight', 'change'); // only Marawan, picked already
+    await fixture.whenStable();
+    set('#task-title', 'Add the port codes list');
+    set('#task-description', 'The client sent the new port codes.');
+    await fixture.whenStable();
+    findButton(root, 'Save & add another').click();
+
+    await vi.waitFor(() =>
+      expect(store.tasks().find((task) => task.title === 'Add the port codes list')).toBeTruthy(),
+    );
+    await fixture.whenStable();
+    expect(root.querySelector<HTMLInputElement>('#task-title')?.value).toBe('');
+    expect(root.querySelector<HTMLTextAreaElement>('#task-description')?.value).toBe('');
+    expect(root.querySelector<HTMLSelectElement>('#task-project')?.value).toBe(
+      'p-forwarding-unifreight',
+    );
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('was added');
+    // A fresh form: nothing is shown as missing yet.
+    expect(root.querySelector('#task-title')?.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('offers Save & add another only on a new task', async () => {
+    const store = await signInAndLoad('u-islam');
+    const { root } = await render();
+    expect(() => findButton(root, 'Save & add another')).not.toThrow();
+
+    const fixture = TestBed.createComponent(TaskFormPage);
+    fixture.componentRef.setInput('id', store.tasks()[0].id);
+    await fixture.whenStable();
+    const edit = fixture.nativeElement as HTMLElement;
+    expect(() => findButton(edit, 'Save & add another')).toThrow();
+  });
+
+  it('doesn’t offer a repeat when editing a subtask', async () => {
+    const store = await signInAndLoad('u-islam');
+    const parent = store
+      .tasks()
+      .find(
+        (task) =>
+          task.status === 'in-progress' &&
+          task.parentId === null &&
+          store.doneBy(task.type) === 'engineer' &&
+          store.assigneeChoices(task).team.length > 0,
+      );
+    if (!parent) throw new Error('No task to split');
+    await store.addSubtasks(parent.id, [
+      {
+        title: 'Check the import',
+        description: '',
+        assigneeIds: [store.assigneeChoices(parent).team[0].id],
+        estimateMinutes: null,
+        dueDate: null,
+      },
+    ]);
+    const subtask = store.tasks().find((task) => task.parentId === parent.id);
+    if (!subtask) throw new Error('No subtask');
+
+    const fixture = TestBed.createComponent(TaskFormPage);
+    fixture.componentRef.setInput('id', subtask.id);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('#task-recurrence')).toBeNull();
+    expect(root.querySelector('#task-title')).not.toBeNull();
+
+    const other = TestBed.createComponent(TaskFormPage);
+    other.componentRef.setInput('id', parent.id);
+    await other.whenStable();
+    expect((other.nativeElement as HTMLElement).querySelector('#task-recurrence')).not.toBeNull();
+  });
+  it('refuses a start date after the due date when editing, under the start date', async () => {
+    const store = await signInAndLoad('u-islam');
+    expect((await render()).root.querySelector('#task-start')).toBeNull(); // not while adding
+    const { fixture, root } = await renderEdit(openTask(store).id);
+    const set = (selector: string, value: string) => {
+      const field = root.querySelector<HTMLInputElement>(selector);
+      if (!field) throw new Error(`No ${selector}`);
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+    };
+    set('#task-start', toDateKey(addDays(new Date(), 40)));
+    set('#task-due', FUTURE_DAY);
+    await fixture.whenStable();
+    root.querySelector('form')?.requestSubmit();
+    await fixture.whenStable();
+
+    const start = root.querySelector('#task-start');
+    expect(start?.getAttribute('aria-invalid')).toBe('true');
+    expect(start?.parentElement?.querySelector('.field-error')?.textContent).toContain(
+      'start date',
+    );
+  });
+
+  it('offers the chosen project’s phases when editing', async () => {
+    const store = await signInAndLoad('u-islam');
+    const project = store.activeProjects().find((item) => item.phases.length > 0);
+    if (!project) throw new Error('No project with phases in the demo data');
+    const adding = await render();
+    adding.root.querySelector<HTMLSelectElement>('#task-project')!.value = project.id;
+    adding.root.querySelector('#task-project')!.dispatchEvent(new Event('change'));
+    await adding.fixture.whenStable();
+    expect(adding.root.querySelector('#task-phase')).toBeNull(); // not while adding
+    adding.fixture.destroy();
+
+    const { fixture, root } = await renderEdit(openTask(store).id);
+
+    const select = root.querySelector<HTMLSelectElement>('#task-project');
+    if (!select) throw new Error('No project select');
+    select.value = project.id;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    const options = [...(root.querySelector('#task-phase')?.querySelectorAll('option') ?? [])]
+      .map((option) => option.value)
+      .filter(Boolean);
+    expect(options).toEqual(project.phases);
   });
 });

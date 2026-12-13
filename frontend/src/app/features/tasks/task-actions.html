@@ -32,6 +32,11 @@
       {{ t('actions.reassign') }}
     </button>
   }
+  @if (has('assignees')) {
+    <button type="button" class="btn-secondary" (click)="openDialog('assignees')">
+      {{ t('actions.assignees') }}
+    </button>
+  }
   @if (has('ask')) {
     <button type="button" class="btn-secondary" (click)="openDialog('ask')">
       {{ t('actions.ask') }}
@@ -117,34 +122,6 @@
 
 <!-- Each dialog exists only while its action is allowed. -->
 
-<!-- The engineer select's options: the project's team, then, for the Admin, everyone else. -->
-<ng-template #engineerSelectOptions let-options>
-  @if (options.others.length > 0) {
-    @if (options.team.length > 0) {
-      <optgroup [label]="t('actions.teamEngineers', { project: projectName() })">
-        @for (option of options.team; track option.id) {
-          <option [value]="option.id" [selected]="engineerId() === option.id">
-            {{ option.label }}
-          </option>
-        }
-      </optgroup>
-    }
-    <optgroup [label]="t('actions.otherEngineers')">
-      @for (option of options.others; track option.id) {
-        <option [value]="option.id" [selected]="engineerId() === option.id">
-          {{ option.label }}
-        </option>
-      }
-    </optgroup>
-  } @else {
-    @for (option of options.team; track option.id) {
-      <option [value]="option.id" [selected]="engineerId() === option.id">
-        {{ option.label }}
-      </option>
-    }
-  }
-</ng-template>
-
 @if (has('approve')) {
   <app-modal
     [heading]="t('actions.approveDialog.title')"
@@ -154,24 +131,23 @@
     [open]="dialog() === 'approve'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); approve()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); approve()">
       <div>
-        <label for="approve-engineer" class="field-label">{{
-          t('actions.approveDialog.engineer')
-        }}</label>
-        <select
-          #approveEngineer
-          id="approve-engineer"
-          class="field-input"
-          (change)="engineerId.set(approveEngineer.value)"
-        >
-          <option value="" disabled [selected]="engineerId() === ''">
-            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}
-          </option>
-          <ng-container
-            *ngTemplateOutlet="engineerSelectOptions; context: { $implicit: engineerOptions() }"
-          />
-        </select>
+        <p id="approve-engineer" class="field-label required">
+          {{ t('actions.approveDialog.engineer') }}
+        </p>
+        <app-assignee-picker
+          id="approve-people"
+          [options]="engineerOptions()"
+          [selected]="assigneeIds()"
+          [projectName]="projectName()"
+          labelledBy="approve-engineer"
+          [invalid]="check.invalid('engineer') ?? false"
+          (selectedChange)="pick($event)"
+        />
+        @if (check.message('engineer'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
         @if (engineerOptions().team.length === 0) {
           <p class="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
             {{
@@ -194,14 +170,17 @@
       </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label for="approve-priority" class="field-label">{{
+          <label for="approve-priority" class="field-label required">{{
             t('actions.approveDialog.priority')
           }}</label>
           <select
             #approvePriority
             id="approve-priority"
+            aria-required="true"
             class="field-input"
-            (change)="priority.set(approvePriority.value)"
+            [attr.aria-invalid]="check.invalid('priority')"
+            (change)="priority.set(approvePriority.value); check.edited('priority')"
+            (blur)="check.touch('priority')"
           >
             @for (option of priorityOptions(); track option.id) {
               <option [value]="option.id" [selected]="priority() === option.id">
@@ -209,22 +188,34 @@
               </option>
             }
           </select>
+          @if (check.message('priority'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         <div>
-          <label for="approve-due" class="field-label">{{
-            t('actions.approveDialog.dueDate')
-          }}</label>
+          <label for="approve-due" class="field-label" [class.required]="isTrip()">
+            {{ t('actions.approveDialog.dueDate') }}
+            @if (!isTrip()) {
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            }
+          </label>
           <input
             #approveDue
             id="approve-due"
             type="date"
             class="field-input"
+            [attr.aria-required]="isTrip() || null"
+            [attr.aria-invalid]="check.invalid('dueDate')"
             [value]="dueDate()"
-            (change)="dueDate.set(approveDue.value)"
+            (change)="dueDate.set(approveDue.value); check.edited('dueDate')"
+            (blur)="check.touch('dueDate')"
           />
+          @if (check.message('dueDate'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         <div>
-          <label for="approve-estimate" class="field-label">{{
+          <label for="approve-estimate" class="field-label required">{{
             t('actions.approveDialog.estimate')
           }}</label>
           <input
@@ -235,10 +226,16 @@
             max="200"
             step="0.5"
             inputmode="decimal"
+            aria-required="true"
             class="field-input"
+            [attr.aria-invalid]="check.invalid('estimate')"
             [value]="estimateHours()"
-            (input)="estimateHours.set(approveEstimate.value)"
+            (input)="estimateHours.set(approveEstimate.value); check.edited('estimate')"
+            (blur)="check.touch('estimate')"
           />
+          @if (check.message('estimate'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
       </div>
       @if (error()) {
@@ -248,7 +245,7 @@
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
-        <button type="submit" class="btn-primary" [disabled]="saving() || !engineerId()">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
           {{ saving() ? t('actions.approveDialog.working') : t('actions.approveDialog.submit') }}
         </button>
       </div>
@@ -263,21 +260,28 @@
     [open]="dialog() === 'reject'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); reject()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); reject()">
       <div>
-        <label for="reject-reason" class="field-label">{{
+        <label for="reject-reason" class="field-label required">{{
           t('actions.rejectDialog.reason')
         }}</label>
         <textarea
           #rejectReason
           id="reject-reason"
+          aria-required="true"
           rows="4"
           dir="auto"
           class="field-input"
           [placeholder]="t('actions.rejectDialog.placeholder')"
+          [attr.maxlength]="textLimit"
+          [attr.aria-invalid]="check.invalid('text')"
           [value]="text()"
-          (input)="text.set(rejectReason.value)"
+          (input)="text.set(rejectReason.value); check.edited('text')"
+          (blur)="check.touch('text')"
         ></textarea>
+        @if (check.message('text'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (error()) {
         <p class="error-text" role="alert">{{ error() }}</p>
@@ -286,7 +290,7 @@
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
-        <button type="submit" class="btn-danger" [disabled]="saving() || !text().trim()">
+        <button type="submit" class="btn-danger" [disabled]="saving()">
           {{ saving() ? t('actions.rejectDialog.working') : t('actions.rejectDialog.submit') }}
         </button>
       </div>
@@ -301,35 +305,24 @@
     [open]="dialog() === 'reassign'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); reassign()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); reassign()">
       <div>
-        <label for="reassign-engineer" class="field-label">{{
-          t('actions.reassignDialog.engineer')
-        }}</label>
-        <select
-          #reassignEngineer
-          id="reassign-engineer"
-          class="field-input"
-          (change)="engineerId.set(reassignEngineer.value)"
-        >
-          <option value="" disabled [selected]="engineerId() === ''">
-            {{ isTrip() ? t('actions.chooseTechSupport') : t('actions.chooseEngineer') }}
-          </option>
-          <ng-container
-            *ngTemplateOutlet="engineerSelectOptions; context: { $implicit: reassignOptions() }"
-          />
-        </select>
-        @if (reassignOptions().team.length === 0) {
-          <p class="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
-            {{ t('actions.noOtherTeamEngineers', { project: projectName() }) }}
-            @if (reassignOptions().others.length === 0) {
-              <a routerLink="/master-data/projects" class="font-medium underline">{{
-                t('actions.addEngineers')
-              }}</a>
-            }
-          </p>
+        <p id="reassign-engineer" class="field-label required">
+          {{ t('actions.reassignDialog.engineer') }}
+        </p>
+        <app-assignee-picker
+          [options]="peopleOptions()"
+          [selected]="assigneeIds()"
+          [projectName]="projectName()"
+          id="reassign-people"
+          labelledBy="reassign-engineer"
+          [invalid]="check.invalid('engineer') ?? false"
+          (selectedChange)="pick($event)"
+        />
+        @if (check.message('engineer'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
         }
-        @if (reassignOptions().others.length > 0) {
+        @if (peopleOptions().others.length > 0) {
           <p class="field-hint">
             {{ t('actions.adminBypass') }}
           </p>
@@ -342,8 +335,55 @@
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
-        <button type="submit" class="btn-primary" [disabled]="saving() || !engineerId()">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
           {{ saving() ? t('actions.reassignDialog.working') : t('actions.reassignDialog.submit') }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (has('assignees')) {
+  <app-modal
+    [heading]="t('actions.assigneesDialog.title')"
+    [description]="t('actions.assigneesDialog.description')"
+    [open]="dialog() === 'assignees'"
+    (openChange)="!$event && closeDialog()"
+  >
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); saveAssignees()">
+      <div>
+        <p id="assignees-people" class="field-label required">
+          {{ t('actions.assigneesDialog.people') }}
+        </p>
+        <app-assignee-picker
+          [options]="peopleOptions()"
+          [selected]="assigneeIds()"
+          [projectName]="projectName()"
+          id="assignees-picker"
+          labelledBy="assignees-people"
+          [invalid]="check.invalid('engineer') ?? false"
+          (selectedChange)="pick($event)"
+        />
+        @if (check.message('engineer'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
+        @if (peopleOptions().others.length > 0) {
+          <p class="field-hint">
+            {{ t('actions.adminBypass') }}
+          </p>
+        }
+      </div>
+      @if (error()) {
+        <p class="error-text" role="alert">{{ error() }}</p>
+      }
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">
+          {{ t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{
+            saving() ? t('actions.assigneesDialog.working') : t('actions.assigneesDialog.submit')
+          }}
         </button>
       </div>
     </form>
@@ -357,19 +397,28 @@
     [open]="dialog() === 'ask'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); ask()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); ask()">
       <div>
-        <label for="ask-question" class="field-label">{{ t('actions.askDialog.question') }}</label>
+        <label for="ask-question" class="field-label required">{{
+          t('actions.askDialog.question')
+        }}</label>
         <textarea
           #askQuestion
           id="ask-question"
+          aria-required="true"
           rows="4"
           dir="auto"
           class="field-input"
           [placeholder]="t('actions.askDialog.placeholder')"
+          [attr.maxlength]="textLimit"
+          [attr.aria-invalid]="check.invalid('text')"
           [value]="text()"
-          (input)="text.set(askQuestion.value)"
+          (input)="text.set(askQuestion.value); check.edited('text')"
+          (blur)="check.touch('text')"
         ></textarea>
+        @if (check.message('text'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (error()) {
         <p class="error-text" role="alert">{{ error() }}</p>
@@ -378,7 +427,7 @@
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
-        <button type="submit" class="btn-primary" [disabled]="saving() || !text().trim()">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
           {{ saving() ? t('actions.askDialog.working') : t('actions.askDialog.submit') }}
         </button>
       </div>
@@ -393,14 +442,12 @@
     [open]="dialog() === 'complete'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); complete()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); complete()">
       <div>
-        <label for="complete-note" class="field-label"
-          >{{ t('actions.completeDialog.note') }}
-          <span class="font-normal text-slate-400 dark:text-slate-500">{{
-            t('common.optional')
-          }}</span></label
-        >
+        <label for="complete-note" class="field-label">
+          {{ t('actions.completeDialog.note') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </label>
         <textarea
           #completeNote
           id="complete-note"
@@ -408,9 +455,15 @@
           dir="auto"
           class="field-input"
           [placeholder]="t('actions.completeDialog.placeholder')"
+          [attr.maxlength]="textLimit"
+          [attr.aria-invalid]="check.invalid('text')"
           [value]="text()"
-          (input)="text.set(completeNote.value)"
+          (input)="text.set(completeNote.value); check.edited('text')"
+          (blur)="check.touch('text')"
         ></textarea>
+        @if (check.message('text'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (error()) {
         <p class="error-text" role="alert">{{ error() }}</p>
@@ -434,7 +487,7 @@
     [open]="dialog() === 'delete'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); deleteTask()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); deleteTask()">
       <p
         class="rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 dark:bg-night-elevated dark:text-slate-200"
         dir="auto"
@@ -463,14 +516,12 @@
     [open]="dialog() === 'hold'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); hold()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); hold()">
       <div>
-        <label for="hold-note" class="field-label"
-          >{{ t('actions.holdDialog.note') }}
-          <span class="font-normal text-slate-400 dark:text-slate-500">{{
-            t('common.optional')
-          }}</span></label
-        >
+        <label for="hold-note" class="field-label">
+          {{ t('actions.holdDialog.note') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </label>
         <textarea
           #holdNote
           id="hold-note"
@@ -478,9 +529,15 @@
           dir="auto"
           class="field-input"
           [placeholder]="t('actions.holdDialog.placeholder')"
+          [attr.maxlength]="textLimit"
+          [attr.aria-invalid]="check.invalid('text')"
           [value]="text()"
-          (input)="text.set(holdNote.value)"
+          (input)="text.set(holdNote.value); check.edited('text')"
+          (blur)="check.touch('text')"
         ></textarea>
+        @if (check.message('text'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (error()) {
         <p class="error-text" role="alert">{{ error() }}</p>
@@ -504,21 +561,28 @@
     [open]="dialog() === 'request-hold'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); requestHold()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); requestHold()">
       <div>
-        <label for="request-hold-reason" class="field-label">{{
+        <label for="request-hold-reason" class="field-label required">{{
           t('actions.requestHoldDialog.reason')
         }}</label>
         <textarea
           #requestHoldReason
           id="request-hold-reason"
+          aria-required="true"
           rows="3"
           dir="auto"
           class="field-input"
           [placeholder]="t('actions.requestHoldDialog.placeholder')"
+          [attr.maxlength]="textLimit"
+          [attr.aria-invalid]="check.invalid('text')"
           [value]="text()"
-          (input)="text.set(requestHoldReason.value)"
+          (input)="text.set(requestHoldReason.value); check.edited('text')"
+          (blur)="check.touch('text')"
         ></textarea>
+        @if (check.message('text'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (error()) {
         <p class="error-text" role="alert">{{ error() }}</p>
@@ -527,7 +591,7 @@
         <button type="button" class="btn-secondary" (click)="closeDialog()">
           {{ t('common.cancel') }}
         </button>
-        <button type="submit" class="btn-primary" [disabled]="saving() || !text().trim()">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
           {{
             saving()
               ? t('actions.requestHoldDialog.working')
@@ -546,14 +610,12 @@
     [open]="dialog() === 'decline-request'"
     (openChange)="!$event && closeDialog()"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); declineRequest()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); declineRequest()">
       <div>
-        <label for="decline-reason" class="field-label"
-          >{{ t('actions.declineDialog.reason') }}
-          <span class="font-normal text-slate-400 dark:text-slate-500">{{
-            t('common.optional')
-          }}</span></label
-        >
+        <label for="decline-reason" class="field-label">
+          {{ t('actions.declineDialog.reason') }}
+          <span class="field-optional">{{ t('common.optional') }}</span>
+        </label>
         <textarea
           #declineReason
           id="decline-reason"
@@ -561,9 +623,15 @@
           dir="auto"
           class="field-input"
           [placeholder]="t('actions.declineDialog.placeholder')"
+          [attr.maxlength]="textLimit"
+          [attr.aria-invalid]="check.invalid('text')"
           [value]="text()"
-          (input)="text.set(declineReason.value)"
+          (input)="text.set(declineReason.value); check.edited('text')"
+          (blur)="check.touch('text')"
         ></textarea>
+        @if (check.message('text'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (error()) {
         <p class="error-text" role="alert">{{ error() }}</p>

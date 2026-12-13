@@ -11,6 +11,7 @@ import {
   WORK_ACTIONS,
   availableActions,
   canManage,
+  isActive,
   isFinal,
   openQuestions,
 } from '../../core/task-workflow';
@@ -19,7 +20,8 @@ import { Avatar } from '../../shared/avatar';
 import { StatusBadge } from '../../shared/badges';
 import { TaskTimer } from '../../shared/task-timer';
 import { TaskActions } from '../tasks/task-actions';
-import { TaskLink } from '../tasks/task-peek';
+import { PeekCard, TaskLink } from '../tasks/task-peek';
+import { createsTasks, goesOnTrips } from '../../core/permissions';
 
 interface WaitingTask {
   task: Task;
@@ -33,7 +35,7 @@ interface EngineerCard {
   working: Task[];
   /** Confirmed but stopped, the least time left first. */
   onHold: Task[];
-  /** Assigned and waiting for the engineer to confirm, longest waiting first. */
+  /** Waiting for the engineer to confirm it themselves (a shared one may have started), longest waiting first. */
   waiting: WaitingTask[];
   running: boolean;
 }
@@ -65,7 +67,7 @@ const STATUS_ORDER: Record<TaskStatus, number> = {
  */
 @Component({
   selector: 'app-tracking-page',
-  imports: [TaskLink, NgTemplateOutlet, Avatar, StatusBadge, TaskActions, TaskTimer],
+  imports: [TaskLink, PeekCard, NgTemplateOutlet, Avatar, StatusBadge, TaskActions, TaskTimer],
   templateUrl: './tracking-page.html',
 })
 export class TrackingPage {
@@ -90,12 +92,19 @@ export class TrackingPage {
     const leastTimeLeft = (a: Task, b: Task) =>
       (remainingMinutes(a, now, schedule) ?? 0) - (remainingMinutes(b, now, schedule) ?? 0);
     return people.map((engineer) => {
-      const mine = this.store.tasks().filter((task) => task.assigneeId === engineer.id);
-      const working = mine.filter((task) => task.status === 'in-progress').sort(leastTimeLeft);
-      const onHold = mine.filter((task) => task.status === 'on-hold').sort(leastTimeLeft);
+      // A shared task shows under each of its people: as waiting until they confirm it
+      // themselves, then in progress or on hold.
+      const mine = this.store.tasks().filter((task) => task.assigneeIds.includes(engineer.id));
+      const confirmed = (task: Task) => task.confirmedIds.includes(engineer.id);
+      const working = mine
+        .filter((task) => task.status === 'in-progress' && confirmed(task))
+        .sort(leastTimeLeft);
+      const onHold = mine
+        .filter((task) => task.status === 'on-hold' && confirmed(task))
+        .sort(leastTimeLeft);
       const waiting = mine
-        .filter((task) => task.status === 'assigned')
-        .map((task) => ({ task, assignedAt: this.assignedAt(task) }))
+        .filter((task) => isActive(task) && !confirmed(task))
+        .map((task) => ({ task, assignedAt: this.assignedAt(task, engineer.id) }))
         .sort((a, b) => a.assignedAt.localeCompare(b.assignedAt));
       return { engineer, working, onHold, waiting, running: working.some(isTimerRunning) };
     });
@@ -110,7 +119,7 @@ export class TrackingPage {
       ) || taskNumber(a.id) - taskNumber(b.id);
     return this.store
       .users()
-      .filter((user) => user.role === 'tech-support')
+      .filter((user) => (goesOnTrips(user) || createsTasks(user)) && !canManage(user))
       .map((person) => {
         const open = this.store
           .tasks()
@@ -126,7 +135,7 @@ export class TrackingPage {
         );
         const assigned = this.store
           .tasks()
-          .filter((task) => task.assigneeId === person.id && !isFinal(task))
+          .filter((task) => task.assigneeIds.includes(person.id) && !isFinal(task))
           .sort(soonest);
         return { person, open, questions, assigned };
       })
@@ -150,11 +159,13 @@ export class TrackingPage {
     ).filter((action) => WORK_ACTIONS.includes(action));
   }
 
-  private assignedAt(task: Task): string {
+  /** When `personId` was given the task: its approval, or the change that added them. */
+  private assignedAt(task: Task, personId: string): string {
     const entries = this.store.activityFor(task.id);
     for (let index = entries.length - 1; index >= 0; index--) {
-      const { type, at } = entries[index];
-      if (type === 'approved' || type === 'reassigned') return at;
+      const { type, at, assigneeIds } = entries[index];
+      const gives = type === 'approved' || type === 'reassigned' || type === 'assignees-changed';
+      if (gives && assigneeIds.includes(personId)) return at;
     }
     return task.updatedAt;
   }

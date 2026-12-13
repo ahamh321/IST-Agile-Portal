@@ -1,12 +1,28 @@
 import { InjectionToken, inject } from '@angular/core';
 import { DEMO_DATA } from '../../demo-mode';
 import { ErrorCode } from '../../i18n/translations-en';
-import { Project, Task, TaskActivity, User } from '../../models';
-import { Permission, cleanRolePermissions, hasPermission } from '../../permissions';
+import {
+  PermissionAuditEntry,
+  PermissionOverride,
+  Project,
+  Task,
+  TaskActivity,
+  User,
+} from '../../models';
+import {
+  Permission,
+  builtInRoles,
+  cleanRolePermissions,
+  PermissionOverrides,
+  effectivePermissions,
+  hasPermission,
+} from '../../permissions';
 import { Session } from '../../session';
 import { taskNumber } from '../../task-filters';
 import {
   withActivityDefaults,
+  withClientDefaults,
+  withProjectDefaults,
   withRequirementPriority,
   withSettingsDefaults,
   withTaskDefaults,
@@ -21,7 +37,7 @@ export const MOCK_LATENCY_MS = new InjectionToken<number>('MOCK_LATENCY_MS', {
 });
 
 /** Bump the version whenever the seed data changes, so browsers pick up the new demo data. */
-export const DEMO_DATA_STORAGE_KEY = 'ist-agile-portal.data.v15';
+export const DEMO_DATA_STORAGE_KEY = 'ist-agile-portal.data.v18';
 
 /**
  * Where the published build keeps its data, apart from the demo's, so a new demo doesn't wipe it.
@@ -76,6 +92,13 @@ export interface StoredData extends PortalData {
   lastTaskNumber: number;
   /** token → the open session. */
   sessions: Record<string, SessionRecord>;
+  /**
+   * Everyone's individual permissions (the backend's UserPermissionOverrides). Only the Admin
+   * reads them (MasterDataApi.userAccess); everyone else sees only User.permissions.
+   */
+  permissionOverrides: PermissionOverride[];
+  /** Every change to them, oldest first (the backend's PermissionAuditLog). */
+  permissionAudit: PermissionAuditEntry[];
 }
 
 /**
@@ -168,6 +191,14 @@ export class MockDatabase {
     return token;
   }
 
+  /**
+   * A copy of the signed-in user's own account for them: whether they have individual
+   * permissions is for the people who manage them (see User.hasOverrides).
+   */
+  ownAccount(user: User): User {
+    return { ...clone(user), hasOverrides: false };
+  }
+
   /** Ends the current request's session (signing out). */
   closeCurrentSession(): void {
     const token = this.session.token();
@@ -237,9 +268,19 @@ export class MockDatabase {
     return actor;
   }
 
-  /** Whether `user` has `permission` under the stored matrix. */
+  /** Whether `user` has `permission` (User.permissions, kept fresh by refreshPermissions). */
   may(user: User, permission: Permission): boolean {
-    return hasPermission(user, permission, this.data.rolePermissions);
+    return hasPermission(user, permission);
+  }
+
+  /**
+   * Gives every stored user their effective permissions (their role under the stored matrix, with
+   * their individual settings), as the server does on every user it returns. Call it after
+   * anything changes roles, people's roles, the matrix or individual permissions; reading data
+   * always goes through it (normalize).
+   */
+  refreshPermissions(): void {
+    refreshPermissions(this.data);
   }
 
   projectOf(item: { projectId: string | null }): Project | undefined {
@@ -264,6 +305,8 @@ export class MockDatabase {
       loginAttempts: {},
       lastTaskNumber: 0,
       sessions: {},
+      permissionOverrides: [],
+      permissionAudit: [],
     });
     writeStoredData(this.storageKey, data);
     return data;
@@ -315,7 +358,8 @@ function normalize(data: StoredData): StoredData {
   const list = <T>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
   const settings = withSettingsDefaults(data.settings);
   const passwords = data.passwords;
-  return {
+  const roles = Array.isArray(data.roles) && data.roles.length > 0 ? data.roles : builtInRoles();
+  const normalized: StoredData = {
     ...data,
     // Someone still on the shared starting password has to choose their own.
     users: data.users.map((user) =>
@@ -324,13 +368,11 @@ function normalize(data: StoredData): StoredData {
         mustChangePassword: user.mustChangePassword ?? passwords[user.id] === DEMO_PASSWORD,
       }),
     ),
-    projects: data.projects.map((p) => ({
-      ...p,
-      productId: p.productId ?? null,
-      systemIds: Array.isArray(p.systemIds) ? p.systemIds : p.productId ? [p.productId] : [],
-      phase: p.phase ?? null,
-      targetGoLiveDate: p.targetGoLiveDate ?? null,
-    })),
+    projects: data.projects.map(withProjectDefaults),
+    clients: data.clients.map(withClientDefaults),
+    projectLookups: list(data.projectLookups),
+    // Data from before roles could be defined has the built-in ones.
+    roles,
     settings,
     phases:
       Array.isArray(data.phases) && data.phases.length > 0
@@ -347,13 +389,43 @@ function normalize(data: StoredData): StoredData {
     sprints: list(data.sprints),
     dailyUpdates: list(data.dailyUpdates),
     // Data from before permissions could be edited gets the defaults (what it did then).
-    rolePermissions: cleanRolePermissions(data.rolePermissions ?? {}),
+    rolePermissions: cleanRolePermissions(
+      data.rolePermissions ?? {},
+      roles.map((role) => role.id),
+    ),
     files: isRecord(data.files) ? data.files : {},
-    trash: list(data.trash),
+    trash: list(data.trash).map((entry) => ({
+      ...entry,
+      task: withTaskDefaults(entry.task),
+      activity: list(entry.activity).map(withActivityDefaults),
+    })),
     loginAttempts: isRecord(data.loginAttempts) ? data.loginAttempts : {},
     lastTaskNumber: typeof data.lastTaskNumber === 'number' ? data.lastTaskNumber : 0,
     sessions: isRecord(data.sessions) ? data.sessions : {},
+    // Data from before individual permissions has none.
+    permissionOverrides: list(data.permissionOverrides),
+    permissionAudit: list(data.permissionAudit),
   };
+  refreshPermissions(normalized);
+  return normalized;
+}
+
+/** See MockDatabase.refreshPermissions. */
+function refreshPermissions(data: StoredData): void {
+  for (const user of data.users) {
+    const overrides = overridesOf(data, user.id);
+    user.permissions = effectivePermissions(user.role, data.rolePermissions, overrides);
+    user.hasOverrides = Object.keys(overrides).length > 0;
+  }
+}
+
+/** A person's individual settings, by permission. */
+export function overridesOf(data: StoredData, userId: string): PermissionOverrides {
+  const overrides: PermissionOverrides = {};
+  for (const item of data.permissionOverrides) {
+    if (item.userId === userId) overrides[item.permission] = item.effect;
+  }
+  return overrides;
 }
 
 function isRecord<T>(value: Record<string, T> | undefined): value is Record<string, T> {

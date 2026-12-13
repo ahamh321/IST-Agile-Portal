@@ -26,41 +26,49 @@ public static class TaskRules
 
     public static bool IsActive(TaskItem task) => task.Status == Statuses.Assigned || IsStarted(task);
 
-    public static bool CanManage(User user) => Roles.CanManage(user.RoleCode);
+    /// <summary>Approving, assigning, holds, deleting any task (the tasks.manage permission).</summary>
+    public static bool CanManage(User user) => Roles.CanManage(user);
 
     public static bool IsOnTeam(IReadOnlySet<string>? team, string userId) => team?.Contains(userId) ?? false;
 
-    public static bool CanSee(TaskItem task, User user, IReadOnlySet<string>? team) => user.RoleCode switch
-    {
-        Roles.Manager or Roles.Admin => true,
-        Roles.TechSupport => task.CreatedById == user.Id || task.AssigneeId == user.Id || IsOnTeam(team, user.Id),
-        Roles.Engineer => task.AssigneeId == user.Id || IsOnTeam(team, user.Id),
-        _ => false,
-    };
+    /// <summary>Those who manage tasks see all of them; others the ones they created or have, and their teams'.</summary>
+    public static bool CanSee(TaskItem task, User user, IReadOnlySet<string>? team) =>
+        CanManage(user) || task.CreatedById == user.Id || IsAssignee(task, user) || IsOnTeam(team, user.Id);
+
+    /// <summary>Whether <paramref name="user"/> is one of the people on the task.</summary>
+    public static bool IsAssignee(TaskItem task, User user) => task.HasAssignee(user.Id);
+
+    /// <summary>The most people one task can have.</summary>
+    public const int MaxAssignees = 10;
+
+    /// <summary>Whether someone's role lets them do tasks of this kind (TaskType.DoneBy).</summary>
+    public static bool DoesType(User person, string doneBy) => person.Has(Roles.WorkPermission(doneBy));
 
     /// <summary>
-    /// Whether <paramref name="person"/> may be given a task of this kind: the right role, active,
-    /// and on the project's team (or the trip's creator). The Admin account may bypass the team.
+    /// Whether <paramref name="person"/> may be given a task of this kind: their role does it,
+    /// they're active, and on the project's team (or the trip's creator). The Admin account may
+    /// bypass the team.
     /// </summary>
     public static bool CanAssign(User person, string doneBy, IReadOnlySet<string>? team, string? createdById, User actor)
     {
-        if (person.RoleCode != doneBy || !person.IsActive) return false;
+        if (!DoesType(person, doneBy) || !person.IsActive) return false;
         return actor.RoleCode == Roles.Admin || IsOnTeam(team, person.Id) || person.Id == createdById;
     }
 
-    public static bool CanCreateTasks(User user) => user.RoleCode == Roles.TechSupport || CanManage(user);
+    public static bool CanCreateTasks(User user) => user.Has(PermissionCodes.TasksCreate) || CanManage(user);
 
-    public static bool CanEdit(TaskItem task, User user) => CanManage(user)
-        ? !IsFinal(task)
-        : user.RoleCode == Roles.TechSupport && task.CreatedById == user.Id && task.Status == Statuses.PendingApproval;
+    /// <summary>Their own task, still waiting for approval, by someone who creates tasks.</summary>
+    private static bool OwnPending(TaskItem task, User user) =>
+        CanCreateTasks(user) && task.CreatedById == user.Id && task.Status == Statuses.PendingApproval;
 
-    public static bool CanDelete(TaskItem task, User user) => CanManage(user) ||
-        (user.RoleCode == Roles.TechSupport && task.CreatedById == user.Id && task.Status == Statuses.PendingApproval);
+    public static bool CanEdit(TaskItem task, User user) => CanManage(user) ? !IsFinal(task) : OwnPending(task, user);
+
+    public static bool CanDelete(TaskItem task, User user) => CanManage(user) || OwnPending(task, user);
 
     public static bool CanAnswer(TaskItem task, User user) => CanManage(user) || task.CreatedById == user.Id;
 
     public static bool IsInvolved(TaskItem task, User user) =>
-        CanManage(user) || task.CreatedById == user.Id || task.AssigneeId == user.Id;
+        CanManage(user) || task.CreatedById == user.Id || IsAssignee(task, user);
 
     /// <summary>The task's questions nobody has answered yet.</summary>
     public static List<TaskActivity> OpenQuestions(IEnumerable<TaskActivity> activity)
@@ -75,18 +83,24 @@ public static class TaskRules
         var actions = new List<string>();
         if (!CanSee(task, user, team)) return actions;
         var admin = CanManage(user);
-        var assignee = task.AssigneeId == user.Id;
+        var assignee = IsAssignee(task, user);
+        var confirmed = task.Assignees.Any(a => a.UserId == user.Id && a.ConfirmedAt is not null);
 
         if (CanEdit(task, user)) actions.Add("edit");
         if (CanDelete(task, user)) actions.Add("delete");
         if (admin && task.Status == Statuses.PendingApproval) actions.AddRange(["approve", "reject"]);
-        if (assignee && task.Status == Statuses.Assigned) actions.Add("confirm");
+        // Each person on the task confirms their own receipt; the first one starts it.
+        if (assignee && IsActive(task) && !confirmed) actions.Add("confirm");
         if (assignee && task.Status == Statuses.InProgress) actions.Add("complete");
         if (IsStarted(task))
         {
             if (assignee)
             {
-                if (task.Request is not null) actions.Add("cancel-request");
+                // One open request per task: only whoever asked withdraws it.
+                if (task.Request is not null)
+                {
+                    if (task.Request.RequestedById == user.Id) actions.Add("cancel-request");
+                }
                 else actions.Add(task.Status == Statuses.InProgress ? "request-hold" : "request-resume");
             }
             if (admin)
@@ -96,6 +110,8 @@ public static class TaskRules
             }
         }
         if (admin && IsActive(task)) actions.Add("reassign");
+        // Adding or taking people off: its creator, anyone on it, and the Managers.
+        if (IsActive(task) && (admin || task.CreatedById == user.Id || assignee)) actions.Add("assignees");
         if (assignee && IsActive(task)) actions.Add("ask");
         if (CanAnswer(task, user) && hasOpenQuestions) actions.Add("answer");
         if (task.Status == Statuses.Done && CanCreateTasks(user)) actions.Add("follow-up");
@@ -104,7 +120,8 @@ public static class TaskRules
         if (IsInvolved(task, user) && !IsFinal(task)) actions.AddRange(["checklist", "link", "attach"]);
         if ((assignee || admin) && IsStarted(task)) actions.Add("log-time");
         if (admin && !IsFinal(task)) actions.Add("plan");
-        if (admin && !IsFinal(task) && task.ParentId is null) actions.Add("split");
+        // Subtasks are assigned at once, so only an approved, open task is split (one level only).
+        if (admin && IsActive(task) && task.ParentId is null) actions.Add("split");
         return actions;
     }
 

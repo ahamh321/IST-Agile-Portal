@@ -7,8 +7,8 @@
     The backend makes new ones. Task ids come from the TaskNumbers sequence, so a number is
     never given twice.
   - "...At" columns are UTC, DATETIME2(3). Days are DATE, times of day TIME(0).
-  - Fixed lists the workflow is built on (statuses, roles) are CHECK constraints or the Roles
-    table. Everything people manage (products, types, priorities...) is a table of its own.
+  - Fixed lists the workflow is built on (statuses) are CHECK constraints. Everything people
+    manage (roles, products, types, priorities...) is a table of its own.
   - Nothing with history is ever deleted: people are deactivated, master data archived
     (IsActive = 0), and a deleted task is only marked deleted (DeletedAt). That keeps every
     foreign key valid, and lets a task be restored within 10 minutes of being deleted.
@@ -17,25 +17,32 @@
     table by two paths, and the backend decides what deleting means anyway.
 */
 SET XACT_ABORT ON;
+/* The indexed view PeopleInProgress needs these (sqlcmd turns QUOTED_IDENTIFIER off without -I). */
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
 BEGIN TRANSACTION;
 
 /* ---------------------------------------------------------------- People and access */
 
+/*
+  The roles the Admin defines (Master data → Roles & permissions). What a role may open and do,
+  the task workflow included (tasks.create, tasks.manage, tasks.work, trips.work), is its column
+  in RolePermissions. 'admin' is fixed: it has every permission except tasks.work and trips.work
+  (the Admin isn't on teams and isn't given tasks), and can't be changed or deleted.
+  Names are unique ignoring case (the backend also checks them against the Arabic names).
+*/
 CREATE TABLE dbo.Roles (
-  Code        VARCHAR(20)   NOT NULL CONSTRAINT PK_Roles PRIMARY KEY,
-  NameEn      NVARCHAR(40)  NOT NULL,
-  NameAr      NVARCHAR(40)  NOT NULL,
-  /* Managers and the Admin run the workflow and the master data. */
-  CanManage   BIT           NOT NULL,
-  /* Tech Support and engineers can be on project teams and be given tasks. */
-  CanBeAssigned BIT         NOT NULL
+  Code      VARCHAR(64)   NOT NULL CONSTRAINT PK_Roles PRIMARY KEY,
+  NameEn    NVARCHAR(40)  NOT NULL CONSTRAINT UQ_Roles_NameEn UNIQUE,
+  NameAr    NVARCHAR(40)  NOT NULL CONSTRAINT DF_Roles_NameAr DEFAULT (N''),
+  IsActive  BIT           NOT NULL CONSTRAINT DF_Roles_IsActive DEFAULT (1)
 );
 
 CREATE TABLE dbo.Users (
   Id                 VARCHAR(64)    NOT NULL CONSTRAINT PK_Users PRIMARY KEY,
   Name               NVARCHAR(80)   NOT NULL,
   Email              NVARCHAR(254)  NOT NULL,
-  RoleCode           VARCHAR(20)    NOT NULL CONSTRAINT FK_Users_Roles REFERENCES dbo.Roles (Code),
+  RoleCode           VARCHAR(64)    NOT NULL CONSTRAINT FK_Users_Roles REFERENCES dbo.Roles (Code),
   IsActive           BIT            NOT NULL CONSTRAINT DF_Users_IsActive DEFAULT (1),
   MustChangePassword BIT            NOT NULL CONSTRAINT DF_Users_MustChange DEFAULT (1),
   /* pbkdf2-sha256$<iterations>$<salt>$<hash>: never the password itself. */
@@ -47,6 +54,9 @@ CREATE TABLE dbo.Users (
   /* A small PNG, JPEG, WebP or GIF (at most 150 KB) and its type. */
   Avatar             VARBINARY(MAX) NULL,
   AvatarContentType  VARCHAR(20)    NULL,
+  /* A second email to reach them (not for signing in), and the day they joined the company. */
+  SecondaryEmail     NVARCHAR(254)  NULL,
+  JoinedOn           DATE           NULL,
   CreatedAt          DATETIME2(3)   NOT NULL CONSTRAINT DF_Users_CreatedAt DEFAULT (SYSUTCDATETIME()),
   UpdatedAt          DATETIME2(3)   NOT NULL CONSTRAINT DF_Users_UpdatedAt DEFAULT (SYSUTCDATETIME()),
   CONSTRAINT UQ_Users_Email UNIQUE (Email),
@@ -77,16 +87,49 @@ CREATE TABLE dbo.LoginAttempts (
 
 CREATE TABLE dbo.Permissions (
   Code       VARCHAR(40)  NOT NULL CONSTRAINT PK_Permissions PRIMARY KEY,
-  GroupKey   VARCHAR(20)  NOT NULL CONSTRAINT CK_Permissions_Group CHECK (GroupKey IN ('pages', 'features', 'administration')),
+  GroupKey   VARCHAR(20)  NOT NULL CONSTRAINT CK_Permissions_Group CHECK (GroupKey IN ('workflow', 'pages', 'features', 'administration')),
   SortOrder  INT          NOT NULL
 );
 
-/* The Roles & permissions matrix the Admin edits. */
+/* The Roles & permissions matrix the Admin edits (a deleted role takes its column with it). */
 CREATE TABLE dbo.RolePermissions (
-  RoleCode        VARCHAR(20) NOT NULL CONSTRAINT FK_RolePermissions_Roles REFERENCES dbo.Roles (Code),
+  RoleCode        VARCHAR(64) NOT NULL CONSTRAINT FK_RolePermissions_Roles REFERENCES dbo.Roles (Code) ON DELETE CASCADE,
   PermissionCode  VARCHAR(40) NOT NULL CONSTRAINT FK_RolePermissions_Permissions REFERENCES dbo.Permissions (Code),
   CONSTRAINT PK_RolePermissions PRIMARY KEY (RoleCode, PermissionCode)
 );
+
+/*
+  Individual permissions: the Admin's exceptions to a person's role, at most one per person and
+  permission (the primary key). 'allow' gives a permission the role lacks, 'deny' takes away one
+  it has; no row means the role decides. Deny wins over allow, and both over the role. Changing a
+  role's column never touches these. The backend refuses them for the Admin account and for
+  locked permissions (rbac.manage). A person's rows go with them, but changing them writes
+  PermissionAuditLog rows, which are history, so such a person is deactivated rather than deleted.
+*/
+CREATE TABLE dbo.UserPermissionOverrides (
+  UserId          VARCHAR(64)   NOT NULL CONSTRAINT FK_UserPermissionOverrides_Users REFERENCES dbo.Users (Id) ON DELETE CASCADE,
+  PermissionCode  VARCHAR(40)   NOT NULL CONSTRAINT FK_UserPermissionOverrides_Permissions REFERENCES dbo.Permissions (Code),
+  Effect          VARCHAR(5)    NOT NULL CONSTRAINT CK_UserPermissionOverrides_Effect CHECK (Effect IN ('allow', 'deny')),
+  GrantedById     VARCHAR(64)   NOT NULL CONSTRAINT FK_UserPermissionOverrides_GrantedBy REFERENCES dbo.Users (Id),
+  Reason          NVARCHAR(300) NULL,
+  CreatedAt       DATETIME2(3)  NOT NULL,
+  UpdatedAt       DATETIME2(3)  NOT NULL,
+  CONSTRAINT PK_UserPermissionOverrides PRIMARY KEY (UserId, PermissionCode)
+);
+
+/* Every change to someone's individual permissions: who changed what, from which state to which, and why. */
+CREATE TABLE dbo.PermissionAuditLog (
+  Id              INT IDENTITY(1, 1) NOT NULL CONSTRAINT PK_PermissionAuditLog PRIMARY KEY,
+  TargetUserId    VARCHAR(64)   NOT NULL CONSTRAINT FK_PermissionAuditLog_Target REFERENCES dbo.Users (Id),
+  PermissionCode  VARCHAR(40)   NOT NULL CONSTRAINT FK_PermissionAuditLog_Permissions REFERENCES dbo.Permissions (Code),
+  PreviousState   VARCHAR(7)    NOT NULL CONSTRAINT CK_PermissionAuditLog_Previous CHECK (PreviousState IN ('inherit', 'allow', 'deny')),
+  NewState        VARCHAR(7)    NOT NULL CONSTRAINT CK_PermissionAuditLog_New CHECK (NewState IN ('inherit', 'allow', 'deny')),
+  ChangedById     VARCHAR(64)   NOT NULL CONSTRAINT FK_PermissionAuditLog_ChangedBy REFERENCES dbo.Users (Id),
+  Reason          NVARCHAR(300) NULL,
+  ChangedAt       DATETIME2(3)  NOT NULL,
+  CONSTRAINT CK_PermissionAuditLog_Changed CHECK (PreviousState <> NewState)
+);
+CREATE INDEX IX_PermissionAuditLog_Target ON dbo.PermissionAuditLog (TargetUserId, ChangedAt DESC);
 
 /* ---------------------------------------------------------------- Master data */
 
@@ -98,9 +141,29 @@ CREATE TABLE dbo.Products (
 
 /* A main client: a company with several projects. */
 CREATE TABLE dbo.Clients (
-  Id        VARCHAR(64)   NOT NULL CONSTRAINT PK_Clients PRIMARY KEY,
-  Name      NVARCHAR(120) NOT NULL CONSTRAINT UQ_Clients_Name UNIQUE,
-  IsActive  BIT           NOT NULL CONSTRAINT DF_Clients_IsActive DEFAULT (1)
+  Id            VARCHAR(64)   NOT NULL CONSTRAINT PK_Clients PRIMARY KEY,
+  Name          NVARCHAR(120) NOT NULL CONSTRAINT UQ_Clients_Name UNIQUE,
+  IsActive      BIT           NOT NULL CONSTRAINT DF_Clients_IsActive DEFAULT (1),
+  /* Contact details: required by the backend for new and edited clients ('' on older ones). */
+  Email         NVARCHAR(254) NOT NULL CONSTRAINT DF_Clients_Email DEFAULT (N''),
+  Phone         NVARCHAR(120) NOT NULL CONSTRAINT DF_Clients_Phone DEFAULT (N''),
+  Address       NVARCHAR(300) NOT NULL CONSTRAINT DF_Clients_Address DEFAULT (N''),
+  /* The person responsible for the account at the client. */
+  ContactName   NVARCHAR(80)  NOT NULL CONSTRAINT DF_Clients_ContactName DEFAULT (N''),
+  ContactPhone  NVARCHAR(120) NOT NULL CONSTRAINT DF_Clients_ContactPhone DEFAULT (N''),
+  ContactEmail  NVARCHAR(254) NOT NULL CONSTRAINT DF_Clients_ContactEmail DEFAULT (N''),
+  /* The day they became a client. */
+  JoinedOn      DATE          NULL
+);
+
+/* Management levels, support levels and programmes: lists the Managers keep for projects. */
+CREATE TABLE dbo.ProjectLookups (
+  Id        VARCHAR(64)  NOT NULL CONSTRAINT PK_ProjectLookups PRIMARY KEY,
+  Kind      VARCHAR(20)  NOT NULL,
+  Name      NVARCHAR(80) NOT NULL,
+  IsActive  BIT          NOT NULL CONSTRAINT DF_ProjectLookups_IsActive DEFAULT (1),
+  CONSTRAINT CK_ProjectLookups_Kind CHECK (Kind IN ('management-level', 'support-level', 'programme')),
+  CONSTRAINT UQ_ProjectLookups_Name UNIQUE (Kind, Name)
 );
 
 CREATE TABLE dbo.ProjectPhases (
@@ -118,10 +181,38 @@ CREATE TABLE dbo.Projects (
   ClientId          VARCHAR(64)   NULL CONSTRAINT FK_Projects_Clients REFERENCES dbo.Clients (Id),
   PhaseId           INT           NULL CONSTRAINT FK_Projects_ProjectPhases REFERENCES dbo.ProjectPhases (Id),
   TargetGoLiveDate  DATE          NULL,
-  IsActive          BIT           NOT NULL CONSTRAINT DF_Projects_IsActive DEFAULT (1)
+  IsActive          BIT           NOT NULL CONSTRAINT DF_Projects_IsActive DEFAULT (1),
+  /* Required by the backend for new projects ('' and NULL on older ones). */
+  Description       NVARCHAR(4000) NOT NULL CONSTRAINT DF_Projects_Description DEFAULT (N''),
+  StartDate         DATE          NULL,
+  EndDate           DATE          NULL,
+  ManagementLevelId VARCHAR(64)   NULL CONSTRAINT FK_Projects_ManagementLevel REFERENCES dbo.ProjectLookups (Id),
+  SupportLevelId    VARCHAR(64)   NULL CONSTRAINT FK_Projects_SupportLevel REFERENCES dbo.ProjectLookups (Id),
+  /* The project this one is a subproject of (one level only: the backend checks the parent has none). */
+  ParentId          VARCHAR(64)   NULL CONSTRAINT FK_Projects_Parent REFERENCES dbo.Projects (Id),
+  CONSTRAINT CK_Projects_Dates CHECK (EndDate IS NULL OR StartDate IS NULL OR EndDate >= StartDate),
+  CONSTRAINT CK_Projects_NotOwnParent CHECK (ParentId IS NULL OR ParentId <> Id)
 );
 CREATE INDEX IX_Projects_ProductId ON dbo.Projects (ProductId);
 CREATE INDEX IX_Projects_ClientId ON dbo.Projects (ClientId);
+CREATE INDEX IX_Projects_ParentId ON dbo.Projects (ParentId) WHERE ParentId IS NOT NULL;
+
+/* The phases a project goes through, in order (Projects.PhaseId is the current one). */
+CREATE TABLE dbo.ProjectPhaseLinks (
+  ProjectId  VARCHAR(64) NOT NULL CONSTRAINT FK_ProjectPhaseLinks_Projects REFERENCES dbo.Projects (Id) ON DELETE CASCADE,
+  PhaseId    INT         NOT NULL CONSTRAINT FK_ProjectPhaseLinks_ProjectPhases REFERENCES dbo.ProjectPhases (Id),
+  SortOrder  INT         NOT NULL,
+  CONSTRAINT PK_ProjectPhaseLinks PRIMARY KEY (ProjectId, PhaseId)
+);
+
+/* The programmes a project belongs to, in order (ProjectLookups of kind 'programme'). */
+CREATE TABLE dbo.ProjectProgrammes (
+  ProjectId  VARCHAR(64) NOT NULL CONSTRAINT FK_ProjectProgrammes_Projects REFERENCES dbo.Projects (Id) ON DELETE CASCADE,
+  LookupId   VARCHAR(64) NOT NULL CONSTRAINT FK_ProjectProgrammes_ProjectLookups REFERENCES dbo.ProjectLookups (Id),
+  SortOrder  INT         NOT NULL,
+  CONSTRAINT PK_ProjectProgrammes PRIMARY KEY (ProjectId, LookupId)
+);
+CREATE INDEX IX_ProjectProgrammes_LookupId ON dbo.ProjectProgrammes (LookupId);
 
 /* The IST systems (products) a project uses, in order. */
 CREATE TABLE dbo.ProjectSystems (
@@ -136,6 +227,8 @@ CREATE INDEX IX_ProjectSystems_ProductId ON dbo.ProjectSystems (ProductId);
 CREATE TABLE dbo.ProjectMembers (
   ProjectId  VARCHAR(64) NOT NULL CONSTRAINT FK_ProjectMembers_Projects REFERENCES dbo.Projects (Id) ON DELETE CASCADE,
   UserId     VARCHAR(64) NOT NULL CONSTRAINT FK_ProjectMembers_Users REFERENCES dbo.Users (Id) ON DELETE CASCADE,
+  /* When they joined the project's team. */
+  JoinedOn   DATE        NULL,
   CONSTRAINT PK_ProjectMembers PRIMARY KEY (ProjectId, UserId)
 );
 CREATE INDEX IX_ProjectMembers_UserId ON dbo.ProjectMembers (UserId);
@@ -145,8 +238,11 @@ CREATE TABLE dbo.TaskTypes (
   Name      NVARCHAR(120) NOT NULL CONSTRAINT UQ_TaskTypes_Name UNIQUE,
   NameAr    NVARCHAR(120) NOT NULL CONSTRAINT DF_TaskTypes_NameAr DEFAULT (N''),
   Color     VARCHAR(10)   NOT NULL,
-  /* Who does its tasks: engineers, or Tech Support (trips). */
-  DoneBy    VARCHAR(20)   NOT NULL CONSTRAINT FK_TaskTypes_Roles REFERENCES dbo.Roles (Code),
+  /*
+    Who does its tasks: 'engineer' = people whose role has tasks.work, 'tech-support' = people
+    whose role has trips.work (the names are kept from when roles were fixed).
+  */
+  DoneBy    VARCHAR(20)   NOT NULL,
   IsActive  BIT           NOT NULL CONSTRAINT DF_TaskTypes_IsActive DEFAULT (1),
   CONSTRAINT CK_TaskTypes_DoneBy CHECK (DoneBy IN ('engineer', 'tech-support')),
   CONSTRAINT CK_TaskTypes_Color CHECK (Color IN ('red', 'orange', 'amber', 'emerald', 'teal', 'sky', 'blue', 'violet', 'pink', 'slate'))
@@ -224,12 +320,14 @@ CREATE TABLE dbo.Tasks (
   PriorityId        VARCHAR(64)    NOT NULL CONSTRAINT FK_Tasks_Priorities REFERENCES dbo.Priorities (Id),
   ProjectId         VARCHAR(64)    NOT NULL CONSTRAINT FK_Tasks_Projects REFERENCES dbo.Projects (Id),
   DueDate           DATE           NULL,
+  /* When work should start (never for trips), and one of its project's phases (by name). */
+  StartDate         DATE           NULL,
+  Phase             NVARCHAR(120)  NULL,
   /* Trips only: when they start and where. */
   DueTime           TIME(0)        NULL,
   Location          NVARCHAR(120)  NULL,
   Status            VARCHAR(20)    NOT NULL,
   CreatedById       VARCHAR(64)    NOT NULL CONSTRAINT FK_Tasks_CreatedBy REFERENCES dbo.Users (Id),
-  AssigneeId        VARCHAR(64)    NULL CONSTRAINT FK_Tasks_Assignee REFERENCES dbo.Users (Id),
   RejectionReason   NVARCHAR(1000) NULL,
   /* The Done task this follow-up continues; its title as it was then. */
   FollowUpOfId      VARCHAR(20)    NULL CONSTRAINT FK_Tasks_FollowUpOf REFERENCES dbo.Tasks (Id),
@@ -255,24 +353,48 @@ CREATE TABLE dbo.Tasks (
   CONSTRAINT CK_Tasks_Recurrence CHECK (Recurrence IN ('none', 'weekly', 'monthly')),
   /* The countdown runs only while In Progress. */
   CONSTRAINT CK_Tasks_WorkStarted CHECK (WorkStartedAt IS NULL OR Status = 'in-progress'),
-  /* Approved tasks have someone; a task waiting for approval or rejected has nobody. */
-  CONSTRAINT CK_Tasks_Assignee CHECK (
-    (Status IN ('pending-approval', 'rejected') AND AssigneeId IS NULL)
-    OR (Status NOT IN ('pending-approval', 'rejected') AND AssigneeId IS NOT NULL)),
   CONSTRAINT CK_Tasks_Rejection CHECK (Status = 'rejected' OR RejectionReason IS NULL),
   CONSTRAINT CK_Tasks_NotOwnParent CHECK (ParentId IS NULL OR ParentId <> Id),
   CONSTRAINT CK_Tasks_DueTime CHECK (DueTime IS NULL OR DueDate IS NOT NULL),
+  CONSTRAINT CK_Tasks_StartDate CHECK (StartDate IS NULL OR DueDate IS NULL OR StartDate <= DueDate),
   CONSTRAINT CK_Tasks_Deleted CHECK ((DeletedAt IS NULL AND DeletedById IS NULL) OR (DeletedAt IS NOT NULL AND DeletedById IS NOT NULL))
 );
 CREATE INDEX IX_Tasks_ProjectId ON dbo.Tasks (ProjectId) WHERE DeletedAt IS NULL;
-CREATE INDEX IX_Tasks_AssigneeId ON dbo.Tasks (AssigneeId, Status) WHERE DeletedAt IS NULL;
 CREATE INDEX IX_Tasks_CreatedById ON dbo.Tasks (CreatedById) WHERE DeletedAt IS NULL;
 CREATE INDEX IX_Tasks_ParentId ON dbo.Tasks (ParentId) WHERE ParentId IS NOT NULL;
 CREATE INDEX IX_Tasks_SprintId ON dbo.Tasks (SprintId) WHERE SprintId IS NOT NULL;
 CREATE INDEX IX_Tasks_FollowUpOfId ON dbo.Tasks (FollowUpOfId) WHERE FollowUpOfId IS NOT NULL;
 CREATE INDEX IX_Tasks_RequirementId ON dbo.Tasks (RequirementId) WHERE RequirementId IS NOT NULL;
-/* At most one task in progress per person. */
-CREATE UNIQUE INDEX UX_Tasks_OneInProgress ON dbo.Tasks (AssigneeId) WHERE Status = 'in-progress' AND DeletedAt IS NULL;
+
+/* The people on a task (one or more once approved), in the order they were added (Seq, given by
+   the backend: an identity would follow EF's insert order, not the order people were chosen), and
+   whether each has confirmed receipt. A CHECK can't look at another table, so the backend
+   enforces (and tests) what CK_Tasks_Assignee used to: a task waiting for approval or rejected
+   has nobody; any other has at least one person; an Assigned task has no confirmation yet; an
+   In Progress, On Hold or Done task has at least one. */
+CREATE TABLE dbo.TaskAssignees (
+  TaskId       VARCHAR(20)  NOT NULL CONSTRAINT FK_TaskAssignees_Tasks REFERENCES dbo.Tasks (Id) ON DELETE CASCADE,
+  UserId       VARCHAR(64)  NOT NULL CONSTRAINT FK_TaskAssignees_Users REFERENCES dbo.Users (Id),
+  Seq          INT          NOT NULL,
+  AddedAt      DATETIME2(3) NOT NULL,
+  AddedById    VARCHAR(64)  NOT NULL CONSTRAINT FK_TaskAssignees_AddedBy REFERENCES dbo.Users (Id),
+  ConfirmedAt  DATETIME2(3) NULL,
+  CONSTRAINT PK_TaskAssignees PRIMARY KEY (TaskId, UserId)
+);
+CREATE INDEX IX_TaskAssignees_UserId ON dbo.TaskAssignees (UserId) INCLUDE (ConfirmedAt);
+GO
+
+/* At most one task in progress per person, counting everyone on a shared task: an indexed view
+   with a unique index on the person, so nothing extra has to be kept in sync. Changing Tasks or
+   TaskAssignees needs the usual SET options (QUOTED_IDENTIFIER, ANSI_NULLS… ON), which SqlClient
+   and SSMS use; sqlcmd needs -I. */
+CREATE VIEW dbo.PeopleInProgress WITH SCHEMABINDING AS
+  SELECT a.UserId, a.TaskId
+  FROM dbo.TaskAssignees AS a
+  JOIN dbo.Tasks AS t ON t.Id = a.TaskId
+  WHERE t.Status = 'in-progress' AND t.DeletedAt IS NULL;
+GO
+CREATE UNIQUE CLUSTERED INDEX UX_PeopleInProgress ON dbo.PeopleInProgress (UserId);
 
 /* The assignee's open request to put the task on hold or resume it (at most one). */
 CREATE TABLE dbo.TaskWorkRequests (
@@ -340,9 +462,6 @@ CREATE TABLE dbo.TaskActivities (
   ActorId             VARCHAR(64)    NOT NULL CONSTRAINT FK_TaskActivities_Actor REFERENCES dbo.Users (Id),
   At                  DATETIME2(3)   NOT NULL,
   Text                NVARCHAR(4000) NULL,
-  /* 'approved' and 'reassigned': who has it now, and before. */
-  AssigneeId          VARCHAR(64)    NULL CONSTRAINT FK_TaskActivities_Assignee REFERENCES dbo.Users (Id),
-  PreviousAssigneeId  VARCHAR(64)    NULL CONSTRAINT FK_TaskActivities_PreviousAssignee REFERENCES dbo.Users (Id),
   /* 'answer': the question it answers. */
   QuestionId          VARCHAR(64)    NULL CONSTRAINT FK_TaskActivities_Question REFERENCES dbo.TaskActivities (Id),
   /* Follow-ups, subtasks, links, repeats and holds: the other task. */
@@ -358,7 +477,7 @@ CREATE TABLE dbo.TaskActivities (
     'question', 'answer', 'follow-up', 'paused', 'resumed', 'hold-requested', 'resume-requested',
     'hold-approved', 'resume-approved', 'request-declined', 'request-cancelled', 'time-logged',
     'attachment-added', 'attachment-removed', 'link-added', 'link-removed', 'recurred',
-    'subtask-added', 'subtask-completed', 'restored'))
+    'subtask-added', 'subtask-completed', 'restored', 'assignees-changed'))
 );
 CREATE INDEX IX_TaskActivities_TaskId ON dbo.TaskActivities (TaskId, At);
 CREATE INDEX IX_TaskActivities_QuestionId ON dbo.TaskActivities (QuestionId) WHERE QuestionId IS NOT NULL;
@@ -369,6 +488,17 @@ CREATE TABLE dbo.ActivityMentions (
   UserId      VARCHAR(64) NOT NULL CONSTRAINT FK_ActivityMentions_Users REFERENCES dbo.Users (Id),
   CONSTRAINT PK_ActivityMentions PRIMARY KEY (ActivityId, UserId)
 );
+
+/* The people an entry names: 'approved' the people given the task; 'reassigned' the new set and
+   (Previous = 1) the old one; 'assignees-changed' the people added and (Previous = 1) removed. */
+CREATE TABLE dbo.ActivityAssignees (
+  ActivityId  VARCHAR(64) NOT NULL CONSTRAINT FK_ActivityAssignees_Activities REFERENCES dbo.TaskActivities (Id) ON DELETE CASCADE,
+  UserId      VARCHAR(64) NOT NULL CONSTRAINT FK_ActivityAssignees_Users REFERENCES dbo.Users (Id),
+  Previous    BIT         NOT NULL,
+  Seq         INT         NOT NULL,
+  CONSTRAINT PK_ActivityAssignees PRIMARY KEY (ActivityId, Previous, UserId)
+);
+CREATE INDEX IX_ActivityAssignees_UserId ON dbo.ActivityAssignees (UserId);
 
 /* ---------------------------------------------------------------- SOPs, meetings, delays, daily updates */
 
@@ -500,7 +630,7 @@ CREATE TABLE dbo.Notifications (
     'request-declined', 'task-on-hold', 'task-resumed', 'mentioned', 'task-due-soon', 'task-overdue',
     'meeting-invited', 'meeting-updated', 'meeting-cancelled', 'sop-submitted', 'sop-approved',
     'sop-rejected', 'delay-recorded', 'subtask-added', 'subtask-completed', 'daily-update-for-you',
-    'team-daily-update'))
+    'team-daily-update', 'task-removed'))
 );
 CREATE INDEX IX_Notifications_User ON dbo.Notifications (UserId, At DESC) INCLUDE (ReadAt);
 

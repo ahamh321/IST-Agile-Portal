@@ -18,7 +18,7 @@ public sealed record LogTimeRequest(double Minutes, string? Note);
 public sealed record PlanRequest(string? SprintId, double? StoryPoints);
 public sealed record AttachmentRequest(string? Name, string? Type, string? DataUrl);
 public sealed record AttachmentContentDto(string Name, string Type, string DataUrl);
-public sealed record SubtaskRequest(string? Title, string? Description, string? AssigneeId, double? EstimateMinutes, string? DueDate);
+public sealed record SubtaskRequest(string? Title, string? Description, List<string>? AssigneeIds, double? EstimateMinutes, string? DueDate);
 public sealed record SubtasksRequest(List<SubtaskRequest>? Subtasks);
 
 /// <summary>
@@ -256,18 +256,23 @@ public sealed class TaskDetailsController(TaskWorkspace work, CurrentUser curren
         if (subtasks.Count is 0 or > MaxSubtasks) throw ApiException.With("subtasks-count", "max", MaxSubtasks.ToString());
         var defaultEstimate = (await work.SettingsAsync()).Minutes;
         var today = work.Time.Today;
-        var checkedInputs = new List<(User Assignee, string Title, string Description, DateOnly? DueDate, int Estimate)>();
+        // Who a subtask may go to: whoever the parent could, as a task this Manager creates.
+        var shape = new TaskItem
+        {
+            Id = "", Title = "", TypeId = parent.TypeId, PriorityId = parent.PriorityId, ProjectId = parent.ProjectId,
+            Status = Statuses.Assigned, CreatedById = actor.Id,
+        };
+        var checkedInputs = new List<(List<string> People, string Title, string Description, DateOnly? DueDate, int Estimate)>();
         foreach (var item in subtasks)
         {
-            var assignee = await work.RequirePersonAsync(item.AssigneeId, parent.TypeId);
-            await work.RequireAssignableAsync(assignee, parent.TypeId, parent.ProjectId, actor.Id, actor);
+            var people = await work.RequireAssigneesAsync(item.AssigneeIds, shape, actor);
             DateOnly? due = parent.DueDate;
             if (item.DueDate is not null)
             {
                 due = ValidDate(item.DueDate);
                 if (due is { } day && day < today) throw new ApiException("due-date-past");
             }
-            checkedInputs.Add((assignee,
+            checkedInputs.Add((people,
                 RequireText(item.Title, "title-required", Limits.Title),
                 OptionalText(item.Description, Limits.Description) ?? parent.Description,
                 due,
@@ -285,15 +290,16 @@ public sealed class TaskDetailsController(TaskWorkspace work, CurrentUser curren
                 Id = id, Number = number, Title = fields.Title, Description = fields.Description, TypeId = parent.TypeId,
                 PriorityId = parent.PriorityId, ProjectId = parent.ProjectId, DueDate = fields.DueDate,
                 DueTime = fields.DueDate is null ? null : parent.DueTime, Location = parent.Location,
-                Status = Statuses.Assigned, CreatedById = actor.Id, AssigneeId = fields.Assignee.Id,
+                Status = Statuses.Assigned, CreatedById = actor.Id,
                 EstimateMinutes = fields.Estimate, RequirementId = parent.RequirementId, SprintId = parent.SprintId,
-                ParentId = parent.Id, CreatedAt = now, UpdatedAt = now,
+                ParentId = parent.Id, CreatedAt = now, UpdatedAt = now, Phase = parent.Phase,
                 Tags = parent.Tags.Select(t => new TaskTag { TaskId = id, Tag = t.Tag, SortOrder = t.SortOrder }).ToList(),
             };
+            foreach (var userId in fields.People) work.AddAssignee(subtask, userId, actor);
             Db.Tasks.Add(subtask);
             created.Add(subtask);
             added.Add(work.Entry(subtask, "created", actor));
-            added.Add(work.Entry(subtask, "approved", actor, e => e.AssigneeId = fields.Assignee.Id));
+            added.Add(work.Entry(subtask, "approved", actor, e => e.SetAssignees(fields.People)));
             added.Add(work.Entry(parent, "subtask-added", actor, e => e.RelatedTaskId = subtask.Id));
         }
         parent.UpdatedAt = now;

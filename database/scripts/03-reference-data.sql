@@ -1,6 +1,7 @@
 /*
-  IST Agile Portal: the fixed lists the workflow is built on: roles, permissions, the starting
-  Roles & permissions matrix, project phases and working days.
+  IST Agile Portal: the starting roles (the Admin can rename, archive or delete all but 'admin'
+  and add others), the permissions, the starting Roles & permissions matrix, project phases and
+  working days.
   Run third:  sqlcmd -S .\SQLEXPRESS -E -d ISTAgilePortal -i 03-reference-data.sql
   Generated from the frontend's starting data (createStartingData() in seed-data.ts).
 */
@@ -8,13 +9,17 @@ SET XACT_ABORT ON;
 SET NOCOUNT ON;
 BEGIN TRANSACTION;
 
-INSERT INTO dbo.Roles (Code, NameEn, NameAr, CanManage, CanBeAssigned) VALUES
-  ('tech-support', N'Tech Support', N'الدعم الفني', 0, 1),
-  ('engineer', N'Engineer', N'مهندس', 0, 1),
-  ('manager', N'Manager', N'المدير', 1, 0),
-  ('admin', N'Admin', N'مسؤول النظام', 1, 0);
+INSERT INTO dbo.Roles (Code, NameEn, NameAr) VALUES
+  ('tech-support', N'Tech Support', N'الدعم الفني'),
+  ('engineer', N'Software Engineer', N'مهندس برمجيات'),
+  ('manager', N'Manager', N'مدير'),
+  ('admin', N'Admin', N'مسؤول النظام');
 
 INSERT INTO dbo.Permissions (Code, GroupKey, SortOrder) VALUES
+  ('tasks.create', 'workflow', -4),
+  ('tasks.manage', 'workflow', -3),
+  ('tasks.work', 'workflow', -2),
+  ('trips.work', 'workflow', -1),
   ('dashboard.view', 'pages', 1),
   ('projects.view', 'pages', 2),
   ('tracking.view', 'pages', 3),
@@ -36,6 +41,12 @@ INSERT INTO dbo.Permissions (Code, GroupKey, SortOrder) VALUES
   ('rbac.manage', 'administration', 19);
 
 INSERT INTO dbo.RolePermissions (RoleCode, PermissionCode) VALUES
+  ('tech-support', 'tasks.create'),
+  ('tech-support', 'trips.work'),
+  ('engineer', 'tasks.work'),
+  ('manager', 'tasks.manage'),
+  ('admin', 'tasks.create'),
+  ('admin', 'tasks.manage'),
   ('tech-support', 'calendar.view'),
   ('tech-support', 'sprints.view'),
   ('tech-support', 'sops.view'),

@@ -1,4 +1,13 @@
-import { PortalSettings, Priority, Requirement, Task, TaskActivity, User } from '../models';
+import {
+  Client,
+  PortalSettings,
+  Priority,
+  Project,
+  Requirement,
+  Task,
+  TaskActivity,
+  User,
+} from '../models';
 import { DEFAULT_WORK_SCHEDULE } from '../time-tracking';
 
 /**
@@ -19,6 +28,8 @@ export function taskExtras(): Pick<
   | 'sprintId'
   | 'storyPoints'
   | 'parentId'
+  | 'startDate'
+  | 'phase'
 > {
   return {
     tags: [],
@@ -31,6 +42,8 @@ export function taskExtras(): Pick<
     sprintId: null,
     storyPoints: null,
     parentId: null,
+    startDate: null,
+    phase: null,
   };
 }
 
@@ -42,12 +55,54 @@ export function activityExtras(): Pick<
   return { mentionIds: null, minutes: null, editedAt: null, deletedAt: null };
 }
 
-export function withTaskDefaults(task: Task): Task {
-  return { ...taskExtras(), ...task };
+/** A task saved before tasks could be shared had one `assigneeId`. */
+type OlderTask = Task & { assigneeId?: string | null };
+/** …and its timeline one `assigneeId` and `previousAssigneeId`. */
+type OlderActivity = TaskActivity & {
+  assigneeId?: string | null;
+  previousAssigneeId?: string | null;
+};
+
+/**
+ * Older data had one assignee: it becomes the only person on the task, confirmed once the task
+ * was started (In Progress, On Hold or Done).
+ */
+export function withTaskDefaults(saved: Task): Task {
+  const { assigneeId, ...task } = saved as OlderTask;
+  const assigneeIds = Array.isArray(task.assigneeIds)
+    ? task.assigneeIds
+    : assigneeId
+      ? [assigneeId]
+      : [];
+  const started = ['in-progress', 'on-hold', 'done'].includes(task.status);
+  return {
+    ...taskExtras(),
+    ...task,
+    assigneeIds,
+    confirmedIds: Array.isArray(task.confirmedIds)
+      ? task.confirmedIds
+      : started
+        ? [...assigneeIds]
+        : [],
+  };
 }
 
-export function withActivityDefaults(entry: TaskActivity): TaskActivity {
-  return { ...activityExtras(), ...entry };
+export function withActivityDefaults(saved: TaskActivity): TaskActivity {
+  const { assigneeId, previousAssigneeId, ...entry } = saved as OlderActivity;
+  return {
+    ...activityExtras(),
+    ...entry,
+    assigneeIds: Array.isArray(entry.assigneeIds)
+      ? entry.assigneeIds
+      : assigneeId
+        ? [assigneeId]
+        : [],
+    previousAssigneeIds: Array.isArray(entry.previousAssigneeIds)
+      ? entry.previousAssigneeIds
+      : previousAssigneeId
+        ? [previousAssigneeId]
+        : [],
+  };
 }
 
 /**
@@ -62,6 +117,51 @@ export function withUserDefaults(user: User): User {
     jobTitle: user.jobTitle ?? null,
     bio: user.bio ?? null,
     avatar: user.avatar ?? null,
+    secondaryEmail: user.secondaryEmail ?? null,
+    joinedOn: user.joinedOn ?? null,
+    // Filled from the role and the matrix after loading (MockDatabase.refreshPermissions).
+    permissions: Array.isArray(user.permissions) ? user.permissions : [],
+  };
+}
+
+/** A main client's contact details, empty when older data lacks them. */
+export function withClientDefaults(client: Client): Client {
+  return {
+    ...client,
+    email: client.email ?? '',
+    phone: client.phone ?? '',
+    address: client.address ?? '',
+    contactName: client.contactName ?? '',
+    contactPhone: client.contactPhone ?? '',
+    contactEmail: client.contactEmail ?? '',
+    joinedOn: client.joinedOn ?? null,
+  };
+}
+
+/** A project's details, subproject link and team joining dates, empty when older data lacks them. */
+export function withProjectDefaults(project: Project): Project {
+  return {
+    ...project,
+    productId: project.productId ?? null,
+    systemIds: Array.isArray(project.systemIds)
+      ? project.systemIds
+      : project.productId
+        ? [project.productId]
+        : [],
+    phase: project.phase ?? null,
+    targetGoLiveDate: project.targetGoLiveDate ?? null,
+    description: project.description ?? '',
+    startDate: project.startDate ?? null,
+    endDate: project.endDate ?? null,
+    phases: Array.isArray(project.phases) ? project.phases : [],
+    managementLevelId: project.managementLevelId ?? null,
+    supportLevelId: project.supportLevelId ?? null,
+    programmeIds: Array.isArray(project.programmeIds) ? project.programmeIds : [],
+    parentId: project.parentId ?? null,
+    memberJoinedOn:
+      typeof project.memberJoinedOn === 'object' && project.memberJoinedOn !== null
+        ? project.memberJoinedOn
+        : {},
   };
 }
 

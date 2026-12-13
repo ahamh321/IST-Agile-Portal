@@ -47,7 +47,7 @@ describe('ProjectsPage', () => {
     }
     expect(text).toContain('Working on now');
     expect(text).toContain(busy.id);
-    expect(text).toContain(store.userName(busy.assigneeId));
+    expect(text).toContain(store.userName(busy.assigneeIds[0]));
     // A card lists up to five other open tasks; the rest are a link away.
     const waiting = store
       .tasks()

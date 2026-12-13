@@ -53,7 +53,7 @@ export class TaskWatchButton {
   protected readonly offered = computed(() => {
     const user = this.user();
     const task = this.task();
-    return user !== null && task.createdById !== user.id && task.assigneeId !== user.id;
+    return user !== null && task.createdById !== user.id && !task.assigneeIds.includes(user.id);
   });
 
   protected async toggle(): Promise<void> {

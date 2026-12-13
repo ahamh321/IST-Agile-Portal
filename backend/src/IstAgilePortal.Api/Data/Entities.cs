@@ -5,13 +5,16 @@ namespace IstAgilePortal.Api.Data;
 
 // ------------------------------------------------------------------ People and access
 
+/// <summary>
+/// A role the Admin defines. What it may open and do is its column in RolePermissions; 'admin'
+/// is fixed and has every permission.
+/// </summary>
 public sealed class Role
 {
     public required string Code { get; set; }
     public required string NameEn { get; set; }
-    public required string NameAr { get; set; }
-    public bool CanManage { get; set; }
-    public bool CanBeAssigned { get; set; }
+    public string NameAr { get; set; } = "";
+    public bool IsActive { get; set; } = true;
 }
 
 public sealed class User
@@ -29,8 +32,26 @@ public sealed class User
     public string? Bio { get; set; }
     public byte[]? Avatar { get; set; }
     public string? AvatarContentType { get; set; }
+    public string? SecondaryEmail { get; set; }
+    public DateOnly? JoinedOn { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+
+    /// <summary>
+    /// The context that loaded (or added) this user, which knows the role matrix. Set when EF
+    /// reads a user (PortalDbContext's interceptor) and by code that creates one.
+    /// </summary>
+    internal PortalDbContext? Db { get; set; }
+
+    /// <summary>
+    /// Whether they may do <paramref name="permission"/>: their individual setting if they have
+    /// one (deny, then allow), otherwise their role's (the Admin has every one but tasks.work and
+    /// trips.work), active or not: the workflow rules check IsActive themselves where it matters.
+    /// </summary>
+    public bool Has(string permission) =>
+        RoleCode == Security.Roles.Admin
+            ? Security.PermissionCodes.AdminHas(permission)
+            : Db?.UserHas(Id, RoleCode, permission) ?? false;
 }
 
 public sealed class UserSession
@@ -65,6 +86,34 @@ public sealed class RolePermission
     public required string PermissionCode { get; set; }
 }
 
+/// <summary>
+/// An Admin's exception to a person's role for one permission: "allow" or "deny" (no row: the
+/// role decides). Never for the Admin account or a locked permission.
+/// </summary>
+public sealed class UserPermissionOverride
+{
+    public required string UserId { get; set; }
+    public required string PermissionCode { get; set; }
+    public required string Effect { get; set; }
+    public required string GrantedById { get; set; }
+    public string? Reason { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>One change to someone's individual permissions ("inherit", "allow" or "deny").</summary>
+public sealed class PermissionAuditEntry
+{
+    public int Id { get; set; }
+    public required string TargetUserId { get; set; }
+    public required string PermissionCode { get; set; }
+    public required string PreviousState { get; set; }
+    public required string NewState { get; set; }
+    public required string ChangedById { get; set; }
+    public string? Reason { get; set; }
+    public DateTime ChangedAt { get; set; }
+}
+
 // ------------------------------------------------------------------ Master data
 
 public sealed class Product
@@ -77,6 +126,22 @@ public sealed class Product
 public sealed class Client
 {
     public required string Id { get; set; }
+    public required string Name { get; set; }
+    public bool IsActive { get; set; } = true;
+    public string Email { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string ContactName { get; set; } = "";
+    public string ContactPhone { get; set; } = "";
+    public string ContactEmail { get; set; } = "";
+    public DateOnly? JoinedOn { get; set; }
+}
+
+/// <summary>A management level, support level or programme (table ProjectLookups).</summary>
+public sealed class ProjectLookup
+{
+    public required string Id { get; set; }
+    public required string Kind { get; set; }
     public required string Name { get; set; }
     public bool IsActive { get; set; } = true;
 }
@@ -97,9 +162,32 @@ public sealed class Project
     public int? PhaseId { get; set; }
     public DateOnly? TargetGoLiveDate { get; set; }
     public bool IsActive { get; set; } = true;
+    public string Description { get; set; } = "";
+    public DateOnly? StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
+    public string? ManagementLevelId { get; set; }
+    public string? SupportLevelId { get; set; }
+    public string? ParentId { get; set; }
     public ProjectPhase? Phase { get; set; }
     public List<ProjectSystem> Systems { get; set; } = [];
     public List<ProjectMember> Members { get; set; } = [];
+    public List<ProjectPhaseLink> PhaseLinks { get; set; } = [];
+    public List<ProjectProgramme> Programmes { get; set; } = [];
+}
+
+public sealed class ProjectPhaseLink
+{
+    public required string ProjectId { get; set; }
+    public int PhaseId { get; set; }
+    public int SortOrder { get; set; }
+    public ProjectPhase? Phase { get; set; }
+}
+
+public sealed class ProjectProgramme
+{
+    public required string ProjectId { get; set; }
+    public required string LookupId { get; set; }
+    public int SortOrder { get; set; }
 }
 
 public sealed class ProjectSystem
@@ -113,6 +201,7 @@ public sealed class ProjectMember
 {
     public required string ProjectId { get; set; }
     public required string UserId { get; set; }
+    public DateOnly? JoinedOn { get; set; }
 }
 
 public sealed class TaskType
@@ -192,11 +281,12 @@ public sealed class TaskItem
     public required string PriorityId { get; set; }
     public required string ProjectId { get; set; }
     public DateOnly? DueDate { get; set; }
+    public DateOnly? StartDate { get; set; }
+    public string? Phase { get; set; }
     public TimeOnly? DueTime { get; set; }
     public string? Location { get; set; }
     public required string Status { get; set; }
     public required string CreatedById { get; set; }
-    public string? AssigneeId { get; set; }
     public string? RejectionReason { get; set; }
     public string? FollowUpOfId { get; set; }
     public string? FollowUpOfTitle { get; set; }
@@ -215,11 +305,25 @@ public sealed class TaskItem
     public byte[] RowVersion { get; set; } = [];
 
     public TaskWorkRequest? Request { get; set; }
+    /// <summary>The people on the task (ordered by Seq: use TaskItem.AssigneeIds()).</summary>
+    public List<TaskAssignee> Assignees { get; set; } = [];
     public List<TaskTag> Tags { get; set; } = [];
     public List<TaskChecklistItem> Checklist { get; set; } = [];
     public List<TaskLink> Links { get; set; } = [];
     public List<TaskWatcher> Watchers { get; set; } = [];
     public List<TaskAttachment> Attachments { get; set; } = [];
+}
+
+/// <summary>Someone on a task (table TaskAssignees): when they were added, by whom, and their confirmation.</summary>
+public sealed class TaskAssignee
+{
+    public required string TaskId { get; set; }
+    public required string UserId { get; set; }
+    /// <summary>The order people were added: 1, 2, 3… on the task.</summary>
+    public int Seq { get; set; }
+    public DateTime AddedAt { get; set; }
+    public required string AddedById { get; set; }
+    public DateTime? ConfirmedAt { get; set; }
 }
 
 public sealed class TaskWorkRequest
@@ -280,8 +384,6 @@ public sealed class TaskActivity
     public required string ActorId { get; set; }
     public DateTime At { get; set; }
     public string? Text { get; set; }
-    public string? AssigneeId { get; set; }
-    public string? PreviousAssigneeId { get; set; }
     public string? QuestionId { get; set; }
     public string? RelatedTaskId { get; set; }
     /// <summary>A JSON array of field names ('updated').</summary>
@@ -290,6 +392,17 @@ public sealed class TaskActivity
     public DateTime? EditedAt { get; set; }
     public DateTime? DeletedAt { get; set; }
     public List<ActivityMention> Mentions { get; set; } = [];
+    /// <summary>The people the entry names (table ActivityAssignees); see TaskActivity.AssigneeIds().</summary>
+    public List<ActivityAssignee> Assignees { get; set; } = [];
+}
+
+public sealed class ActivityAssignee
+{
+    public required string ActivityId { get; set; }
+    public required string UserId { get; set; }
+    /// <summary>'reassigned': the previous set; 'assignees-changed': removed.</summary>
+    public bool Previous { get; set; }
+    public int Seq { get; set; }
 }
 
 public sealed class ActivityMention
@@ -408,4 +521,30 @@ public sealed class Notification
     public string? Text { get; set; }
     public DateTime At { get; set; }
     public DateTime? ReadAt { get; set; }
+}
+
+/// <summary>The people on tasks and timeline entries, in the order they were added.</summary>
+public static class PeopleOnTasks
+{
+    /// <summary>Everyone on the task (Task.assigneeIds).</summary>
+    public static List<string> AssigneeIds(this TaskItem task) =>
+        task.Assignees.OrderBy(a => a.Seq).Select(a => a.UserId).ToList();
+
+    /// <summary>Those who confirmed receipt (Task.confirmedIds).</summary>
+    public static List<string> ConfirmedIds(this TaskItem task) =>
+        task.Assignees.Where(a => a.ConfirmedAt is not null).OrderBy(a => a.Seq).Select(a => a.UserId).ToList();
+
+    public static bool HasAssignee(this TaskItem task, string userId) => task.Assignees.Any(a => a.UserId == userId);
+
+    /// <summary>An entry's people (assigneeIds), or with <paramref name="previous"/> its previousAssigneeIds.</summary>
+    public static List<string> AssigneeIds(this TaskActivity entry, bool previous = false) =>
+        entry.Assignees.Where(a => a.Previous == previous).OrderBy(a => a.Seq).Select(a => a.UserId).ToList();
+
+    /// <summary>Names the people on a new entry, keeping their order.</summary>
+    public static void SetAssignees(this TaskActivity entry, IEnumerable<string> ids, bool previous = false)
+    {
+        var seq = entry.Assignees.Count;
+        foreach (var id in ids)
+            entry.Assignees.Add(new ActivityAssignee { ActivityId = entry.Id, UserId = id, Previous = previous, Seq = ++seq });
+    }
 }

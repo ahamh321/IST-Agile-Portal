@@ -66,6 +66,7 @@ app.Use(async (context, next) =>
 if (!app.Environment.IsDevelopment()) app.UseHsts();
 app.UseMiddleware<RequireClientHeaderMiddleware>();
 app.UseAuthentication();
+app.UseMiddleware<RequirePasswordChosenMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));

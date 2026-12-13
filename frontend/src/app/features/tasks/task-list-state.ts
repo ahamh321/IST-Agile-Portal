@@ -5,7 +5,7 @@ import {
   EMPTY_FILTERS,
   FIRST_SORT_DIRECTION,
   QueueId,
-  ROLE_QUEUES,
+  queuesFor,
   SortColumn,
   TaskFilters,
   TaskSort,
@@ -24,15 +24,15 @@ export class TaskListState {
   /** Who is signed in. Only a different user resets the list, not an edit to their name. */
   private readonly viewer = computed(() => {
     const user = this.session.currentUser();
-    return user ? `${user.id}:${user.role}` : '';
+    return user ? `${user.id}:${user.role}:${queuesFor(user).join(',')}` : '';
   });
 
   readonly viewMode = signal<TaskViewMode>('list');
 
   readonly queue = linkedSignal<QueueId>(() => {
     this.viewer();
-    const role = untracked(() => this.session.currentUser()?.role);
-    return role ? ROLE_QUEUES[role][0] : 'all';
+    const user = untracked(() => this.session.currentUser());
+    return user ? queuesFor(user)[0] : 'all';
   });
 
   readonly filters = linkedSignal<TaskFilters>(() => {

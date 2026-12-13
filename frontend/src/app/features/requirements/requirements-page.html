@@ -406,62 +406,111 @@
     [heading]="editingReq() ? t('requirements.editRequirement') : t('requirements.addRequirement')"
     [(open)]="reqModalOpen"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); saveRequirement()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); saveRequirement()">
+      @if (addedNext()) {
+        <p class="notice-success" role="status">{{ addedNext() }}</p>
+      }
+      <!-- Optional details show only when editing: adding asks for the required ones -->
       <div class="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label for="req-code-in" class="field-label">{{ t('requirements.code') }}</label>
-          <input
-            #codeBox
-            id="req-code-in"
-            class="field-input font-mono"
-            placeholder="REQ-001"
-            [value]="formCode()"
-            (input)="formCode.set(codeBox.value)"
-          />
-        </div>
+        @if (editingReq()) {
+          <div>
+            <label for="req-code-in" class="field-label">
+              {{ t('requirements.code') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #codeBox
+              id="req-code-in"
+              class="field-input font-mono"
+              placeholder="REQ-001"
+              [attr.maxlength]="codeLimit"
+              [attr.aria-invalid]="check.invalid('code')"
+              [value]="formCode()"
+              (input)="formCode.set(codeBox.value); check.edited('code')"
+              (blur)="check.touch('code')"
+            />
+            @if (check.message('code'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+        }
         <div class="sm:col-span-2">
-          <label for="req-title-in" class="field-label">{{ t('requirements.reqTitle') }}</label>
+          <label for="req-title-in" class="field-label required">{{
+            t('requirements.reqTitle')
+          }}</label>
           <input
             #titleBox
             id="req-title-in"
             dir="auto"
+            aria-required="true"
             class="field-input"
+            [attr.maxlength]="limits.title"
+            [attr.aria-invalid]="check.invalid('title')"
             [value]="formTitle()"
-            (input)="formTitle.set(titleBox.value)"
+            (input)="formTitle.set(titleBox.value); check.edited('title')"
+            (blur)="check.touch('title')"
           />
+          @if (check.message('title'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
       </div>
 
-      <div>
-        <label for="req-desc-in" class="field-label">{{ t('requirements.description') }}</label>
-        <textarea
-          #descBox
-          id="req-desc-in"
-          rows="3"
-          dir="auto"
-          class="field-input"
-          [value]="formDescription()"
-          (input)="formDescription.set(descBox.value)"
-        ></textarea>
-      </div>
-
-      <div class="grid gap-4 sm:grid-cols-3">
+      @if (editingReq()) {
         <div>
-          <label for="req-mod-in" class="field-label">{{ t('requirements.module') }}</label>
-          <input
-            #modBox
-            id="req-mod-in"
+          <label for="req-desc-in" class="field-label">
+            {{ t('requirements.description') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <textarea
+            #descBox
+            id="req-desc-in"
+            rows="3"
             dir="auto"
             class="field-input"
-            [value]="formModule()"
-            (input)="formModule.set(modBox.value)"
-          />
+            [attr.maxlength]="limits.description"
+            [attr.aria-invalid]="check.invalid('description')"
+            [value]="formDescription()"
+            (input)="formDescription.set(descBox.value); check.edited('description')"
+            (blur)="check.touch('description')"
+          ></textarea>
+          @if (check.message('description'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
+      }
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        @if (editingReq()) {
+          <div>
+            <label for="req-mod-in" class="field-label">
+              {{ t('requirements.module') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #modBox
+              id="req-mod-in"
+              dir="auto"
+              class="field-input"
+              [attr.maxlength]="limits.title"
+              [attr.aria-invalid]="check.invalid('module')"
+              [value]="formModule()"
+              (input)="formModule.set(modBox.value); check.edited('module')"
+              (blur)="check.touch('module')"
+            />
+            @if (check.message('module'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+        }
         <div>
-          <label for="req-prio-in" class="field-label">{{ t('requirements.priority') }}</label>
+          <label for="req-prio-in" class="field-label required">{{
+            t('requirements.priority')
+          }}</label>
           <select
             #prioBox
             id="req-prio-in"
+            aria-required="true"
             class="field-input"
             (change)="formPriority.set(prioBox.value)"
           >
@@ -473,10 +522,13 @@
           </select>
         </div>
         <div>
-          <label for="req-stat-in" class="field-label">{{ t('requirements.status') }}</label>
+          <label for="req-stat-in" class="field-label required">{{
+            t('requirements.status')
+          }}</label>
           <select
             #statBox
             id="req-stat-in"
+            aria-required="true"
             class="field-input"
             (change)="setFormStatus(statBox.value)"
           >
@@ -506,6 +558,16 @@
         <button type="button" class="btn-secondary" (click)="reqModalOpen.set(false)">
           {{ t('common.cancel') }}
         </button>
+        @if (!editingReq()) {
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="savingReq()"
+            (click)="saveRequirement(true)"
+          >
+            {{ t('common.saveAndAddAnother') }}
+          </button>
+        }
         <button type="submit" class="btn-primary" [disabled]="savingReq()">
           {{ savingReq() ? t('masterData.saving') : t('masterData.save') }}
         </button>

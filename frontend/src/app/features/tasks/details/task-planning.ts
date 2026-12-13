@@ -4,6 +4,10 @@ import { I18n } from '../../../core/i18n/i18n';
 import { MAX_STORY_POINTS } from '../../../core/limits';
 import { Task } from '../../../core/models';
 import { TaskStore } from '../../../core/task-store';
+import { Checks, FormCheck } from '../../../shared/form-check';
+
+/** The API's refusals about the story points, shown under the field. */
+const PLAN_FIELDS = { 'story-points-invalid': 'points' } as const;
 
 /**
  * A task's sprint and story points. Everyone sees them; the Managers and the Admin change them
@@ -17,7 +21,11 @@ import { TaskStore } from '../../../core/task-store';
       {{ t('planning.title') }}
     </h2>
     @if (editable()) {
-      <form class="mt-3 grid grid-cols-[1fr_6rem] gap-2" (submit)="$event.preventDefault(); save()">
+      <form
+        class="mt-3 grid grid-cols-[1fr_6rem] gap-2"
+        novalidate
+        (submit)="$event.preventDefault(); save()"
+      >
         <div>
           <label for="plan-sprint" class="field-label">{{ t('planning.sprint') }}</label>
           <select
@@ -35,7 +43,10 @@ import { TaskStore } from '../../../core/task-store';
           </select>
         </div>
         <div>
-          <label for="plan-points" class="field-label">{{ t('planning.points') }}</label>
+          <label for="plan-points" class="field-label"
+            >{{ t('planning.points') }}
+            <span class="field-optional">{{ t('common.optional') }}</span></label
+          >
           <input
             #pointsBox
             id="plan-points"
@@ -45,10 +56,15 @@ import { TaskStore } from '../../../core/task-store';
             step="1"
             inputmode="numeric"
             class="field-input"
+            [attr.aria-invalid]="check.invalid('points')"
             [value]="points()"
-            (input)="points.set(pointsBox.value)"
+            (input)="points.set(pointsBox.value); check.edited('points')"
+            (blur)="check.touch('points')"
           />
         </div>
+        @if (check.message('points'); as problem) {
+          <p class="field-error col-span-2 mt-0">{{ problem }}</p>
+        }
         <div class="col-span-2 flex justify-end">
           <button
             type="submit"
@@ -110,10 +126,22 @@ export class TaskPlanning {
       this.sprintId() !== (this.task().sprintId ?? '') ||
       this.points() !== String(this.task().storyPoints ?? ''),
   );
+  private readonly checks = new Checks(this.i18n);
+  /** Story points: optional, but a whole number from 0 to the most allowed. */
+  protected readonly check = new FormCheck(
+    computed(() => {
+      const points = this.points().trim();
+      const valid =
+        !this.checks.number(points, 0, MAX_STORY_POINTS) &&
+        (points === '' || Number.isInteger(Number(points)));
+      return { points: valid ? null : this.t('errors.story-points-invalid') };
+    }),
+  );
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected async save(): Promise<void> {
+    if (!this.check.submit()) return;
     this.saving.set(true);
     this.error.set(null);
     try {
@@ -123,7 +151,9 @@ export class TaskPlanning {
         storyPoints: points === '' ? null : Number(points),
       });
     } catch (error) {
-      this.error.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      const pinned = this.check.refuseFrom(error, PLAN_FIELDS, message);
+      this.error.set(pinned ? null : message);
     } finally {
       this.saving.set(false);
     }

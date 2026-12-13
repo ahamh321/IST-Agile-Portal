@@ -36,7 +36,10 @@
     </div>
   } @else {
     <!-- The company and project first, then the type and priority; the title and description last -->
-    <form class="card mt-6 space-y-6 p-4 sm:p-6" [formGroup]="form" (ngSubmit)="save()">
+    <form class="card mt-6 space-y-6 p-4 sm:p-6" novalidate [formGroup]="form" (ngSubmit)="save()">
+      @if (addedNext()) {
+        <p class="notice-success" role="status">{{ addedNext() }}</p>
+      }
       @if (!isEdit()) {
         <div
           class="rounded-lg border border-slate-200 p-4 dark:border-slate-800 dark:bg-night-inset"
@@ -62,13 +65,18 @@
 
           @if (isFollowUp()) {
             <div class="mt-4">
-              <label for="task-follows-up" class="field-label">{{ t('form.followsUp') }}</label>
+              <label for="task-follows-up" class="field-label required">{{
+                t('form.followsUp')
+              }}</label>
               @if (doneTasks().length > 0) {
                 <select
                   #followsUp
                   id="task-follows-up"
+                  aria-required="true"
                   class="field-input"
-                  (change)="chooseOriginal(followsUp.value)"
+                  [attr.aria-invalid]="check.invalid('followUp')"
+                  (change)="chooseOriginal(followsUp.value); check.edited('followUp')"
+                  (blur)="check.touch('followUp')"
                 >
                   <option value="" disabled [selected]="followUpId() === ''">
                     {{ t('form.chooseDoneTask') }}
@@ -84,8 +92,8 @@
                   {{ t('form.noDoneTasks') }}
                 </p>
               }
-              @if (followUpMissing()) {
-                <p class="field-error">{{ t('form.followUpError') }}</p>
+              @if (check.message('followUp'); as problem) {
+                <p class="field-error" role="alert">{{ problem }}</p>
               }
               @if (origin(); as original) {
                 <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -101,134 +109,238 @@
       }
 
       <div class="grid gap-6 sm:grid-cols-2">
-        <div>
-          <label for="task-main-client" class="field-label"
-            >{{ t('form.mainClient') }}
-            <span class="font-normal text-slate-400 dark:text-slate-500">{{
-              t('common.optional')
-            }}</span></label
-          >
-          <select id="task-main-client" class="field-input" formControlName="mainClientId">
-            <option value="">{{ t('form.allMainClients') }}</option>
-            @for (client of clientOptions(); track client.id) {
-              <option [value]="client.id">{{ client.name }}</option>
-            }
-          </select>
-          <p class="field-hint">
-            {{ t('form.mainClientHint') }}
-          </p>
-        </div>
+        <!-- Optional fields show only when editing: adding asks for the required ones -->
+        @if (!adding()) {
+          <div>
+            <label for="task-main-client" class="field-label">
+              {{ t('form.mainClient') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select id="task-main-client" class="field-input" formControlName="mainClientId">
+              <option value="">{{ t('form.allMainClients') }}</option>
+              @for (client of clientOptions(); track client.id) {
+                <option [value]="client.id">{{ client.name }}</option>
+              }
+            </select>
+            <p class="field-hint">
+              {{ t('form.mainClientHint') }}
+            </p>
+          </div>
+        }
 
         <div>
-          <label for="task-project" class="field-label">{{ t('form.project') }}</label>
-          <select id="task-project" class="field-input" formControlName="projectId">
+          <label for="task-project" class="field-label required">{{ t('form.project') }}</label>
+          <select
+            id="task-project"
+            aria-required="true"
+            class="field-input"
+            formControlName="projectId"
+            [attr.aria-invalid]="check.invalid('projectId')"
+            (change)="check.edited('projectId')"
+            (blur)="check.touch('projectId')"
+          >
             <option value="" disabled>{{ t('form.chooseProject') }}</option>
             @for (project of projectOptions(); track project.id) {
               <option [value]="project.id">{{ project.name }}</option>
             }
           </select>
-          @if (showError(form.controls.projectId)) {
-            <p class="field-error">{{ t('form.projectError') }}</p>
+          @if (check.message('projectId'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
           } @else if (projectInfo()) {
             <p class="field-hint">{{ projectInfo() }}</p>
           }
         </div>
 
         <div>
-          <label for="task-type" class="field-label">{{ t('form.type') }}</label>
-          <select id="task-type" class="field-input" formControlName="type">
+          <label for="task-type" class="field-label required">{{ t('form.type') }}</label>
+          <select
+            id="task-type"
+            aria-required="true"
+            class="field-input"
+            formControlName="type"
+            [attr.aria-invalid]="check.invalid('type')"
+            (change)="check.edited('type')"
+            (blur)="check.touch('type')"
+          >
             @for (option of typeOptions(); track option.id) {
               <option [value]="option.id">{{ store.labelName(option) }}</option>
             }
           </select>
+          @if (check.message('type'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
 
         <div>
-          <label for="task-priority" class="field-label">{{ t('form.priority') }}</label>
-          <select id="task-priority" class="field-input" formControlName="priority">
+          <label for="task-priority" class="field-label required">{{ t('form.priority') }}</label>
+          <select
+            id="task-priority"
+            aria-required="true"
+            class="field-input"
+            formControlName="priority"
+            [attr.aria-invalid]="check.invalid('priority')"
+            (change)="check.edited('priority')"
+            (blur)="check.touch('priority')"
+          >
             @for (option of priorityOptions(); track option.id) {
               <option [value]="option.id">{{ store.labelName(option) }}</option>
             }
           </select>
+          @if (check.message('priority'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
 
         @if (isTrip()) {
           <!-- A trip happens on a day, maybe at a set time and somewhere other than the client's -->
           <div>
-            <label for="task-due" class="field-label">{{ t('form.date') }}</label>
+            <label for="task-due" class="field-label required">{{ t('form.date') }}</label>
             <input
               id="task-due"
               type="date"
+              aria-required="true"
               class="field-input"
               formControlName="dueDate"
               [min]="isEdit() ? null : today"
+              [attr.aria-invalid]="check.invalid('dueDate')"
+              (input)="check.edited('dueDate')"
+              (blur)="check.touch('dueDate')"
             />
-            @if (showError(form.controls.dueDate)) {
-              <p class="field-error">{{ t('form.dateError') }}</p>
+            @if (check.message('dueDate'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+          @if (!adding()) {
+            <div>
+              <label for="task-time" class="field-label">
+                {{ t('form.time') }}
+                <span class="field-optional">{{ t('common.optional') }}</span>
+              </label>
+              <input
+                id="task-time"
+                type="time"
+                class="field-input"
+                formControlName="dueTime"
+                [attr.aria-invalid]="check.invalid('dueTime')"
+                (input)="check.edited('dueTime')"
+                (blur)="check.touch('dueTime')"
+              />
+              @if (check.message('dueTime'); as problem) {
+                <p class="field-error" role="alert">{{ problem }}</p>
+              }
+            </div>
+            <div class="sm:col-span-2">
+              <label for="task-location" class="field-label">
+                {{ t('form.location') }}
+                <span class="field-optional">{{ t('common.optional') }}</span>
+              </label>
+              <input
+                id="task-location"
+                dir="auto"
+                autocomplete="off"
+                class="field-input"
+                formControlName="location"
+                [attr.maxlength]="limits.location"
+                [attr.aria-invalid]="check.invalid('location')"
+                [placeholder]="t('form.locationPlaceholder')"
+                (input)="check.edited('location')"
+                (blur)="check.touch('location')"
+              />
+              @if (check.message('location'); as problem) {
+                <p class="field-error" role="alert">{{ problem }}</p>
+              }
+            </div>
+          }
+        } @else if (!adding()) {
+          <div>
+            <!-- With the due date, it gives the task's range: start, then end (due) -->
+            <label for="task-start" class="field-label">
+              {{ t('form.startDate') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              id="task-start"
+              type="date"
+              class="field-input"
+              formControlName="startDate"
+              [attr.aria-invalid]="check.invalid('startDate')"
+              (input)="check.edited('startDate')"
+              (blur)="check.touch('startDate')"
+            />
+            @if (check.message('startDate'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
             }
           </div>
           <div>
-            <label for="task-time" class="field-label"
-              >{{ t('form.time') }}
-              <span class="font-normal text-slate-400 dark:text-slate-500">{{
-                t('common.optional')
-              }}</span></label
-            >
-            <input id="task-time" type="time" class="field-input" formControlName="dueTime" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="task-location" class="field-label"
-              >{{ t('form.location') }}
-              <span class="font-normal text-slate-400 dark:text-slate-500">{{
-                t('common.optional')
-              }}</span></label
-            >
-            <input
-              id="task-location"
-              dir="auto"
-              autocomplete="off"
-              class="field-input"
-              formControlName="location"
-              [attr.maxlength]="limits.location"
-              [placeholder]="t('form.locationPlaceholder')"
-            />
-          </div>
-        } @else {
-          <div>
-            <label for="task-due" class="field-label"
-              >{{ t('form.dueDate') }}
-              <span class="font-normal text-slate-400 dark:text-slate-500">{{
-                t('common.optional')
-              }}</span></label
-            >
+            <!-- Optional, unless the task repeats: the next one counts from it -->
+            <label for="task-due" class="field-label" [class.required]="needsDueDate()">
+              {{ t('form.dueDate') }}
+              @if (!needsDueDate()) {
+                <span class="field-optional">{{ t('common.optional') }}</span>
+              }
+            </label>
             <input
               id="task-due"
               type="date"
               class="field-input"
               formControlName="dueDate"
               [min]="isEdit() ? null : today"
+              [attr.aria-required]="needsDueDate() || null"
+              [attr.aria-invalid]="check.invalid('dueDate')"
+              (input)="check.edited('dueDate')"
+              (blur)="check.touch('dueDate')"
             />
+            @if (check.message('dueDate'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
           </div>
         }
 
-        <div>
-          <label for="task-recurrence" class="field-label">{{ t('form.recurrence') }}</label>
-          <select id="task-recurrence" class="field-input" formControlName="recurrence">
-            @for (option of recurrences; track option) {
-              <option [value]="option">{{ recurrenceLabel(option) }}</option>
-            }
-          </select>
-          <p class="field-hint">{{ t('form.recurrenceHint') }}</p>
-        </div>
-
-        @if (requirementOptions().length > 0) {
+        @if (!adding() && phaseOptions().length > 0) {
           <div>
-            <label for="task-requirement" class="field-label"
-              >{{ t('form.requirement') }}
-              <span class="font-normal text-slate-400 dark:text-slate-500">{{
-                t('common.optional')
-              }}</span></label
+            <label for="task-phase" class="field-label">
+              {{ t('form.phase') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              id="task-phase"
+              class="field-input"
+              formControlName="phase"
+              [attr.aria-invalid]="check.invalid('phase')"
+              (change)="check.edited('phase')"
             >
+              <option value="">{{ t('form.noPhase') }}</option>
+              @for (item of phaseOptions(); track item) {
+                <option [value]="item">{{ item }}</option>
+              }
+            </select>
+            @if (check.message('phase'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+        }
+
+        @if (!adding() && !isSubtask()) {
+          <div>
+            <label for="task-recurrence" class="field-label">
+              {{ t('form.recurrence') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select id="task-recurrence" class="field-input" formControlName="recurrence">
+              @for (option of recurrences; track option) {
+                <option [value]="option">{{ recurrenceLabel(option) }}</option>
+              }
+            </select>
+            <p class="field-hint">{{ t('form.recurrenceHint') }}</p>
+          </div>
+        }
+
+        @if (!adding() && requirementOptions().length > 0) {
+          <div>
+            <label for="task-requirement" class="field-label">
+              {{ t('form.requirement') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
             <select id="task-requirement" class="field-input" formControlName="requirementId">
               <option value="">{{ t('form.noRequirement') }}</option>
               @for (requirement of requirementOptions(); track requirement.id) {
@@ -242,46 +354,24 @@
 
         @if (needsEngineer()) {
           <div>
-            <label for="task-engineer" class="field-label">{{ t('form.engineer') }}</label>
+            <p id="task-engineer" class="field-label required">{{ t('form.engineer') }}</p>
             <!-- Only the chosen project's team (engineers, or Tech Support for a trip); the Admin
-                 also gets everyone else with that role. -->
-            <select id="task-engineer" class="field-input" formControlName="assigneeId">
-              <option value="" disabled>
-                @if (!chosenProject()) {
-                  {{ t('form.chooseProjectFirst') }}
-                } @else if (isTrip()) {
-                  {{ t('form.chooseTechSupport') }}
-                } @else {
-                  {{ t('form.chooseEngineer') }}
-                }
-              </option>
-              @if (engineerChoices().others.length > 0) {
-                @if (engineerChoices().team.length > 0) {
-                  <optgroup [label]="t('actions.teamEngineers', { project: chosenProjectName() })">
-                    @for (engineer of engineerChoices().team; track engineer.id) {
-                      <option [value]="engineer.id">
-                        {{ engineerLabel(engineer.id, engineer.name) }}
-                      </option>
-                    }
-                  </optgroup>
-                }
-                <optgroup [label]="t('actions.otherEngineers')">
-                  @for (engineer of engineerChoices().others; track engineer.id) {
-                    <option [value]="engineer.id">
-                      {{ engineerLabel(engineer.id, engineer.name) }}
-                    </option>
-                  }
-                </optgroup>
-              } @else {
-                @for (engineer of engineerChoices().team; track engineer.id) {
-                  <option [value]="engineer.id">
-                    {{ engineerLabel(engineer.id, engineer.name) }}
-                  </option>
-                }
-              }
-            </select>
-            @if (showError(form.controls.assigneeId)) {
-              <p class="field-error">{{ t('form.engineerError') }}</p>
+                 also gets everyone else with that role. One or more people share the task. -->
+            @if (!chosenProject()) {
+              <p class="field-hint">{{ t('form.chooseProjectFirst') }}</p>
+            } @else {
+              <app-assignee-picker
+                [options]="engineerPickerOptions()"
+                [selected]="chosenPeople()"
+                [projectName]="chosenProjectName()"
+                id="task-people"
+                labelledBy="task-engineer"
+                [invalid]="check.invalid('assigneeIds') ?? false"
+                (selectedChange)="pickPeople($event)"
+              />
+            }
+            @if (check.message('assigneeIds'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
             } @else if (chosenProject() && engineerChoices().team.length === 0) {
               <p class="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
                 {{
@@ -302,7 +392,7 @@
             }
           </div>
           <div>
-            <label for="task-estimate" class="field-label">{{ t('form.estimate') }}</label>
+            <label for="task-estimate" class="field-label required">{{ t('form.estimate') }}</label>
             <input
               id="task-estimate"
               type="number"
@@ -310,77 +400,95 @@
               max="200"
               step="0.5"
               inputmode="decimal"
+              aria-required="true"
               class="field-input"
               formControlName="estimateHours"
+              [attr.aria-invalid]="check.invalid('estimateHours')"
+              (input)="check.edited('estimateHours')"
+              (blur)="check.touch('estimateHours')"
             />
-            @if (showError(form.controls.estimateHours)) {
-              <p class="field-error">{{ t('form.estimateError') }}</p>
+            @if (check.message('estimateHours'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
             }
           </div>
         }
       </div>
 
       <div>
-        <label for="task-title" class="field-label">{{ t('form.title') }}</label>
+        <label for="task-title" class="field-label required">{{ t('form.title') }}</label>
         <input
           id="task-title"
           dir="auto"
+          aria-required="true"
           class="field-input"
           formControlName="title"
           autocomplete="off"
           [attr.maxlength]="limits.title"
+          [attr.aria-invalid]="check.invalid('title')"
           [placeholder]="t('form.titlePlaceholder')"
+          (input)="check.edited('title')"
+          (blur)="check.touch('title')"
         />
-        @if (showError(form.controls.title)) {
-          <p class="field-error">{{ t('form.titleError') }}</p>
+        @if (check.message('title'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
         }
       </div>
 
       <div>
-        <label for="task-description" class="field-label">{{ t('form.description') }}</label>
+        <label for="task-description" class="field-label required">{{
+          t('form.description')
+        }}</label>
         <textarea
           id="task-description"
           rows="6"
           dir="auto"
+          aria-required="true"
           class="field-input"
           formControlName="description"
           [attr.maxlength]="limits.description"
+          [attr.aria-invalid]="check.invalid('description')"
           [placeholder]="t('form.descriptionPlaceholder')"
+          (input)="check.edited('description')"
+          (blur)="check.touch('description')"
         ></textarea>
-        @if (showError(form.controls.description)) {
-          <p class="field-error">{{ t('form.descriptionError') }}</p>
+        @if (check.message('description'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
         } @else {
           <p class="field-hint">{{ t('activity.formattingHint') }}</p>
         }
       </div>
 
-      <div>
-        <label for="task-tags" class="field-label"
-          >{{ t('form.tags') }}
-          <span class="font-normal text-slate-400 dark:text-slate-500">{{
-            t('common.optional')
-          }}</span></label
-        >
-        <input
-          id="task-tags"
-          dir="auto"
-          autocomplete="off"
-          class="field-input"
-          formControlName="tags"
-          list="task-known-tags"
-          [placeholder]="t('form.tagsPlaceholder')"
-        />
-        <datalist id="task-known-tags">
-          @for (tag of knownTags(); track tag) {
-            <option [value]="tag"></option>
+      @if (!adding()) {
+        <div>
+          <label for="task-tags" class="field-label">
+            {{ t('form.tags') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <input
+            id="task-tags"
+            dir="auto"
+            autocomplete="off"
+            class="field-input"
+            formControlName="tags"
+            list="task-known-tags"
+            [attr.aria-invalid]="check.invalid('tags')"
+            [placeholder]="t('form.tagsPlaceholder')"
+            (input)="check.edited('tags')"
+          />
+          <datalist id="task-known-tags">
+            @for (tag of knownTags(); track tag) {
+              <option [value]="tag"></option>
+            }
+          </datalist>
+          @if (tagList() === null || check.message('tags')) {
+            <p class="field-error" role="alert">
+              {{ check.message('tags') ?? t('errors.tags-invalid') }}
+            </p>
+          } @else {
+            <p class="field-hint">{{ t('form.tagsHint', { max: maxTags }) }}</p>
           }
-        </datalist>
-        @if (tagList() === null) {
-          <p class="field-error">{{ t('errors.tags-invalid') }}</p>
-        } @else {
-          <p class="field-hint">{{ t('form.tagsHint', { max: maxTags }) }}</p>
-        }
-      </div>
+        </div>
+      }
 
       @if (error()) {
         <p
@@ -395,6 +503,11 @@
         class="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-6 dark:border-slate-800/80"
       >
         <a [routerLink]="cancelLink()" class="btn-secondary">{{ t('common.cancel') }}</a>
+        @if (canAddAnother()) {
+          <button type="button" class="btn-secondary" [disabled]="saving()" (click)="save(true)">
+            {{ t('common.saveAndAddAnother') }}
+          </button>
+        }
         <button type="submit" class="btn-primary" [disabled]="saving()">
           @if (saving()) {
             {{ t('form.saving') }}

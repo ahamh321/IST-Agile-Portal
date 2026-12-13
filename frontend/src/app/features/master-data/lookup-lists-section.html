@@ -1,0 +1,180 @@
+<p class="max-w-2xl text-sm text-slate-600 dark:text-slate-400">
+  {{ t('masterData.lookups.intro') }}
+</p>
+
+@if (message()) {
+  <p class="notice-success mt-4" role="status">
+    {{ message() }}
+  </p>
+}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  @for (list of lists(); track list.kind) {
+    <section class="card flex flex-col" [attr.aria-label]="list.title">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ list.title }}</h2>
+        <button
+          type="button"
+          class="btn-secondary px-3 py-1.5 text-xs"
+          (click)="startAdding(list.kind)"
+        >
+          <span aria-hidden="true">+</span> {{ list.add }}
+        </button>
+      </div>
+      @if (list.rows.length === 0) {
+        <p class="px-4 py-6 text-sm text-slate-500 dark:text-slate-400">
+          {{ t('masterData.lookups.empty') }}
+        </p>
+      } @else {
+        <ul class="mt-3 divide-y divide-slate-100 dark:divide-slate-800/80">
+          @for (row of list.rows; track row.item.id) {
+            <li
+              class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5"
+              [class]="!row.item.active ? 'bg-slate-50 dark:bg-night-inset/80' : ''"
+            >
+              <div class="min-w-0 flex-1">
+                <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span
+                    class="truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+                    dir="auto"
+                    >{{ row.item.name }}</span
+                  >
+                  @if (!row.item.active) {
+                    <span
+                      class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      >{{ t('masterData.archived') }}</span
+                    >
+                  }
+                </p>
+                <p class="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                  {{ usage(row) }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn-secondary px-3 py-1.5 text-xs"
+                [attr.aria-label]="t('masterData.editNamed', { name: row.item.name })"
+                (click)="startEditing(row)"
+              >
+                {{ t('masterData.edit') }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>
+
+@if (dialogOpen()) {
+  <app-modal [heading]="heading()" [(open)]="dialogOpen">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); save()">
+      @if (addedNext()) {
+        <p class="notice-success" role="status">{{ addedNext() }}</p>
+      }
+      <div>
+        <label for="lookup-name" class="field-label required">{{
+          t('masterData.lookups.name')
+        }}</label>
+        <input
+          #lookupName
+          id="lookup-name"
+          dir="auto"
+          autocomplete="off"
+          aria-required="true"
+          class="field-input"
+          [attr.maxlength]="nameLimit"
+          [attr.aria-invalid]="check.invalid('name')"
+          [value]="name()"
+          (input)="name.set(lookupName.value); check.edited('name')"
+          (blur)="check.touch('name')"
+        />
+        @if (check.message('name'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
+      </div>
+      @if (editing(); as row) {
+        <p class="text-sm text-slate-600 dark:text-slate-400">{{ usage(row) }}</p>
+        <label class="flex items-start gap-3">
+          <input
+            #lookupArchived
+            id="lookup-archived"
+            type="checkbox"
+            class="mt-0.5 size-4 shrink-0 accent-brand-600 dark:accent-sky-400"
+            [checked]="archived()"
+            (change)="archived.set(lookupArchived.checked)"
+          />
+          <span>
+            <span class="block text-sm font-medium text-slate-900 dark:text-slate-100">{{
+              t('masterData.archived')
+            }}</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400">{{
+              t('masterData.lookups.archivedHint')
+            }}</span>
+          </span>
+        </label>
+      }
+      @if (error()) {
+        <p class="error-text" role="alert">{{ error() }}</p>
+      }
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        @if (editing(); as row) {
+          <button
+            type="button"
+            class="btn-ghost text-rose-700 hover:bg-rose-50 hover:text-rose-800 dark:text-rose-400 dark:hover:bg-rose-500/12 dark:hover:text-rose-300"
+            [disabled]="inUse(row)"
+            (click)="askToDelete()"
+          >
+            {{ t('masterData.delete') }}
+          </button>
+        }
+        <div class="ms-auto flex gap-3">
+          <button type="button" class="btn-secondary" (click)="dialogOpen.set(false)">
+            {{ t('common.cancel') }}
+          </button>
+          @if (!editing()) {
+            <button type="button" class="btn-secondary" [disabled]="saving()" (click)="save(true)">
+              {{ t('common.saveAndAddAnother') }}
+            </button>
+          }
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              {{ t('masterData.saving') }}
+            } @else if (editing()) {
+              {{ t('masterData.save') }}
+            } @else {
+              {{ heading() }}
+            }
+          </button>
+        </div>
+      </div>
+      @if (editing(); as row) {
+        @if (inUse(row)) {
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            {{ t('masterData.lookups.cantDelete') }}
+          </p>
+        }
+      }
+    </form>
+  </app-modal>
+}
+
+@if (deleteOpen()) {
+  <app-modal
+    [heading]="t('masterData.deleteDialog.title', { name: editing()?.item?.name ?? '' })"
+    [description]="t('masterData.deleteDialog.description')"
+    [(open)]="deleteOpen"
+  >
+    @if (error()) {
+      <p class="mb-4 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error() }}</p>
+    }
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn-secondary" (click)="deleteOpen.set(false)">
+        {{ t('common.cancel') }}
+      </button>
+      <button type="button" class="btn-danger" [disabled]="saving()" (click)="confirmDelete()">
+        {{ saving() ? t('masterData.deleteDialog.working') : t('masterData.deleteDialog.confirm') }}
+      </button>
+    </div>
+  </app-modal>
+}

@@ -157,7 +157,8 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
         var title = RequireText(input.Title, "title-required", Limits.Title);
         var projectId = string.IsNullOrEmpty(input.ProjectId) ? null : await Lookups.RequireProjectIdAsync(db, input.ProjectId);
         var next = input.Status ?? sop.Status;
-        if (next == "approved" && !approver) throw new ApiException("sop-not-allowed");
+        // Approving or rejecting is for approvers only; keeping the status it already has isn't.
+        if (next is "approved" or "rejected" && next != previous && !approver) throw new ApiException("sop-not-allowed");
         if (next is not ("draft" or "pending-approval" or "approved" or "rejected")) throw new ApiException("sop-not-allowed");
 
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -183,6 +184,8 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
         else if (next is "draft" or "pending-approval")
         {
             sop.RejectionReason = null;
+            sop.ApprovedById = null;
+            sop.ApprovedAt = null;
         }
         AddRevision(sop, actor, now, Summary(input.RevisionSummary, $"Updated to v{sop.Version}"), sop.Status);
         if (sop.Status != previous && sop.Status == "pending-approval") await TellAsync("submitted", sop, actor);
@@ -199,9 +202,12 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
         var sop = await RequireSopAsync(sopId);
         var own = sop.CreatedById == actor.Id && await current.CanAsync("sops.write");
         if (!await current.CanAsync("sops.approve") && !own) throw new ApiException("sop-not-allowed");
+        if (sop.Status is not ("draft" or "rejected")) throw new ApiException("sop-not-allowed");
         if (sop.Steps.Count == 0) throw new ApiException("sop-steps-required");
         sop.Status = "pending-approval";
         sop.RejectionReason = null;
+        sop.ApprovedById = null;
+        sop.ApprovedAt = null;
         AddRevision(sop, actor, Now, "Submitted for approval", "pending-approval");
         await TellAsync("submitted", sop, actor);
         await db.SaveChangesAsync();
@@ -213,6 +219,7 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
     {
         var actor = await current.RequireAsync("sops.approve", "sop-not-allowed");
         var sop = await RequireSopAsync(sopId);
+        if (sop.Status != "pending-approval") throw new ApiException("sop-not-allowed");
         var now = Now;
         sop.Status = "approved";
         sop.ApprovedById = actor.Id;
@@ -229,6 +236,7 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
     {
         var actor = await current.RequireAsync("sops.approve", "sop-not-allowed");
         var sop = await RequireSopAsync(sopId);
+        if (sop.Status != "pending-approval") throw new ApiException("sop-not-allowed");
         var text = RequireText(input.Reason, "reason-required", Limits.Note);
         sop.Status = "rejected";
         sop.RejectionReason = text;
@@ -654,7 +662,7 @@ public sealed class DailyUpdatesController(PortalDbContext db, CurrentUser curre
             {
                 if (!manager) throw new ApiException("daily-update-not-allowed");
                 var person = await work.UserAsync(userId);
-                if (person is null || !person.IsActive || !Roles.Team.Contains(person.RoleCode))
+                if (person is null || !person.IsActive || !Roles.DoesWork(person))
                     throw new ApiException("daily-update-person-invalid");
             }
         }

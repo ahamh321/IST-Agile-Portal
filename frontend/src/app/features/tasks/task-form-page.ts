@@ -1,22 +1,58 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  AbstractControl,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { TaskInput } from '../../core/data/portal-api';
 import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { MAX_TAGS, TEXT_LIMITS, cleanTags } from '../../core/limits';
-import { Recurrence } from '../../core/models';
+import { Recurrence, User } from '../../core/models';
 import { Session } from '../../core/session';
 import { taskNumber } from '../../core/task-filters';
 import { AssigneeChoices, TaskStore } from '../../core/task-store';
 import { canManage } from '../../core/task-workflow';
 import { HasUnsavedChanges } from '../../core/unsaved-changes';
+import { Checks, FormCheck } from '../../shared/form-check';
+import { AssigneeOptions, AssigneePicker } from './assignee-picker';
+
+/** 'HH:mm', as the API accepts it. */
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** The API's refusals that are about one field of the form, shown under it. */
+const TASK_FIELDS = {
+  'title-required': 'title',
+  'description-required': 'description',
+  'project-required': 'projectId',
+  'project-archived': 'projectId',
+  'type-required': 'type',
+  'type-archived': 'type',
+  'priority-required': 'priority',
+  'priority-archived': 'priority',
+  'date-required': 'dueDate',
+  'due-date-past': 'dueDate',
+  'invalid-due-date': 'dueDate',
+  'recurrence-needs-date': 'dueDate',
+  'invalid-time': 'dueTime',
+  'invalid-estimate': 'estimateHours',
+  'engineer-required': 'assigneeIds',
+  'tech-support-required': 'assigneeIds',
+  'assignee-not-on-team': 'assigneeIds',
+  'assignee-required': 'assigneeIds',
+  'too-many-assignees': 'assigneeIds',
+  'tags-invalid': 'tags',
+  'task-dates-invalid': 'startDate',
+  'phase-invalid': 'phase',
+} as const;
 
 /**
  * Create a task (`/tasks/new`) or edit one (`/tasks/:id/edit`). A new task can be a follow-up of
@@ -30,7 +66,7 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes';
  */
 @Component({
   selector: 'app-task-form-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AssigneePicker],
   templateUrl: './task-form-page.html',
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
 })
@@ -60,6 +96,11 @@ export class TaskFormPage implements HasUnsavedChanges {
     const id = this.id();
     return id ? this.store.task(id) : undefined;
   });
+  /**
+   * Editing a subtask: it can't repeat (each new copy would keep its parent open for ever), so the
+   * repeat select isn't offered and 'none' is sent. The API refuses it with 'recurrence-invalid'.
+   */
+  protected readonly isSubtask = computed(() => (this.existing()?.parentId ?? null) !== null);
   /** Tasks created by an Admin skip approval, so the Admin picks the engineer here. */
   protected readonly needsEngineer = computed(() => {
     const user = this.user();
@@ -71,7 +112,8 @@ export class TaskFormPage implements HasUnsavedChanges {
   // to a type done by the same people (engineers, or Tech Support for trips).
   protected readonly typeOptions = computed(() => {
     const existing = this.existing();
-    const keepDoneBy = existing?.assigneeId ? this.store.doneBy(existing.type) : null;
+    const keepDoneBy =
+      existing && existing.assigneeIds.length > 0 ? this.store.doneBy(existing.type) : null;
     return this.store
       .taskTypes()
       .filter((type) => type.active || type.id === existing?.type)
@@ -101,29 +143,33 @@ export class TaskFormPage implements HasUnsavedChanges {
 
   /** New tasks start with the first type, and the default priority and estimate (Settings). */
   protected readonly form = this.fb.group({
-    title: ['', [Validators.required, Validators.maxLength(TEXT_LIMITS.title)]],
-    description: ['', [Validators.required, Validators.maxLength(TEXT_LIMITS.description)]],
-    type: [this.store.activeTaskTypes()[0]?.id ?? '', Validators.required],
-    priority: [this.store.settings().defaultPriorityId, Validators.required],
+    title: [''],
+    description: [''],
+    type: [this.store.activeTaskTypes()[0]?.id ?? ''],
+    priority: [this.store.settings().defaultPriorityId],
     /** Only narrows the project list: a task stores its project, and the project its client. */
     mainClientId: [''],
-    projectId: ['', Validators.required],
+    projectId: [''],
+    /** Not for trips: when work should start; the due date is then the end. */
+    startDate: [''],
     /** The due date; for a trip, the day it happens (required then). */
     dueDate: [''],
+    /** One of the chosen project's phases. */
+    phase: [''],
     /** Trips only: the time and the place. */
     dueTime: [''],
-    location: ['', Validators.maxLength(TEXT_LIMITS.location)],
+    location: [''],
     /** Comma-separated, as typed (see cleanTags). */
     tags: [''],
     /** A requirement of the chosen project. */
     requirementId: [''],
     recurrence: this.fb.control<Recurrence>('none'),
-    assigneeId: [''],
+    /** Admin only: the people the new task goes to (one or more, who share it). */
+    assigneeIds: this.fb.control<string[]>([]),
     /** Admin only: the estimate in hours; the engineer's countdown starts from it. */
-    estimateHours: this.fb.control<number>(this.store.settings().defaultEstimateMinutes / 60, [
-      Validators.min(0.5),
-      Validators.max(200),
-    ]),
+    estimateHours: this.fb.control<number | null>(
+      this.store.settings().defaultEstimateMinutes / 60,
+    ),
   });
 
   private readonly chosenClient = toSignal(this.form.controls.mainClientId.valueChanges, {
@@ -188,6 +234,11 @@ export class TaskFormPage implements HasUnsavedChanges {
       : this.t('form.projectInfo', { product });
   });
 
+  /** The chosen project's phases, in order; none when it has none (the select then hides). */
+  protected readonly phaseOptions = computed(
+    () => this.store.project(this.chosenProject())?.phases ?? [],
+  );
+
   /** The chosen project's requirements, by code. */
   protected readonly requirementOptions = computed(() =>
     this.store
@@ -205,11 +256,79 @@ export class TaskFormPage implements HasUnsavedChanges {
   protected readonly saving = signal(false);
   /** Set once saved, so leaving afterwards doesn't ask. */
   private readonly saved = signal(false);
-  protected readonly submitted = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly followUpMissing = computed(
-    () => this.submitted() && this.isFollowUp() && !this.origin(),
+
+  /** The form's values as a signal, for the checks. */
+  private readonly value = toSignal(
+    this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
   );
+  /**
+   * Adding asks only for the required details: the optional ones (a trip's time and place, the
+   * start and due dates of other tasks, the phase, repeat, requirement and tags) show once the
+   * task exists, when editing it. While adding they're neither checked nor sent.
+   */
+  protected readonly adding = computed(() => !this.isEdit());
+  /** A repeating task counts from its due date, so it needs one. */
+  protected readonly needsDueDate = computed(
+    () => this.isTrip() || (!this.adding() && this.value().recurrence !== 'none'),
+  );
+  private readonly checks = new Checks(this.i18n);
+  /** Each field's problem, shown in red under it. */
+  protected readonly check = new FormCheck(
+    computed(() => {
+      const value = this.value();
+      const trip = this.isTrip();
+      const engineer = this.needsEngineer();
+      const adding = this.adding();
+      // A new or changed due date can't be in the past; an edited task may keep its old one.
+      const dateChanged = !this.isEdit() || value.dueDate !== (this.existing()?.dueDate ?? '');
+      let dueDate: string | null = null;
+      if (adding && !trip) dueDate = null;
+      else if (!value.dueDate && trip) dueDate = this.t('form.dateError');
+      else if (!value.dueDate && value.recurrence !== 'none') {
+        dueDate = this.t('errors.recurrence-needs-date');
+      } else if (dateChanged) dueDate = this.checks.dateFrom(value.dueDate, this.today);
+      const startDate =
+        !adding && !trip && value.startDate && value.dueDate && value.startDate > value.dueDate
+          ? this.t('errors.task-dates-invalid')
+          : null;
+      return {
+        followUp: this.isFollowUp() && !this.origin() ? this.t('form.followUpError') : null,
+        projectId: value.projectId ? null : this.t('form.projectError'),
+        type: value.type ? null : this.t('validation.choose'),
+        priority: value.priority ? null : this.t('validation.choose'),
+        startDate,
+        dueDate,
+        phase: null,
+        dueTime:
+          !adding && trip && value.dueTime && !TIME.test(value.dueTime)
+            ? this.t('validation.time')
+            : null,
+        location:
+          !adding && trip ? this.checks.optionalText(value.location, TEXT_LIMITS.location) : null,
+        assigneeIds:
+          engineer && value.assigneeIds.length === 0 ? this.t('actions.chooseOneOrMore') : null,
+        estimateHours:
+          engineer && this.checks.number(value.estimateHours, 0.5, 200, true)
+            ? this.t('form.estimateError')
+            : null,
+        title: this.checks.text(value.title, TEXT_LIMITS.title),
+        description: this.checks.text(value.description, TEXT_LIMITS.description),
+        tags: !adding && this.tagList() === null ? this.t('errors.tags-invalid') : null,
+      };
+    }),
+  );
+  /**
+   * "Save & add another" is for a plain new task only: not when editing, following up a Done
+   * task or duplicating one.
+   */
+  protected readonly canAddAnother = computed(
+    () => !this.isEdit() && !this.isFollowUp() && !this.copy() && !this.followUp(),
+  );
+  /** After "Save & add another": which task was just created, shown in the emptied form. */
+  protected readonly addedNext = signal<string | null>(null);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
     // When editing, fill the form with the task.
@@ -224,13 +343,15 @@ export class TaskFormPage implements HasUnsavedChanges {
         priority: task.priority,
         mainClientId: '',
         projectId: task.projectId,
+        startDate: task.startDate ?? '',
         dueDate: task.dueDate ?? '',
+        phase: task.phase ?? '',
         dueTime: task.dueTime ?? '',
         location: task.location ?? '',
         tags: task.tags.join(', '),
         requirementId: task.requirementId ?? '',
-        recurrence: task.recurrence,
-        assigneeId: '',
+        recurrence: task.parentId !== null ? 'none' : task.recurrence,
+        assigneeIds: [],
         estimateHours:
           (task.estimateMinutes ?? untracked(this.store.settings).defaultEstimateMinutes) / 60,
       });
@@ -241,6 +362,13 @@ export class TaskFormPage implements HasUnsavedChanges {
       const id = this.copy();
       if (!id || this.isEdit()) return;
       untracked(() => this.copyFrom(id));
+    });
+
+    // A phase belongs to the project: one the chosen project doesn't have is dropped.
+    effect(() => {
+      const phases = this.phaseOptions();
+      const phase = this.form.controls.phase;
+      if (phase.value && !phases.includes(phase.value)) phase.setValue('');
     });
 
     // A requirement belongs to one project: another project drops it.
@@ -263,29 +391,16 @@ export class TaskFormPage implements HasUnsavedChanges {
       });
     });
 
-    effect(() => {
-      const engineer = this.form.controls.assigneeId;
-      engineer.setValidators(this.needsEngineer() ? Validators.required : null);
-      engineer.updateValueAndValidity();
-    });
-
-    // A trip needs its day.
-    effect(() => {
-      const date = this.form.controls.dueDate;
-      date.setValidators(this.isTrip() ? Validators.required : null);
-      date.updateValueAndValidity();
-    });
-
     // Another project or type can't keep someone who can't be given it (not on the team, or not
     // the role the type is done by); a team with a single person suggests that one.
     effect(() => {
       if (!this.needsEngineer()) return;
       const { team, others } = this.engineerChoices();
-      const engineer = this.form.controls.assigneeId;
-      if (engineer.value && ![...team, ...others].some((item) => item.id === engineer.value)) {
-        engineer.setValue('');
-      }
-      if (!engineer.value && team.length === 1) engineer.setValue(team[0].id);
+      const people = this.form.controls.assigneeIds;
+      const allowed = new Set([...team, ...others].map((item) => item.id));
+      const kept = people.value.filter((id) => allowed.has(id));
+      if (kept.length !== people.value.length) people.setValue(kept);
+      if (kept.length === 0 && team.length === 1) people.setValue([team[0].id]);
     });
 
     // Choosing another main client drops a project that isn't theirs.
@@ -311,8 +426,9 @@ export class TaskFormPage implements HasUnsavedChanges {
   }
 
   /**
-   * Starts from another task's details: everything but who has it and what happened to it.
-   * Archived master data isn't offered for new tasks, so those fields keep the form's own value.
+   * Starts from another task's required details (the optional ones are added after saving, like
+   * on any new task). Archived master data isn't offered for new tasks, so those fields keep the
+   * form's own value.
    */
   private copyFrom(id: string): void {
     const source = this.store.task(id);
@@ -328,12 +444,8 @@ export class TaskFormPage implements HasUnsavedChanges {
       priority: keepIfActive(this.store.priorities(), source.priority) ?? priority.value,
       mainClientId: '',
       projectId: project?.id ?? '',
-      // A past due date can't be used again; the time and place can.
+      // A trip's date (the only date asked while adding); a past one can't be used again.
       dueDate: source.dueDate && source.dueDate >= this.today ? source.dueDate : '',
-      dueTime: source.dueTime ?? '',
-      location: source.location ?? '',
-      tags: source.tags.join(', '),
-      recurrence: source.recurrence,
     });
     this.form.markAsDirty();
   }
@@ -348,14 +460,15 @@ export class TaskFormPage implements HasUnsavedChanges {
     this.followUpId.set(id);
     const original = this.store.task(id);
     if (!original) return;
-    const { title, assigneeId } = this.form.controls;
+    const { title, assigneeIds } = this.form.controls;
     // Archived master data and deactivated engineers can't go on a new task: those keep the
     // form's own value (or are left for the user to choose).
     const { type, priority } = this.form.controls;
     const keepIfActive = (list: readonly { id: string; active: boolean }[], id: string | null) =>
       list.find((item) => item.id === id && item.active)?.id;
     const project = this.store.activeProjects().find((item) => item.id === original.projectId);
-    const engineer = this.store.engineers().find((item) => item.id === original.assigneeId);
+    const active = new Set(this.store.activeUsers().map((user) => user.id));
+    const people = original.assigneeIds.filter((id) => active.has(id));
     this.form.patchValue({
       title: title.value.trim()
         ? title.value
@@ -365,15 +478,30 @@ export class TaskFormPage implements HasUnsavedChanges {
       // The same project, so the list shows every project again.
       mainClientId: '',
       projectId: project?.id ?? '',
-      // An Admin's follow-up goes straight to an engineer: suggest whoever did the original (if
+      // An Admin's follow-up goes straight to people: suggest whoever did the original (if
       // they're still on the project's team, which the effect above checks).
-      assigneeId:
-        this.needsEngineer() && !assigneeId.value ? (engineer?.id ?? '') : assigneeId.value,
+      assigneeIds:
+        this.needsEngineer() && assigneeIds.value.length === 0 ? people : assigneeIds.value,
     });
   }
 
-  protected showError(control: AbstractControl): boolean {
-    return control.invalid && (control.touched || this.submitted());
+  /** The people chosen for an Admin's new task. */
+  protected readonly chosenPeople = computed(() => this.value().assigneeIds);
+
+  /** The choices, each with how many active tasks the person has. */
+  protected readonly engineerPickerOptions = computed<AssigneeOptions>(() => {
+    const { team, others } = this.engineerChoices();
+    const option = (person: User) => ({
+      id: person.id,
+      label: this.engineerLabel(person.id, person.name),
+    });
+    return { team: team.map(option), others: others.map(option) };
+  });
+
+  protected pickPeople(ids: string[]): void {
+    this.form.controls.assigneeIds.setValue(ids);
+    this.form.controls.assigneeIds.markAsDirty();
+    this.check.edited('assigneeIds');
   }
 
   protected engineerLabel(engineerId: string, name: string): string {
@@ -386,27 +514,34 @@ export class TaskFormPage implements HasUnsavedChanges {
     return back ? ['/tasks', back] : ['/tasks'];
   }
 
-  protected async save(): Promise<void> {
-    this.submitted.set(true);
-    const tags = this.tagList();
-    if (this.form.invalid || !tags || (this.isFollowUp() && !this.origin())) {
-      this.form.markAllAsTouched();
-      return;
-    }
+  /**
+   * Saves the task. `addAnother` (a plain new task only) stays on the form and empties it for the
+   * next task, keeping the project, type, priority, assignee and estimate.
+   */
+  protected async save(addAnother = false): Promise<void> {
+    this.addedNext.set(null);
+    const adding = this.adding();
+    const tags = adding ? [] : this.tagList();
+    if (!this.check.submit() || !tags) return;
     const value = this.form.getRawValue();
+    // While adding, only a trip's date is asked; the optional details come when editing.
+    const optional = <T>(given: T, none: T): T => (adding ? none : given);
     const fields: TaskInput = {
       title: value.title,
       description: value.description,
       type: value.type,
       priority: value.priority,
       projectId: value.projectId,
-      dueDate: value.dueDate || null,
+      dueDate: adding && !this.isTrip() ? null : value.dueDate || null,
+      // Trips have a day, not a range.
+      startDate: this.isTrip() ? null : optional(value.startDate || null, null),
+      phase: optional(value.phase || null, null),
       // Kept for trips only (the API drops them for the other types).
-      dueTime: value.dueTime || null,
-      location: value.location || null,
+      dueTime: optional(value.dueTime || null, null),
+      location: optional(value.location || null, null),
       tags,
-      requirementId: value.requirementId || null,
-      recurrence: value.recurrence,
+      requirementId: optional(value.requirementId || null, null),
+      recurrence: this.isSubtask() ? 'none' : optional(value.recurrence, 'none'),
     };
 
     this.saving.set(true);
@@ -417,16 +552,47 @@ export class TaskFormPage implements HasUnsavedChanges {
         ? await this.store.updateTask(id, fields)
         : await this.store.createTask({
             ...fields,
-            assigneeId: value.assigneeId || null,
+            assigneeIds: this.needsEngineer() ? value.assigneeIds : [],
             estimateMinutes: this.needsEngineer() ? Number(value.estimateHours) * 60 : null,
             followUpOf: this.origin()?.id ?? null,
           });
+      if (addAnother && !id) {
+        this.startNext(`${task.id} · ${task.title}`);
+        return;
+      }
       this.saved.set(true);
       await this.router.navigate(['/tasks', task.id]);
     } catch (error) {
-      this.error.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      const pinned = this.check.refuseFrom(error, TASK_FIELDS, message);
+      this.error.set(pinned ? null : message);
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /**
+   * Empties the form for the next task, keeping where it goes and how it's set up, and puts the
+   * cursor in the first emptied field (a trip's date, otherwise the title). Nothing typed yet, so
+   * leaving doesn't ask.
+   */
+  private startNext(added: string): void {
+    this.form.patchValue({
+      title: '',
+      description: '',
+      startDate: '',
+      dueDate: '',
+      dueTime: '',
+      location: '',
+      tags: '',
+      requirementId: '',
+      recurrence: 'none',
+    });
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+    this.check.reset();
+    this.addedNext.set(this.t('validation.addedNext', { name: added }));
+    const first = this.isTrip() ? '#task-due' : '#task-title';
+    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>(first)?.focus());
   }
 }

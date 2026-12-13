@@ -41,8 +41,8 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
         return types.GetValueOrDefault(typeId);
     }
 
-    /// <summary>Who does tasks of this type (engineers unless the type says otherwise).</summary>
-    public async Task<string> DoneByAsync(string typeId) => (await TypeAsync(typeId))?.DoneBy ?? Roles.Engineer;
+    /// <summary>Who does tasks of this type: 'engineer' (tasks.work) unless it says 'tech-support' (trips.work).</summary>
+    public async Task<string> DoneByAsync(string typeId) => (await TypeAsync(typeId))?.DoneBy ?? Roles.DoneByWorkers;
 
     public async Task<Project?> ProjectAsync(string? projectId)
     {
@@ -67,7 +67,7 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
 
     /// <summary>Tasks with everything the frontend's Task holds (tracked).</summary>
     public IQueryable<TaskItem> Tasks => db.Tasks
-        .Include(t => t.Request).Include(t => t.Tags).Include(t => t.Checklist).Include(t => t.Links)
+        .Include(t => t.Request).Include(t => t.Assignees).Include(t => t.Tags).Include(t => t.Checklist).Include(t => t.Links)
         .Include(t => t.Watchers).Include(t => t.Attachments)
         .AsSplitQuery();
 
@@ -81,7 +81,7 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
     }
 
     public Task<List<TaskActivity>> ActivityOfAsync(string taskId) =>
-        db.TaskActivities.Include(a => a.Mentions).Where(a => a.TaskId == taskId).OrderBy(a => a.At).ToListAsync();
+        db.TaskActivities.Include(a => a.Mentions).Include(a => a.Assignees).Where(a => a.TaskId == taskId).OrderBy(a => a.At).ToListAsync();
 
     public async Task<List<string>> ActionsAsync(TaskItem task, User actor)
     {
@@ -98,12 +98,15 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
         return (actor, task);
     }
 
-    /// <summary>An active person of the role the type needs, or "engineer-required"/"tech-support-required".</summary>
+    /// <summary>
+    /// An active person whose role does the type (tasks.work, or trips.work for trips), or
+    /// "engineer-required"/"tech-support-required".
+    /// </summary>
     public async Task<User> RequirePersonAsync(string? userId, string typeId)
     {
         var doneBy = await DoneByAsync(typeId);
-        var person = (await UsersAsync()).FirstOrDefault(u => u.Id == userId && u.RoleCode == doneBy && u.IsActive);
-        return person ?? throw new ApiException(doneBy == Roles.TechSupport ? "tech-support-required" : "engineer-required");
+        var person = (await UsersAsync()).FirstOrDefault(u => u.Id == userId && u.IsActive && TaskRules.DoesType(u, doneBy));
+        return person ?? throw new ApiException(doneBy == Roles.DoneByTrips ? "tech-support-required" : "engineer-required");
     }
 
     public async Task<bool> IsAssignableAsync(User person, string typeId, string projectId, string? createdById, User actor) =>
@@ -122,9 +125,51 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
         return ($"IST-{number}", number);
     }
 
-    /// <summary>The engineer's task in progress, other than <paramref name="exceptId"/>.</summary>
-    public Task<TaskItem?> TaskInProgressAsync(string assigneeId, string exceptId) =>
-        Tasks.FirstOrDefaultAsync(t => t.Id != exceptId && t.AssigneeId == assigneeId && t.Status == Statuses.InProgress && t.DeletedAt == null);
+    /// <summary>The person's task in progress (any task they're on), other than <paramref name="exceptId"/>.</summary>
+    public Task<TaskItem?> TaskInProgressAsync(string userId, string exceptId) =>
+        Tasks.FirstOrDefaultAsync(t => t.Id != exceptId && t.Assignees.Any(a => a.UserId == userId) &&
+                                       t.Status == Statuses.InProgress && t.DeletedAt == null);
+
+    /// <summary>
+    /// The first other task in progress of anyone on <paramref name="task"/> (the actor first, if
+    /// they're on it), with whose it is.
+    /// </summary>
+    public async Task<TaskItem?> BusyTaskOfPeopleAsync(TaskItem task, string? first = null)
+    {
+        var people = task.AssigneeIds();
+        if (first is not null && people.Remove(first)) people.Insert(0, first);
+        foreach (var userId in people)
+            if (await TaskInProgressAsync(userId, task.Id) is { } busy) return busy;
+        return null;
+    }
+
+    /// <summary>
+    /// The people a task is given (approving, creating, subtasks, reassigning, adding people):
+    /// duplicates dropped, order kept; at least one and at most TaskRules.MaxAssignees. Everyone
+    /// not already on the task must be able to have it (see RequirePersonAsync and
+    /// RequireAssignableAsync); those already on it aren't checked again.
+    /// </summary>
+    public async Task<List<string>> RequireAssigneesAsync(IEnumerable<string?>? ids, TaskItem task, User actor)
+    {
+        var list = (ids ?? []).Where(id => !string.IsNullOrEmpty(id)).Select(id => id!).Distinct().ToList();
+        if (list.Count == 0) throw new ApiException("assignee-required");
+        if (list.Count > TaskRules.MaxAssignees)
+            throw ApiException.With("too-many-assignees", "max", TaskRules.MaxAssignees.ToString());
+        foreach (var id in list.Where(id => !task.HasAssignee(id)))
+        {
+            var person = await RequirePersonAsync(id, task.TypeId);
+            await RequireAssignableAsync(person, task.TypeId, task.ProjectId, task.CreatedById, actor);
+        }
+        return list;
+    }
+
+    /// <summary>Puts someone on the task (not confirmed yet).</summary>
+    public void AddAssignee(TaskItem task, string userId, User actor) =>
+        task.Assignees.Add(new TaskAssignee
+        {
+            TaskId = task.Id, UserId = userId, AddedAt = time.UtcNow, AddedById = actor.Id,
+            Seq = task.Assignees.Count == 0 ? 1 : task.Assignees.Max(a => a.Seq) + 1,
+        });
 
     /// <summary>Stops the countdown, adding the working time since it started.</summary>
     public async Task StopTimerAsync(TaskItem task)
@@ -170,7 +215,8 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
                 questionAuthor = await db.TaskActivities.Where(a => a.Id == entry.QuestionId).Select(a => a.ActorId).FirstOrDefaultAsync();
             }
             var mentions = entry.Mentions.Select(m => m.UserId).ToList();
-            await NotifyAsync(NotificationRules.For(entry, subject, everyone, mentions, questionAuthor), "task", subject.Id, subject.Title, entry.ActorId);
+            var team = await TeamAsync(subject.ProjectId);
+            await NotifyAsync(NotificationRules.For(entry, subject, everyone, mentions, questionAuthor, team), "task", subject.Id, subject.Title, entry.ActorId);
         }
         await db.SaveChangesAsync();
         return await ChangeAsync(task, added, others);

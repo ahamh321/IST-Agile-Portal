@@ -8,7 +8,7 @@ import {
   TaskActivity,
   User,
 } from './models';
-import { canManage } from './task-workflow';
+import { ProjectTeam, canManage, canSee, isAssignee } from './task-workflow';
 
 /** A notification before it gets an id and a timestamp. */
 export interface NotificationDraft {
@@ -20,14 +20,16 @@ export interface NotificationDraft {
 
 /**
  * Who hears about an activity entry: the notification rules, in one place. "The assignee" is
- * whoever has the task: the engineer, or the Tech Support member going on a trip.
+ * everyone on the task (Task.assigneeIds): the engineers, or the Tech Support members going on a
+ * trip. A shared task notifies each of them, as a single assignee was.
  *
  * | Event                         | Notified                                              |
  * | ----------------------------- | ----------------------------------------------------- |
  * | Tech Support submits a task   | every Admin                                           |
  * | approved / Admin creates      | the creator (approved) and the assignee (assigned)    |
  * | rejected                      | the creator                                           |
- * | reassigned                    | the new assignee and the previous one                 |
+ * | reassigned                    | the people added and the people taken off             |
+ * | people added / taken off      | the people added ("assigned") and taken off ("removed")|
  * | assignee confirms and starts  | the creator (not when it waits on hold)               |
  * | question asked                | the creator and every Admin                           |
  * | question answered             | the assignee who asked                                |
@@ -52,6 +54,8 @@ export function notificationsFor(
   task: Task,
   activity: readonly TaskActivity[],
   users: readonly User[],
+  /** The task's project: watchers who can no longer see the task hear nothing more of it. */
+  project: ProjectTeam,
 ): NotificationDraft[] {
   const drafts: NotificationDraft[] = [];
   const admins = managers(users);
@@ -73,25 +77,41 @@ export function notificationsFor(
       // The next occurrence of a recurring task: back to its assignee, or to the Admins to
       // approve when it couldn't go back.
       if (entry.relatedTaskId) {
-        if (task.assigneeId) add([task.assigneeId], 'task-assigned');
+        if (task.assigneeIds.length > 0) add(task.assigneeIds, 'task-assigned');
         else add(admins, 'task-submitted');
         break;
       }
-      // Tech Support's tasks wait for an Admin; an Admin's own tasks are assigned straight away.
-      if (users.find((user) => user.id === creator)?.role === 'tech-support') {
-        add(admins, 'task-submitted');
+      // Tasks from people who don't manage tasks wait for a Manager; a Manager's own tasks are
+      // assigned straight away.
+      {
+        const author = users.find((user) => user.id === creator);
+        if (author && !canManage(author)) add(admins, 'task-submitted');
       }
       break;
     case 'approved':
-      add([entry.assigneeId], 'task-assigned');
-      add([creator], 'task-approved', { assigneeId: entry.assigneeId });
+      add(entry.assigneeIds, 'task-assigned');
+      add([creator], 'task-approved', { assigneeId: entry.assigneeIds[0] ?? null });
       break;
     case 'rejected':
       add([creator], 'task-rejected', { text: entry.text });
       break;
-    case 'reassigned':
-      add([entry.assigneeId], 'task-assigned');
-      add([entry.previousAssigneeId], 'task-unassigned', { assigneeId: entry.assigneeId });
+    case 'reassigned': {
+      // The whole set is replaced: whoever stays hears nothing.
+      const before = entry.previousAssigneeIds;
+      add(
+        entry.assigneeIds.filter((id) => !before.includes(id)),
+        'task-assigned',
+      );
+      add(
+        before.filter((id) => !entry.assigneeIds.includes(id)),
+        'task-unassigned',
+        { assigneeId: entry.assigneeIds[0] ?? null },
+      );
+      break;
+    }
+    case 'assignees-changed':
+      add(entry.assigneeIds, 'task-assigned');
+      add(entry.previousAssigneeIds, 'task-removed');
       break;
     case 'confirmed':
       // Confirmed while busy, it waits on hold: the creator hears once it's put in progress.
@@ -111,10 +131,10 @@ export function notificationsFor(
       break;
     case 'comment':
       add(entry.mentionIds ?? [], 'mentioned', { text: entry.text });
-      add([creator, task.assigneeId], 'comment-added', { text: entry.text });
+      add([creator, ...task.assigneeIds], 'comment-added', { text: entry.text });
       break;
     case 'updated':
-      add([task.assigneeId], 'task-updated');
+      add(task.assigneeIds, 'task-updated');
       break;
     case 'hold-requested':
       add(admins, 'hold-requested', { text: entry.text });
@@ -123,31 +143,37 @@ export function notificationsFor(
       add(admins, 'resume-requested');
       break;
     case 'request-declined':
-      add([task.assigneeId], 'request-declined', { text: entry.text });
+      add(task.assigneeIds, 'request-declined', { text: entry.text });
       break;
     case 'paused':
     case 'hold-approved':
       // On hold only because the Admin started another task: the assignee hears about that one.
       if (!entry.relatedTaskId) {
-        add([task.assigneeId, creator], 'task-on-hold', { text: entry.text });
+        add([...task.assigneeIds, creator], 'task-on-hold', { text: entry.text });
       }
       break;
     case 'resumed':
     case 'resume-approved':
-      add([task.assigneeId, creator], 'task-resumed');
+      add([...task.assigneeIds, creator], 'task-resumed');
       break;
     case 'subtask-added':
-      add([task.assigneeId], 'subtask-added');
+      add(task.assigneeIds, 'subtask-added');
       break;
     case 'subtask-completed':
-      add([task.assigneeId, creator], 'subtask-completed');
+      add([...task.assigneeIds, creator], 'subtask-completed');
       break;
     default: // follow-ups are new tasks, covered by 'created'; the rest notify nobody
       break;
   }
   const forWatchers = WATCHED[entry.type];
   if (forWatchers && !(entry.type === 'paused' && entry.relatedTaskId)) {
-    add(task.watcherIds, forWatchers, { text: entry.text });
+    // Someone reassigned away or taken off the team may still be watching: only those who can
+    // still see the task hear about it (its text included).
+    const watchers = task.watcherIds.filter((id) => {
+      const user = users.find((candidate) => candidate.id === id);
+      return user !== undefined && canSee(task, user, project);
+    });
+    add(watchers, forWatchers, { text: entry.text });
   }
   return drafts;
 }
@@ -259,7 +285,7 @@ export function dueReminders(
   for (const task of tasks) {
     const due = task.dueDate;
     const active = ['assigned', 'in-progress', 'on-hold'].includes(task.status);
-    if (!due || !active || task.assigneeId !== user.id) continue;
+    if (!due || !active || !isAssignee(task, user)) continue;
     const type: NotificationType | null =
       due < today ? 'task-overdue' : due <= tomorrow ? 'task-due-soon' : null;
     if (!type || already(type, task.id, due)) continue;
@@ -273,9 +299,9 @@ function managers(users: readonly User[]): string[] {
   return users.filter((user) => canManage(user)).map((user) => user.id);
 }
 
-/** When a task is deleted: its creator and its assignee hear about it (not the person deleting). */
+/** When a task is deleted: its creator and its assignees hear about it (not the person deleting). */
 export function deletionNotifications(task: Task, actorId: string): NotificationDraft[] {
-  return [...new Set([task.createdById, task.assigneeId])]
-    .filter((userId): userId is string => userId !== null && userId !== actorId)
+  return [...new Set([task.createdById, ...task.assigneeIds])]
+    .filter((userId) => userId !== actorId)
     .map((userId) => ({ userId, type: 'task-deleted', assigneeId: null, text: null }));
 }

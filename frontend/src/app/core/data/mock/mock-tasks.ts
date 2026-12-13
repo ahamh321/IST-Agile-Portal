@@ -1,4 +1,5 @@
 import { addDays, parseDateValue, toDateKey, todayKey } from '../../dates';
+import { doesTasksFor } from '../../permissions';
 import { TEXT_LIMITS, cleanTags } from '../../limits';
 import { Task, TaskActivity, User } from '../../models';
 import { deletionNotifications } from '../../notifications';
@@ -9,6 +10,8 @@ import {
   canManage,
   canSee,
   isActive,
+  isFinal,
+  isStarted,
   openQuestions,
   openSubtasks,
   trackerAction,
@@ -34,6 +37,7 @@ import {
   validDueDate,
   validEstimate,
   validTime,
+  optionalDay,
 } from './validation';
 
 /** How long a deleted task can still be put back by whoever deleted it: 10 minutes. */
@@ -50,6 +54,8 @@ const EDITABLE_FIELDS = [
   'location',
   'requirementId',
   'recurrence',
+  'startDate',
+  'phase',
 ] as const satisfies readonly (keyof TaskInput & keyof Task)[];
 
 /** What the validated form gives a task. */
@@ -80,6 +86,7 @@ export class MockTasks implements Pick<
   | 'declineRequest'
   | 'complete'
   | 'reassign'
+  | 'setAssignees'
   | 'comment'
   | 'ask'
   | 'answer'
@@ -106,7 +113,8 @@ export class MockTasks implements Pick<
       ...fields,
       status: 'pending-approval',
       createdById: actor.id,
-      assigneeId: null,
+      assigneeIds: [],
+      confirmedIds: [],
       rejectionReason: null,
       followUpOf: original ? { id: original.id, title: original.title, deleted: false } : null,
       estimateMinutes: null,
@@ -118,15 +126,14 @@ export class MockTasks implements Pick<
     };
     const added = [this.journal.entry(task, 'created', actor)];
     if (canManage(actor)) {
-      // Tasks (and follow-ups) created by an Admin skip approval, so they go straight to someone.
-      const assignee = this.access.requirePerson(input.assigneeId, task);
-      this.access.requireAssignable(assignee, task, actor);
+      // Tasks (and follow-ups) created by an Admin skip approval, so they go straight to people.
+      const people = this.access.requireAssignees(input.assigneeIds, task, actor);
       task.status = 'assigned';
-      task.assigneeId = assignee.id;
+      task.assigneeIds = people;
       task.estimateMinutes = validEstimate(
         input.estimateMinutes ?? this.db.data.settings.defaultEstimateMinutes,
       );
-      added.push(this.journal.entry(task, 'approved', actor, { assigneeId: assignee.id }));
+      added.push(this.journal.entry(task, 'approved', actor, { assigneeIds: [...people] }));
     }
     if (original) {
       added.push(this.journal.entry(original, 'follow-up', actor, { relatedTaskId: task.id }));
@@ -142,17 +149,20 @@ export class MockTasks implements Pick<
     const changedFields: (keyof Task)[] = EDITABLE_FIELDS.filter(
       (field) => task[field] !== fields[field],
     );
-    if (fields.tags.join('\n') !== task.tags.join('\n')) changedFields.push('tags');
+    // Tags ignore case (as in the database), so a change of case alone isn't one.
+    const tagKey = (tags: readonly string[]) => tags.join('\n').toLowerCase();
+    if (tagKey(fields.tags) !== tagKey(task.tags)) changedFields.push('tags');
     if (changedFields.length === 0) return this.journal.unchanged(task);
-    // An assigned task keeps its assignee, who has to fit its new type and project too.
-    const assignee = this.db.data.users.find((user) => user.id === task.assigneeId);
+    // An active task keeps its people, who all have to fit its new type and project too.
     const moved = changedFields.includes('projectId') || changedFields.includes('type');
-    if (assignee && isActive(task) && moved) {
+    if (isActive(task) && moved) {
       const next = { ...task, ...fields };
-      if (this.access.doneBy(next.type) !== assignee.role) {
-        throw new PortalApiError('type-assignee-mismatch', { name: assignee.name });
+      for (const assignee of this.usersOf(task.assigneeIds)) {
+        if (!doesTasksFor(assignee, this.access.doneBy(next.type))) {
+          throw new PortalApiError('type-assignee-mismatch', { name: assignee.name });
+        }
+        this.access.requireAssignable(assignee, next, actor);
       }
-      this.access.requireAssignable(assignee, next, actor);
     }
     Object.assign(task, fields);
     task.updatedAt = new Date().toISOString();
@@ -163,7 +173,7 @@ export class MockTasks implements Pick<
 
   /**
    * Deletes the task, keeping it (with its timeline and files) for RESTORE_WINDOW_MS so its
-   * deleter can undo. Its creator and assignee are told.
+   * deleter can undo. Its creator and assignees are told.
    */
   async deleteTask(taskId: string): Promise<void> {
     await this.db.delay();
@@ -205,8 +215,23 @@ export class MockTasks implements Pick<
     if (!entry || (entry.deletedById !== actor.id && !canManage(actor))) {
       throw new PortalApiError('restore-expired');
     }
-    data.trash.splice(index, 1);
     const { task } = entry;
+    // A subtask comes back only under an open parent: a Done one can't have open subtasks.
+    if (task.parentId !== null && !isFinal(task)) {
+      const parent = data.tasks.find((item) => item.id === task.parentId);
+      if (!parent || isFinal(parent)) throw new PortalApiError('restore-parent-closed');
+    }
+    // Someone on it was deactivated meanwhile: they can't be given work any more.
+    if (isActive(task)) {
+      const gone = this.usersOf(task.assigneeIds).find((user) => !user.active);
+      if (gone) throw new PortalApiError('restore-assignee-inactive', { name: gone.name });
+    }
+    data.trash.splice(index, 1);
+    // Someone on it started another task meanwhile: this one waits on hold.
+    if (task.status === 'in-progress' && this.busyTaskOfPeople(task)) {
+      this.stopTimer(task);
+      task.status = 'on-hold';
+    }
     data.tasks.push(task);
     data.activity.push(...entry.activity);
     Object.assign(data.files, entry.files);
@@ -220,13 +245,16 @@ export class MockTasks implements Pick<
   async approve(taskId: string, input: ApprovalInput): Promise<TaskChange> {
     await this.db.delay();
     const { actor, task } = this.access.authorize('approve', taskId);
-    const assignee = this.access.requirePerson(input.assigneeId, task);
-    this.access.requireAssignable(assignee, task, actor);
+    const people = this.access.requireAssignees(input.assigneeIds, task, actor);
     const priority = this.validPriority(input.priority, task.priority);
     const dueDate =
       input.dueDate === task.dueDate
         ? validDueDate(input.dueDate)
         : futureDueDate(input.dueDate, todayKey());
+    // The start date stays on or before the due date.
+    if (task.startDate && dueDate && task.startDate > dueDate) {
+      throw new PortalApiError('task-dates-invalid');
+    }
     if (!dueDate && this.access.doneBy(task.type) === 'tech-support') {
       throw new PortalApiError('date-required');
     }
@@ -235,14 +263,15 @@ export class MockTasks implements Pick<
     if (task.priority !== priority) changedFields.push('priority');
     if (task.dueDate !== dueDate) changedFields.push('dueDate');
     task.status = 'assigned';
-    task.assigneeId = assignee.id;
+    task.assigneeIds = people;
+    task.confirmedIds = [];
     task.priority = priority;
     task.dueDate = dueDate;
     task.estimateMinutes = estimate;
     task.updatedAt = new Date().toISOString();
     return this.journal.commit(task, [
       this.journal.entry(task, 'approved', actor, {
-        assigneeId: assignee.id,
+        assigneeIds: [...people],
         changedFields: changedFields.length > 0 ? changedFields : null,
       }),
     ]);
@@ -254,6 +283,8 @@ export class MockTasks implements Pick<
     const text = requireText(reason, 'reason-required', TEXT_LIMITS.note);
     task.status = 'rejected';
     task.rejectionReason = text;
+    // A rejected task will never be done: it leaves its sprint for good.
+    task.sprintId = null;
     task.updatedAt = new Date().toISOString();
     return this.journal.commit(task, [this.journal.entry(task, 'rejected', actor, { text })]);
   }
@@ -324,27 +355,16 @@ export class MockTasks implements Pick<
     return this.run('complete', taskId, note);
   }
 
-  async reassign(taskId: string, assigneeId: string): Promise<TaskChange> {
+  async reassign(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange> {
     await this.db.delay();
     const { actor, task } = this.access.authorize('reassign', taskId);
-    const assignee = this.access.requirePerson(assigneeId, task);
-    if (assignee.id === task.assigneeId) {
-      throw new PortalApiError('already-assigned', { name: assignee.name });
-    }
-    this.access.requireAssignable(assignee, task, actor);
-    const previousAssigneeId = task.assigneeId;
-    // The new assignee has to confirm they received it; their confirmation restarts the timer.
-    this.stopTimer(task);
-    task.status = 'assigned';
-    task.assigneeId = assignee.id;
-    task.request = null;
-    task.updatedAt = new Date().toISOString();
-    return this.journal.commit(task, [
-      this.journal.entry(task, 'reassigned', actor, {
-        assigneeId: assignee.id,
-        previousAssigneeId,
-      }),
-    ]);
+    return this.changePeople(actor, task, assigneeIds, 'reassigned');
+  }
+
+  async setAssignees(taskId: string, assigneeIds: readonly string[]): Promise<TaskChange> {
+    await this.db.delay();
+    const { actor, task } = this.access.authorize('assignees', taskId);
+    return this.changePeople(actor, task, assigneeIds, 'assignees-changed');
   }
 
   async comment(
@@ -422,12 +442,22 @@ export class MockTasks implements Pick<
     }
   }
 
+  /**
+   * The actor received it. The first confirmation starts it: In Progress, unless someone on it
+   * already has a task in progress (one per person), then it waits on hold for an Admin. Later
+   * confirmations are only recorded.
+   */
   private confirmReceipt(actor: User, task: Task): TaskChange {
     const now = new Date().toISOString();
-    // One task in progress per person: when they're busy, this one waits on hold for an Admin.
-    const busy = this.taskInProgress(actor.id, task.id);
-    task.status = busy ? 'on-hold' : 'in-progress';
-    task.workStartedAt = busy ? null : now; // the countdown starts
+    let busy: Task | undefined;
+    if (task.status === 'assigned') {
+      busy = this.busyTaskOfPeople(task, actor.id);
+      task.status = busy ? 'on-hold' : 'in-progress';
+      task.workStartedAt = busy ? null : now; // the countdown starts
+    }
+    task.confirmedIds = task.assigneeIds.filter(
+      (id) => id === actor.id || task.confirmedIds.includes(id),
+    );
     task.updatedAt = now;
     return this.journal.commit(task, [
       this.journal.entry(task, 'confirmed', actor, { relatedTaskId: busy?.id ?? null }),
@@ -467,21 +497,42 @@ export class MockTasks implements Pick<
    * approval like a new task. Its checklist starts unticked.
    */
   private nextOccurrence(task: Task, actor: User): Task | null {
-    if (task.recurrence === 'none' || !task.dueDate) return null;
+    if (task.recurrence === 'none' || !task.dueDate || task.parentId) return null;
+    // The next date after this one that isn't already past (a task finished late doesn't start
+    // its next copy overdue). Months count from this date, so the 31st stays the 31st where the
+    // month has one.
     const due = parseDateValue(task.dueDate);
-    const nextDue = task.recurrence === 'weekly' ? addDays(due, 7) : addMonths(due, 1);
-    const assignee = this.db.data.users.find((user) => user.id === task.assigneeId);
-    const keeps =
-      assignee !== undefined &&
-      this.access.doneBy(task.type) === assignee.role &&
-      this.access.isAssignable(assignee, task, actor);
+    const step = (count: number) =>
+      task.recurrence === 'weekly' ? addDays(due, 7 * count) : addMonths(due, count);
+    const today = todayKey();
+    let count = 1;
+    let nextDue = step(count);
+    while (toDateKey(nextDue) < today) nextDue = step(++count);
+    // The people who can still have it keep it; with nobody left it waits for approval.
+    const keeps = this.usersOf(task.assigneeIds)
+      .filter(
+        (person) =>
+          doesTasksFor(person, this.access.doneBy(task.type)) &&
+          this.access.isAssignable(person, task, actor),
+      )
+      .map((person) => person.id);
     const now = new Date().toISOString();
     return {
       ...task,
       id: this.db.nextTaskId(),
       dueDate: toDateKey(nextDue),
-      status: keeps ? 'assigned' : 'pending-approval',
-      assigneeId: keeps ? assignee.id : null,
+      // The start moves with the due date, keeping the same lead time.
+      startDate: task.startDate
+        ? toDateKey(
+            addDays(
+              parseDateValue(task.startDate),
+              Math.round((nextDue.getTime() - due.getTime()) / 86_400_000),
+            ),
+          )
+        : null,
+      status: keeps.length > 0 ? 'assigned' : 'pending-approval',
+      assigneeIds: keeps,
+      confirmedIds: [],
       rejectionReason: null,
       followUpOf: null,
       workedMinutes: 0,
@@ -584,6 +635,33 @@ export class MockTasks implements Pick<
       throw new PortalApiError('recurrence-invalid');
     }
     if (recurrence !== 'none' && !dueDate) throw new PortalApiError('recurrence-needs-date');
+    // A subtask doesn't repeat: each new one would keep its parent from ever being done.
+    if (recurrence !== 'none' && current?.parentId) throw new PortalApiError('recurrence-invalid');
+
+    // When work starts (never for trips), not after the due date; may be in the past.
+    const startDate = techSupport
+      ? null
+      : input.startDate === undefined
+        ? (current?.startDate ?? null)
+        : optionalDay(input.startDate, 'invalid-due-date');
+    if (startDate && dueDate && startDate > dueDate) {
+      throw new PortalApiError('task-dates-invalid');
+    }
+    // One of its project's phases; a kept one that the new project lacks is cleared.
+    const projectPhase = (name: string | null | undefined) =>
+      name
+        ? project.phases.find((item) => item.toLowerCase() === name.trim().toLowerCase())
+        : undefined;
+    let phase: string | null;
+    if (input.phase === undefined) {
+      phase = projectPhase(current?.phase) ?? null;
+    } else if (input.phase === null || input.phase.trim() === '') {
+      phase = null;
+    } else {
+      const known = projectPhase(input.phase);
+      if (!known) throw new PortalApiError('phase-invalid');
+      phase = known;
+    }
 
     return {
       title,
@@ -597,14 +675,80 @@ export class MockTasks implements Pick<
       tags,
       requirementId,
       recurrence,
+      startDate,
+      phase,
     };
   }
 
-  private taskInProgress(assigneeId: string, exceptId: string): Task | undefined {
+  /** `userId`'s task in progress (any task they're on), other than `exceptId`. */
+  private taskInProgress(userId: string, exceptId: string): Task | undefined {
     return this.db.data.tasks.find(
       (task) =>
-        task.id !== exceptId && task.assigneeId === assigneeId && task.status === 'in-progress',
+        task.id !== exceptId && task.assigneeIds.includes(userId) && task.status === 'in-progress',
     );
+  }
+
+  /** The first other task in progress of anyone on `task` (`first` is checked first). */
+  private busyTaskOfPeople(task: Task, first?: string): Task | undefined {
+    const people = first
+      ? [first, ...task.assigneeIds.filter((id) => id !== first)]
+      : task.assigneeIds;
+    for (const userId of people) {
+      const busy = this.taskInProgress(userId, task.id);
+      if (busy) return busy;
+    }
+    return undefined;
+  }
+
+  /** The people with these ids, in that order (unknown ids are skipped). */
+  private usersOf(ids: readonly string[]): User[] {
+    return ids
+      .map((id) => this.db.data.users.find((user) => user.id === id))
+      .filter((user): user is User => user !== undefined);
+  }
+
+  /**
+   * The people on an active task become `ids` (reassigning replaces them all, the people dialog
+   * adds and takes off). Those added confirm receipt themselves; those taken off lose their
+   * confirmation and their open request. With nobody confirmed left, a started task goes back to
+   * Assigned and its countdown stops. Someone busy elsewhere can't join a task that stays in
+   * progress: a Manager puts their other task on hold first.
+   */
+  private changePeople(
+    actor: User,
+    task: Task,
+    ids: readonly string[],
+    type: 'reassigned' | 'assignees-changed',
+  ): TaskChange {
+    const people = this.access.requireAssignees(ids, task, actor);
+    const before = [...task.assigneeIds];
+    const added = people.filter((id) => !before.includes(id));
+    const removed = before.filter((id) => !people.includes(id));
+    if (added.length === 0 && removed.length === 0) {
+      if (type === 'assignees-changed') return this.journal.unchanged(task);
+      const name = this.usersOf(people)[0]?.name ?? '';
+      throw new PortalApiError('already-assigned', { name });
+    }
+    const confirmed = task.confirmedIds.filter((id) => !removed.includes(id));
+    const restarts = isStarted(task) && confirmed.length === 0;
+    if (task.status === 'in-progress' && !restarts) {
+      const busy = this.usersOf(added).find((person) => this.taskInProgress(person.id, task.id));
+      if (busy) throw new PortalApiError('assignee-busy', { name: busy.name });
+    }
+    task.assigneeIds = [...before.filter((id) => !removed.includes(id)), ...added];
+    task.confirmedIds = confirmed;
+    if (task.request && removed.includes(task.request.byId)) task.request = null;
+    if (restarts) {
+      this.stopTimer(task);
+      task.status = 'assigned';
+      task.request = null;
+    }
+    task.updatedAt = new Date().toISOString();
+    const entry =
+      type === 'reassigned'
+        ? { assigneeIds: [...task.assigneeIds], previousAssigneeIds: before }
+        : { assigneeIds: added, previousAssigneeIds: removed };
+    return this.journal.commit(task, [this.journal.entry(task, type, actor, entry)]);
   }
 
   private putOnHold(
@@ -621,14 +765,19 @@ export class MockTasks implements Pick<
   }
 
   /**
-   * In progress again, with the countdown running. The assignee works on one task at a time, so
-   * their other task in progress goes on hold; that entry points at this task.
+   * In progress again, with the countdown running. Each person on it works on one task at a time,
+   * so their other task in progress goes on hold (a shared one for all its people); that entry
+   * points at this task.
    */
   private putInProgress(actor: User, task: Task, type: 'resumed' | 'resume-approved'): TaskChange {
     const now = new Date().toISOString();
-    const other = task.assigneeId ? this.taskInProgress(task.assigneeId, task.id) : undefined;
+    const others: Task[] = [];
+    for (const userId of task.assigneeIds) {
+      const other = this.taskInProgress(userId, task.id);
+      if (other && !others.includes(other)) others.push(other);
+    }
     const added: TaskActivity[] = [];
-    if (other) {
+    for (const other of others) {
       this.stopTimer(other);
       other.status = 'on-hold';
       other.request = null;
@@ -640,7 +789,7 @@ export class MockTasks implements Pick<
     task.request = null;
     task.updatedAt = now;
     added.push(this.journal.entry(task, type, actor));
-    return this.journal.commit(task, added, other ? [other] : []);
+    return this.journal.commit(task, added, others);
   }
 
   /** Adds the current run (its working hours only) to the minutes worked and stops the countdown. */

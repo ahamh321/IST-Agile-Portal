@@ -5,13 +5,14 @@ import { Session } from '../../core/session';
 import {
   QUEUES,
   QueueContext,
-  ROLE_QUEUES,
+  queuesFor,
   applyFilters,
   isListed,
   sortTasks,
 } from '../../core/task-filters';
 import { TaskStore } from '../../core/task-store';
-import { canCreateTasks } from '../../core/task-workflow';
+import { canCreateTasks, canManage } from '../../core/task-workflow';
+import { doesTasks } from '../../core/permissions';
 import { TaskBoard } from './task-board';
 import { TaskCalendar } from './task-calendar';
 import { TaskFilterBar } from './task-filter-bar';
@@ -51,7 +52,7 @@ export class TasksPage {
   protected readonly tabs = computed(() => {
     const context = this.context();
     if (!context) return [];
-    return ROLE_QUEUES[context.user.role].map((id) => ({
+    return queuesFor(context.user).map((id) => ({
       id,
       label: this.t(`queues.${id}.label`),
       count: this.listedTasks().filter((task) => QUEUES[id].matches(task, context)).length,
@@ -88,7 +89,11 @@ export class TasksPage {
 
   protected readonly intro = computed(() => {
     const user = this.user();
-    return user ? this.t(`tasks.intro.${user.role}`) : '';
+    if (!user) return '';
+    if (canManage(user)) return this.t('tasks.intro.manager');
+    if (canCreateTasks(user)) return this.t('tasks.intro.tech-support');
+    if (doesTasks(user)) return this.t('tasks.intro.engineer');
+    return this.t('tasks.intro.other-role');
   });
 
   protected readonly canCreate = computed(() => {

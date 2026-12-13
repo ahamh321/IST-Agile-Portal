@@ -1,7 +1,7 @@
 import { Service, computed, signal } from '@angular/core';
 import { PortalApiError } from '../data/portal-api';
 import { parseDateValue } from '../dates';
-import { Role, TaskStatus } from '../models';
+import { TaskStatus } from '../models';
 import { AR } from './translations-ar';
 import { EN, PluralForms, PluralKey, TranslationKey, Translations } from './translations-en';
 
@@ -79,9 +79,9 @@ export class I18n {
     return fill(form, { count, ...params });
   };
 
-  // Task types and priorities are master data with their own names: see TaskStore.labelName().
+  // Task types, priorities and roles are master data with their own names: see
+  // TaskStore.labelName() and TaskStore.roleName().
   readonly status = (value: TaskStatus): string => this.t(`statuses.${value}`);
-  readonly role = (value: Role): string => this.t(`roles.${value}`);
 
   /** "a, b and c" in the current language. */
   readonly list = (items: readonly string[]): string => this.formats().list.format(items);

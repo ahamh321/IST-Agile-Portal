@@ -19,12 +19,13 @@ namespace IstAgilePortal.Api.Controllers;
 public sealed record TaskRequest(
     string? Title, string? Description, string? Type, string? Priority, string? ProjectId, string? DueDate,
     string? DueTime, string? Location, List<string>? Tags, JsonElement RequirementId, string? Recurrence,
-    string? AssigneeId = null, double? EstimateMinutes = null, string? FollowUpOf = null);
+    List<string>? AssigneeIds = null, double? EstimateMinutes = null, string? FollowUpOf = null,
+    JsonElement StartDate = default, JsonElement Phase = default);
 
-public sealed record ApprovalRequest(string? AssigneeId, string? Priority, string? DueDate, double EstimateMinutes);
+public sealed record ApprovalRequest(List<string>? AssigneeIds, string? Priority, string? DueDate, double EstimateMinutes);
 public sealed record ReasonRequest(string? Reason);
 public sealed record NoteRequest(string? Note);
-public sealed record AssigneeRequest(string? AssigneeId);
+public sealed record AssigneesRequest(List<string>? AssigneeIds);
 public sealed record CommentRequest(string? Text, List<string>? MentionIds);
 public sealed record QuestionRequest(string? Question);
 public sealed record AnswerRequest(string? QuestionId, string? Text);
@@ -63,12 +64,11 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         var added = new List<TaskActivity> { work.Entry(task, "created", actor) };
         if (TaskRules.CanManage(actor))
         {
-            var assignee = await work.RequirePersonAsync(input.AssigneeId, task.TypeId);
-            await work.RequireAssignableAsync(assignee, task.TypeId, task.ProjectId, task.CreatedById, actor);
+            var people = await work.RequireAssigneesAsync(input.AssigneeIds, task, actor);
             task.Status = Statuses.Assigned;
-            task.AssigneeId = assignee.Id;
+            foreach (var userId in people) work.AddAssignee(task, userId, actor);
             task.EstimateMinutes = ValidEstimate(input.EstimateMinutes ?? (await work.SettingsAsync()).Minutes);
-            added.Add(work.Entry(task, "approved", actor, e => e.AssigneeId = assignee.Id));
+            added.Add(work.Entry(task, "approved", actor, e => e.SetAssignees(people)));
         }
         Db.Tasks.Add(task);
         if (original is not null)
@@ -85,13 +85,17 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         var fields = await ValidFieldsAsync(input, task);
         var changed = fields.ChangedFrom(task);
         if (changed.Count == 0) return await work.UnchangedAsync(task);
-        var assignee = await work.UserAsync(task.AssigneeId);
         var moved = changed.Contains("projectId") || changed.Contains("type");
-        if (assignee is not null && TaskRules.IsActive(task) && moved)
+        // An active task keeps its people, who all have to fit its new type and project too.
+        if (TaskRules.IsActive(task) && moved)
         {
-            if (await work.DoneByAsync(fields.Type) != assignee.RoleCode)
-                throw ApiException.With("type-assignee-mismatch", "name", assignee.Name);
-            await work.RequireAssignableAsync(assignee, fields.Type, fields.ProjectId, task.CreatedById, actor);
+            foreach (var userId in task.AssigneeIds())
+            {
+                if (await work.UserAsync(userId) is not { } assignee) continue;
+                if (!TaskRules.DoesType(assignee, await work.DoneByAsync(fields.Type)))
+                    throw ApiException.With("type-assignee-mismatch", "name", assignee.Name);
+                await work.RequireAssignableAsync(assignee, fields.Type, fields.ProjectId, task.CreatedById, actor);
+            }
         }
         fields.ApplyTo(task);
         task.UpdatedAt = Now;
@@ -122,11 +126,23 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         var expired = task?.DeletedAt is not { } deletedAt || deletedAt < Now.AddMinutes(-RestoreWindowMinutes);
         if (task is null || expired || (task.DeletedById != actor.Id && !TaskRules.CanManage(actor)))
             throw new ApiException("restore-expired");
+        // A subtask comes back only under an open parent: a Done one can't have open subtasks.
+        if (task.ParentId is not null && !TaskRules.IsFinal(task) &&
+            !await Db.Tasks.AnyAsync(t => t.Id == task.ParentId && t.DeletedAt == null &&
+                t.Status != Statuses.Done && t.Status != Statuses.Rejected))
+            throw new ApiException("restore-parent-closed");
+        // Someone on it was deactivated meanwhile: they can't be given work any more.
+        if (TaskRules.IsActive(task))
+        {
+            foreach (var userId in task.AssigneeIds())
+                if (await work.UserAsync(userId) is { IsActive: false } gone)
+                    throw ApiException.With("restore-assignee-inactive", "name", gone.Name);
+        }
+        // Someone on it started another task meanwhile: this one waits on hold.
+        var waits = task.Status == Statuses.InProgress && await work.BusyTaskOfPeopleAsync(task) is not null;
         task.DeletedAt = null;
         task.DeletedById = null;
-        // Its engineer started another task meanwhile: this one waits on hold.
-        if (task.Status == Statuses.InProgress && task.AssigneeId is not null &&
-            await work.TaskInProgressAsync(task.AssigneeId, task.Id) is not null)
+        if (waits)
         {
             await work.StopTimerAsync(task);
             task.Status = Statuses.OnHold;
@@ -141,17 +157,17 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
     public async Task<TaskChangeDto> Approve(string taskId, ApprovalRequest input)
     {
         var (actor, task) = await work.AuthorizeAsync("approve", taskId);
-        var assignee = await work.RequirePersonAsync(input.AssigneeId, task.TypeId);
-        await work.RequireAssignableAsync(assignee, task.TypeId, task.ProjectId, task.CreatedById, actor);
+        var people = await work.RequireAssigneesAsync(input.AssigneeIds, task, actor);
         var priority = await ValidPriorityAsync(input.Priority, task.PriorityId);
         var dueDate = input.DueDate == Map.Day(task.DueDate) ? ValidDate(input.DueDate) : FutureDate(input.DueDate);
-        if (dueDate is null && await work.DoneByAsync(task.TypeId) == Roles.TechSupport) throw new ApiException("date-required");
+        if (dueDate is null && await work.DoneByAsync(task.TypeId) == Roles.DoneByTrips) throw new ApiException("date-required");
+        if (task.StartDate is { } start && dueDate is { } end && start > end) throw new ApiException("task-dates-invalid");
         var estimate = ValidEstimate(input.EstimateMinutes);
         var changed = new List<string>();
         if (task.PriorityId != priority) changed.Add("priority");
         if (task.DueDate != dueDate) changed.Add("dueDate");
         task.Status = Statuses.Assigned;
-        task.AssigneeId = assignee.Id;
+        foreach (var userId in people) work.AddAssignee(task, userId, actor);
         task.PriorityId = priority;
         task.DueDate = dueDate;
         if (dueDate is null) task.DueTime = null;
@@ -159,7 +175,7 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         task.UpdatedAt = Now;
         return await work.CommitAsync(task, [work.Entry(task, "approved", actor, e =>
         {
-            e.AssigneeId = assignee.Id;
+            e.SetAssignees(people);
             e.ChangedFields = changed.Count > 0 ? TaskWorkspace.Fields(changed) : null;
         })]);
     }
@@ -171,6 +187,8 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         var text = RequireText(input.Reason, "reason-required", Limits.Note);
         task.Status = Statuses.Rejected;
         task.RejectionReason = text;
+        // A rejected task will never be done: it leaves its sprint for good.
+        task.SprintId = null;
         task.UpdatedAt = Now;
         return await work.CommitAsync(task, [work.Entry(task, "rejected", actor, e => e.Text = text)]);
     }
@@ -238,24 +256,77 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         return await work.CommitAsync(task, [work.Entry(task, "request-declined", actor, e => e.Text = text)]);
     }
 
+    /// <summary>Managers: hands the task to a new set of people (those kept stay confirmed).</summary>
     [HttpPost("{taskId}/reassign")]
-    public async Task<TaskChangeDto> Reassign(string taskId, AssigneeRequest input)
+    public async Task<TaskChangeDto> Reassign(string taskId, AssigneesRequest input)
     {
         var (actor, task) = await work.AuthorizeAsync("reassign", taskId);
-        var assignee = await work.RequirePersonAsync(input.AssigneeId, task.TypeId);
-        if (assignee.Id == task.AssigneeId) throw ApiException.With("already-assigned", "name", assignee.Name);
-        await work.RequireAssignableAsync(assignee, task.TypeId, task.ProjectId, task.CreatedById, actor);
-        var previous = task.AssigneeId;
-        await work.StopTimerAsync(task);
-        task.Status = Statuses.Assigned;
-        task.AssigneeId = assignee.Id;
-        task.Request = null;
-        task.UpdatedAt = Now;
-        return await work.CommitAsync(task, [work.Entry(task, "reassigned", actor, e =>
+        return await ChangePeopleAsync(actor, task, input.AssigneeIds, "reassigned");
+    }
+
+    /// <summary>Its creator, anyone on it or a Manager adds people or takes them off.</summary>
+    [HttpPost("{taskId}/assignees")]
+    public async Task<TaskChangeDto> SetAssignees(string taskId, AssigneesRequest input)
+    {
+        var (actor, task) = await work.AuthorizeAsync("assignees", taskId);
+        return await ChangePeopleAsync(actor, task, input.AssigneeIds, "assignees-changed");
+    }
+
+    /// <summary>
+    /// The people on an active task become <paramref name="ids"/>. Those added confirm receipt
+    /// themselves; those taken off lose their confirmation (and their open request). With nobody
+    /// confirmed left, a started task goes back to Assigned and its countdown stops.
+    /// </summary>
+    private async Task<TaskChangeDto> ChangePeopleAsync(User actor, TaskItem task, List<string>? ids, string type)
+    {
+        var people = await work.RequireAssigneesAsync(ids, task, actor);
+        var before = task.AssigneeIds();
+        var added = people.Where(id => !before.Contains(id)).ToList();
+        var removed = before.Where(id => !people.Contains(id)).ToList();
+        if (added.Count == 0 && removed.Count == 0)
         {
-            e.AssigneeId = assignee.Id;
-            e.PreviousAssigneeId = previous;
+            if (type == "assignees-changed") return await work.UnchangedAsync(task);
+            throw ApiException.With("already-assigned", "name", (await work.UserAsync(people[0]))?.Name ?? "");
+        }
+        // Nobody who confirmed is left: a started task goes back to Assigned for the new people.
+        var restarts = TaskRules.IsStarted(task) &&
+                       !task.Assignees.Any(a => a.ConfirmedAt is not null && !removed.Contains(a.UserId));
+        // One task in progress per person: someone busy elsewhere can't join a task that stays in
+        // progress (a Manager puts their other task on hold first).
+        if (task.Status == Statuses.InProgress && !restarts)
+        {
+            foreach (var userId in added)
+                if (await work.TaskInProgressAsync(userId, task.Id) is not null)
+                    throw ApiException.With("assignee-busy", "name", (await work.UserAsync(userId))?.Name ?? "");
+        }
+        await using var transaction = await Db.Database.BeginTransactionAsync();
+        task.Assignees.RemoveAll(a => removed.Contains(a.UserId));
+        if (task.Request is not null && removed.Contains(task.Request.RequestedById)) task.Request = null;
+        if (restarts)
+        {
+            await work.StopTimerAsync(task);
+            task.Status = Statuses.Assigned;
+            task.Request = null;
+        }
+        task.UpdatedAt = Now;
+        // The PeopleInProgress index is checked per statement: leave In Progress before adding anyone.
+        if (restarts) await Db.SaveChangesAsync();
+        foreach (var userId in added) work.AddAssignee(task, userId, actor);
+        var change = await work.CommitAsync(task, [work.Entry(task, type, actor, e =>
+        {
+            if (type == "reassigned")
+            {
+                e.SetAssignees(people);
+                e.SetAssignees(before, previous: true);
+            }
+            else
+            {
+                e.SetAssignees(added);
+                e.SetAssignees(removed, previous: true);
+            }
         })]);
+        await transaction.CommitAsync();
+        return change;
     }
 
     /// <summary>The calendar's quick status, through the workflow's commands.</summary>
@@ -327,13 +398,21 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         };
     }
 
-    /// <summary>In progress, unless the assignee already has a task in progress: then it waits on hold.</summary>
+    /// <summary>
+    /// The actor received it. The first confirmation starts it: In Progress, unless someone on it
+    /// already has a task in progress, then it waits on hold. Later ones are only recorded.
+    /// </summary>
     private async Task<TaskChangeDto> ConfirmReceiptAsync(User actor, TaskItem task)
     {
         var now = Now;
-        var busy = await work.TaskInProgressAsync(actor.Id, task.Id);
-        task.Status = busy is null ? Statuses.InProgress : Statuses.OnHold;
-        task.WorkStartedAt = busy is null ? now : null;
+        TaskItem? busy = null;
+        if (task.Status == Statuses.Assigned)
+        {
+            busy = await work.BusyTaskOfPeopleAsync(task, actor.Id);
+            task.Status = busy is null ? Statuses.InProgress : Statuses.OnHold;
+            task.WorkStartedAt = busy is null ? now : null;
+        }
+        task.Assignees.First(a => a.UserId == actor.Id).ConfirmedAt = now;
         task.UpdatedAt = now;
         return await work.CommitAsync(task, [work.Entry(task, "confirmed", actor, e => e.RelatedTaskId = busy?.Id)]);
     }
@@ -366,20 +445,36 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
     /// <summary>A repeating task's next one: a week or a month later, with the same people if still allowed.</summary>
     private async Task<TaskItem?> NextOccurrenceAsync(TaskItem task, User actor)
     {
-        if (task.Recurrence == "none" || task.DueDate is not { } due) return null;
-        var nextDue = task.Recurrence == "weekly" ? due.AddDays(7) : due.AddMonths(1);
-        var assignee = await work.UserAsync(task.AssigneeId);
-        var keeps = assignee is not null &&
-                    await work.DoneByAsync(task.TypeId) == assignee.RoleCode &&
-                    await work.IsAssignableAsync(assignee, task.TypeId, task.ProjectId, task.CreatedById, actor);
+        DateOnly Step(DateOnly from, int count) =>
+            task.Recurrence == "weekly" ? from.AddDays(7 * count) : from.AddMonths(count);
+        if (task.Recurrence == "none" || task.DueDate is not { } due || task.ParentId is not null) return null;
+        // The next date after this one that isn't already past (a task finished late doesn't
+        // start its next copy overdue). Months count from this date, so the 31st stays the 31st
+        // where the month has one.
+        var today = work.Time.Today;
+        var step = 1;
+        var nextDue = Step(due, step);
+        while (nextDue < today) nextDue = Step(due, ++step);
+        // The people who can still have it keep it; with nobody left it waits for approval.
+        var doneBy = await work.DoneByAsync(task.TypeId);
+        var keeps = new List<string>();
+        foreach (var userId in task.AssigneeIds())
+        {
+            if (await work.UserAsync(userId) is { } person && TaskRules.DoesType(person, doneBy) &&
+                await work.IsAssignableAsync(person, task.TypeId, task.ProjectId, task.CreatedById, actor))
+                keeps.Add(userId);
+        }
         var (id, number) = await work.NextTaskIdAsync();
         var now = Now;
         return new TaskItem
         {
             Id = id, Number = number, Title = task.Title, Description = task.Description, TypeId = task.TypeId,
             PriorityId = task.PriorityId, ProjectId = task.ProjectId, DueDate = nextDue, DueTime = task.DueTime,
-            Location = task.Location, Status = keeps ? Statuses.Assigned : Statuses.PendingApproval,
-            CreatedById = task.CreatedById, AssigneeId = keeps ? assignee!.Id : null,
+            // The start moves with the due date, keeping the same length.
+            StartDate = task.StartDate?.AddDays(nextDue.DayNumber - due.DayNumber), Phase = task.Phase,
+            Location = task.Location, Status = keeps.Count > 0 ? Statuses.Assigned : Statuses.PendingApproval,
+            CreatedById = task.CreatedById,
+            Assignees = keeps.Select((userId, i) => new TaskAssignee { TaskId = id, UserId = userId, Seq = i + 1, AddedAt = now, AddedById = actor.Id }).ToList(),
             RequirementId = task.RequirementId, StoryPoints = task.StoryPoints, EstimateMinutes = task.EstimateMinutes,
             Recurrence = task.Recurrence, ParentId = task.ParentId, CreatedAt = now, UpdatedAt = now,
             Tags = task.Tags.Select(t => new TaskTag { TaskId = id, Tag = t.Tag, SortOrder = t.SortOrder }).ToList(),
@@ -400,29 +495,38 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         return await work.CommitAsync(task, [work.Entry(task, type, actor, e => e.Text = note)]);
     }
 
-    /// <summary>In progress; the assignee's other task in progress goes on hold, linked to this one.</summary>
+    /// <summary>
+    /// In progress; each person on it works on one task at a time, so their other task in progress
+    /// goes on hold, linked to this one (a shared one is held for all its people).
+    /// </summary>
     private async Task<TaskChangeDto> PutInProgressAsync(User actor, TaskItem task, string type)
     {
         var now = Now;
-        var other = task.AssigneeId is null ? null : await work.TaskInProgressAsync(task.AssigneeId, task.Id);
+        var others = new List<TaskItem>();
+        foreach (var userId in task.AssigneeIds())
+        {
+            if (await work.TaskInProgressAsync(userId, task.Id) is { } other && others.All(o => o.Id != other.Id))
+                others.Add(other);
+        }
         var added = new List<TaskActivity>();
         await using var transaction = await Db.Database.BeginTransactionAsync();
-        if (other is not null)
+        foreach (var other in others)
         {
             await work.StopTimerAsync(other);
             other.Status = Statuses.OnHold;
             other.Request = null;
             other.UpdatedAt = now;
             added.Add(work.Entry(other, "paused", actor, e => e.RelatedTaskId = task.Id));
-            // The one-task-in-progress index is checked per statement: put the other on hold first.
-            await Db.SaveChangesAsync();
         }
+        // The one-task-in-progress index (PeopleInProgress) is checked per statement: put the
+        // others on hold first.
+        if (others.Count > 0) await Db.SaveChangesAsync();
         task.Status = Statuses.InProgress;
         task.WorkStartedAt = now;
         task.Request = null;
         task.UpdatedAt = now;
         added.Add(work.Entry(task, type, actor));
-        var change = await work.CommitAsync(task, added, other is null ? [] : [other]);
+        var change = await work.CommitAsync(task, added, others);
         await transaction.CommitAsync();
         return change;
     }
@@ -476,8 +580,39 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         var project = await Db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == input.ProjectId) ?? throw new ApiException("project-required");
         if (!project.IsActive && project.Id != current?.ProjectId) throw new ApiException("project-archived");
         var dueDate = current is not null && input.DueDate == Map.Day(current.DueDate) ? ValidDate(input.DueDate) : FutureDate(input.DueDate);
-        var techSupport = type.DoneBy == Roles.TechSupport;
+        var techSupport = type.DoneBy == Roles.DoneByTrips;
         if (techSupport && dueDate is null) throw new ApiException("date-required");
+
+        // A start date (never for trips) not after the due date, and one of the project's phases.
+        var startDate = techSupport ? null : input.StartDate.ValueKind switch
+        {
+            JsonValueKind.Undefined => current?.StartDate,
+            JsonValueKind.Null => null,
+            JsonValueKind.String => ValidDate(input.StartDate.GetString()),
+            _ => throw new ApiException("invalid-due-date"),
+        };
+        if (startDate is { } start && dueDate is { } end && start > end) throw new ApiException("task-dates-invalid");
+        var projectPhases = await Db.ProjectPhaseLinks.AsNoTracking().Where(l => l.ProjectId == project.Id)
+            .Select(l => l.Phase!.Name).ToListAsync();
+        string? phase;
+        switch (input.Phase.ValueKind)
+        {
+            case JsonValueKind.Undefined:
+                // Kept while its (new) project still has it.
+                phase = current?.Phase is { } kept && projectPhases.Contains(kept, StringComparer.OrdinalIgnoreCase) ? kept : null;
+                break;
+            case JsonValueKind.Null:
+                phase = null;
+                break;
+            case JsonValueKind.String:
+                var name = input.Phase.GetString()?.Trim();
+                phase = string.IsNullOrEmpty(name) ? null
+                    : projectPhases.FirstOrDefault(p => string.Equals(p, name, StringComparison.OrdinalIgnoreCase))
+                      ?? throw new ApiException("phase-invalid");
+                break;
+            default:
+                throw new ApiException("phase-invalid");
+        }
 
         var tags = CleanTags(input.Tags ?? current?.Tags.OrderBy(t => t.SortOrder).Select(t => t.Tag).ToList() ?? [])
                    ?? throw new ApiException("tags-invalid");
@@ -493,19 +628,22 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         var recurrence = input.Recurrence ?? current?.Recurrence ?? "none";
         if (recurrence is not ("none" or "weekly" or "monthly")) throw new ApiException("recurrence-invalid");
         if (recurrence != "none" && dueDate is null) throw new ApiException("recurrence-needs-date");
+        // A subtask doesn't repeat: each new one would keep its parent from ever being done.
+        if (recurrence != "none" && current?.ParentId is not null) throw new ApiException("recurrence-invalid");
 
         return new TaskFields(
             title, description, type.Id, priority, project.Id, dueDate,
             techSupport && dueDate is not null ? ValidTime(input.DueTime) : null,
             techSupport ? OptionalText(input.Location, Limits.Location) : null,
-            tags, requirementId, recurrence);
+            tags, requirementId, recurrence, startDate, phase);
     }
 }
 
 /// <summary>The fields a task's form sets (the frontend's EDITABLE_FIELDS and tags).</summary>
 public sealed record TaskFields(
     string Title, string Description, string Type, string Priority, string ProjectId, DateOnly? DueDate,
-    TimeOnly? DueTime, string? Location, List<string> Tags, string? RequirementId, string Recurrence)
+    TimeOnly? DueTime, string? Location, List<string> Tags, string? RequirementId, string Recurrence,
+    DateOnly? StartDate, string? Phase)
 {
     /// <summary>The frontend names of the fields that differ from <paramref name="task"/>.</summary>
     public List<string> ChangedFrom(TaskItem task)
@@ -521,8 +659,11 @@ public sealed record TaskFields(
         if (Location != task.Location) changed.Add("location");
         if (RequirementId != task.RequirementId) changed.Add("requirementId");
         if (Recurrence != task.Recurrence) changed.Add("recurrence");
+        if (StartDate != task.StartDate) changed.Add("startDate");
+        if (Phase != task.Phase) changed.Add("phase");
         var tags = task.Tags.OrderBy(t => t.SortOrder).Select(t => t.Tag);
-        if (!Tags.SequenceEqual(tags)) changed.Add("tags");
+        // Tags are kept ignoring case (the key's collation), so a change of case alone isn't one.
+        if (!Tags.SequenceEqual(tags, StringComparer.OrdinalIgnoreCase)) changed.Add("tags");
         return changed;
     }
 
@@ -538,6 +679,8 @@ public sealed record TaskFields(
         task.Location = Location;
         task.RequirementId = RequirementId;
         task.Recurrence = Recurrence;
+        task.StartDate = StartDate;
+        task.Phase = Phase;
         // The tags' key ignores case (the collation): keep a row whose tag only changed case.
         task.Tags.RemoveAll(row => !Tags.Contains(row.Tag, StringComparer.OrdinalIgnoreCase));
         for (var i = 0; i < Tags.Count; i++)

@@ -1,10 +1,11 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslationKey } from '../../core/i18n/translations-en';
 import { Label, LabelColor, TaskDoneBy } from '../../core/models';
 import { LABEL_COLORS, LABEL_COLOR_NAMES } from '../../core/task-meta';
 import { TaskStore } from '../../core/task-store';
 import { isFinal } from '../../core/task-workflow';
+import { Checks, FormCheck } from '../../shared/form-check';
 import { Modal } from '../../shared/modal';
 
 /** Task types and priorities: labels with an English and an Arabic name, and a color. */
@@ -20,6 +21,16 @@ interface LabelRow {
   /** Task types: who does their tasks (only Trip is done by Tech Support, for now). */
   doneBy: TaskDoneBy | null;
 }
+
+/** The longest name the form takes, in either language (its maxlength). */
+const NAME_LIMIT = 40;
+
+/** The API's refusals that are about the English name, shown under it. */
+const LABEL_FIELDS = {
+  'name-required': 'name',
+  'type-exists': 'name',
+  'priority-exists': 'name',
+} as const;
 
 const PILL =
   'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset';
@@ -105,6 +116,18 @@ export class LabelListSection {
   protected readonly error = signal<string | null>(null);
   /** What the last change did, shown above the list. */
   protected readonly message = signal<string | null>(null);
+  protected readonly nameLimit = NAME_LIMIT;
+  private readonly checks = new Checks(this.i18n);
+  /** Each field's problem, shown in red under it. */
+  protected readonly check = new FormCheck(
+    computed(() => ({
+      name: this.checks.text(this.name(), NAME_LIMIT),
+      nameAr: this.checks.optionalText(this.nameAr(), NAME_LIMIT),
+    })),
+  );
+  /** After "Save & add another": what was just added, shown in the emptied form. */
+  protected readonly addedNext = signal<string | null>(null);
+  private readonly nameBox = viewChild<ElementRef<HTMLInputElement>>('labelName');
 
   /** The badge as it will look, in the current language. */
   protected readonly preview = computed(() => {
@@ -174,9 +197,15 @@ export class LabelListSection {
     return this.run(() => this.store.reorderPriorities(ids));
   }
 
-  protected save(): Promise<void> {
+  /**
+   * Saves it. `addAnother` (only while adding) keeps the form open, emptied for the next one,
+   * keeping the color chosen.
+   */
+  protected save(addAnother = false): Promise<void> {
     const row = this.editing();
     const priority = this.isPriority();
+    this.addedNext.set(null);
+    if (!this.check.submit()) return Promise.resolve();
     return this.run(async () => {
       const fields = { name: this.name(), nameAr: this.nameAr(), color: this.color() };
       if (row) {
@@ -190,6 +219,10 @@ export class LabelListSection {
           ? await this.store.createPriority(fields)
           : await this.store.createTaskType(fields);
         this.message.set(this.t(this.text().added, { name: item.name }));
+        if (addAnother) {
+          this.startNext(item.name);
+          return;
+        }
       }
       this.dialogOpen.set(false);
     });
@@ -212,6 +245,15 @@ export class LabelListSection {
     });
   }
 
+  /** Empties the names for the next one, keeping the color, and puts the cursor in the name. */
+  private startNext(addedName: string): void {
+    this.name.set('');
+    this.nameAr.set('');
+    this.check.reset();
+    this.addedNext.set(this.t('validation.addedNext', { name: addedName }));
+    setTimeout(() => this.nameBox()?.nativeElement.focus());
+  }
+
   private open(row: LabelRow | null): void {
     this.editing.set(row);
     this.name.set(row?.item.name ?? '');
@@ -220,6 +262,8 @@ export class LabelListSection {
     this.archived.set(row ? !row.item.active : false);
     this.error.set(null);
     this.message.set(null);
+    this.addedNext.set(null);
+    this.check.reset();
     this.dialogOpen.set(true);
   }
 
@@ -229,7 +273,9 @@ export class LabelListSection {
     try {
       await command();
     } catch (error) {
-      this.error.set(this.i18n.error(error));
+      const message = this.i18n.error(error);
+      const pinned = this.check.refuseFrom(error, LABEL_FIELDS, message);
+      this.error.set(pinned ? null : message);
     } finally {
       this.saving.set(false);
     }

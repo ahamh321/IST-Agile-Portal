@@ -5,7 +5,6 @@ import { DEMO_MODE } from '../../core/demo-mode';
 import { I18n } from '../../core/i18n/i18n';
 import { User } from '../../core/models';
 import { Session } from '../../core/session';
-import { ROLES } from '../../core/task-meta';
 import { TaskStore } from '../../core/task-store';
 import { Avatar } from '../../shared/avatar';
 import { ResetDemoDialog } from './reset-demo-dialog';
@@ -27,7 +26,7 @@ import { ResetDemoDialog } from './reset-demo-dialog';
 export class UserMenu {
   private readonly router = inject(Router);
   private readonly session = inject(Session);
-  private readonly store = inject(TaskStore);
+  protected readonly store = inject(TaskStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The local copy: "Switch user" and "Reset demo data". */
   protected readonly demo = inject(DEMO_MODE);
@@ -40,11 +39,14 @@ export class UserMenu {
 
   /** Deactivated people can't sign in, so they aren't offered here either. */
   protected readonly userGroups = computed(() =>
-    ROLES.map((role) => ({
-      role,
-      label: this.i18n.role(role),
-      users: this.store.activeUsers().filter((user) => user.role === role),
-    })),
+    this.store
+      .roles()
+      .map((role) => ({
+        role: role.id,
+        label: this.store.roleName(role.id),
+        users: this.store.activeUsers().filter((user) => user.role === role.id),
+      }))
+      .filter((group) => group.users.length > 0),
   );
 
   protected closeOnOutsideClick(event: Event): void {
@@ -57,7 +59,7 @@ export class UserMenu {
   protected async switchTo(user: User): Promise<void> {
     this.menuOpen.set(false);
     await this.store.switchUser(user.id);
-    await this.router.navigateByUrl(homeUrl(user.role));
+    await this.router.navigateByUrl(homeUrl(user));
   }
 
   protected askToReset(): void {

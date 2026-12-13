@@ -7,11 +7,13 @@ import {
   applyFilters,
   countActiveFilters,
   sortTasks,
+  queuesFor,
 } from './task-filters';
 import { taskExtras } from './data/defaults';
+import { defaultRolePermissions, permissionsOf } from './permissions';
 
 function task(overrides: Partial<Task>): Task {
-  return {
+  const sample: Omit<Task, 'confirmedIds'> = {
     id: 'IST-1001',
     title: 'Task',
     description: '',
@@ -23,7 +25,7 @@ function task(overrides: Partial<Task>): Task {
     location: null,
     status: 'pending-approval',
     createdById: 'ts-1',
-    assigneeId: null,
+    assigneeIds: [],
     rejectionReason: null,
     followUpOf: null,
     estimateMinutes: null,
@@ -34,6 +36,12 @@ function task(overrides: Partial<Task>): Task {
     updatedAt: '2026-03-10T10:00:00',
     ...taskExtras(),
     ...overrides,
+  };
+  // Started and done tasks were confirmed by their people, unless a test says otherwise.
+  const started = ['in-progress', 'on-hold', 'done'].includes(sample.status);
+  return {
+    ...sample,
+    confirmedIds: overrides.confirmedIds ?? (started ? [...sample.assigneeIds] : []),
   };
 }
 
@@ -50,7 +58,7 @@ const tasks: Task[] = [
     type: 'feature',
     priority: 'critical',
     status: 'assigned',
-    assigneeId: 'en-1',
+    assigneeIds: ['en-1'],
     projectId: 'p-2',
     dueDate: '2026-03-20',
     createdAt: '2026-03-05T10:00:00',
@@ -60,7 +68,7 @@ const tasks: Task[] = [
     title: 'Map is blank',
     priority: 'high',
     status: 'in-progress',
-    assigneeId: 'en-2',
+    assigneeIds: ['en-2'],
     dueDate: '2026-03-15',
     createdById: 'ts-2',
     createdAt: '2026-03-09T10:00:00',
@@ -69,7 +77,7 @@ const tasks: Task[] = [
     id: 'IST-1011',
     title: 'Old report fix',
     status: 'done',
-    assigneeId: 'en-1',
+    assigneeIds: ['en-1'],
     createdAt: '2026-03-02T10:00:00',
   }),
 ];
@@ -89,6 +97,15 @@ const projects: ReadonlyMap<string, Project> = new Map([
       memberIds: [],
       phase: null,
       targetGoLiveDate: null,
+      description: '',
+      startDate: null,
+      endDate: null,
+      phases: [],
+      managementLevelId: null,
+      supportLevelId: null,
+      programmeIds: [],
+      parentId: null,
+      memberJoinedOn: {},
       active: true,
     },
   ],
@@ -103,6 +120,15 @@ const projects: ReadonlyMap<string, Project> = new Map([
       memberIds: [],
       phase: null,
       targetGoLiveDate: null,
+      description: '',
+      startDate: null,
+      endDate: null,
+      phases: [],
+      managementLevelId: null,
+      supportLevelId: null,
+      programmeIds: [],
+      parentId: null,
+      memberJoinedOn: {},
       active: true,
     },
   ],
@@ -156,6 +182,37 @@ describe('applyFilters', () => {
   });
 });
 
+describe('shared tasks in the lists', () => {
+  const shared = task({
+    id: 'IST-1020',
+    status: 'in-progress',
+    assigneeIds: ['en-1', 'en-2'],
+    confirmedIds: ['en-1'],
+  });
+  const person = { id: 'en-2', permissions: permissionsOf('engineer', defaultRolePermissions()) };
+  const context = {
+    user: person,
+    openQuestionTaskIds: new Set<string>(),
+    myProjectIds: new Set<string>(),
+  } as unknown as QueueContext;
+
+  it('matches the "Assigned to" filter for any of its people', () => {
+    for (const id of ['en-1', 'en-2']) {
+      expect(ids(applyFilters([shared], { ...EMPTY_FILTERS, assigneeId: id }, projects))).toEqual([
+        'IST-1020',
+      ]);
+    }
+    expect(applyFilters([shared], { ...EMPTY_FILTERS, assigneeId: 'en-3' }, projects)).toEqual([]);
+  });
+
+  it('waits in "To confirm" for whoever hasn’t confirmed it yet, even once it started', () => {
+    expect(QUEUES['to-confirm'].matches(shared, context)).toBe(true);
+    expect(QUEUES['my-in-progress'].matches(shared, context)).toBe(true);
+    const confirmedBoth = { ...shared, confirmedIds: ['en-1', 'en-2'] };
+    expect(QUEUES['to-confirm'].matches(confirmedBoth, context)).toBe(false);
+  });
+});
+
 describe('queues', () => {
   const engineer: User = {
     id: 'en-1',
@@ -168,6 +225,9 @@ describe('queues', () => {
     jobTitle: null,
     bio: null,
     avatar: null,
+    secondaryEmail: null,
+    joinedOn: null,
+    permissions: permissionsOf('engineer', defaultRolePermissions()),
   };
   const support: User = {
     id: 'ts-2',
@@ -180,6 +240,9 @@ describe('queues', () => {
     jobTitle: null,
     bio: null,
     avatar: null,
+    secondaryEmail: null,
+    joinedOn: null,
+    permissions: permissionsOf('tech-support', defaultRolePermissions()),
   };
   /** Both are on p-2's team. */
   const context = (user: User): QueueContext => ({
@@ -209,6 +272,33 @@ describe('queues', () => {
   it('gives everyone on a project’s team all of its tasks, whoever has them', () => {
     expect(queue('my-projects', engineer)).toEqual(['IST-1002']);
     expect(queue('my-projects', support)).toEqual(['IST-1002']);
+  });
+});
+
+describe('queuesFor', () => {
+  const of = (role: string) =>
+    queuesFor({ permissions: permissionsOf(role, defaultRolePermissions()) });
+
+  it('builds the tabs from the workflow permissions, not the role', () => {
+    expect(of('manager')).toEqual(['awaiting-approval', 'requests', 'open-questions', 'all']);
+    expect(of('tech-support')).toEqual([
+      'my-requests',
+      'assigned-to-me',
+      'needs-my-answer',
+      'my-projects',
+    ]);
+    expect(of('engineer')).toEqual([
+      'to-confirm',
+      'my-in-progress',
+      'my-on-hold',
+      'my-tasks',
+      'my-projects',
+    ]);
+    // A role the Admin added: creating tasks gives "My requests", managing them the approvals.
+    expect(queuesFor({ permissions: ['tasks.create'] })).toContain('my-requests');
+    expect(queuesFor({ permissions: ['tasks.manage'] })[0]).toBe('awaiting-approval');
+    // With none of the four, they see only their projects' tasks: anyone can be on a team.
+    expect(queuesFor({ permissions: ['calendar.view'] })).toEqual(['my-projects']);
   });
 });
 

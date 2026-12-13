@@ -25,25 +25,25 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
     public async Task<PortalDataDto> LoadAll()
     {
         var viewer = current.Actor;
-        var manager = Roles.CanManage(viewer.RoleCode);
+        var manager = Roles.CanManage(viewer);
         await SendDueRemindersAsync(viewer);
 
         var users = await db.Users.AsNoTracking().OrderBy(u => u.Name).ToListAsync();
         var projects = await db.Projects.AsNoTracking().Include(p => p.Systems).Include(p => p.Members)
-            .Include(p => p.Phase).AsSplitQuery().OrderBy(p => p.Name).ToListAsync();
+            .Include(p => p.Phase).Include(p => p.PhaseLinks).ThenInclude(l => l.Phase).Include(p => p.Programmes)
+            .AsSplitQuery().OrderBy(p => p.Name).ToListAsync();
         var myProjectIds = projects.Where(p => p.Members.Any(m => m.UserId == viewer.Id)).Select(p => p.Id).ToHashSet();
 
         var visibleTasks = db.Tasks.AsNoTracking().Where(t => t.DeletedAt == null);
         if (!manager)
         {
-            var isTechSupport = viewer.RoleCode == Roles.TechSupport;
             visibleTasks = visibleTasks.Where(t =>
-                t.AssigneeId == viewer.Id ||
-                (isTechSupport && t.CreatedById == viewer.Id) ||
+                t.Assignees.Any(a => a.UserId == viewer.Id) ||
+                t.CreatedById == viewer.Id ||
                 myProjectIds.Contains(t.ProjectId));
         }
         var tasks = await visibleTasks
-            .Include(t => t.Request).Include(t => t.Tags).Include(t => t.Checklist).Include(t => t.Links)
+            .Include(t => t.Request).Include(t => t.Assignees).Include(t => t.Tags).Include(t => t.Checklist).Include(t => t.Links)
             .Include(t => t.Watchers)
             .AsSplitQuery().OrderBy(t => t.Number).ToListAsync();
         var taskIds = tasks.Select(t => t.Id).ToHashSet();
@@ -57,11 +57,14 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
         foreach (var task in tasks) task.Attachments = files.Where(f => f.TaskId == task.Id).ToList();
         var deletedIds = (await db.Tasks.AsNoTracking().Where(t => t.DeletedAt != null).Select(t => t.Id).ToListAsync()).ToHashSet();
 
-        var activity = await db.TaskActivities.AsNoTracking().Include(a => a.Mentions)
+        var activity = await db.TaskActivities.AsNoTracking().Include(a => a.Mentions).Include(a => a.Assignees)
             .Where(a => taskIds.Contains(a.TaskId)).OrderBy(a => a.At).ToListAsync();
 
-        var matrix = await current.MatrixAsync();
+        var roles = await db.Roles.AsNoTracking().OrderBy(r => r.NameEn).ToListAsync();
         var seesAllUpdates = await current.CanAsync(PermissionCodes.DailyUpdatesTeam);
+        // Who has individual permissions is for the people who manage people or roles only.
+        var seesAccess = await current.CanAsync(PermissionCodes.MasterDataManage) ||
+                         await current.CanAsync(PermissionCodes.RbacManage);
         var updates = await db.DailyUpdates.AsNoTracking()
             .Where(u => seesAllUpdates || u.AuthorId == viewer.Id || u.UserId == viewer.Id ||
                         (u.ProjectId != null && myProjectIds.Contains(u.ProjectId)))
@@ -71,7 +74,7 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
         var workDays = await db.WorkDays.AsNoTracking().ToListAsync();
 
         return new PortalDataDto(
-            users.Select(u => u.ToDto()).ToList(),
+            users.Select(u => u.ToDto(seesAccess)).ToList(),
             (await db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync()).Select(p => p.ToDto()).ToList(),
             projects.Select(p => p.ToDto()).ToList(),
             (await db.Clients.AsNoTracking().OrderBy(c => c.Name).ToListAsync()).Select(c => c.ToDto()).ToList(),
@@ -91,9 +94,10 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
             (await db.ProjectDelays.AsNoTracking().OrderByDescending(d => d.CreatedAt).ToListAsync()).Select(d => d.ToDto()).ToList(),
             (await db.Sprints.AsNoTracking().OrderByDescending(s => s.StartDate).ToListAsync()).Select(s => s.ToDto()).ToList(),
             updates.Select(u => u.ToDto()).ToList(),
-            matrix.ToDictionary(
-                pair => pair.Key,
-                pair => (IReadOnlyList<string>)pair.Value.Order(StringComparer.Ordinal).ToList()));
+            roles.ToDictionary(r => r.Code, r => db.PermissionsOf(r.Code)),
+            (await db.ProjectLookups.AsNoTracking().OrderBy(l => l.Kind).ThenBy(l => l.Name).ToListAsync())
+                .Select(l => l.ToDto()).ToList(),
+            roles.Select(r => r.ToDto()).ToList());
     }
 
     /// <summary>
@@ -105,7 +109,7 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
         var today = work.Time.Today;
         var tomorrow = today.AddDays(1);
         var due = await db.Tasks.AsNoTracking()
-            .Where(t => t.DeletedAt == null && t.AssigneeId == viewer.Id && t.DueDate != null && t.DueDate <= tomorrow &&
+            .Where(t => t.DeletedAt == null && t.Assignees.Any(a => a.UserId == viewer.Id) && t.DueDate != null && t.DueDate <= tomorrow &&
                         (t.Status == Statuses.Assigned || t.Status == Statuses.InProgress || t.Status == Statuses.OnHold))
             .Select(t => new { t.Id, t.Title, DueDate = t.DueDate!.Value }).ToListAsync();
         if (due.Count == 0) return;

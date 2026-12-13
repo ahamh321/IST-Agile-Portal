@@ -1,4 +1,4 @@
-import { addDays, startOfDay, toDateKey } from '../dates';
+import { addDays, parseDateValue, startOfDay, toDateKey } from '../dates';
 import {
   ActivityType,
   Client,
@@ -10,8 +10,10 @@ import {
   Product,
   Project,
   ProjectDelay,
+  ProjectLookup,
   Requirement,
   Role,
+  RoleId,
   Sop,
   Sprint,
   Task,
@@ -20,7 +22,7 @@ import {
   User,
 } from '../models';
 import { notificationsFor } from '../notifications';
-import { defaultRolePermissions } from '../permissions';
+import { builtInRoles, defaultRolePermissions, permissionsOf } from '../permissions';
 import { DEFAULT_ESTIMATE_MINUTES, DEFAULT_WORK_SCHEDULE } from '../time-tracking';
 import { activityExtras, taskExtras } from './defaults';
 import { PortalData } from './portal-api';
@@ -51,7 +53,7 @@ export const DEMO_USERS: User[] = [
   person('u-admin', 'Admin', 'admin', 'admin'),
 ];
 
-function person(id: string, name: string, mailbox: string, role: Role): User {
+function person(id: string, name: string, mailbox: string, role: RoleId): User {
   return {
     id,
     name,
@@ -63,8 +65,72 @@ function person(id: string, name: string, mailbox: string, role: Role): User {
     jobTitle: null,
     bio: null,
     avatar: null,
+    secondaryEmail: null,
+    joinedOn: null,
+    permissions: permissionsOf(role, defaultRolePermissions()),
   };
 }
+
+/**
+ * Made-up contact details for the demo only (createSeedData): the published starting data keeps
+ * the real people's details empty until they fill them in.
+ */
+const DEMO_PEOPLE_DETAILS: Record<
+  string,
+  { phone: string; joinedDaysAgo: number; secondaryEmail?: string; jobTitle?: string }
+> = {
+  'u-blal': {
+    phone: '+20 100 234 5678',
+    joinedDaysAgo: 900,
+    jobTitle: 'Technical Support Specialist',
+  },
+  'u-nasser': {
+    phone: '+20 111 345 6789',
+    joinedDaysAgo: 620,
+    secondaryEmail: 'ahmed.nasser@personal.example',
+  },
+  'u-islam': {
+    phone: '+20 122 456 7890',
+    joinedDaysAgo: 2100,
+    secondaryEmail: 'islam.tarek@personal.example',
+    jobTitle: 'Engineering Manager',
+  },
+  'u-marawan': {
+    phone: '+20 101 567 8901',
+    joinedDaysAgo: 1400,
+    jobTitle: 'Senior Software Engineer',
+  },
+  'u-karim': { phone: '+20 127 678 9012', joinedDaysAgo: 760 },
+  'u-elgabry': { phone: '+20 115 789 0123', joinedDaysAgo: 480 },
+  'u-adham': { phone: '+20 106 890 1234', joinedDaysAgo: 40, jobTitle: 'Software Engineer' },
+  'u-admin': { phone: '+20 2 2345 6789', joinedDaysAgo: 2500 },
+};
+
+/** Management levels, support levels and programmes for the demo's projects. */
+export const DEMO_PROJECT_LOOKUPS: ProjectLookup[] = [
+  { id: 'lk-ml-executive', kind: 'management-level', name: 'Executive sponsor', active: true },
+  { id: 'lk-ml-steering', kind: 'management-level', name: 'Steering committee', active: true },
+  { id: 'lk-ml-pm', kind: 'management-level', name: 'Project manager', active: true },
+  { id: 'lk-sl-gold', kind: 'support-level', name: 'Gold', active: true },
+  { id: 'lk-sl-silver', kind: 'support-level', name: 'Silver', active: true },
+  { id: 'lk-sl-bronze', kind: 'support-level', name: 'Bronze', active: true },
+  { id: 'lk-pg-digital', kind: 'programme', name: 'Digital Transformation', active: true },
+  { id: 'lk-pg-erp', kind: 'programme', name: 'ERP Rollout', active: true },
+  { id: 'lk-pg-customs', kind: 'programme', name: 'Customs Automation', active: true },
+];
+
+/** The demo matrix: the defaults, and the role the Admin added (see DEMO_EXTRA_ROLES). */
+function demoRolePermissions(): PortalData['rolePermissions'] {
+  return {
+    ...defaultRolePermissions(),
+    'qa-engineer': ['tasks.work', 'calendar.view', 'sprints.view', 'requirements.view'],
+  };
+}
+
+/** A role the Admin added, to show the feature: it does tasks, and nobody has it yet. */
+const DEMO_EXTRA_ROLES: Role[] = [
+  { id: 'qa-engineer', name: 'QA Engineer', nameAr: 'مهندس ضمان الجودة', active: true },
+];
 
 /**
  * Every demo account's password, and the starting password of people an Admin adds. Prototype
@@ -81,9 +147,50 @@ export const DEMO_PRODUCTS: Product[] = [
 
 /** Main clients: companies with several projects. The others need none. */
 export const DEMO_CLIENTS: Client[] = [
-  { id: 'c-eagle-trans', name: 'Eagle Trans', active: true },
-  { id: 'c-egyco', name: 'Egyco', active: true },
+  client('c-eagle-trans', 'Eagle Trans'),
+  client('c-egyco', 'Egyco'),
 ];
+
+/** A main client with no contact details yet (the published data fills them in later). */
+function client(id: string, name: string): Client {
+  return {
+    id,
+    name,
+    active: true,
+    email: '',
+    phone: '',
+    address: '',
+    contactName: '',
+    contactPhone: '',
+    contactEmail: '',
+    joinedOn: null,
+  };
+}
+
+/** Made-up contact details for the demo only. */
+const DEMO_CLIENT_DETAILS: Record<
+  string,
+  Omit<Client, 'id' | 'name' | 'active' | 'joinedOn'> & { joinedDaysAgo: number }
+> = {
+  'c-eagle-trans': {
+    email: 'it@eagletrans.example',
+    phone: '+20 2 2345 6789',
+    address: '14 El Tahrir St., Dokki, Giza, Egypt',
+    contactName: 'Mohamed Fathy',
+    contactPhone: '+20 100 123 4567',
+    contactEmail: 'mohamed.fathy@eagletrans.example',
+    joinedDaysAgo: 1100,
+  },
+  'c-egyco': {
+    email: 'info@egyco.example',
+    phone: '+20 3 4876 5432',
+    address: '27 Fouad St., Raml Station, Alexandria, Egypt',
+    contactName: 'Sara Hamdy',
+    contactPhone: '+20 122 765 4321',
+    contactEmail: 'sara.hamdy@egyco.example',
+    joinedDaysAgo: 540,
+  },
+};
 
 const EAGLE_TRANS = 'c-eagle-trans';
 const EGYCO = 'c-egyco';
@@ -100,6 +207,66 @@ interface ProjectMetaSeed {
   phase: string;
   goLiveDaysOffset: number;
 }
+
+/** The demo's project details (createSeedData only; the published data starts without them). */
+interface ProjectDetailsSeed {
+  description: string;
+  startDaysAgo: number;
+  /** Days from today; none for open-ended projects. */
+  endDaysOffset?: number;
+  managementLevelId?: string;
+  supportLevelId?: string;
+  programmeIds?: string[];
+}
+
+const PROJECT_DETAILS: Record<string, ProjectDetailsSeed> = {
+  'p-forwarding-eagle-trans': {
+    description: 'Forwarding and Shipping for Eagle Trans: bookings, customs and invoicing.',
+    startDaysAgo: 200,
+    endDaysOffset: 60,
+    managementLevelId: 'lk-ml-steering',
+    supportLevelId: 'lk-sl-gold',
+    programmeIds: ['lk-pg-digital'],
+  },
+  'p-fleet-eagle-trans': {
+    description: 'Fleet for Eagle Trans: vehicles, drivers, maintenance and trip costs.',
+    startDaysAgo: 240,
+    endDaysOffset: 45,
+    managementLevelId: 'lk-ml-executive',
+    supportLevelId: 'lk-sl-gold',
+    programmeIds: ['lk-pg-digital', 'lk-pg-erp'],
+  },
+  'p-shipping-eagle-trans': {
+    description: 'Shipping for Eagle Trans, live since last quarter.',
+    startDaysAgo: 330,
+    managementLevelId: 'lk-ml-pm',
+    supportLevelId: 'lk-sl-silver',
+  },
+  'p-fleet-egyco': {
+    description: 'Fleet for Egyco’s trucks, with GPS integration.',
+    startDaysAgo: 150,
+    endDaysOffset: 90,
+    managementLevelId: 'lk-ml-pm',
+    supportLevelId: 'lk-sl-silver',
+    programmeIds: ['lk-pg-erp'],
+  },
+  'p-yard-egyco': {
+    description: 'Yard management for Egyco’s Alexandria container yard.',
+    startDaysAgo: 60,
+    supportLevelId: 'lk-sl-bronze',
+  },
+  'p-tokyo-marine': {
+    description: 'Shipping and Forwarding for Tokyo Marine’s Egypt office.',
+    startDaysAgo: 180,
+    endDaysOffset: 30,
+    managementLevelId: 'lk-ml-steering',
+    supportLevelId: 'lk-sl-gold',
+    programmeIds: ['lk-pg-customs'],
+  },
+};
+
+/** A subproject of FleetEagleTrans, for the demo only: the drivers' mobile app. */
+const FLEET_EAGLE_TRANS_MOBILE = 'p-fleet-eagle-trans-mobile';
 
 const PROJECT_META: Record<string, ProjectMetaSeed> = {
   'p-forwarding-eagle-trans': {
@@ -223,6 +390,40 @@ function project(
       ? toDateKey(addDays(startOfDay(new Date()), meta.goLiveDaysOffset))
       : null,
     active: true,
+    description: '',
+    startDate: null,
+    endDate: null,
+    phases: [],
+    managementLevelId: null,
+    supportLevelId: null,
+    programmeIds: [],
+    parentId: null,
+    memberJoinedOn: {},
+  };
+}
+
+/** The demo's version of a project: its details, phases and when its team joined. */
+function withDemoDetails(item: Project, today: Date): Project {
+  const details = PROJECT_DETAILS[item.id];
+  const startDaysAgo = details?.startDaysAgo ?? 120;
+  const memberJoinedOn: Record<string, string> = {};
+  item.memberIds.forEach((id, index) => {
+    // The first members joined at the start; the others a little later.
+    memberJoinedOn[id] = toDateKey(addDays(today, -Math.max(1, startDaysAgo - index * 14)));
+  });
+  return {
+    ...item,
+    description: details?.description ?? `${item.name} implementation.`,
+    startDate: toDateKey(addDays(today, -startDaysAgo)),
+    endDate:
+      details?.endDaysOffset === undefined
+        ? null
+        : toDateKey(addDays(today, details.endDaysOffset)),
+    phases: [...DEFAULT_PROJECT_PHASES],
+    managementLevelId: details?.managementLevelId ?? null,
+    supportLevelId: details?.supportLevelId ?? null,
+    programmeIds: [...(details?.programmeIds ?? [])],
+    memberJoinedOn,
   };
 }
 
@@ -287,10 +488,12 @@ const TOKYO_MARINE = 'p-tokyo-marine';
 
 /** One step after creation; `hours` is the time since the previous step. */
 type SeedStep =
-  | { kind: 'approve'; to: string; hours: number }
+  /** `with`: further people sharing the task with `to`. */
+  | { kind: 'approve'; to: string; with?: string[]; hours: number }
   | { kind: 'reject'; reason: string; hours: number }
   | { kind: 'reassign'; to: string; hours: number }
-  | { kind: 'confirm'; hours: number }
+  /** `by`: who confirms (the first person on the task when left out). */
+  | { kind: 'confirm'; by?: string; hours: number }
   | { kind: 'complete'; note?: string; hours: number }
   | { kind: 'comment'; by: string; text: string; hours: number }
   | {
@@ -433,7 +636,8 @@ const SEED_TASKS: SeedTask[] = [
     daysAgo: 3,
     dueIn: 1,
     steps: [
-      { kind: 'approve', to: KARIM, hours: 3 },
+      // Shared: Karim and Ahmed El-Gabry both have it, and neither has confirmed yet.
+      { kind: 'approve', to: KARIM, with: [ELGABRY], hours: 3 },
       {
         kind: 'question',
         text: 'The shipping line’s API now returns 401 with our key. Did they send us new credentials?',
@@ -594,7 +798,8 @@ const SEED_TASKS: SeedTask[] = [
     daysAgo: 12,
     dueIn: 9,
     steps: [
-      { kind: 'approve', to: MARAWAN, hours: 20 },
+      // Shared: Marawan confirmed it; Ahmed El-Gabry, added to help, hasn't yet.
+      { kind: 'approve', to: MARAWAN, with: [ELGABRY], hours: 20 },
       { kind: 'confirm', hours: 4 },
       {
         kind: 'comment',
@@ -920,7 +1125,12 @@ const SEED_TASKS: SeedTask[] = [
     daysAgo: 9,
     dueIn: 4,
     dueTime: '12:00',
-    steps: [{ kind: 'approve', to: NASSER, hours: 2 }],
+    // Shared: Ahmed Nasser and Blal Eid go together, both confirmed, and it's in progress.
+    steps: [
+      { kind: 'approve', to: NASSER, with: [BLAL], hours: 2 },
+      { kind: 'confirm', hours: 1 },
+      { kind: 'confirm', by: BLAL, hours: 1 },
+    ],
   },
   {
     title: 'مراجعة تذكيرات الصيانة مع فريق المصرية',
@@ -971,6 +1181,8 @@ const TIMERS: Record<string, { estimateHours?: number; worked?: number; runningF
   'تجديد شهادة SSL قبل انتهاء صلاحيتها': { estimateHours: 2, worked: 30 },
   'Booking confirmation PDF cuts off long addresses': { worked: 260, runningFor: 20 },
   'Client can’t see invoices from last year': { worked: 60, runningFor: 35 },
+  // A shared trip in progress (Tech Support have no other task in progress)
+  'Fleet roadmap meeting with Eagle Trans': { estimateHours: 3, worked: 25, runningFor: 25 },
   // Done
   'Nautic: sign-off for the read-only auditor role': { estimateHours: 3, worked: 170 },
   'Import customers from a CSV file': { estimateHours: 8, worked: 450 },
@@ -1029,6 +1241,8 @@ export function createStartingData(): PortalData {
     priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
     settings: { ...DEMO_SETTINGS, workSchedule: { ...DEMO_SETTINGS.workSchedule } },
     phases: [...DEFAULT_PROJECT_PHASES],
+    projectLookups: [],
+    roles: builtInRoles(),
     tasks: [],
     activity: [],
     notifications: [],
@@ -1073,8 +1287,8 @@ export function createSeedData(now: Date = new Date()): PortalData {
       actorId,
       at,
       text: null,
-      assigneeId: null,
-      previousAssigneeId: null,
+      assigneeIds: [],
+      previousAssigneeIds: [],
       questionId: null,
       relatedTaskId: null,
       changedFields: null,
@@ -1083,7 +1297,8 @@ export function createSeedData(now: Date = new Date()): PortalData {
     };
     activity.push(entry);
     const history = activity.filter((item) => item.taskId === task.id);
-    for (const draft of notificationsFor(entry, task, history, DEMO_USERS)) {
+    const project = DEMO_PROJECTS.find((item) => item.id === task.projectId);
+    for (const draft of notificationsFor(entry, task, history, DEMO_USERS, project)) {
       notifications.push({
         id: `n-${entry.id}-${draft.userId}`,
         ...draft,
@@ -1141,7 +1356,8 @@ export function createSeedData(now: Date = new Date()): PortalData {
       location: spec.location ?? null,
       status: 'pending-approval',
       createdById: spec.by,
-      assigneeId: null,
+      assigneeIds: [],
+      confirmedIds: [],
       rejectionReason: null,
       followUpOf: original ? { id: original.id, title: original.title, deleted: false } : null,
       estimateMinutes: null,
@@ -1153,10 +1369,11 @@ export function createSeedData(now: Date = new Date()): PortalData {
       updatedAt: createdAt,
     };
     const timer = TIMERS[spec.title] ?? {};
-    /** The engineer, or the Tech Support member going on a trip. */
+    /** The (first) engineer, or the Tech Support member going on a trip. */
     const assignee = (): string => {
-      if (!task.assigneeId) throw new Error(`Seed task "${spec.title}" has no assignee yet.`);
-      return task.assigneeId;
+      const first = task.assigneeIds[0];
+      if (!first) throw new Error(`Seed task "${spec.title}" has no assignee yet.`);
+      return first;
     };
 
     log(task, 'created', spec.by, createdAt);
@@ -1167,10 +1384,10 @@ export function createSeedData(now: Date = new Date()): PortalData {
         case 'approve': {
           const at = later(step.hours);
           task.status = 'assigned';
-          task.assigneeId = step.to;
+          task.assigneeIds = [step.to, ...(step.with ?? [])];
           task.estimateMinutes = (timer.estimateHours ?? 4) * 60;
           task.updatedAt = at;
-          log(task, 'approved', ISLAM, at, { assigneeId: step.to });
+          log(task, 'approved', ISLAM, at, { assigneeIds: [...task.assigneeIds] });
           break;
         }
         case 'reject': {
@@ -1183,20 +1400,28 @@ export function createSeedData(now: Date = new Date()): PortalData {
         }
         case 'reassign': {
           const at = later(step.hours);
-          const previousAssigneeId = task.assigneeId;
+          const previousAssigneeIds = [...task.assigneeIds];
           task.status = 'assigned';
-          task.assigneeId = step.to;
+          task.assigneeIds = [step.to];
+          task.confirmedIds = [];
           task.workStartedAt = null;
           task.updatedAt = at;
-          log(task, 'reassigned', ISLAM, at, { assigneeId: step.to, previousAssigneeId });
+          log(task, 'reassigned', ISLAM, at, { assigneeIds: [step.to], previousAssigneeIds });
           break;
         }
         case 'confirm': {
+          // The first confirmation starts it; on a shared task, the others are recorded.
           const at = later(step.hours);
-          task.status = 'in-progress';
-          task.workStartedAt = at;
+          const by = step.by ?? assignee();
+          if (task.status === 'assigned') {
+            task.status = 'in-progress';
+            task.workStartedAt = at;
+          }
+          task.confirmedIds = task.assigneeIds.filter(
+            (id) => id === by || task.confirmedIds.includes(id),
+          );
           task.updatedAt = at;
-          log(task, 'confirmed', assignee(), at);
+          log(task, 'confirmed', by, at);
           break;
         }
         case 'complete': {
@@ -1274,6 +1499,14 @@ export function createSeedData(now: Date = new Date()): PortalData {
       }
     }
 
+    // Every other engineer task with a due date gets a start date a few days before it, and
+    // its project's current phase, so both show in the demo.
+    const projectMeta = PROJECT_META[task.projectId];
+    if (task.dueDate && task.type !== 'trip' && index % 2 === 0) {
+      task.startDate = toDateKey(addDays(parseDateValue(task.dueDate), -3));
+      task.phase = projectMeta?.phase ?? null;
+    }
+
     tasks.push(task);
     if (spec.key) tasksByKey.set(spec.key, task);
   });
@@ -1289,25 +1522,69 @@ export function createSeedData(now: Date = new Date()): PortalData {
 
   const projects = DEMO_PROJECTS.map((item) => {
     const meta = PROJECT_META[item.id];
-    return {
-      ...item,
-      systemIds: [...item.systemIds],
-      memberIds: [...item.memberIds],
-      targetGoLiveDate: meta
-        ? toDateKey(addDays(today, meta.goLiveDaysOffset))
-        : item.targetGoLiveDate,
-    };
+    return withDemoDetails(
+      {
+        ...item,
+        systemIds: [...item.systemIds],
+        memberIds: [...item.memberIds],
+        targetGoLiveDate: meta
+          ? toDateKey(addDays(today, meta.goLiveDaysOffset))
+          : item.targetGoLiveDate,
+      },
+      today,
+    );
   });
 
+  const parent = projects.find((item) => item.id === FLEET_EAGLE_TRANS);
+  if (parent) {
+    projects.push({
+      ...parent,
+      id: FLEET_EAGLE_TRANS_MOBILE,
+      name: 'FleetEagleTrans-Mobile',
+      description: 'The drivers’ mobile app for FleetEagleTrans: trips, fuel and photos.',
+      clientId: null,
+      systemIds: ['pr-fleet'],
+      productId: 'pr-fleet',
+      memberIds: [NASSER, KARIM],
+      memberJoinedOn: {
+        [NASSER]: toDateKey(addDays(today, -50)),
+        [KARIM]: toDateKey(addDays(today, -50)),
+      },
+      phase: 'Configuration',
+      startDate: toDateKey(addDays(today, -50)),
+      endDate: toDateKey(addDays(today, 70)),
+      programmeIds: ['lk-pg-digital'],
+      parentId: FLEET_EAGLE_TRANS,
+    });
+  }
+
   return {
-    users: DEMO_USERS.map((user) => ({ ...user })),
+    users: DEMO_USERS.map((user) => {
+      const details = DEMO_PEOPLE_DETAILS[user.id];
+      return details
+        ? {
+            ...user,
+            phone: details.phone,
+            joinedOn: toDateKey(addDays(today, -details.joinedDaysAgo)),
+            secondaryEmail: details.secondaryEmail ?? null,
+            jobTitle: details.jobTitle ?? user.jobTitle,
+          }
+        : { ...user };
+    }),
     products: DEMO_PRODUCTS.map((product) => ({ ...product })),
     projects,
-    clients: DEMO_CLIENTS.map((client) => ({ ...client })),
+    clients: DEMO_CLIENTS.map((item) => {
+      const details = DEMO_CLIENT_DETAILS[item.id];
+      if (!details) return { ...item };
+      const { joinedDaysAgo, ...contact } = details;
+      return { ...item, ...contact, joinedOn: toDateKey(addDays(today, -joinedDaysAgo)) };
+    }),
     taskTypes: DEMO_TASK_TYPES.map((type) => ({ ...type })),
     priorities: DEMO_PRIORITIES.map((priority) => ({ ...priority })),
     settings: { ...DEMO_SETTINGS, workSchedule: { ...DEMO_SETTINGS.workSchedule } },
     phases: [...DEFAULT_PROJECT_PHASES],
+    projectLookups: DEMO_PROJECT_LOOKUPS.map((item) => ({ ...item })),
+    roles: [...builtInRoles(), ...DEMO_EXTRA_ROLES.map((role) => ({ ...role }))],
     tasks,
     activity,
     notifications,
@@ -1317,7 +1594,7 @@ export function createSeedData(now: Date = new Date()): PortalData {
     delays: seedDelays(today, nowMs),
     sprints: seedSprints(today, nowMs, tasks),
     dailyUpdates: seedDailyUpdates(today, nowMs),
-    rolePermissions: defaultRolePermissions(),
+    rolePermissions: demoRolePermissions(),
   };
 }
 

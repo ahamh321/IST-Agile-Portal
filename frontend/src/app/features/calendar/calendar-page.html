@@ -129,23 +129,24 @@
           </span>
 
           <div class="mt-1 space-y-1">
-            @for (mtg of cell.meetings.slice(0, 2); track mtg.id) {
+            @for (item of cell.items; track item.key) {
               <span
-                class="block truncate rounded bg-sky-100 px-1.5 py-0.5 text-[11px] font-medium text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
+                class="block truncate rounded px-1.5 py-0.5 text-[11px] font-medium"
+                [class]="
+                  item.kind === 'milestone'
+                    ? 'border border-dashed border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-500/60 dark:bg-amber-500/12 dark:text-amber-200'
+                    : item.kind === 'meeting'
+                      ? 'bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200'
+                      : 'bg-indigo-50 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-200'
+                "
+                dir="auto"
               >
-                {{ mtg.time }} {{ mtg.title }}
+                {{ item.label }}
               </span>
             }
-            @for (task of cell.tasks.slice(0, 2); track task.id) {
-              <span
-                class="block truncate rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-200"
-              >
-                {{ task.id }}: {{ task.title }}
-              </span>
-            }
-            @if (cell.meetings.length + cell.tasks.length > 4) {
+            @if (cell.more > 0) {
               <span class="block px-1 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                {{ t('views.moreCount', { count: cell.meetings.length + cell.tasks.length - 4 }) }}
+                {{ t('views.moreCount', { count: cell.more }) }}
               </span>
             }
           </div>
@@ -161,16 +162,50 @@
         {{ t('calendar.agendaFor', { date: selectedDateLabel() }) }}
       </h2>
       <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-        {{ i18n.plural('calendar.upcomingCount', dayMeetings().length + dayTasks().length) }}
+        {{
+          i18n.plural(
+            'calendar.upcomingCount',
+            dayMilestones().length + dayMeetings().length + dayTasks().length
+          )
+        }}
       </p>
     </div>
 
-    @if (dayMeetings().length === 0 && dayTasks().length === 0) {
+    @if (dayMilestones().length === 0 && dayMeetings().length === 0 && dayTasks().length === 0) {
       <p class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
         {{ t('calendar.noItemsOnDay') }}
       </p>
     } @else {
       <div class="mt-4 space-y-5">
+        @if (dayMilestones().length > 0) {
+          <div>
+            <h3 class="section-label">
+              {{ t('calendar.projectDates.title') }} ({{ dayMilestones().length }})
+            </h3>
+            <ul class="mt-2 space-y-2">
+              @for (item of dayMilestones(); track item.projectId + item.kind) {
+                <li>
+                  <button
+                    type="button"
+                    class="flex w-full items-center gap-2 rounded-lg border border-dashed border-amber-400 bg-amber-50 px-3 py-2 text-start text-sm hover:bg-amber-100 dark:border-amber-500/60 dark:bg-amber-500/12 dark:hover:bg-amber-500/20"
+                    (click)="openProject(item.projectId)"
+                  >
+                    <span
+                      class="shrink-0 rounded bg-amber-200/70 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/25 dark:text-amber-100"
+                    >
+                      {{ milestoneLabel(item.kind) }}
+                    </span>
+                    <span
+                      class="min-w-0 truncate font-medium text-slate-900 dark:text-slate-100"
+                      dir="auto"
+                      >{{ item.projectName }}</span
+                    >
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
         @if (dayMeetings().length > 0) {
           <div>
             <h3 class="section-label">{{ t('calendar.meetings') }} ({{ dayMeetings().length }})</h3>
@@ -209,7 +244,8 @@
           <div>
             <h3 class="section-label">{{ t('calendar.tasks') }} ({{ dayTasks().length }})</h3>
             <ul class="mt-2 space-y-2">
-              @for (task of dayTasks(); track task.id) {
+              @for (item of dayTasks(); track item.task.id) {
+                @let task = item.task;
                 <li class="card-elevated space-y-2 p-3">
                   <div class="flex items-start justify-between gap-2">
                     <a
@@ -225,6 +261,11 @@
                       >
                         {{ task.title }}
                       </span>
+                      @if (spanLabel(item.span); as days) {
+                        <span class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                          {{ days }}
+                        </span>
+                      }
                     </a>
                     <app-priority-badge [priority]="task.priority" />
                   </div>
@@ -298,7 +339,11 @@
             {{ t('calendar.meetingProject') }}
           </dt>
           <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
-            {{ mtg.projectId ? store.projectName(mtg.projectId) : t('calendar.noProject') }}
+            @if (mtg.projectId) {
+              <span dir="auto">{{ store.projectName(mtg.projectId) }}</span>
+            } @else {
+              {{ t('calendar.noProject') }}
+            }
           </dd>
         </div>
         <div>
@@ -320,7 +365,7 @@
             <span
               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs dark:border-slate-700"
             >
-              <app-avatar [name]="store.userName(uid)" size="sm" />
+              <app-avatar [name]="store.userName(uid)" [userId]="uid" size="sm" />
               {{ store.userName(uid) }}
             </span>
           }
@@ -358,95 +403,145 @@
     [heading]="editingMeeting() ? t('calendar.editMeeting') : t('calendar.addMeeting')"
     [(open)]="meetingFormOpen"
   >
-    <form class="space-y-4" (submit)="$event.preventDefault(); saveMeeting()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); saveMeeting()">
+      @if (mtgAddedNext(); as added) {
+        <p class="notice-success" role="status">{{ added }}</p>
+      }
       <div>
-        <label for="mtg-title" class="field-label">{{ t('calendar.meetingTitle') }}</label>
+        <label for="mtg-title" class="field-label required">{{ t('calendar.meetingTitle') }}</label>
         <input
           #mTitle
           id="mtg-title"
           dir="auto"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="limits.title"
+          [attr.aria-invalid]="mtgCheck.invalid('title')"
           [value]="mtgTitle()"
-          (input)="mtgTitle.set(mTitle.value)"
+          (input)="mtgTitle.set(mTitle.value); mtgCheck.edited('title')"
+          (blur)="mtgCheck.touch('title')"
         />
+        @if (mtgCheck.message('title'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
 
-      <div>
-        <label for="mtg-desc" class="field-label">{{ t('calendar.meetingDescription') }}</label>
-        <textarea
-          #mDesc
-          id="mtg-desc"
-          rows="2"
-          dir="auto"
-          class="field-input"
-          [value]="mtgDescription()"
-          (input)="mtgDescription.set(mDesc.value)"
-        ></textarea>
-      </div>
+      <!-- Optional details show only when editing: adding asks for the required ones -->
+      @if (editingMeeting()) {
+        <div>
+          <label for="mtg-desc" class="field-label">
+            {{ t('calendar.meetingDescription') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <textarea
+            #mDesc
+            id="mtg-desc"
+            rows="2"
+            dir="auto"
+            class="field-input"
+            [attr.maxlength]="limits.description"
+            [attr.aria-invalid]="mtgCheck.invalid('description')"
+            [value]="mtgDescription()"
+            (input)="mtgDescription.set(mDesc.value); mtgCheck.edited('description')"
+            (blur)="mtgCheck.touch('description')"
+          ></textarea>
+          @if (mtgCheck.message('description'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
+        </div>
+      }
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label for="mtg-date" class="field-label">{{ t('calendar.meetingDate') }}</label>
+          <label for="mtg-date" class="field-label required">{{ t('calendar.meetingDate') }}</label>
           <input
             #mDate
             id="mtg-date"
             type="date"
+            aria-required="true"
             class="field-input"
+            [attr.aria-invalid]="mtgCheck.invalid('date')"
             [value]="mtgDate()"
-            (input)="mtgDate.set(mDate.value)"
+            (input)="mtgDate.set(mDate.value); mtgCheck.edited('date')"
+            (blur)="mtgCheck.touch('date')"
           />
+          @if (mtgCheck.message('date'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
-        <div>
-          <label for="mtg-time" class="field-label">{{ t('calendar.meetingTime') }}</label>
-          <input
-            #mTime
-            id="mtg-time"
-            type="time"
-            class="field-input"
-            [value]="mtgTime()"
-            (input)="mtgTime.set(mTime.value)"
-          />
-        </div>
-      </div>
-
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label for="mtg-project" class="field-label">{{ t('calendar.meetingProject') }}</label>
-          <select
-            #mProj
-            id="mtg-project"
-            class="field-input"
-            (change)="mtgProjectId.set(mProj.value)"
-          >
-            <option value="" [selected]="mtgProjectId() === ''">
-              {{ t('calendar.noProject') }}
-            </option>
-            @for (proj of projects(); track proj.id) {
-              <option [value]="proj.id" [selected]="mtgProjectId() === proj.id">
-                {{ proj.name }}
-              </option>
-            }
-          </select>
-        </div>
-        <div>
-          <label for="mtg-location" class="field-label">{{ t('calendar.meetingLocation') }}</label>
-          <input
-            #mLoc
-            id="mtg-location"
-            dir="auto"
-            class="field-input"
-            [value]="mtgLocation()"
-            (input)="mtgLocation.set(mLoc.value)"
-          />
-        </div>
+        @if (editingMeeting()) {
+          <div>
+            <label for="mtg-time" class="field-label">
+              {{ t('calendar.meetingTime') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #mTime
+              id="mtg-time"
+              type="time"
+              class="field-input"
+              [value]="mtgTime()"
+              (input)="mtgTime.set(mTime.value)"
+            />
+          </div>
+        }
       </div>
 
       @if (editingMeeting()) {
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="mtg-project" class="field-label">
+              {{ t('calendar.meetingProject') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              #mProj
+              id="mtg-project"
+              class="field-input"
+              (change)="mtgProjectId.set(mProj.value)"
+            >
+              <option value="" [selected]="mtgProjectId() === ''">
+                {{ t('calendar.noProject') }}
+              </option>
+              @for (proj of projects(); track proj.id) {
+                <option [value]="proj.id" [selected]="mtgProjectId() === proj.id">
+                  {{ proj.name }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="mtg-location" class="field-label">
+              {{ t('calendar.meetingLocation') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #mLoc
+              id="mtg-location"
+              dir="auto"
+              class="field-input"
+              [attr.maxlength]="limits.location"
+              [attr.aria-invalid]="mtgCheck.invalid('location')"
+              [value]="mtgLocation()"
+              (input)="mtgLocation.set(mLoc.value); mtgCheck.edited('location')"
+              (blur)="mtgCheck.touch('location')"
+            />
+            @if (mtgCheck.message('location'); as problem) {
+              <p class="field-error" role="alert">{{ problem }}</p>
+            }
+          </div>
+        </div>
+      }
+
+      @if (editingMeeting()) {
         <div>
-          <label for="mtg-status" class="field-label">{{ t('calendar.meetingStatus') }}</label>
+          <label for="mtg-status" class="field-label required">{{
+            t('calendar.meetingStatus')
+          }}</label>
           <select
             #mStatus
             id="mtg-status"
+            aria-required="true"
             class="field-input"
             (change)="setMeetingStatusValue(mStatus.value)"
           >
@@ -468,6 +563,13 @@
 
       <fieldset>
         <legend class="field-label">{{ t('calendar.assignedUsers') }}</legend>
+        <app-select-all
+          class="mt-1 block"
+          [options]="activeUserIds()"
+          [selected]="mtgAssignees()"
+          [label]="t('common.selectAllIn', { name: t('calendar.assignedUsers') })"
+          (toggle)="setAllMeetingAssignees($event)"
+        />
         <div class="mt-2 grid max-h-36 grid-cols-2 gap-1.5 overflow-y-auto">
           @for (user of activeUsers(); track user.id) {
             <label
@@ -505,6 +607,16 @@
         <button type="button" class="btn-secondary" (click)="meetingFormOpen.set(false)">
           {{ t('common.cancel') }}
         </button>
+        @if (!editingMeeting()) {
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="savingMeeting()"
+            (click)="saveMeeting(true)"
+          >
+            {{ t('common.saveAndAddAnother') }}
+          </button>
+        }
         <button type="submit" class="btn-primary" [disabled]="savingMeeting()">
           {{ savingMeeting() ? t('masterData.saving') : t('calendar.saveMeeting') }}
         </button>
@@ -516,40 +628,57 @@
 <!-- Quick Add Task Modal -->
 @if (taskModalOpen()) {
   <app-modal [heading]="t('calendar.createTaskTitle')" [(open)]="taskModalOpen">
-    <form class="space-y-4" (submit)="$event.preventDefault(); saveQuickTask()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); saveQuickTask()">
       <div>
-        <label for="qtask-title" class="field-label">{{ t('form.title') }}</label>
+        <label for="qtask-title" class="field-label required">{{ t('form.title') }}</label>
         <input
           #qtTitle
           id="qtask-title"
           dir="auto"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="limits.title"
+          [attr.aria-invalid]="taskCheck.invalid('title')"
           [value]="taskTitle()"
-          (input)="taskTitle.set(qtTitle.value)"
+          (input)="taskTitle.set(qtTitle.value); taskCheck.edited('title')"
+          (blur)="taskCheck.touch('title')"
         />
+        @if (taskCheck.message('title'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
 
       <div>
-        <label for="qtask-desc" class="field-label">{{ t('form.description') }}</label>
+        <label for="qtask-desc" class="field-label required">{{ t('form.description') }}</label>
         <textarea
           #qtDesc
           id="qtask-desc"
           rows="2"
           dir="auto"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="limits.description"
+          [attr.aria-invalid]="taskCheck.invalid('description')"
           [value]="taskDescription()"
-          (input)="taskDescription.set(qtDesc.value)"
+          (input)="taskDescription.set(qtDesc.value); taskCheck.edited('description')"
+          (blur)="taskCheck.touch('description')"
         ></textarea>
+        @if (taskCheck.message('description'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label for="qtask-proj" class="field-label">{{ t('form.project') }}</label>
+          <label for="qtask-proj" class="field-label required">{{ t('form.project') }}</label>
           <select
             #qtProj
             id="qtask-proj"
+            aria-required="true"
             class="field-input"
-            (change)="taskProjectId.set(qtProj.value)"
+            [attr.aria-invalid]="taskCheck.invalid('project')"
+            (change)="taskProjectId.set(qtProj.value); taskCheck.edited('project')"
+            (blur)="taskCheck.touch('project')"
           >
             @for (proj of projects(); track proj.id) {
               <option [value]="proj.id" [selected]="taskProjectId() === proj.id">
@@ -557,28 +686,46 @@
               </option>
             }
           </select>
+          @if (taskCheck.message('project'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         <div>
-          <label for="qtask-date" class="field-label">{{ t('form.dueDate') }}</label>
+          <label for="qtask-date" class="field-label" [class.required]="quickTaskIsTrip()">
+            {{ t('form.dueDate') }}
+            @if (!quickTaskIsTrip()) {
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            }
+          </label>
           <input
             #qtDate
             id="qtask-date"
             type="date"
             class="field-input"
+            [min]="today"
+            [attr.aria-required]="quickTaskIsTrip() || null"
+            [attr.aria-invalid]="taskCheck.invalid('dueDate')"
             [value]="taskDueDate()"
-            (input)="taskDueDate.set(qtDate.value)"
+            (input)="taskDueDate.set(qtDate.value); taskCheck.edited('dueDate')"
+            (blur)="taskCheck.touch('dueDate')"
           />
+          @if (taskCheck.message('dueDate'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label for="qtask-type" class="field-label">{{ t('form.type') }}</label>
+          <label for="qtask-type" class="field-label required">{{ t('form.type') }}</label>
           <select
             #qtType
             id="qtask-type"
+            aria-required="true"
             class="field-input"
-            (change)="taskTypeId.set(qtType.value)"
+            [attr.aria-invalid]="taskCheck.invalid('type')"
+            (change)="taskTypeId.set(qtType.value); taskCheck.edited('type')"
+            (blur)="taskCheck.touch('type')"
           >
             @for (tp of taskTypes(); track tp.id) {
               <option [value]="tp.id" [selected]="taskTypeId() === tp.id">
@@ -586,14 +733,20 @@
               </option>
             }
           </select>
+          @if (taskCheck.message('type'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
         <div>
-          <label for="qtask-prio" class="field-label">{{ t('form.priority') }}</label>
+          <label for="qtask-prio" class="field-label required">{{ t('form.priority') }}</label>
           <select
             #qtPrio
             id="qtask-prio"
+            aria-required="true"
             class="field-input"
-            (change)="taskPriorityId.set(qtPrio.value)"
+            [attr.aria-invalid]="taskCheck.invalid('priority')"
+            (change)="taskPriorityId.set(qtPrio.value); taskCheck.edited('priority')"
+            (blur)="taskCheck.touch('priority')"
           >
             @for (pr of priorities(); track pr.id) {
               <option [value]="pr.id" [selected]="taskPriorityId() === pr.id">
@@ -601,17 +754,23 @@
               </option>
             }
           </select>
+          @if (taskCheck.message('priority'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
       </div>
 
       @if (isManager()) {
         <div>
-          <label for="qtask-assignee" class="field-label">{{ t('form.engineer') }}</label>
+          <label for="qtask-assignee" class="field-label required">{{ t('form.engineer') }}</label>
           <select
             #qtAss
             id="qtask-assignee"
+            aria-required="true"
             class="field-input"
-            (change)="taskAssigneeId.set(qtAss.value)"
+            [attr.aria-invalid]="taskCheck.invalid('assignee')"
+            (change)="taskAssigneeId.set(qtAss.value); taskCheck.edited('assignee')"
+            (blur)="taskCheck.touch('assignee')"
           >
             @for (person of quickTaskAssignees(); track person.id) {
               <option [value]="person.id" [selected]="taskAssigneeId() === person.id">
@@ -619,6 +778,9 @@
               </option>
             }
           </select>
+          @if (taskCheck.message('assignee'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
       }
       @if (taskError()) {

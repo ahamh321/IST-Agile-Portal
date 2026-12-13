@@ -34,7 +34,7 @@ public sealed class WorkflowTests(PortalApiFactory api)
         dueDate,
         dueTime = (string?)null,
         location = (string?)null,
-        assigneeId,
+        assigneeIds = assigneeId is null ? Array.Empty<string>() : new[] { assigneeId },
         estimateMinutes = (int?)null,
         followUpOf = (string?)null,
     };
@@ -68,12 +68,12 @@ public sealed class WorkflowTests(PortalApiFactory api)
         Assert.Contains(await Notifications(manager), n => Str(n, "type") == "task-submitted" && Str(n, "subjectId") == id);
 
         // Only someone on the project's team, and of the right role.
-        var notOnTeam = await manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeId = "u-adham", priority = "high", dueDate = (string?)null, estimateMinutes = 120 });
+        var notOnTeam = await manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeIds = new[] { "u-adham" }, priority = "high", dueDate = (string?)null, estimateMinutes = 120 });
         Assert.Equal("assignee-not-on-team", await notOnTeam.ErrorCode(HttpStatusCode.BadRequest));
-        var notEngineer = await manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeId = "u-nasser", priority = "high", dueDate = (string?)null, estimateMinutes = 120 });
+        var notEngineer = await manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeIds = new[] { "u-nasser" }, priority = "high", dueDate = (string?)null, estimateMinutes = 120 });
         Assert.Equal("engineer-required", await notEngineer.ErrorCode(HttpStatusCode.BadRequest));
 
-        var approved = await Ok(manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeId = "u-marawan", priority = "high", dueDate = (string?)null, estimateMinutes = 120 }));
+        var approved = await Ok(manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeIds = new[] { "u-marawan" }, priority = "high", dueDate = (string?)null, estimateMinutes = 120 }));
         Assert.Equal("assigned", Str(approved.GetProperty("task"), "status"));
         Assert.Equal(["priority"], approved.GetProperty("added")[0].GetProperty("changedFields").EnumerateArray().Select(x => x.GetString()));
         Assert.Contains(await Notifications(engineer), n => Str(n, "type") == "task-assigned" && Str(n, "subjectId") == id);
@@ -119,7 +119,7 @@ public sealed class WorkflowTests(PortalApiFactory api)
         var other = Assert.Single(started.GetProperty("others").EnumerateArray());
         Assert.Equal(first, Str(other, "id"));
         Assert.Equal("on-hold", Str(other, "status"));
-        Assert.Equal(1, await PortalApiFactory.ScalarAsync("SELECT COUNT(*) FROM Tasks WHERE AssigneeId = 'u-adham' AND Status = 'in-progress'"));
+        Assert.Equal(1, await PortalApiFactory.ScalarAsync("SELECT COUNT(*) FROM Tasks t JOIN TaskAssignees a ON a.TaskId = t.Id WHERE a.UserId = 'u-adham' AND t.Status = 'in-progress'"));
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class WorkflowTests(PortalApiFactory api)
         var manager = await api.SignedInAs(Manager);
         var engineer = await api.SignedInAs("karim.ehab@ist.example");
         var id = Str((await Ok(techSupport.PostAsJsonAsync("/api/tasks", NewTask("p-forwarding-logistic-web")))).GetProperty("task"), "id");
-        await Ok(manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeId = "u-karim", priority = "medium", dueDate = (string?)null, estimateMinutes = 60 }));
+        await Ok(manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeIds = new[] { "u-karim" }, priority = "medium", dueDate = (string?)null, estimateMinutes = 60 }));
 
         var badMention = await manager.PostAsJsonAsync($"/api/tasks/{id}/comments", new { text = "@Adham look", mentionIds = new[] { "u-adham" } });
         Assert.Equal("mention-invalid", await badMention.ErrorCode(HttpStatusCode.BadRequest));
@@ -211,7 +211,7 @@ public sealed class WorkflowTests(PortalApiFactory api)
 
         var split = await Ok(manager.PostAsJsonAsync($"/api/tasks/{parent}/subtasks", new
         {
-            subtasks = new[] { new { title = "Fix the query", description = "", assigneeId = "u-karim", estimateMinutes = 60, dueDate = (string?)null } },
+            subtasks = new[] { new { title = "Fix the query", description = "", assigneeIds = new[] { "u-karim" }, estimateMinutes = 60, dueDate = (string?)null } },
         }));
         var subtask = split.GetProperty("others")[0];
         Assert.Equal(parent, Str(subtask, "parentId"));
@@ -219,7 +219,7 @@ public sealed class WorkflowTests(PortalApiFactory api)
         Assert.Contains(split.GetProperty("added").EnumerateArray(), a => Str(a, "type") == "subtask-added");
 
         // Pause the engineer's other work so this one can start.
-        await PortalApiFactory.ScalarAsync("UPDATE Tasks SET Status = 'on-hold', WorkStartedAt = NULL WHERE AssigneeId = 'u-elgabry' AND Status = 'in-progress'; SELECT 1");
+        await PortalApiFactory.ScalarAsync("UPDATE Tasks SET Status = 'on-hold', WorkStartedAt = NULL WHERE Id IN (SELECT TaskId FROM TaskAssignees WHERE UserId = 'u-elgabry') AND Status = 'in-progress'; SELECT 1");
         await Ok(engineer.PostAsync($"/api/tasks/{parent}/confirm", null));
         var refused = await engineer.PostAsJsonAsync($"/api/tasks/{parent}/complete", new { note = (string?)null });
         Assert.Equal("subtasks-open", await refused.ErrorCode(HttpStatusCode.BadRequest));
@@ -238,7 +238,7 @@ public sealed class WorkflowTests(PortalApiFactory api)
         {
             title = "Weekly backup check", description = "Check the backup ran.", type = "support", priority = "low",
             projectId = "p-elmisrea-fleet", dueDate = today, dueTime = (string?)null, location = (string?)null,
-            tags = new[] { "backup ops", "Backup-ops" }, recurrence = "weekly", assigneeId = "u-marawan",
+            tags = new[] { "backup ops", "Backup-ops" }, recurrence = "weekly", assigneeIds = new[] { "u-marawan" },
             estimateMinutes = 30, followUpOf = (string?)null,
         };
         var created = await Ok(manager.PostAsJsonAsync("/api/tasks", input));
@@ -250,13 +250,13 @@ public sealed class WorkflowTests(PortalApiFactory api)
         Assert.Equal(1, first);
         Assert.Equal(1, second);
 
-        await PortalApiFactory.ScalarAsync("UPDATE Tasks SET Status = 'on-hold', WorkStartedAt = NULL WHERE AssigneeId = 'u-marawan' AND Status = 'in-progress'; SELECT 1");
+        await PortalApiFactory.ScalarAsync("UPDATE Tasks SET Status = 'on-hold', WorkStartedAt = NULL WHERE Id IN (SELECT TaskId FROM TaskAssignees WHERE UserId = 'u-marawan') AND Status = 'in-progress'; SELECT 1");
         await Ok(engineer.PostAsync($"/api/tasks/{id}/confirm", null));
         var done = await Ok(engineer.PostAsJsonAsync($"/api/tasks/{id}/complete", new { note = (string?)null }));
         var next = Assert.Single(done.GetProperty("others").EnumerateArray());
         Assert.Equal(DateOnly.Parse(today).AddDays(7).ToString("yyyy-MM-dd"), Str(next, "dueDate"));
         Assert.Equal("assigned", Str(next, "status"));
-        Assert.Equal("u-marawan", Str(next, "assigneeId"));
+        Assert.Equal(["u-marawan"], next.GetProperty("assigneeIds").EnumerateArray().Select(x => x.GetString()));
         Assert.Contains(done.GetProperty("added").EnumerateArray(), a => Str(a, "type") == "recurred");
     }
 
@@ -310,9 +310,9 @@ public sealed class WorkflowTests(PortalApiFactory api)
 
         var tomorrow = DateTime.UtcNow.AddDays(2).ToString("yyyy-MM-dd");
         var id = Str((await Ok(techSupport.PostAsJsonAsync("/api/tasks", NewTask("p-fleet-eagle-trans", type: "trip", dueDate: tomorrow)))).GetProperty("task"), "id");
-        var toEngineer = await manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeId = "u-elgabry", priority = "medium", dueDate = tomorrow, estimateMinutes = 60 });
+        var toEngineer = await manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeIds = new[] { "u-elgabry" }, priority = "medium", dueDate = tomorrow, estimateMinutes = 60 });
         Assert.Equal("tech-support-required", await toEngineer.ErrorCode(HttpStatusCode.BadRequest));
-        var approved = await Ok(manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeId = "u-nasser", priority = "medium", dueDate = tomorrow, estimateMinutes = 60 }));
-        Assert.Equal("u-nasser", Str(approved.GetProperty("task"), "assigneeId"));
+        var approved = await Ok(manager.PostAsJsonAsync($"/api/tasks/{id}/approve", new { assigneeIds = new[] { "u-nasser" }, priority = "medium", dueDate = tomorrow, estimateMinutes = 60 }));
+        Assert.Equal(["u-nasser"], approved.GetProperty("task").GetProperty("assigneeIds").EnumerateArray().Select(x => x.GetString()));
     }
 }

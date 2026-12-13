@@ -65,6 +65,13 @@ export class NotificationBell {
       if (this.store.task(notification.subjectId)) this.peek.open(notification.subjectId);
       return;
     }
+    if (notification.subject === 'project') {
+      // So does a project.
+      if (this.store.project(notification.subjectId)) {
+        this.peek.show('project', notification.subjectId);
+      }
+      return;
+    }
     const target = this.target(notification);
     if (target) await this.router.navigate(target);
   }

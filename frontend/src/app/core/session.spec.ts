@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { User } from './models';
 import { IDLE_TIMEOUT_MS, Session } from './session';
+import { defaultRolePermissions, permissionsOf } from './permissions';
 
 const KEY = 'ist-agile-portal.session.v2';
 const START = new Date('2026-12-06T09:00:00').getTime();
@@ -16,6 +17,9 @@ const user: User = {
   jobTitle: null,
   bio: null,
   avatar: null,
+  secondaryEmail: null,
+  joinedOn: null,
+  permissions: permissionsOf('engineer', defaultRolePermissions()),
 };
 
 function stored(): { user: User; token: string; lastActiveAt: number } | null {

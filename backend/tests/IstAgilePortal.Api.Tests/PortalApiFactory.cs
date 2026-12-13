@@ -53,7 +53,7 @@ public class PortalApiFactory : WebApplicationFactory<Program>
     {
         var browser = Browser();
         var response = await browser.PostAsJsonAsync("/api/session", new { email, password });
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.StatusCode == HttpStatusCode.OK, $"{email}: {await response.Content.ReadAsStringAsync()}");
         return browser;
     }
 
@@ -78,6 +78,9 @@ public class PortalApiFactory : WebApplicationFactory<Program>
         SqlConnection.ClearAllPools();
         foreach (var name in new[] { "02-schema.sql", "03-reference-data.sql", "04-starting-data.sql" })
             Run(connection, File.ReadAllText(Path.Combine(scripts, name)));
+        // The starting accounts must choose a password before changing anything; the tests act as
+        // people who already have (SessionTests checks the rule with a new account).
+        Run(connection, "UPDATE dbo.Users SET MustChangePassword = 0");
     }
 
     private static void Run(string connectionString, string sql)

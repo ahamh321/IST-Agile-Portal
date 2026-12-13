@@ -42,16 +42,19 @@ describe('TrackingPage', () => {
     expect(engineerCards).toHaveLength(store.engineers().length);
 
     for (const engineer of store.engineers()) {
-      const card = engineerCards.find((item) => item.textContent?.includes(engineer.name));
+      // By the card's header: a card's notes can name the other people on a shared task.
+      const card = engineerCards.find((item) =>
+        item.querySelector('header')?.textContent?.includes(engineer.name),
+      );
       if (!card) throw new Error(`No card for ${engineer.name}`);
-      for (const task of store.tasks().filter((item) => item.assigneeId === engineer.id)) {
+      for (const task of store.tasks().filter((item) => item.assigneeIds.includes(engineer.id))) {
         const shown = ['assigned', 'in-progress', 'on-hold'].includes(task.status);
         expect(card.textContent?.includes(task.id)).toBe(shown);
       }
       // Each engineer with demo work works on one task right now (a new one has none yet).
       const working = store
         .tasks()
-        .some((task) => task.assigneeId === engineer.id && task.status === 'in-progress');
+        .some((task) => task.assigneeIds.includes(engineer.id) && task.status === 'in-progress');
       if (working) expect(card.querySelector('header')?.textContent).toContain('Timer running');
     }
 
@@ -66,10 +69,10 @@ describe('TrackingPage', () => {
     const { store, fixture, root } = await render('u-islam');
     const current = store
       .tasks()
-      .find((task) => task.assigneeId === 'u-marawan' && task.status === 'in-progress');
+      .find((task) => task.assigneeIds.includes('u-marawan') && task.status === 'in-progress');
     const next = store
       .tasks()
-      .find((task) => task.assigneeId === 'u-marawan' && task.status === 'on-hold');
+      .find((task) => task.assigneeIds.includes('u-marawan') && task.status === 'on-hold');
     if (!current || !next) throw new Error('Marawan needs a task in progress and one on hold');
 
     // Starting the one on hold puts the current one on hold: one task at a time.
@@ -96,7 +99,9 @@ describe('TrackingPage', () => {
     const { store, fixture, root } = await render('u-marawan');
     expect(root.querySelectorAll('article')).toHaveLength(1);
     expect(root.textContent).not.toContain('Karim Ehab');
-    const current = store.tasks().find((task) => task.status === 'in-progress');
+    const current = store
+      .tasks()
+      .find((task) => task.status === 'in-progress' && task.assigneeIds.includes('u-marawan'));
     if (!current) throw new Error('No task in progress for Marawan');
     expect(root.textContent).not.toContain('Put on hold');
 

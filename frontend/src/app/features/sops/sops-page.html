@@ -320,67 +320,93 @@
   <app-modal [heading]="editingSop() ? t('sops.editSop') : t('sops.newSop')" [(open)]="editorOpen">
     <form
       class="max-h-[75vh] space-y-4 overflow-y-auto pe-1"
+      novalidate
       (submit)="$event.preventDefault(); saveSop()"
     >
       <div>
-        <label for="sop-title-input" class="field-label">{{ t('sops.sopTitle') }}</label>
+        <label for="sop-title-input" class="field-label required">{{ t('sops.sopTitle') }}</label>
         <input
           #titleInput
           id="sop-title-input"
           dir="auto"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="limits.title"
+          [attr.aria-invalid]="check.invalid('title')"
           [placeholder]="t('sops.sopTitlePlaceholder')"
           [value]="title()"
-          (input)="title.set(titleInput.value)"
+          (input)="title.set(titleInput.value); check.edited('title')"
+          (blur)="check.touch('title')"
         />
+        @if (check.message('title'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
 
-      <div>
-        <label for="sop-desc-input" class="field-label">{{ t('sops.sopDescription') }}</label>
-        <textarea
-          #descInput
-          id="sop-desc-input"
-          rows="2"
-          dir="auto"
-          class="field-input"
-          [placeholder]="t('sops.sopDescriptionPlaceholder')"
-          [value]="description()"
-          (input)="description.set(descInput.value)"
-        ></textarea>
-      </div>
-
-      <div class="grid gap-4 sm:grid-cols-2">
+      <!-- Optional details show only when editing: adding asks for the required ones -->
+      @if (editingSop()) {
         <div>
-          <label for="sop-proj-input" class="field-label">{{ t('sops.project') }}</label>
-          <select
-            #projInput
-            id="sop-proj-input"
-            class="field-input"
-            (change)="projectId.set(projInput.value)"
-          >
-            <option value="" [selected]="projectId() === ''">
-              {{ t('sops.general') }}
-            </option>
-            @for (proj of projects(); track proj.id) {
-              <option [value]="proj.id" [selected]="projectId() === proj.id">
-                {{ proj.name }}
-              </option>
-            }
-          </select>
-        </div>
-        <div>
-          <label for="sop-rev-note" class="field-label">{{ t('sops.revisionNote') }}</label>
-          <input
-            #revInput
-            id="sop-rev-note"
+          <label for="sop-desc-input" class="field-label">
+            {{ t('sops.sopDescription') }}
+            <span class="field-optional">{{ t('common.optional') }}</span>
+          </label>
+          <textarea
+            #descInput
+            id="sop-desc-input"
+            rows="2"
             dir="auto"
             class="field-input"
-            [placeholder]="t('sops.revisionPlaceholder')"
-            [value]="revisionSummary()"
-            (input)="revisionSummary.set(revInput.value)"
-          />
+            [attr.maxlength]="limits.description"
+            [attr.aria-invalid]="check.invalid('description')"
+            [placeholder]="t('sops.sopDescriptionPlaceholder')"
+            [value]="description()"
+            (input)="description.set(descInput.value); check.edited('description')"
+            (blur)="check.touch('description')"
+          ></textarea>
+          @if (check.message('description'); as problem) {
+            <p class="field-error" role="alert">{{ problem }}</p>
+          }
         </div>
-      </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="sop-proj-input" class="field-label">
+              {{ t('sops.project') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <select
+              #projInput
+              id="sop-proj-input"
+              class="field-input"
+              (change)="projectId.set(projInput.value)"
+            >
+              <option value="" [selected]="projectId() === ''">
+                {{ t('sops.general') }}
+              </option>
+              @for (proj of projects(); track proj.id) {
+                <option [value]="proj.id" [selected]="projectId() === proj.id">
+                  {{ proj.name }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="sop-rev-note" class="field-label">
+              {{ t('sops.revisionNote') }}
+              <span class="field-optional">{{ t('common.optional') }}</span>
+            </label>
+            <input
+              #revInput
+              id="sop-rev-note"
+              dir="auto"
+              class="field-input"
+              [placeholder]="t('sops.revisionPlaceholder')"
+              [value]="revisionSummary()"
+              (input)="revisionSummary.set(revInput.value)"
+            />
+          </div>
+        </div>
+      }
 
       <!-- Dynamic Steps / Lines Builder -->
       <div class="space-y-3">
@@ -389,6 +415,7 @@
             class="text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-300"
           >
             {{ t('sops.steps') }}
+            <span class="text-rose-600 dark:text-rose-400" aria-hidden="true">*</span>
           </h3>
           <button type="button" class="btn-secondary px-2.5 py-1 text-xs" (click)="addStep()">
             + {{ t('sops.addStep') }}
@@ -434,15 +461,20 @@
               type="text"
               dir="auto"
               class="field-input mt-0"
+              [attr.aria-label]="t('sops.stepTitlePlaceholder')"
+              [attr.maxlength]="limits.title"
+              [attr.aria-invalid]="check.invalid('steps')"
               [placeholder]="t('sops.stepTitlePlaceholder')"
               [value]="step.title"
-              (input)="updateStepField(step.key, 'title', sTitle.value)"
+              (input)="updateStepField(step.key, 'title', sTitle.value); check.edited('steps')"
+              (blur)="check.touch('steps')"
             />
             <input
               #sDesc
               type="text"
               dir="auto"
               class="field-input mt-0 text-xs"
+              [attr.maxlength]="limits.description"
               [placeholder]="t('sops.stepDescription')"
               [value]="step.description"
               (input)="updateStepField(step.key, 'description', sDesc.value)"
@@ -452,6 +484,7 @@
               type="text"
               dir="auto"
               class="field-input mt-0 text-xs"
+              [attr.maxlength]="limits.note"
               [placeholder]="t('sops.stepNotePlaceholder')"
               [value]="step.note"
               (input)="updateStepField(step.key, 'note', sNote.value)"
@@ -469,6 +502,9 @@
               {{ t('calendar.statuses.completed') }}
             </label>
           </div>
+        }
+        @if (check.message('steps'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
         }
       </div>
 
@@ -501,19 +537,28 @@
 <!-- Reject SOP Modal -->
 @if (rejectOpen()) {
   <app-modal [heading]="t('sops.reject')" [(open)]="rejectOpen">
-    <form class="space-y-4" (submit)="$event.preventDefault(); confirmReject()">
+    <form class="space-y-4" novalidate (submit)="$event.preventDefault(); confirmReject()">
       <div>
-        <label for="sop-reject-reason" class="field-label">{{ t('sops.rejectionReason') }}</label>
+        <label for="sop-reject-reason" class="field-label required">{{
+          t('sops.rejectionReason')
+        }}</label>
         <textarea
           #rejReason
           id="sop-reject-reason"
           rows="3"
           dir="auto"
+          aria-required="true"
           class="field-input"
+          [attr.maxlength]="limits.note"
+          [attr.aria-invalid]="rejectCheck.invalid('reason')"
           [placeholder]="t('sops.rejectionPlaceholder')"
           [value]="rejectReason()"
-          (input)="rejectReason.set(rejReason.value)"
+          (input)="rejectReason.set(rejReason.value); rejectCheck.edited('reason')"
+          (blur)="rejectCheck.touch('reason')"
         ></textarea>
+        @if (rejectCheck.message('reason'); as problem) {
+          <p class="field-error" role="alert">{{ problem }}</p>
+        }
       </div>
       @if (modalError()) {
         <p class="error-text" role="alert">

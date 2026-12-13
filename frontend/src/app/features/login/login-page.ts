@@ -1,9 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { homeUrl } from '../../core/auth-guards';
 import { I18n } from '../../core/i18n/i18n';
 import { TaskStore } from '../../core/task-store';
 import { BrandMark } from '../../shared/brand-mark';
+import { Checks, FormCheck } from '../../shared/form-check';
 import { LanguageSwitch } from '../../shared/language-switch';
 import { ThemeSwitch } from '../../shared/theme-switch';
 
@@ -28,12 +29,25 @@ export class LoginPage {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  private readonly checks = new Checks(this.i18n);
+  /**
+   * Both fields are needed, and the email must look like one. A wrong email or password is never
+   * said to be one or the other: that stays the form's own message.
+   */
+  protected readonly check = new FormCheck(
+    computed(() => ({
+      email: this.checks.email(this.email()),
+      password: this.checks.required(this.password()),
+    })),
+  );
+
   protected async signIn(): Promise<void> {
+    if (!this.check.submit()) return;
     this.saving.set(true);
     this.error.set(null);
     try {
       const user = await this.store.signIn(this.email(), this.password());
-      await this.router.navigateByUrl(homeUrl(user.role));
+      await this.router.navigateByUrl(homeUrl(user));
     } catch (error) {
       this.error.set(this.i18n.error(error));
     } finally {

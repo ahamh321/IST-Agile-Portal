@@ -2,7 +2,7 @@
   {
     "id": "people",
     "title": "People and access",
-    "tables": ["Roles", "Users", "UserSessions", "LoginAttempts", "Permissions", "RolePermissions"],
+    "tables": ["Roles", "Users", "UserSessions", "LoginAttempts", "Permissions", "RolePermissions", "UserPermissionOverrides", "PermissionAuditLog"],
     "width": 1400
   },
   {
@@ -14,13 +14,13 @@
   {
     "id": "tasks",
     "title": "Tasks and what belongs to them",
-    "tables": ["Tasks", "TaskWorkRequests", "TaskTags", "TaskChecklistItems", "TaskLinks", "TaskWatchers", "TaskAttachments"],
+    "tables": ["Tasks", "TaskAssignees", "TaskWorkRequests", "TaskTags", "TaskChecklistItems", "TaskLinks", "TaskWatchers", "TaskAttachments"],
     "width": 2000
   },
   {
     "id": "timeline",
     "title": "Timeline and notifications",
-    "tables": ["TaskActivities", "ActivityMentions", "Notifications"],
+    "tables": ["TaskActivities", "ActivityMentions", "ActivityAssignees", "Notifications"],
     "width": 1500
   },
   {

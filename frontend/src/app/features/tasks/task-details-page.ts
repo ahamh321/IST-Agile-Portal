@@ -7,6 +7,7 @@ import {
   TaskAction,
   availableActions,
   canManage,
+  isActive,
   isOverdue,
   openQuestions,
   openSubtasks,
@@ -26,7 +27,7 @@ import { TaskSubtasks } from './details/task-subtasks';
 import { TaskTimeLog } from './details/task-time-log';
 import { TaskWatchButton } from './details/task-watch-button';
 import { TaskActions } from './task-actions';
-import { TaskLink } from './task-peek';
+import { PeekCard, TaskLink } from './task-peek';
 
 type StepState = 'complete' | 'current' | 'upcoming' | 'rejected' | 'held';
 const STEPS = ['created', 'approved', 'confirmed', 'done'] as const;
@@ -37,6 +38,7 @@ type StepKey = (typeof STEPS)[number] | 'rejected' | 'onHold';
   selector: 'app-task-details-page',
   imports: [
     TaskLink,
+    PeekCard,
     RouterLink,
     ActivityFeed,
     Avatar,
@@ -68,6 +70,7 @@ export class TaskDetailsPage {
   private readonly user = inject(Session).currentUser;
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
+  protected readonly isActive = isActive;
   /** A Manager or the Admin: the one who decides. */
   private readonly managing = computed(() => {
     const user = this.user();
@@ -75,6 +78,12 @@ export class TaskDetailsPage {
   });
 
   protected readonly task = computed(() => this.store.task(this.id()));
+  /** The products of the task's project, written out: "Fleet and Yard". */
+  protected readonly productNames = computed(() => {
+    const task = this.task();
+    const products = this.store.projectSystems(this.store.project(task?.projectId ?? null));
+    return products.length > 0 ? this.i18n.list(products.map((product) => product.name)) : '—';
+  });
   /** A trip (a type Tech Support do): it has a day, a time and a place. */
   protected readonly isTrip = computed(() => {
     const task = this.task();
@@ -193,8 +202,9 @@ export class TaskDetailsPage {
     const task = this.task();
     const user = this.user();
     if (!task || !user) return '';
-    const assignee = this.store.userName(task.assigneeId);
-    const mine = task.assigneeId === user.id;
+    // A shared task names everyone on it.
+    const assignee = this.i18n.list(task.assigneeIds.map((id) => this.store.userName(id)));
+    const mine = task.assigneeIds.includes(user.id);
     switch (task.status) {
       case 'pending-approval':
         return this.t(this.managing() ? 'details.next.pendingForAdmin' : 'details.next.pending');

@@ -1,42 +1,35 @@
 import { todayKey } from './dates';
-import { Project, Role, Task, TaskActivity, TaskDoneBy, User } from './models';
-
-/** The roles that run the workflow: Managers, and the Admin account to fall back on. */
-export const MANAGING_ROLES: readonly Role[] = ['manager', 'admin'];
-
-/** The roles a project's team is made of (see Project.memberIds). */
-export const TEAM_ROLES: readonly Role[] = ['tech-support', 'engineer'];
+import { ADMIN_ROLE, Project, Task, TaskActivity, TaskDoneBy, User } from './models';
+import { createsTasks, doesTasksFor, managesTasks } from './permissions';
 
 /** A task's project, as far as these rules need it: who is on its team. */
 export type ProjectTeam = Pick<Project, 'memberIds'> | undefined;
 
 /**
- * Approving, assigning, deciding on requests, master data: whatever this file calls "an Admin" is
- * a Manager or the Admin. Only managing the Managers is the Admin's alone.
+ * Approving, assigning, deciding on requests: whatever this file calls "an Admin" is someone whose
+ * role has `tasks.manage` (the Managers and the Admin, to begin with).
  */
-export function canManage(user: Pick<User, 'role'>): boolean {
-  return MANAGING_ROLES.includes(user.role);
+export function canManage(user: Pick<User, 'permissions'>): boolean {
+  return managesTasks(user);
 }
 
 /**
- * The roles `actor` can give people in Master data. Only the Admin adds or changes Managers, and
- * nobody can make another Admin: the one Admin account is the one to fall back on.
- */
-export function assignableRoles(actor: Pick<User, 'role'>): Role[] {
-  if (actor.role === 'admin') return ['tech-support', 'manager', 'engineer'];
-  return canManage(actor) ? ['tech-support', 'engineer'] : [];
-}
-
-/**
- * The workflow rules, in one place:
+ * The workflow rules, in one place. The roles are the Admin's to define: these rules go by the
+ * workflow permissions (see permissions.ts). "Tech Support" below means whoever has `tasks.create`
+ * (creating) or `trips.work` (going on trips), "an engineer" whoever has `tasks.work`, and
+ * "an Admin" whoever has `tasks.manage`.
  *
  *   Tech Support creates → Pending Approval
- *   Admin approves + assigns someone → Assigned   (or rejects, with a reason → Rejected, final)
- *   The assignee confirms they received it → In Progress ⇄ On Hold → marks it done → Done (final)
+ *   Admin approves + assigns one or more people → Assigned   (or rejects, with a reason → Rejected)
+ *   An assignee confirms they received it → In Progress ⇄ On Hold → marks it done → Done (final)
  *
  * - Who does it: engineers, or Tech Support for the task types they do (trips, see
- *   TaskType.doneBy). "The assignee" below is whichever of them has the task.
- * - Teams: each project has the Tech Support members and engineers responsible for it.
+ *   TaskType.doneBy). "The assignee" below is any of the people on the task (Task.assigneeIds):
+ *   a task can be shared, and everyone on it is equal. Each confirms receipt themselves (the first
+ *   confirmation starts it), and any of them asks for holds, asks questions or marks it done.
+ * - People on an active task: its creator, anyone on it, or a Manager adds or takes off people
+ *   ('assignees'); the last one can't be taken off. A Manager's 'reassign' replaces them all.
+ * - Teams: each project has the people responsible for it, of any role.
  * - Visibility: Tech Support sees the tasks they created or were given, an engineer the tasks
  *   assigned to them, and both see every task of the projects they're on. An Admin sees everything.
  * - Assigning: a task can only go to someone on its project's team (Tech Support can also always
@@ -47,10 +40,12 @@ export function assignableRoles(actor: Pick<User, 'role'>): Role[] {
  * - A Done task can get a follow-up task (Tech Support and Admin).
  * - Deleting: an Admin can delete any task; Tech Support only their own, while still pending.
  * - Time: the countdown (the task's estimate) runs while the task is In Progress. Each person has
- *   at most one task In Progress: confirming while busy puts the new task On Hold.
- * - On hold: only an Admin puts a task on hold or back in progress. The assignee asks for either,
- *   and an Admin approves or declines; putting a task in progress puts the assignee's other one
- *   on hold.
+ *   at most one task In Progress, counting every task they're on: the first confirmation, while
+ *   anyone on the task is busy, puts it On Hold.
+ * - On hold: only an Admin puts a task on hold or back in progress. An assignee asks for either
+ *   (one open request per task, withdrawn only by whoever asked), and an Admin approves or
+ *   declines; putting a task in progress puts each assignee's other one on hold (a shared task
+ *   held that way is held for all its people).
  *
  * The UI shows only the actions returned here, and MockPortalApi refuses everything else.
  */
@@ -68,7 +63,8 @@ export type TaskAction =
   | 'cancel-request' // the assignee withdraws their request
   | 'approve-request' // Admin
   | 'decline-request' // Admin
-  | 'reassign'
+  | 'reassign' // Admin: replace the people on it
+  | 'assignees' // its creator, its people or a Manager: add or take off people
   | 'ask'
   | 'answer'
   | 'follow-up'
@@ -107,9 +103,14 @@ export function isStarted(task: Task): boolean {
   return task.status === 'in-progress' || task.status === 'on-hold';
 }
 
-/** Whether `user` has the task: the engineer, or the Tech Support member going on a trip. */
-export function isAssignee(task: Task, user: User): boolean {
-  return task.assigneeId === user.id;
+/** Whether `user` is on the task: an engineer, or a Tech Support member going on a trip. */
+export function isAssignee(task: Pick<Task, 'assigneeIds'>, user: Pick<User, 'id'>): boolean {
+  return task.assigneeIds.includes(user.id);
+}
+
+/** Whether `user` is on the task and has confirmed they received it. */
+export function hasConfirmed(task: Pick<Task, 'confirmedIds'>, user: Pick<User, 'id'>): boolean {
+  return task.confirmedIds.includes(user.id);
 }
 
 /** Whether `user` is on the team of `project`. */
@@ -123,15 +124,8 @@ export function isOnTeam(project: ProjectTeam, user: Pick<User, 'id'>): boolean 
  * `project` is the task's project.
  */
 export function canSee(task: Task, user: User, project: ProjectTeam): boolean {
-  switch (user.role) {
-    case 'manager':
-    case 'admin':
-      return true;
-    case 'tech-support':
-      return task.createdById === user.id || task.assigneeId === user.id || isOnTeam(project, user);
-    case 'engineer':
-      return task.assigneeId === user.id || isOnTeam(project, user);
-  }
+  if (canManage(user)) return true;
+  return task.createdById === user.id || isAssignee(task, user) || isOnTeam(project, user);
 }
 
 /** What `canAssign` needs to know about the task. */
@@ -145,42 +139,34 @@ export interface AssignmentContext {
 }
 
 /**
- * Whether `actor` may give the task to `person`: someone active with the role its type is done by
- * (an engineer, or Tech Support for trips), on its project's team. Whoever created a trip can also
- * always go on it. The Admin account can give it to anyone with that role, to bypass the team when
- * needed.
+ * Whether `actor` may give the task to `person`: someone active whose role does its type's tasks
+ * (`tasks.work`, or `trips.work` for trips), on its project's team. Whoever created a trip can
+ * also always go on it. The Admin account can give it to anyone who does such tasks, to bypass
+ * the team when needed.
  */
 export function canAssign(
   person: User,
   { doneBy, project, createdById }: AssignmentContext,
   actor: Pick<User, 'role'>,
 ): boolean {
-  if (person.role !== doneBy || !person.active) return false;
-  return actor.role === 'admin' || isOnTeam(project, person) || person.id === createdById;
+  if (!doesTasksFor(person, doneBy) || !person.active) return false;
+  return actor.role === ADMIN_ROLE || isOnTeam(project, person) || person.id === createdById;
 }
 
-export function canCreateTasks(user: User): boolean {
-  return user.role === 'tech-support' || canManage(user);
+export function canCreateTasks(user: Pick<User, 'permissions'>): boolean {
+  return createsTasks(user);
 }
 
 /** The creator can edit until an Admin acts on the task; an Admin can edit until it's final. */
 export function canEdit(task: Task, user: User): boolean {
   if (canManage(user)) return !isFinal(task);
-  return (
-    user.role === 'tech-support' &&
-    task.createdById === user.id &&
-    task.status === 'pending-approval'
-  );
+  return canCreateTasks(user) && task.createdById === user.id && task.status === 'pending-approval';
 }
 
 /** An Admin can delete any task; Tech Support only their own, while it's still pending. */
 export function canDelete(task: Task, user: User): boolean {
   if (canManage(user)) return true;
-  return (
-    user.role === 'tech-support' &&
-    task.createdById === user.id &&
-    task.status === 'pending-approval'
-  );
+  return canCreateTasks(user) && task.createdById === user.id && task.status === 'pending-approval';
 }
 
 /** Engineers' questions are answered by the task's creator or an Admin. */
@@ -216,13 +202,16 @@ export function availableActions(
   if (canEdit(task, user)) actions.push('edit');
   if (canDelete(task, user)) actions.push('delete');
   if (admin && task.status === 'pending-approval') actions.push('approve', 'reject');
-  if (assignee && task.status === 'assigned') actions.push('confirm');
+  // Each person on it confirms their own receipt; the first confirmation starts it.
+  if (assignee && isActive(task) && !hasConfirmed(task, user)) actions.push('confirm');
   if (assignee && task.status === 'in-progress') actions.push('complete');
   if (isStarted(task)) {
     // Engineers don't stop or restart work themselves: they ask, and an Admin decides.
+    // One open request per task: only whoever asked withdraws it.
     if (assignee) {
-      if (task.request) actions.push('cancel-request');
-      else actions.push(task.status === 'in-progress' ? 'request-hold' : 'request-resume');
+      if (task.request) {
+        if (task.request.byId === user.id) actions.push('cancel-request');
+      } else actions.push(task.status === 'in-progress' ? 'request-hold' : 'request-resume');
     }
     if (admin) {
       if (task.request) actions.push('approve-request', 'decline-request');
@@ -230,6 +219,9 @@ export function availableActions(
     }
   }
   if (admin && isActive(task)) actions.push('reassign');
+  if (isActive(task) && (admin || assignee || task.createdById === user.id)) {
+    actions.push('assignees');
+  }
   if (assignee && isActive(task)) actions.push('ask');
   if (canAnswer(task, user) && openQuestions(activity).length > 0) actions.push('answer');
   if (task.status === 'done' && canCreateTasks(user)) actions.push('follow-up');
@@ -241,14 +233,15 @@ export function availableActions(
   if (isInvolved(task, user) && !isFinal(task)) actions.push('checklist', 'link', 'attach');
   if ((assignee || admin) && isStarted(task)) actions.push('log-time');
   if (admin && !isFinal(task)) actions.push('plan');
-  // One level only: a subtask isn't split again.
-  if (admin && !isFinal(task) && task.parentId === null) actions.push('split');
+  // Subtasks are assigned at once, so only an approved, open task is split: never one still
+  // waiting for approval, which could then be rejected with its subtasks running. One level only.
+  if (admin && isActive(task) && task.parentId === null) actions.push('split');
   return actions;
 }
 
-/** Its creator, its assignee, or a Manager: the people who look after a task. */
+/** Its creator, its assignees, or a Manager: the people who look after a task. */
 export function isInvolved(task: Task, user: User): boolean {
-  return canManage(user) || task.createdById === user.id || task.assigneeId === user.id;
+  return canManage(user) || task.createdById === user.id || isAssignee(task, user);
 }
 
 /** A task's subtasks that aren't finished yet: the parent can't be marked done until they are. */

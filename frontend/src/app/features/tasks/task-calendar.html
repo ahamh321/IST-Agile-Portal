@@ -150,8 +150,12 @@
             </div>
             <div class="flex shrink-0 flex-col items-end gap-1.5">
               <app-status-badge [status]="task.status" />
-              @if (task.assigneeId) {
-                <app-avatar [name]="store.userName(task.assigneeId)" size="sm" />
+              @if (task.assigneeIds.length > 0) {
+                <span class="flex -space-x-1.5">
+                  @for (id of task.assigneeIds.slice(0, 3); track id) {
+                    <app-avatar [name]="store.userName(id)" [userId]="id" size="sm" />
+                  }
+                </span>
               }
             </div>
           </a>

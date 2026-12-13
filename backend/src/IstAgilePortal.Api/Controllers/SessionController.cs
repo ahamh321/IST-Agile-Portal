@@ -14,7 +14,9 @@ public sealed record SignedInResponse(UserDto User);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
-public sealed record ProfileRequest(string Name, string? Phone, string? JobTitle, string? Bio);
+/// <summary>SecondaryEmail left out (Undefined) stays as it is; null or empty clears it.</summary>
+public sealed record ProfileRequest(
+    string Name, string? Phone, string? JobTitle, string? Bio, System.Text.Json.JsonElement SecondaryEmail = default);
 
 public sealed record PictureRequest(string? DataUrl);
 
@@ -110,11 +112,27 @@ public sealed class SessionController(
         var actor = current.Actor;
         actor.Name = Validation.RequireText(request.Name, "name-required", Validation.Limits.PersonName);
         actor.Phone = Validation.ValidPhone(request.Phone);
-        actor.JobTitle = Validation.OptionalText(request.JobTitle, Validation.Limits.JobTitle);
+        actor.JobTitle = Validation.OptionalJobTitle(request.JobTitle);
         actor.Bio = Validation.OptionalText(request.Bio, Validation.Limits.Bio);
+        actor.SecondaryEmail = request.SecondaryEmail.ValueKind switch
+        {
+            System.Text.Json.JsonValueKind.Undefined => actor.SecondaryEmail,
+            System.Text.Json.JsonValueKind.Null => null,
+            System.Text.Json.JsonValueKind.String when string.IsNullOrWhiteSpace(request.SecondaryEmail.GetString()) => null,
+            System.Text.Json.JsonValueKind.String => SecondaryEmail(request.SecondaryEmail.GetString(), actor.Email),
+            _ => throw new ApiException("secondary-email-invalid"),
+        };
         actor.UpdatedAt = clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync();
         return actor.ToDto();
+    }
+
+    /// <summary>A valid email that isn't their own sign-in email.</summary>
+    private static string SecondaryEmail(string? value, string ownEmail)
+    {
+        var email = Validation.RequireEmailShape(value, "secondary-email-invalid");
+        if (string.Equals(email, ownEmail, StringComparison.OrdinalIgnoreCase)) throw new ApiException("secondary-email-invalid");
+        return email;
     }
 
     /// <summary>

@@ -38,6 +38,27 @@ describe('LoginPage', () => {
     expect(root.textContent).not.toContain('islam.tarek@ist.example');
   });
 
+  it('marks both fields required and checks them before sending', async () => {
+    const { fixture, root } = await render();
+    expect(root.querySelector('label[for="login-email"]')?.classList).toContain('required');
+    expect(root.querySelector('label[for="login-password"]')?.classList).toContain('required');
+
+    root.querySelector('form')?.requestSubmit();
+    await fixture.whenStable();
+    const problems = [...root.querySelectorAll('.field-error')].map((item) =>
+      item.textContent?.trim(),
+    );
+    expect(problems).toEqual(['This field is required.', 'This field is required.']);
+    expect(root.querySelector('#login-email')?.getAttribute('aria-invalid')).toBe('true');
+
+    type(root, '#login-email', 'not-an-email');
+    type(root, '#login-password', '123456');
+    root.querySelector('form')?.requestSubmit();
+    await fixture.whenStable();
+    expect(root.querySelector('.field-error')?.textContent).toContain('Not a valid email address');
+    expect(TestBed.inject(Session).currentUser()).toBeNull();
+  });
+
   it('signs in with the right password', async () => {
     const { root } = await render();
     type(root, '#login-email', 'islam.tarek@ist.example');

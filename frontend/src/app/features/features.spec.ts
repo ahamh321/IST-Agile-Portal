@@ -6,7 +6,12 @@ import { CalendarPage } from './calendar/calendar-page';
 import { ProjectDetailsPage } from './projects/project-details-page';
 import { RequirementsPage } from './requirements/requirements-page';
 import { SopsPage } from './sops/sops-page';
-import { loadFreshDemoData, provideDemoData, signInAndLoad } from '../testing/demo-data';
+import {
+  PROJECT_DETAILS,
+  loadFreshDemoData,
+  provideDemoData,
+  signInAndLoad,
+} from '../testing/demo-data';
 
 describe('IST Agile Portal 8 New Feature Requirements', () => {
   beforeEach(async () => {
@@ -21,7 +26,10 @@ describe('IST Agile Portal 8 New Feature Requirements', () => {
     const store = await signInAndLoad('u-islam');
 
     // Minimal project: only name required
-    const created = await store.createProject({ name: 'PortAlamein' });
+    const created = await store.createProject({
+      ...PROJECT_DETAILS,
+      name: 'PortAlamein',
+    });
     expect(created.name).toBe('PortAlamein');
     expect(created.productId).toBeNull();
     expect(created.systemIds).toEqual([]);
@@ -92,6 +100,8 @@ describe('IST Agile Portal 8 New Feature Requirements', () => {
     expect(edited.revisions).toHaveLength(2);
 
     await store.submitSop(sop.id);
+    // Already waiting for approval: it can't be submitted twice.
+    await expect(store.submitSop(sop.id)).rejects.toBeInstanceOf(PortalApiError);
 
     // Non-manager cannot approve
     await expect(store.approveSop(sop.id)).rejects.toBeInstanceOf(PortalApiError);
@@ -101,6 +111,9 @@ describe('IST Agile Portal 8 New Feature Requirements', () => {
     const approved = await store.approveSop(sop.id);
     expect(approved.status).toBe('approved');
     expect(approved.approvedById).toBe('u-islam');
+    // Approved is decided: it can't be approved again or rejected.
+    await expect(store.approveSop(sop.id)).rejects.toBeInstanceOf(PortalApiError);
+    await expect(store.rejectSop(sop.id, 'Too late')).rejects.toBeInstanceOf(PortalApiError);
 
     const page = TestBed.createComponent(SopsPage);
     await page.whenStable();
@@ -129,7 +142,9 @@ describe('IST Agile Portal 8 New Feature Requirements', () => {
 
     // The calendar's quick status follows the workflow: an assigned task is confirmed first, and
     // only a task in progress can be marked done.
-    const myTask = store.tasks().find((t) => t.assigneeId === 'u-karim' && t.status === 'assigned');
+    const myTask = store
+      .tasks()
+      .find((t) => t.assigneeIds.includes('u-karim') && t.status === 'assigned');
     if (myTask) {
       await expect(store.setTrackerTaskStatus(myTask.id, 'completed')).rejects.toMatchObject({
         code: 'not-allowed',

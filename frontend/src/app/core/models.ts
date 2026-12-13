@@ -1,14 +1,42 @@
+import type { Permission, PermissionEffect, PermissionState } from './permissions';
+
 /**
- * Managers run the workflow (approvals, assignments, master data). There is one Admin account,
- * to fall back on: it can do everything a Manager can, and it alone manages the Managers.
+ * A role's id (Role.id). Roles are master data the Admin defines, each with its own permissions
+ * (see permissions.ts); the task workflow goes by those permissions too (tasks.create,
+ * tasks.manage, tasks.work, trips.work). Only the Admin role is fixed: ADMIN_ROLE.
  */
-export type Role = 'tech-support' | 'engineer' | 'manager' | 'admin';
+export type RoleId = string;
+
+/** The one fixed role: the Admin account's. It has every permission and can't be changed. */
+export const ADMIN_ROLE: RoleId = 'admin';
+
+/** A role the Admin defines in Master data → Roles & permissions. */
+export interface Role {
+  id: RoleId;
+  /** Unique (ignoring case) across every role's name and nameAr. 2–40 characters. */
+  name: string;
+  /** The Arabic name; falls back to `name` when empty. */
+  nameAr: string;
+  /** False once archived: people keep it, but it can't be given to anyone new. */
+  active: boolean;
+}
 
 export interface User {
   id: string;
   name: string;
   email: string;
-  role: Role;
+  role: RoleId;
+  /**
+   * What they may do (derived, never stored as data of its own): the API fills it from the role,
+   * the matrix and their individual settings (see effectivePermissions) on every user it returns.
+   * The Admin has every permission but tasks.work and trips.work.
+   */
+  permissions: Permission[];
+  /**
+   * Whether the Admin gave them individual permissions (see UserAccess). Only told to people who
+   * manage master data or roles; everyone else gets false (or nothing, from older data).
+   */
+  hasOverrides?: boolean;
   /**
    * False once an Admin deactivates them: they can't sign in or be given tasks, but their name
    * stays on their tasks. People with no task history can be deleted instead.
@@ -28,6 +56,51 @@ export interface User {
   bio: string | null;
   /** Their picture: a small image as a data URL (see PROFILE_PICTURE_* in profile.ts). */
   avatar: string | null;
+  /** A second email to reach them (optional; they set it on their profile). Not for signing in. */
+  secondaryEmail: string | null;
+  /** The day they joined the company ('yyyy-mm-dd', optional; set in Master data → People). */
+  joinedOn: string | null;
+}
+
+/**
+ * One individual permission: the Admin's exception to a person's role (table
+ * UserPermissionOverrides). At most one per person and permission.
+ */
+export interface PermissionOverride {
+  userId: string;
+  permission: Permission;
+  effect: PermissionEffect;
+  /** Why (optional, at most TEXT_LIMITS.accessReason characters). */
+  reason: string | null;
+  /** Who set it last. */
+  grantedById: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One change to someone's individual permissions (table PermissionAuditLog). */
+export interface PermissionAuditEntry {
+  id: number;
+  /** Whose permissions changed. */
+  userId: string;
+  permission: Permission;
+  previousState: PermissionState;
+  newState: PermissionState;
+  changedById: string;
+  reason: string | null;
+  at: string;
+}
+
+/**
+ * A person's access, for the Admin (rbac.manage): `user.permissions` are the effective ones,
+ * `roleDefaults` what their role gives, `overrides` their individual settings, and `audit` the
+ * history of those, newest first.
+ */
+export interface UserAccess {
+  user: User;
+  roleDefaults: Permission[];
+  overrides: PermissionOverride[];
+  audit: PermissionAuditEntry[];
 }
 
 /** One of IST's products: Forwarding, Shipping, Fleet, Yard… */
@@ -54,8 +127,8 @@ export interface Project {
   /** The main client, when the company has several projects; null when none is set. */
   clientId: string | null;
   /**
-   * The team: the Tech Support members and engineers responsible for the project. They see all of
-   * its tasks, and only its engineers can be given them (the Admin can bypass that).
+   * The team: the people responsible for the project, of any role. They see all of its tasks, and
+   * only those whose role does a task's type can be given it (the Admin can bypass the team).
    */
   memberIds: string[];
   /** Current dynamic project phase (e.g. "Gap Analysis", "UAT", "Go-Live Preparation"). */
@@ -63,6 +136,43 @@ export interface Project {
   /** Target go-live date ('yyyy-mm-dd'), editable by authorized users. */
   targetGoLiveDate: string | null;
   /** False once archived: it stays on its tasks, but can't be chosen for new ones. */
+  active: boolean;
+  /** What the project is about. Required for new projects (older ones may have ''). */
+  description: string;
+  /** 'yyyy-mm-dd'. Required for new projects (null on older ones). */
+  startDate: string | null;
+  /** 'yyyy-mm-dd', optional; not before startDate. */
+  endDate: string | null;
+  /** The phases it goes through, in order: names from PortalData.phases. `phase` is the current one. */
+  phases: string[];
+  /** A ProjectLookup of kind 'management-level', optional. */
+  managementLevelId: string | null;
+  /** A ProjectLookup of kind 'support-level', optional. */
+  supportLevelId: string | null;
+  /** ProjectLookups of kind 'programme', optional. */
+  programmeIds: string[];
+  /**
+   * The project this one is a subproject of, or null. One level only: a parent is a top-level
+   * project, and a project with subprojects can't become one. A subproject has its own team,
+   * tasks and details, like any project.
+   */
+  parentId: string | null;
+  /** When each team member joined the project ('yyyy-mm-dd'), by user id; optional per member. */
+  memberJoinedOn: Record<string, string>;
+}
+
+/** The kinds of project lookup lists in Master data. */
+export type ProjectLookupKind = 'management-level' | 'support-level' | 'programme';
+
+/**
+ * An entry of one of the project lookup lists the Managers keep in Master data: management
+ * levels, support levels and programmes. Names are unique within a kind (ignoring case).
+ */
+export interface ProjectLookup {
+  id: string;
+  kind: ProjectLookupKind;
+  name: string;
+  /** False once archived: projects keep it, but can't choose it anew. */
   active: boolean;
 }
 
@@ -75,6 +185,16 @@ export interface Client {
   name: string;
   /** False once archived, like a project. */
   active: boolean;
+  // Contact details. Required for new clients and when one is edited; older ones may have ''.
+  email: string;
+  phone: string;
+  address: string;
+  /** The person responsible for the account at the client, with their phone and email. */
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  /** The day they became a client ('yyyy-mm-dd'), optional; not in the future. */
+  joinedOn: string | null;
 }
 
 /** Colors a task type or a priority can have (see LABEL_COLORS in task-meta.ts). */
@@ -96,8 +216,12 @@ export interface Label {
   active: boolean;
 }
 
-/** Who does the tasks of a type: engineers, or Tech Support (for trips, client visits). */
-export type TaskDoneBy = Extract<Role, 'engineer' | 'tech-support'>;
+/**
+ * Who does the tasks of a type. The stored values are kept from when roles were fixed:
+ * 'engineer' means people whose role has `tasks.work` ("people who do tasks"), 'tech-support'
+ * people whose role has `trips.work` ("people who go on trips", client visits).
+ */
+export type TaskDoneBy = 'engineer' | 'tech-support';
 
 /** A kind of task: Bug, Feature, Trip… */
 export interface TaskType extends Label {
@@ -210,6 +334,10 @@ export interface Task {
   projectId: string;
   /** 'yyyy-mm-dd'. For Tech Support's tasks (trips), the day it happens, which they need. */
   dueDate: string | null;
+  /** 'yyyy-mm-dd', optional: when work should start. Not after dueDate (the end). Not for trips. */
+  startDate: string | null;
+  /** One of its project's phases (Project.phases), optional. */
+  phase: string | null;
   /** Tech Support's tasks only: the time it starts ('HH:mm')… */
   dueTime: string | null;
   /** …and where, if not simply at the client's. Null for engineers' tasks. */
@@ -217,10 +345,17 @@ export interface Task {
   status: TaskStatus;
   createdById: string;
   /**
-   * Who does it, set on approval: an engineer, or a Tech Support member for the types Tech
-   * Support do (TaskType.doneBy), such as trips.
+   * Who does it, set on approval: one or more engineers, or Tech Support members for the types
+   * Tech Support do (TaskType.doneBy), such as trips. Everyone on it is equal (a shared task), in
+   * the order they were added. Empty while Pending Approval or Rejected, at least one otherwise,
+   * at most MAX_ASSIGNEES.
    */
-  assigneeId: string | null;
+  assigneeIds: string[];
+  /**
+   * The people on it who confirmed they received it, in `assigneeIds` order. Empty while
+   * Assigned; the first confirmation starts it (In Progress, or On Hold when someone on it is busy).
+   */
+  confirmedIds: string[];
   rejectionReason: string | null;
   followUpOf: FollowUpOf | null;
   /** Estimated working time in minutes. The Admin sets it when assigning (4 hours by default). */
@@ -229,7 +364,7 @@ export interface Task {
   workedMinutes: number;
   /** …and when the current run started (ISO date-time); set only while In Progress. */
   workStartedAt: string | null;
-  /** The assignee's open request to put it on hold or resume it, until an Admin decides. */
+  /** One assignee's open request to put it on hold or resume it, until an Admin decides. */
   request: WorkRequest | null;
   /** Free labels to group and filter tasks by ("vpn", "month-end"…). */
   tags: string[];
@@ -239,7 +374,7 @@ export interface Task {
   links: TaskLink[];
   /** The project requirement it implements, if any. */
   requirementId: string | null;
-  /** People who asked to hear about it, besides its creator and assignee. */
+  /** People who asked to hear about it, besides its creator and assignees. */
   watcherIds: string[];
   attachments: Attachment[];
   /** Repeats weekly or monthly (from its due date) once it's done. */
@@ -262,7 +397,8 @@ export type ActivityType =
   | 'updated'
   | 'approved'
   | 'rejected'
-  | 'reassigned'
+  | 'reassigned' // a Manager replaced the people on it (assigneeIds: the new set)
+  | 'assignees-changed' // people added (assigneeIds) or taken off (previousAssigneeIds)
   | 'confirmed'
   | 'completed'
   | 'comment'
@@ -294,8 +430,13 @@ export interface TaskActivity {
   actorId: string;
   at: string; // ISO date-time
   text: string | null; // comment, question, answer, rejection reason or done note
-  assigneeId: string | null; // 'approved' and 'reassigned'
-  previousAssigneeId: string | null; // 'reassigned': who had the task before
+  /**
+   * 'approved': the people given it. 'reassigned': the whole new set. 'assignees-changed': the
+   * people added. Empty for the other entries.
+   */
+  assigneeIds: string[];
+  /** 'reassigned': the whole previous set. 'assignees-changed': the people taken off. */
+  previousAssigneeIds: string[];
   questionId: string | null; // 'answer': the question it answers
   /**
    * 'follow-up': the follow-up task that was created. 'paused': the task started instead.
@@ -320,6 +461,7 @@ export type NotificationType =
   | 'task-assigned' // to the assignee: a task is now theirs
   | 'task-rejected' // to the creator
   | 'task-unassigned' // to the previous assignee, after a reassignment
+  | 'task-removed' // to someone taken off a shared task
   | 'task-confirmed' // to the creator: the assignee started
   | 'question-asked' // to the creator and Admins: needs an answer
   | 'question-answered' // to the assignee who asked
@@ -364,7 +506,10 @@ export interface Notification {
   subjectTitle: string;
   /** Who did it. Never the same person as userId. */
   actorId: string;
-  /** The other person, for "assigned to {assignee}" and "reassigned to {assignee}". */
+  /**
+   * The other person, for "assigned to {assignee}" and "reassigned to {assignee}": the first of
+   * the people given the task, when there are several.
+   */
   assigneeId: string | null;
   /** A rejection reason, comment, question or answer, shown under the sentence. */
   text: string | null;

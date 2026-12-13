@@ -2,6 +2,7 @@ import { byNewestDay, canSeeDailyUpdate } from '../../daily-updates';
 import { addDays, toDateKey } from '../../dates';
 import { User } from '../../models';
 import { dueReminders } from '../../notifications';
+import { hasPermission } from '../../permissions';
 import {
   hashPassword,
   needsRehash,
@@ -28,7 +29,7 @@ import {
 } from '../portal-api';
 import { LoginAttempts, MockDatabase, clone } from './mock-database';
 import { SYSTEM_ACTOR, notify } from './notifier';
-import { optionalText, requireText } from './validation';
+import { emailShape, optionalJobTitle, optionalText, requireText } from './validation';
 
 /** After this many wrong passwords in a row, the email is locked for LOCK_MS. */
 export const MAX_FAILED_SIGN_INS = 5;
@@ -68,7 +69,7 @@ export class MockSession implements SessionApi, NotificationApi {
     if (needsRehash(stored)) this.db.data.passwords[user.id] = await hashPassword(password);
     const token = this.db.openSession(user.id);
     this.db.persist();
-    return { user: clone(user), token };
+    return { user: this.db.ownAccount(user), token };
   }
 
   async switchUser(userId: string): Promise<SignedIn> {
@@ -82,7 +83,7 @@ export class MockSession implements SessionApi, NotificationApi {
     this.db.closeCurrentSession();
     const token = this.db.openSession(user.id);
     this.db.persist();
-    return { user: clone(user), token };
+    return { user: this.db.ownAccount(user), token };
   }
 
   async signOut(): Promise<void> {
@@ -110,7 +111,7 @@ export class MockSession implements SessionApi, NotificationApi {
     actor.mustChangePassword = false;
     // Anyone else signed in as them (with the old password) is signed out; this session stays.
     this.db.closeSessions(actor.id, this.db.currentToken());
-    return this.db.saved(actor);
+    return this.db.ownAccount(this.db.saved(actor));
   }
 
   /** People edit their own name and profile; email and role stay with the Managers. */
@@ -119,13 +120,24 @@ export class MockSession implements SessionApi, NotificationApi {
     const actor = this.db.actor();
     const phone = optionalText(input.phone, TEXT_LIMITS.title);
     if (phone && !PHONE.test(phone)) throw new PortalApiError('phone-invalid');
+    // A second email to reach them: a real address, not their sign-in one.
+    let secondaryEmail = actor.secondaryEmail;
+    if (input.secondaryEmail !== undefined) {
+      secondaryEmail = input.secondaryEmail?.trim()
+        ? emailShape(input.secondaryEmail, 'secondary-email-invalid', true)
+        : null;
+      if (secondaryEmail && secondaryEmail.toLowerCase() === actor.email.toLowerCase()) {
+        throw new PortalApiError('secondary-email-invalid');
+      }
+    }
     Object.assign(actor, {
+      secondaryEmail,
       name: requireText(input.name, 'name-required', PROFILE_LIMITS.name),
       phone,
-      jobTitle: optionalText(input.jobTitle, PROFILE_LIMITS.jobTitle),
+      jobTitle: optionalJobTitle(input.jobTitle),
       bio: optionalText(input.bio, PROFILE_LIMITS.bio),
     });
-    return this.db.saved(actor);
+    return this.db.ownAccount(this.db.saved(actor));
   }
 
   /**
@@ -144,7 +156,7 @@ export class MockSession implements SessionApi, NotificationApi {
       if (!contentMatchesType(dataUrl, type)) throw new PortalApiError('picture-type');
     }
     actor.avatar = dataUrl;
-    return this.db.saved(actor);
+    return this.db.ownAccount(this.db.saved(actor));
   }
 
   async loadAll(): Promise<PortalData> {
@@ -252,8 +264,15 @@ export class MockSession implements SessionApi, NotificationApi {
       : [];
     const visibleIds = new Set(tasks.map((task) => task.id));
     const sprints = [...data.sprints].sort((a, b) => b.startDate.localeCompare(a.startDate));
+    // Who has individual permissions is for the people who manage people or roles only.
+    const seesAccess =
+      !!viewer &&
+      (hasPermission(viewer, 'masterData.manage') || hasPermission(viewer, 'rbac.manage'));
     return clone({
-      users: data.users,
+      users: data.users.map((user) => ({
+        ...user,
+        hasOverrides: seesAccess && !!user.hasOverrides,
+      })),
       products: data.products,
       projects: data.projects,
       clients: data.clients,
@@ -261,6 +280,8 @@ export class MockSession implements SessionApi, NotificationApi {
       priorities: data.priorities,
       settings: data.settings,
       phases: data.phases,
+      projectLookups: data.projectLookups,
+      roles: data.roles,
       tasks,
       activity: data.activity.filter((entry) => visibleIds.has(entry.taskId)),
       notifications: viewer
@@ -275,9 +296,7 @@ export class MockSession implements SessionApi, NotificationApi {
       sprints: viewer ? sprints : [],
       dailyUpdates: viewer
         ? data.dailyUpdates
-            .filter((update) =>
-              canSeeDailyUpdate(update, viewer, this.db.projectOf(update), data.rolePermissions),
-            )
+            .filter((update) => canSeeDailyUpdate(update, viewer, this.db.projectOf(update)))
             .sort(byNewestDay)
         : [],
       rolePermissions: data.rolePermissions,

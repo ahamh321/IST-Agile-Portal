@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { nextWorkingMorning, signInAs } from '../../testing/demo-data';
+import {
+  CLIENT_DETAILS,
+  PROJECT_DETAILS,
+  nextWorkingMorning,
+  signInAs,
+} from '../../testing/demo-data';
 import { addDays, toDateKey } from '../dates';
 import { DEMO_DATA } from '../demo-mode';
 import { LabelColor } from '../models';
@@ -25,7 +30,7 @@ const newTask: NewTaskInput = {
   dueDate: null,
   dueTime: null,
   location: null,
-  assigneeId: null,
+  assigneeIds: [],
   estimateMinutes: null,
   followUpOf: null,
 };
@@ -59,14 +64,14 @@ describe('MockPortalApi', () => {
 
     signInAs('u-islam');
     const approved = await api.approve(task.id, {
-      assigneeId: 'u-marawan',
+      assigneeIds: ['u-marawan'],
       priority: 'high',
       dueDate: FUTURE_DAY,
       estimateMinutes: 360,
     });
     expect(approved.task).toMatchObject({
       status: 'assigned',
-      assigneeId: 'u-marawan',
+      assigneeIds: ['u-marawan'],
       priority: 'high',
       dueDate: FUTURE_DAY,
       estimateMinutes: 360,
@@ -125,10 +130,11 @@ describe('MockPortalApi', () => {
     const karim = await api.loadAll();
     expect(
       karim.tasks.every(
-        (task) => task.assigneeId === 'u-karim' || teamOf(task.projectId).includes('u-karim'),
+        (task) =>
+          task.assigneeIds.includes('u-karim') || teamOf(task.projectId).includes('u-karim'),
       ),
     ).toBe(true);
-    expect(karim.tasks.some((task) => task.assigneeId === 'u-elgabry')).toBe(true);
+    expect(karim.tasks.some((task) => task.assigneeIds.includes('u-elgabry'))).toBe(true);
     const visible = new Set(karim.tasks.map((task) => task.id));
     expect(karim.activity.every((entry) => visible.has(entry.taskId))).toBe(true);
 
@@ -154,7 +160,7 @@ describe('MockPortalApi', () => {
     const elgabrys = all.find(
       (task) =>
         task.projectId === 'p-tokyo-marine' &&
-        task.assigneeId === 'u-elgabry' &&
+        task.assigneeIds.includes('u-elgabry') &&
         (task.status === 'in-progress' || task.status === 'on-hold'),
     );
     if (!elgabrys) throw new Error('No confirmed task of Elgabry’s on TokyoMarine');
@@ -177,16 +183,16 @@ describe('MockPortalApi', () => {
     signInAs('u-islam');
     const approval = { priority: 'medium', dueDate: null, estimateMinutes: 240 };
     await expect(
-      api.approve(first.id, { ...approval, assigneeId: 'u-marawan' }),
+      api.approve(first.id, { ...approval, assigneeIds: ['u-marawan'] }),
     ).rejects.toMatchObject({
       code: 'assignee-not-on-team',
       params: { name: 'Marawan Ali', project: 'TokyoMarine' },
     });
-    await api.approve(first.id, { ...approval, assigneeId: 'u-karim' });
-    await expect(api.reassign(first.id, 'u-marawan')).rejects.toMatchObject({
+    await api.approve(first.id, { ...approval, assigneeIds: ['u-karim'] });
+    await expect(api.reassign(first.id, ['u-marawan'])).rejects.toMatchObject({
       code: 'assignee-not-on-team',
     });
-    await expect(api.createTask({ ...tokyo, assigneeId: 'u-marawan' })).rejects.toMatchObject({
+    await expect(api.createTask({ ...tokyo, assigneeIds: ['u-marawan'] })).rejects.toMatchObject({
       code: 'assignee-not-on-team',
     });
     // Moving an active task to a project whose team doesn't have its engineer is refused too.
@@ -198,28 +204,41 @@ describe('MockPortalApi', () => {
 
     // The Admin account can bypass the team when it's needed.
     signInAs('u-admin');
-    await api.approve(second.id, { ...approval, assigneeId: 'u-marawan' });
-    expect((await api.reassign(first.id, 'u-marawan')).task.assigneeId).toBe('u-marawan');
-    const created = await api.createTask({ ...tokyo, assigneeId: 'u-marawan' });
-    expect(created.task).toMatchObject({ status: 'assigned', assigneeId: 'u-marawan' });
+    await api.approve(second.id, { ...approval, assigneeIds: ['u-marawan'] });
+    expect((await api.reassign(first.id, ['u-marawan'])).task.assigneeIds).toEqual(['u-marawan']);
+    const created = await api.createTask({ ...tokyo, assigneeIds: ['u-marawan'] });
+    expect(created.task).toMatchObject({ status: 'assigned', assigneeIds: ['u-marawan'] });
   });
 
-  it('keeps teams to active Tech Support and engineers', async () => {
+  it('takes anyone active on a team, and gives its tasks only to those whose role does them', async () => {
     signInAs('u-islam');
     const base = { name: 'YardNile', productId: 'pr-yard', clientId: null };
-    for (const memberIds of [['u-islam'], ['u-admin'], ['u-nobody']]) {
-      await expect(api.createProject({ ...base, memberIds })).rejects.toMatchObject({
-        code: 'member-invalid',
-      });
-    }
+    await expect(
+      api.createProject({ ...PROJECT_DETAILS, ...base, memberIds: ['u-nobody'] }),
+    ).rejects.toMatchObject({ code: 'member-invalid' });
+    // Any role: a Manager is on the team too.
     const yard = await api.createProject({
+      ...PROJECT_DETAILS,
       ...base,
-      memberIds: ['u-blal', 'u-marawan', 'u-marawan'],
+      memberIds: ['u-blal', 'u-marawan', 'u-marawan', 'u-islam'],
     });
-    expect(yard.memberIds).toEqual(['u-blal', 'u-marawan']);
+    expect(yard.memberIds).toEqual(['u-blal', 'u-marawan', 'u-islam']);
+
+    // On the team, but a Manager doesn't do tasks, so the task can't go to them.
+    signInAs('u-blal');
+    const { task } = await api.createTask({ ...newTask, projectId: yard.id });
+    signInAs('u-islam');
+    const approval = { priority: 'medium', dueDate: null, estimateMinutes: 240 };
+    await expect(
+      api.approve(task.id, { ...approval, assigneeIds: ['u-islam'] }),
+    ).rejects.toMatchObject({ code: 'engineer-required' });
+    expect(
+      (await api.approve(task.id, { ...approval, assigneeIds: ['u-marawan'] })).task.status,
+    ).toBe('assigned');
 
     // A new engineer on the team, who then leaves: deactivating takes them off every team.
     const temp = await api.createUser({
+      phone: '+20 100 000 0000',
       name: 'Temp',
       email: 'temp@ist.example',
       role: 'engineer',
@@ -239,6 +258,7 @@ describe('MockPortalApi', () => {
 
     // A role change takes them off too (it's only possible before they have any history).
     const other = await api.createUser({
+      phone: '+20 100 000 0000',
       name: 'Other',
       email: 'other@ist.example',
       role: 'engineer',
@@ -275,7 +295,7 @@ describe('MockPortalApi', () => {
     expect(rejected.task).toMatchObject({ status: 'rejected', rejectionReason: 'Out of scope.' });
     await expect(
       api.approve(task.id, {
-        assigneeId: 'u-marawan',
+        assigneeIds: ['u-marawan'],
         priority: 'low',
         dueDate: null,
         estimateMinutes: 240,
@@ -285,12 +305,12 @@ describe('MockPortalApi', () => {
 
   it('sends tasks created by an Admin straight to the chosen engineer', async () => {
     signInAs('u-islam');
-    await expect(api.createTask(newTask)).rejects.toMatchObject({ code: 'engineer-required' });
+    await expect(api.createTask(newTask)).rejects.toMatchObject({ code: 'assignee-required' });
 
-    const created = await api.createTask({ ...newTask, assigneeId: 'u-karim' });
+    const created = await api.createTask({ ...newTask, assigneeIds: ['u-karim'] });
     expect(created.task).toMatchObject({
       status: 'assigned',
-      assigneeId: 'u-karim',
+      assigneeIds: ['u-karim'],
       estimateMinutes: 240, // the default 4 hours
     });
     expect(created.added.map((entry) => entry.type)).toEqual(['created', 'approved']);
@@ -305,18 +325,18 @@ describe('MockPortalApi', () => {
       signInAs('u-islam');
       for (const estimateMinutes of [0, 200 * 60 + 1, Number.NaN]) {
         await expect(
-          api.createTask({ ...newTask, assigneeId: 'u-karim', estimateMinutes }),
+          api.createTask({ ...newTask, assigneeIds: ['u-karim'], estimateMinutes }),
         ).rejects.toMatchObject({ code: 'invalid-estimate' });
       }
       const { task } = await api.createTask({
         ...newTask,
-        assigneeId: 'u-karim',
+        assigneeIds: ['u-karim'],
         estimateMinutes: 120,
       });
       expect(task).toMatchObject({ estimateMinutes: 120, workedMinutes: 0, request: null });
       // Karim is free once the Admin puts his current task on hold.
       const busy = (await api.loadAll()).tasks.find(
-        (item) => item.assigneeId === 'u-karim' && item.status === 'in-progress',
+        (item) => item.assigneeIds.includes('u-karim') && item.status === 'in-progress',
       );
       if (!busy) throw new Error('No task in progress for Karim in the demo data');
       await api.hold(busy.id, null);
@@ -354,12 +374,12 @@ describe('MockPortalApi', () => {
 
   it('keeps one task in progress per engineer', async () => {
     signInAs('u-islam');
-    const first = (await api.createTask({ ...newTask, assigneeId: 'u-marawan' })).task;
+    const first = (await api.createTask({ ...newTask, assigneeIds: ['u-marawan'] })).task;
 
     signInAs('u-marawan');
     const inProgress = async () =>
       (await api.loadAll()).tasks
-        .filter((task) => task.status === 'in-progress')
+        .filter((task) => task.status === 'in-progress' && task.assigneeIds.includes('u-marawan'))
         .map((task) => task.id);
     const [current] = await inProgress();
     expect(current).toBeDefined(); // the demo data has Marawan working on something
@@ -388,7 +408,9 @@ describe('MockPortalApi', () => {
 
   it('lets the engineer ask to stop or restart work, and an Admin decide', async () => {
     signInAs('u-marawan');
-    const current = (await api.loadAll()).tasks.find((task) => task.status === 'in-progress');
+    const current = (await api.loadAll()).tasks.find(
+      (task) => task.status === 'in-progress' && task.assigneeIds.includes('u-marawan'),
+    );
     if (!current) throw new Error('No task in progress for Marawan in the demo data');
     await expect(api.requestHold(current.id, '  ')).rejects.toMatchObject({
       code: 'hold-reason-required',
@@ -465,7 +487,7 @@ describe('MockPortalApi', () => {
     await expect(
       api.createTaskType({ name: 'Other', nameAr: '', color: 'gold' as LabelColor }),
     ).rejects.toMatchObject({ code: 'color-invalid' });
-    const forTraining = { ...newTask, type: training.id, assigneeId: 'u-karim' };
+    const forTraining = { ...newTask, type: training.id, assigneeIds: ['u-karim'] };
     expect((await api.createTask(forTraining)).task.type).toBe(training.id);
     await expect(api.deleteTaskType(training.id)).rejects.toMatchObject({ code: 'type-in-use' });
     await api.updateTaskType(training.id, {
@@ -527,13 +549,13 @@ describe('MockPortalApi', () => {
       defaultPriorityId: urgent.id,
       workSchedule: DEFAULT_WORK_SCHEDULE,
     });
-    expect((await api.createTask({ ...newTask, assigneeId: 'u-karim' })).task.estimateMinutes).toBe(
-      120,
-    );
+    expect(
+      (await api.createTask({ ...newTask, assigneeIds: ['u-karim'] })).task.estimateMinutes,
+    ).toBe(120);
     // No longer the default, Medium can be archived; new tasks can't use it then.
     await api.updatePriority('medium', medium);
     await expect(
-      api.createTask({ ...newTask, priority: 'medium', assigneeId: 'u-karim' }),
+      api.createTask({ ...newTask, priority: 'medium', assigneeIds: ['u-karim'] }),
     ).rejects.toMatchObject({ code: 'priority-archived' });
 
     signInAs('u-blal');
@@ -558,7 +580,7 @@ describe('MockPortalApi', () => {
 
     signInAs('u-islam');
     await api.approve(task.id, {
-      assigneeId: 'u-marawan',
+      assigneeIds: ['u-marawan'],
       priority: 'medium',
       dueDate: null,
       estimateMinutes: 240,
@@ -619,7 +641,7 @@ describe('MockPortalApi', () => {
     const { task } = await api.createTask(newTask);
     signInAs('u-islam');
     await api.approve(task.id, {
-      assigneeId: 'u-karim',
+      assigneeIds: ['u-karim'],
       priority: 'low',
       dueDate: null,
       estimateMinutes: 240,
@@ -637,17 +659,17 @@ describe('MockPortalApi', () => {
 
   it('makes the new engineer confirm again after a reassignment', async () => {
     signInAs('u-islam');
-    const { task } = await api.createTask({ ...newTask, assigneeId: 'u-karim' });
+    const { task } = await api.createTask({ ...newTask, assigneeIds: ['u-karim'] });
     signInAs('u-karim');
     await api.confirm(task.id);
 
     signInAs('u-islam');
-    await expect(api.reassign(task.id, 'u-karim')).rejects.toMatchObject({
+    await expect(api.reassign(task.id, ['u-karim'])).rejects.toMatchObject({
       code: 'already-assigned',
       params: { name: 'Karim Ehab' },
     });
-    const reassigned = await api.reassign(task.id, 'u-elgabry');
-    expect(reassigned.task).toMatchObject({ status: 'assigned', assigneeId: 'u-elgabry' });
+    const reassigned = await api.reassign(task.id, ['u-elgabry']);
+    expect(reassigned.task).toMatchObject({ status: 'assigned', assigneeIds: ['u-elgabry'] });
 
     // The previous engineer no longer sees it.
     signInAs('u-karim');
@@ -663,7 +685,7 @@ describe('MockPortalApi', () => {
 
     signInAs('u-islam');
     await api.approve(later.id, {
-      assigneeId: 'u-marawan',
+      assigneeIds: ['u-marawan'],
       priority: 'low',
       dueDate: null,
       estimateMinutes: 240,
@@ -721,6 +743,7 @@ describe('MockPortalApi', () => {
 
   it('lets Managers add engineers and Tech Support, who can then sign in', async () => {
     const person = {
+      phone: '+20 100 000 0000',
       name: 'New Engineer',
       email: 'New.Engineer@ist.example',
       role: 'engineer',
@@ -768,10 +791,20 @@ describe('MockPortalApi', () => {
 
     // Only the Admin adds Managers, and nobody makes another Admin.
     signInAs('u-admin');
-    const mona = await api.createUser({ name: 'Mona', email: 'mona@ist.example', role: 'manager' });
+    const mona = await api.createUser({
+      phone: '+20 100 000 0000',
+      name: 'Mona',
+      email: 'mona@ist.example',
+      role: 'manager',
+    });
     expect(mona.role).toBe('manager');
     await expect(
-      api.createUser({ name: 'Root', email: 'root@ist.example', role: 'admin' }),
+      api.createUser({
+        phone: '+20 100 000 0000',
+        name: 'Root',
+        email: 'root@ist.example',
+        role: 'admin',
+      }),
     ).rejects.toMatchObject({ code: 'role-not-allowed' });
 
     // A Manager can't touch the Admin account or the other Managers, or make a Manager.
@@ -785,6 +818,7 @@ describe('MockPortalApi', () => {
     });
     await expect(api.deleteUser(mona.id)).rejects.toMatchObject({ code: 'managers-admin-only' });
     const temp = await api.createUser({
+      phone: '+20 100 000 0000',
       name: 'Temp',
       email: 'temp@ist.example',
       role: 'engineer',
@@ -860,6 +894,7 @@ describe('MockPortalApi', () => {
 
     // Someone new has no history: their role can change, and they can be deleted.
     const temp = await api.createUser({
+      phone: '+20 100 000 0000',
       name: 'Temp',
       email: 'temp@ist.example',
       role: 'engineer',
@@ -894,10 +929,15 @@ describe('MockPortalApi', () => {
     } as const;
     // Blal first finishes the trip they go on: people keep the tasks given to them until then.
     signInAs('u-blal');
-    for (const trip of (await api.loadAll()).tasks.filter(
-      (task) => task.assigneeId === 'u-blal' && task.status === 'assigned',
-    )) {
-      await api.confirm(trip.id);
+    // The trip in progress (shared with Nasser) first, so the others can start.
+    const trips = (await api.loadAll()).tasks
+      .filter(
+        (task) =>
+          task.assigneeIds.includes('u-blal') && ['assigned', 'in-progress'].includes(task.status),
+      )
+      .sort((a, b) => Number(b.status === 'in-progress') - Number(a.status === 'in-progress'));
+    for (const trip of trips) {
+      if (trip.status === 'assigned') await api.confirm(trip.id);
       await api.complete(trip.id, null);
     }
 
@@ -915,7 +955,7 @@ describe('MockPortalApi', () => {
     const engineer = all.users.find((user) => user.role === 'engineer' && team?.includes(user.id));
     if (!engineer) throw new Error('No engineer on the pending task’s project');
     await api.approve(pending.id, {
-      assigneeId: engineer.id,
+      assigneeIds: [engineer.id],
       priority: 'medium',
       dueDate: null,
       estimateMinutes: 240,
@@ -934,12 +974,13 @@ describe('MockPortalApi', () => {
     // Deactivated engineers can't be given tasks.
     signInAs('u-islam');
     const temp = await api.createUser({
+      phone: '+20 100 000 0000',
       name: 'Temp',
       email: 'temp@ist.example',
       role: 'engineer',
     });
     await api.updateUser(temp.id, { ...temp, active: false });
-    await expect(api.createTask({ ...newTask, assigneeId: temp.id })).rejects.toMatchObject({
+    await expect(api.createTask({ ...newTask, assigneeIds: [temp.id] })).rejects.toMatchObject({
       code: 'engineer-required',
     });
 
@@ -963,6 +1004,7 @@ describe('MockPortalApi', () => {
 
     // With a main client when the company uses several products, or with none.
     const nile = await api.createProject({
+      ...PROJECT_DETAILS,
       name: ' WarehouseNile ',
       productId: warehouse.id,
       clientId: null,
@@ -970,6 +1012,7 @@ describe('MockPortalApi', () => {
     });
     expect(nile).toMatchObject({ name: 'WarehouseNile', productId: warehouse.id, clientId: null });
     const eagle = await api.createProject({
+      ...PROJECT_DETAILS,
       name: 'WarehouseEagleTrans',
       productId: warehouse.id,
       clientId: 'c-eagle-trans',
@@ -980,14 +1023,27 @@ describe('MockPortalApi', () => {
       memberIds: ['u-nasser', 'u-karim'],
     });
     const fleet = { productId: 'pr-fleet', clientId: null, memberIds: [] };
-    await expect(api.createProject({ ...fleet, name: 'fleeteagletrans' })).rejects.toMatchObject({
+    await expect(
+      api.createProject({
+        ...PROJECT_DETAILS,
+        ...fleet,
+        name: 'fleeteagletrans',
+      }),
+    ).rejects.toMatchObject({
       code: 'project-exists',
       params: { name: 'FleetEagleTrans' },
     });
-    await expect(api.createProject({ ...fleet, name: ' ' })).rejects.toMatchObject({
+    await expect(
+      api.createProject({
+        ...PROJECT_DETAILS,
+        ...fleet,
+        name: ' ',
+      }),
+    ).rejects.toMatchObject({
       code: 'name-required',
     });
     const minimal = await api.createProject({
+      ...PROJECT_DETAILS,
       name: 'MinimalProject',
       productId: '',
       clientId: null,
@@ -1003,7 +1059,12 @@ describe('MockPortalApi', () => {
     });
     await api.deleteProject(minimal.id);
     await expect(
-      api.createProject({ ...fleet, name: 'Nowhere', clientId: 'c-unknown' }),
+      api.createProject({
+        ...PROJECT_DETAILS,
+        ...fleet,
+        name: 'Nowhere',
+        clientId: 'c-unknown',
+      }),
     ).rejects.toMatchObject({ code: 'client-not-found' });
 
     // A product that projects use can only be archived: its projects keep it, new ones can't.
@@ -1013,6 +1074,7 @@ describe('MockPortalApi', () => {
     await api.updateProduct(warehouse.id, { name: 'Warehouse', active: false });
     await expect(
       api.createProject({
+        ...PROJECT_DETAILS,
         name: 'WarehouseEgyco',
         productId: warehouse.id,
         clientId: 'c-egyco',
@@ -1045,7 +1107,7 @@ describe('MockPortalApi', () => {
     });
     await api.updateProject('p-fleet-eagle-trans', { ...fleetEagle, active: false });
     await expect(
-      api.createTask({ ...newTask, assigneeId: 'u-karim', projectId: 'p-fleet-eagle-trans' }),
+      api.createTask({ ...newTask, assigneeIds: ['u-karim'], projectId: 'p-fleet-eagle-trans' }),
     ).rejects.toMatchObject({ code: 'project-archived' });
     const onIt = (await api.loadAll()).tasks.find(
       (task) =>
@@ -1070,22 +1132,31 @@ describe('MockPortalApi', () => {
     signInAs('u-karim');
     await expect(api.createProduct({ name: 'Mine' })).rejects.toMatchObject({ code: 'admin-only' });
     await expect(
-      api.createProject({ name: 'Mine', productId: 'pr-fleet', clientId: null, memberIds: [] }),
+      api.createProject({
+        ...PROJECT_DETAILS,
+        name: 'Mine',
+        productId: 'pr-fleet',
+        clientId: null,
+        memberIds: [],
+      }),
     ).rejects.toMatchObject({ code: 'admin-only' });
   });
 
   it('lets a Manager manage main clients, archived while projects use them', async () => {
     signInAs('u-islam');
-    const delta = await api.createClient({ name: 'Delta Cargo' });
-    await expect(api.createClient({ name: 'delta cargo' })).rejects.toMatchObject({
+    const delta = await api.createClient({ ...CLIENT_DETAILS, name: 'Delta Cargo' });
+    await expect(
+      api.createClient({ ...CLIENT_DETAILS, name: 'delta cargo' }),
+    ).rejects.toMatchObject({
       code: 'client-exists',
     });
     await api.deleteClient(delta.id); // nothing uses it
     await expect(api.deleteClient('c-egyco')).rejects.toMatchObject({ code: 'client-in-use' });
 
-    await api.updateClient('c-egyco', { name: 'Egyco', active: false });
+    await api.updateClient('c-egyco', { ...CLIENT_DETAILS, name: 'Egyco', active: false });
     await expect(
       api.createProject({
+        ...PROJECT_DETAILS,
         name: 'ShippingEgyco',
         productId: 'pr-shipping',
         clientId: 'c-egyco',
@@ -1158,7 +1229,7 @@ describe('MockPortalApi', () => {
       location: 'Egyco head office',
     };
     const approval = (assigneeId: string) => ({
-      assigneeId,
+      assigneeIds: [assigneeId],
       priority: 'medium',
       dueDate: dayKey(2),
       estimateMinutes: 180,
@@ -1184,11 +1255,15 @@ describe('MockPortalApi', () => {
         api.approve(task.id, { ...approval('u-blal'), dueDate: null }),
       ).rejects.toMatchObject({ code: 'date-required' });
       const approved = await api.approve(task.id, approval('u-blal'));
-      expect(approved.task).toMatchObject({ status: 'assigned', assigneeId: 'u-blal' });
+      expect(approved.task).toMatchObject({ status: 'assigned', assigneeIds: ['u-blal'] });
 
-      // Blal goes: confirms on the day, then marks it done with how it went.
+      // Blal goes: confirms on the day, then marks it done with how it went. Blal is already on
+      // a trip in progress (shared with Nasser), so this one waits until a Manager starts it.
       signInAs('u-blal');
-      expect((await api.confirm(task.id)).task.status).toBe('in-progress');
+      expect((await api.confirm(task.id)).task.status).toBe('on-hold');
+      signInAs('u-islam');
+      expect((await api.resume(task.id)).task.status).toBe('in-progress');
+      signInAs('u-blal');
       const done = await api.complete(task.id, 'They want the reports every week.');
       expect(done.task.status).toBe('done');
       expect(done.added[0].text).toBe('They want the reports every week.');
@@ -1223,7 +1298,7 @@ describe('MockPortalApi', () => {
 
     it('lets an assigned task change only to a type done by the same people', async () => {
       signInAs('u-islam');
-      const { task } = await api.createTask({ ...newTask, assigneeId: 'u-karim' });
+      const { task } = await api.createTask({ ...newTask, assigneeIds: ['u-karim'] });
       const { title, description, priority, projectId, dueDate, dueTime, location } = task;
       const fields = { title, description, priority, projectId, dueDate, dueTime, location };
       await expect(

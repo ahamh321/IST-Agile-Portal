@@ -255,25 +255,39 @@
         <div>
           <dt class="text-slate-500 dark:text-slate-400">{{ t('details.project') }}</dt>
           <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
-            {{ store.projectName(current.projectId) }}
+            <div appPeekCard="project" [peekId]="current.projectId" class="peek-tile">
+              <span dir="auto">{{ store.projectName(current.projectId) }}</span>
+            </div>
           </dd>
         </div>
         <div>
           <dt class="text-slate-500 dark:text-slate-400">{{ t('details.product') }}</dt>
           <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
-            {{ store.productName(store.project(current.projectId)?.productId ?? null) }}
+            {{ productNames() }}
           </dd>
         </div>
         <div>
           <dt class="text-slate-500 dark:text-slate-400">{{ t('details.mainClient') }}</dt>
           @if (store.projectClient(current.projectId); as client) {
-            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">{{ client.name }}</dd>
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <div appPeekCard="client" [peekId]="client.id" class="peek-tile">
+                <span dir="auto">{{ client.name }}</span>
+              </div>
+            </dd>
           } @else {
             <dd class="mt-0.5 text-slate-500 dark:text-slate-400">
               {{ t('details.noMainClient') }}
             </dd>
           }
         </div>
+        @if (current.startDate) {
+          <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.startDate') }}</dt>
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              {{ current.startDate | localDate: 'weekday' }}
+            </dd>
+          </div>
+        }
         <div>
           <dt class="text-slate-500 dark:text-slate-400">
             {{ isTrip() ? t('details.date') : t('details.dueDate') }}
@@ -299,6 +313,14 @@
             }
           </dd>
         </div>
+        @if (current.phase) {
+          <div>
+            <dt class="text-slate-500 dark:text-slate-400">{{ t('details.phase') }}</dt>
+            <dd class="mt-0.5 font-medium text-slate-900 dark:text-slate-100" dir="auto">
+              {{ current.phase }}
+            </dd>
+          </div>
+        }
         @if (current.location) {
           <div>
             <dt class="text-slate-500 dark:text-slate-400">{{ t('details.location') }}</dt>
@@ -310,11 +332,31 @@
         <div>
           <dt class="text-slate-500 dark:text-slate-400">{{ t('details.engineer') }}</dt>
           <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">
-            @if (current.assigneeId) {
-              <span class="flex items-center gap-2">
-                <app-avatar [name]="store.userName(current.assigneeId)" size="sm" />
-                {{ store.userName(current.assigneeId) }}
-              </span>
+            @if (current.assigneeIds.length > 0) {
+              <!-- A shared task: everyone on it, each with whether they confirmed it yet. -->
+              <ul class="flex flex-col gap-1.5">
+                @for (id of current.assigneeIds; track id) {
+                  <li class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <div appPeekCard="person" [peekId]="id" class="peek-tile">
+                      <app-avatar [name]="store.userName(id)" [userId]="id" size="sm" />
+                      {{ store.userName(id) }}
+                    </div>
+                    @if (isActive(current)) {
+                      @if (current.confirmedIds.includes(id)) {
+                        <span
+                          class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                          >{{ t('actions.confirmedReceipt') }}</span
+                        >
+                      } @else {
+                        <span
+                          class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                          >{{ t('actions.waitingReceipt') }}</span
+                        >
+                      }
+                    }
+                  </li>
+                }
+              </ul>
             } @else {
               <span class="text-slate-500 dark:text-slate-400">{{
                 t('common.notAssignedYet')
@@ -324,9 +366,15 @@
         </div>
         <div>
           <dt class="text-slate-500 dark:text-slate-400">{{ t('details.createdBy') }}</dt>
-          <dd class="mt-1 flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
-            <app-avatar [name]="store.userName(current.createdById)" size="sm" />
-            {{ store.userName(current.createdById) }}
+          <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">
+            <div appPeekCard="person" [peekId]="current.createdById" class="peek-tile">
+              <app-avatar
+                [name]="store.userName(current.createdById)"
+                [userId]="current.createdById"
+                size="sm"
+              />
+              {{ store.userName(current.createdById) }}
+            </div>
           </dd>
         </div>
         <div>

@@ -7,6 +7,16 @@ import { TaskStore } from '../../core/task-store';
 import { Modal } from '../../shared/modal';
 import { TEXT_LIMITS } from '../../core/limits';
 import { debounced } from '../../shared/debounce';
+import { Checks, FormCheck } from '../../shared/form-check';
+
+/** The API's refusals about one field of the SOP form, shown under it. */
+const SOP_FIELDS = {
+  'title-required': 'title',
+  'sop-steps-required': 'steps',
+} as const;
+
+/** The same for the rejection's reason. */
+const REJECT_FIELDS = { 'reason-required': 'reason' } as const;
 
 interface EditableStep extends SopStepInput {
   key: number;
@@ -67,6 +77,26 @@ export class SopsPage {
   protected readonly rejectingSop = signal<Sop | null>(null);
   protected readonly rejectReason = signal('');
   protected readonly rejecting = signal(false);
+
+  protected readonly limits = TEXT_LIMITS;
+  private readonly checks = new Checks(this.i18n);
+  /**
+   * The SOP form's problems, shown in red under each field. The title and at least one step with
+   * a title are required (steps left without a title are dropped when saving).
+   */
+  protected readonly check = new FormCheck(
+    computed(() => ({
+      title: this.checks.text(this.title(), TEXT_LIMITS.title),
+      description: this.checks.optionalText(this.description(), TEXT_LIMITS.description),
+      steps: this.steps().some((step) => step.title.trim())
+        ? null
+        : this.t('errors.sop-steps-required'),
+    })),
+  );
+  /** The rejection needs a reason. */
+  protected readonly rejectCheck = new FormCheck(
+    computed(() => ({ reason: this.checks.text(this.rejectReason(), TEXT_LIMITS.note) })),
+  );
 
   protected readonly projects = computed(() =>
     [...this.store.projects()].filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name)),
@@ -166,6 +196,7 @@ export class SopsPage {
     this.revisionSummary.set('');
     this.steps.set([this.blankStep()]);
     this.modalError.set(null);
+    this.check.reset();
     this.editorOpen.set(true);
   }
 
@@ -186,6 +217,7 @@ export class SopsPage {
       })),
     );
     this.modalError.set(null);
+    this.check.reset();
     this.editorOpen.set(true);
   }
 
@@ -261,6 +293,7 @@ export class SopsPage {
   }
 
   protected async saveSop(targetStatus?: SopStatus): Promise<void> {
+    if (!this.check.submit()) return;
     const existing = this.editingSop();
     this.saving.set(true);
     this.modalError.set(null);
@@ -286,7 +319,8 @@ export class SopsPage {
       }
       this.editorOpen.set(false);
     } catch (err) {
-      this.modalError.set(this.i18n.error(err));
+      const message = this.i18n.error(err);
+      this.modalError.set(this.check.refuseFrom(err, SOP_FIELDS, message) ? null : message);
     } finally {
       this.saving.set(false);
     }
@@ -314,19 +348,24 @@ export class SopsPage {
     this.rejectingSop.set(sop);
     this.rejectReason.set('');
     this.modalError.set(null);
+    this.rejectCheck.reset();
     this.rejectOpen.set(true);
   }
 
   protected async confirmReject(): Promise<void> {
     const sop = this.rejectingSop();
     if (!sop) return;
+    if (!this.rejectCheck.submit()) return;
     this.rejecting.set(true);
     this.modalError.set(null);
     try {
       await this.store.rejectSop(sop.id, this.rejectReason());
       this.rejectOpen.set(false);
     } catch (err) {
-      this.modalError.set(this.i18n.error(err));
+      const message = this.i18n.error(err);
+      this.modalError.set(
+        this.rejectCheck.refuseFrom(err, REJECT_FIELDS, message) ? null : message,
+      );
     } finally {
       this.rejecting.set(false);
     }

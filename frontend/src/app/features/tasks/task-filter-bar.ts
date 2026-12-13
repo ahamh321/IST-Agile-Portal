@@ -7,6 +7,7 @@ import { TaskStore } from '../../core/task-store';
 import { TaskListState } from './task-list-state';
 import { TEXT_LIMITS } from '../../core/limits';
 import { debounced } from '../../shared/debounce';
+import { doesWork, createsTasks } from '../../core/permissions';
 
 /** How a column's order reads, e.g. "Newest first" or "A to Z": `sort.orders.<wording>`. */
 type OrderWording = 'date' | 'activity' | 'due' | 'priority' | 'status' | 'number' | 'text';
@@ -76,13 +77,9 @@ export class TaskFilterBar {
   });
 
   /** Everyone who can create tasks. */
-  protected readonly creators = computed(() =>
-    this.store.users().filter((user) => user.role !== 'engineer'),
-  );
-  /** Everyone who can be given tasks: engineers, and Tech Support for trips. */
-  protected readonly engineers = computed(() =>
-    this.store.users().filter((user) => user.role === 'engineer' || user.role === 'tech-support'),
-  );
+  protected readonly creators = computed(() => this.store.users().filter(createsTasks));
+  /** Everyone who can be given tasks: people who do tasks or go on trips. */
+  protected readonly engineers = computed(() => this.store.users().filter(doesWork));
 
   /** Whether the folded filters are open (phones and tablets only). */
   protected readonly expanded = signal(false);

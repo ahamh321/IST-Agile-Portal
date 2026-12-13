@@ -1,4 +1,4 @@
-import { Component, computed, input, model, signal } from '@angular/core';
+import { Component, computed, input, model, output, signal } from '@angular/core';
 import { User } from '../../core/models';
 import { Avatar } from '../../shared/avatar';
 
@@ -31,11 +31,14 @@ export function mentionedIn(text: string, candidates: readonly User[]): User[] {
       [attr.maxlength]="maxLength()"
       [placeholder]="placeholder()"
       [value]="value()"
+      [attr.aria-required]="required() || null"
+      [attr.aria-invalid]="invalid()"
       [attr.aria-autocomplete]="'list'"
       [attr.aria-expanded]="suggestions().length > 0"
       (input)="typed(box)"
       (click)="typed(box)"
       (keydown.escape)="query.set(null)"
+      (blur)="blurred.emit()"
     ></textarea>
     @if (suggestions().length > 0) {
       <ul
@@ -69,6 +72,12 @@ export class CommentComposer {
   readonly label = input('');
   readonly rows = input(3);
   readonly maxLength = input<number | null>(null);
+  /** Whether the text must be written (`aria-required`). */
+  readonly required = input(false);
+  /** For `aria-invalid`: true while a problem shows under the box (see FormCheck). */
+  readonly invalid = input<true | null>(null);
+  /** The box lost focus, so its problem can show (FormCheck.touch). */
+  readonly blurred = output<void>();
 
   /** The part of a name typed after "@", or null when no mention is being typed. */
   protected readonly query = signal<string | null>(null);
