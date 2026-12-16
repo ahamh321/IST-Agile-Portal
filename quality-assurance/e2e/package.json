@@ -1,0 +1,14 @@
+{
+  "name": "ist-agile-portal-qa-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end and browser performance checks for the audit. Uses the Chrome already installed (no browser download).",
+  "scripts": {
+    "e2e": "node journeys.mjs",
+    "lighthouse": "node lighthouse.mjs"
+  },
+  "devDependencies": {
+    "lighthouse": "12.8.2",
+    "playwright-core": "1.55.1"
+  }
+}

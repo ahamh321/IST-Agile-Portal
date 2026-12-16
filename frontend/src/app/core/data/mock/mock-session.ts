@@ -1,4 +1,5 @@
-import { byNewestDay, canSeeDailyUpdate } from '../../daily-updates';
+import { DataScope } from '../../data-scope';
+import { byNewestDay } from '../../daily-updates';
 import { addDays, toDateKey } from '../../dates';
 import { User } from '../../models';
 import { dueReminders } from '../../notifications';
@@ -84,6 +85,13 @@ export class MockSession implements SessionApi, NotificationApi {
     const token = this.db.openSession(user.id);
     this.db.persist();
     return { user: this.db.ownAccount(user), token };
+  }
+
+  async demoAccounts(): Promise<User[]> {
+    await this.db.delay();
+    if (!this.db.demoMode) throw new PortalApiError('not-allowed');
+    this.db.actor();
+    return clone(this.db.data.users.filter((user) => user.active));
   }
 
   async signOut(): Promise<void> {
@@ -251,9 +259,10 @@ export class MockSession implements SessionApi, NotificationApi {
   }
 
   /**
-   * What the signed-in user may see: all master data (deactivated and archived entries too,
-   * since their names stay on tasks), their own tasks and their projects' tasks (Admin: all), and
-   * only their own notifications.
+   * What the signed-in user may see: their data scope (data-scope.ts: everything for people who
+   * manage tasks, otherwise what is related to them, archived and deactivated entries included,
+   * since their names stay on tasks), the portal's configuration, and only their own
+   * notifications. Signed out (the mock only; the backend refuses), the master data as before.
    */
   private visibleData(): PortalData {
     const data = this.db.data;
@@ -268,14 +277,32 @@ export class MockSession implements SessionApi, NotificationApi {
     const seesAccess =
       !!viewer &&
       (hasPermission(viewer, 'masterData.manage') || hasPermission(viewer, 'rbac.manage'));
+    const scope = viewer ? this.db.scopeOf(viewer) : null;
+    const within = <T extends { id: string }>(
+      items: readonly T[],
+      list: Exclude<keyof DataScope, 'all'>,
+    ): T[] => (scope ? items.filter((item) => scope.all || scope[list].has(item.id)) : [...items]);
     return clone({
-      users: data.users.map((user) => ({
+      users: within(data.users, 'userIds').map((user) => ({
         ...user,
         hasOverrides: seesAccess && !!user.hasOverrides,
       })),
-      products: data.products,
-      projects: data.projects,
-      clients: data.clients,
+      products: within(data.products, 'productIds'),
+      projects: data.projects
+        .filter(
+          (project) =>
+            !scope ||
+            scope.all ||
+            scope.projectIds.has(project.id) ||
+            scope.pickProjectIds.has(project.id),
+        )
+        // Offered for new tasks only: nothing about their team.
+        .map((project) =>
+          scope && !scope.all && !scope.projectIds.has(project.id)
+            ? { ...project, memberIds: [], memberJoinedOn: {} }
+            : project,
+        ),
+      clients: within(data.clients, 'clientIds'),
       taskTypes: data.taskTypes,
       priorities: data.priorities,
       settings: data.settings,
@@ -289,16 +316,12 @@ export class MockSession implements SessionApi, NotificationApi {
             .filter((notification) => notification.userId === viewer.id)
             .sort((a, b) => b.at.localeCompare(a.at))
         : [],
-      sops: viewer ? data.sops : [],
-      meetings: viewer ? data.meetings : [],
-      requirements: viewer ? data.requirements : [],
-      delays: viewer ? data.delays : [],
+      sops: viewer ? within(data.sops, 'sopIds') : [],
+      meetings: viewer ? within(data.meetings, 'meetingIds') : [],
+      requirements: viewer ? within(data.requirements, 'requirementIds') : [],
+      delays: viewer ? within(data.delays, 'delayIds') : [],
       sprints: viewer ? sprints : [],
-      dailyUpdates: viewer
-        ? data.dailyUpdates
-            .filter((update) => canSeeDailyUpdate(update, viewer, this.db.projectOf(update)))
-            .sort(byNewestDay)
-        : [],
+      dailyUpdates: viewer ? within(data.dailyUpdates, 'dailyUpdateIds').sort(byNewestDay) : [],
       rolePermissions: data.rolePermissions,
     });
   }

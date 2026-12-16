@@ -105,7 +105,9 @@ export class MockRequirements implements RequirementApi {
     await this.db.delay();
     this.requireWriter();
     const req = this.db.data.requirements.find((item) => item.id === requirementId);
-    if (!req) throw new PortalApiError('requirement-not-found');
+    if (!req || !this.db.sees('requirementIds', req.id)) {
+      throw new PortalApiError('requirement-not-found');
+    }
     const project = this.db.requireProjectId(input.projectId);
     const title = requireText(input.title, 'title-required', TEXT_LIMITS.title);
     const code = input.code.trim() || req.code;
@@ -128,7 +130,9 @@ export class MockRequirements implements RequirementApi {
     this.requireWriter();
     const requirements = this.db.data.requirements;
     const exists = requirements.some((item) => item.id === requirementId);
-    if (!exists) throw new PortalApiError('requirement-not-found');
+    if (!exists || !this.db.sees('requirementIds', requirementId)) {
+      throw new PortalApiError('requirement-not-found');
+    }
     this.db.data.requirements = requirements.filter((item) => item.id !== requirementId);
     this.db.persist();
   }

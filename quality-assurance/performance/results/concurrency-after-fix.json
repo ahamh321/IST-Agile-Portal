@@ -1,0 +1,47 @@
+{
+  "base": "http://localhost:5310",
+  "at": "2026-12-15T11:15:58.418Z",
+  "scenarios": [
+    {
+      "name": "A. 5 simultaneous confirmations by one engineer",
+      "answers": {
+        "200": 1,
+        "409 stale-data": 4
+      },
+      "taskStatuses": {
+        "assigned": "4",
+        "in-progress": "1"
+      },
+      "inProgressForPerson": 1,
+      "pass": true
+    },
+    {
+      "name": "B. A Manager resumes 4 on-hold tasks of one engineer at once",
+      "answers": {
+        "200": 1,
+        "409 stale-data": 3
+      },
+      "inProgressForPerson": 1,
+      "pass": true
+    },
+    {
+      "name": "C. 25 simultaneous comments on one task",
+      "answers": {
+        "200": 25
+      },
+      "added": 25,
+      "pass": true
+    },
+    {
+      "name": "D. 20 simultaneous edits of one task by two Managers",
+      "answers": {
+        "200": 2,
+        "409 stale-data": 18
+      },
+      "finalTitle": "Concurrent edit 0",
+      "pass": true
+    }
+  ],
+  "deadlocksDuringRun": 0,
+  "pass": true
+}

@@ -1,7 +1,6 @@
 import {
   canBeUpdateSubject,
   canEditDailyUpdate,
-  canSeeDailyUpdate,
   managesDailyUpdates,
   sameSubject,
 } from '../../daily-updates';
@@ -63,8 +62,8 @@ export class MockDailyUpdates implements DailyUpdateApi {
   /** The update, which `actor` must see and be allowed to change: its author, or a Manager. */
   private requireEditable(updateId: string, actor: User): DailyUpdate {
     const update = this.db.data.dailyUpdates.find((item) => item.id === updateId);
-    // One they can't see is "not found", as for tasks.
-    if (!update || !canSeeDailyUpdate(update, actor, this.db.projectOf(update))) {
+    // One they can't see (their data scope, data-scope.ts) is "not found", as for tasks.
+    if (!update || !this.db.sees('dailyUpdateIds', update.id)) {
       throw new PortalApiError('daily-update-not-found');
     }
     if (!canEditDailyUpdate(update, actor)) {
@@ -116,7 +115,7 @@ export class MockDailyUpdates implements DailyUpdateApi {
     if (userId !== actor.id && !unchanged) {
       if (!manager) throw new PortalApiError('daily-update-not-allowed');
       const person = this.db.data.users.find((user) => user.id === userId);
-      if (!person || !canBeUpdateSubject(person)) {
+      if (!person || !canBeUpdateSubject(person) || !this.db.sees('userIds', person.id)) {
         throw new PortalApiError('daily-update-person-invalid');
       }
     }

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takesNewWork } from '../../core/project-status';
 import { Router, RouterLink } from '@angular/router';
 import { Clock } from '../../core/clock';
 import { byName } from '../../core/collections';
@@ -78,10 +79,10 @@ export class ProjectsPage {
   protected readonly products = computed(() => byName(this.store.products()));
   protected readonly clients = computed(() => byName(this.store.clients()));
   /** Everyone active (anyone can be on a team), for the team member filter. */
-  protected readonly members = computed(() => byName(this.store.activeUsers()));
+  protected readonly members = computed(() => byName(this.store.ownPeople()));
 
   /**
-   * Active projects, and archived ones only while they still have open tasks. Those being worked
+   * Projects that take new work, and archived or completed ones only while they still have open tasks. Those being worked
    * on now come first, then the ones with the most open tasks.
    */
   private readonly cards = computed<ProjectCard[]>(() => {
@@ -100,7 +101,7 @@ export class ProjectsPage {
       else tasksByProject.set(task.projectId, [task]);
     }
     return this.store
-      .projects()
+      .ownProjects()
       .map((project) => {
         const tasks = tasksByProject.get(project.id) ?? [];
         const open = tasks.filter((task) => !isFinal(task));
@@ -124,7 +125,7 @@ export class ProjectsPage {
           total: tasks.length,
         };
       })
-      .filter((card) => card.project.active || openCount(card) > 0)
+      .filter((card) => takesNewWork(card.project) || openCount(card) > 0)
       .sort(
         (a, b) =>
           b.working.length - a.working.length ||

@@ -35,7 +35,7 @@ public sealed record TrackerStatusRequest(string? Status);
 [ApiController]
 [Route("api/tasks")]
 [Authorize]
-public sealed class TasksController(TaskWorkspace work) : ControllerBase
+public sealed class TasksController(TaskWorkspace work, DataScope scope) : ControllerBase
 {
     private const int RestoreWindowMinutes = 10;
     private const int MaxTags = 10;
@@ -131,6 +131,10 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
             !await Db.Tasks.AnyAsync(t => t.Id == task.ParentId && t.DeletedAt == null &&
                 t.Status != Statuses.Done && t.Status != Statuses.Rejected))
             throw new ApiException("restore-parent-closed");
+        // Its project was marked complete meanwhile: an open task can't come back into it.
+        if (!TaskRules.IsFinal(task) &&
+            await Db.Projects.AnyAsync(p => p.Id == task.ProjectId && p.CompletedAt != null))
+            throw new ApiException("restore-project-completed");
         // Someone on it was deactivated meanwhile: they can't be given work any more.
         if (TaskRules.IsActive(task))
         {
@@ -578,7 +582,12 @@ public sealed class TasksController(TaskWorkspace work) : ControllerBase
         if (!type.IsActive && type.Id != current?.TypeId) throw new ApiException("type-archived");
         var priority = await ValidPriorityAsync(input.Priority, current?.PriorityId);
         var project = await Db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == input.ProjectId) ?? throw new ApiException("project-required");
+        // A project outside their data scope (DataScope) is one they can't choose.
+        if (!(await scope.GetAsync()).PickProjects.Contains(project.Id))
+            await scope.RequireAsync(s => s.Projects, project.Id, "project-required");
         if (!project.IsActive && project.Id != current?.ProjectId) throw new ApiException("project-archived");
+        // A completed project takes no new work; a task already on it keeps it.
+        if (project.CompletedAt is not null && project.Id != current?.ProjectId) throw new ApiException("project-completed");
         var dueDate = current is not null && input.DueDate == Map.Day(current.DueDate) ? ValidDate(input.DueDate) : FutureDate(input.DueDate);
         var techSupport = type.DoneBy == Roles.DoneByTrips;
         if (techSupport && dueDate is null) throw new ApiException("date-required");

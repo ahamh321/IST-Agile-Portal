@@ -18,7 +18,7 @@ import { Checks, FormCheck } from '../../shared/form-check';
 import { Modal } from '../../shared/modal';
 import { SelectAll, withAll } from '../../shared/select-all';
 import { TaskListState } from '../tasks/task-list-state';
-import { PeekCard } from '../tasks/task-peek';
+import { PeekCard, TaskPeek } from '../tasks/task-peek';
 
 /** A project's name: at most 80 characters, as in Master data. */
 const NAME_LIMIT = 80;
@@ -62,6 +62,7 @@ export class ProjectDetailsPage {
 
   private readonly router = inject(Router);
   private readonly listState = inject(TaskListState);
+  private readonly peek = inject(TaskPeek);
   protected readonly store = inject(TaskStore);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
@@ -152,6 +153,87 @@ export class ProjectDetailsPage {
   protected readonly savingProject = signal(false);
   protected readonly projectError = signal<string | null>(null);
   protected readonly projectMessage = signal<string | null>(null);
+
+  // Mark as complete, reopen and delete (masterData.manage)
+  /** Who marked it complete and when, for the line under the title. */
+  protected readonly completion = computed(() => {
+    const project = this.project();
+    if (!project?.completedAt) return null;
+    const by = project.completedById ? this.store.user(project.completedById)?.name : undefined;
+    return { date: this.i18n.date(project.completedAt), by: by ?? null };
+  });
+  /**
+   * Has it history (tasks, requirements, delays, team daily updates)? Then it can't be deleted.
+   * Judged from the data this person sees; the API checks everything.
+   */
+  protected readonly hasHistory = computed(() => {
+    const id = this.id();
+    return (
+      this.projectTasks().length > 0 ||
+      this.store.requirements().some((item) => item.projectId === id) ||
+      this.store.delays().some((item) => item.projectId === id) ||
+      this.store.dailyUpdates().some((item) => item.projectId === id)
+    );
+  });
+  protected readonly completeOpen = signal(false);
+  protected readonly deleteOpen = signal(false);
+  protected readonly statusSaving = signal(false);
+  protected readonly statusError = signal<string | null>(null);
+
+  protected startComplete(): void {
+    this.statusError.set(null);
+    this.deleteOpen.set(false);
+    this.completeOpen.set(true);
+  }
+
+  protected async confirmComplete(): Promise<void> {
+    await this.changeStatus(async () => {
+      await this.store.completeProject(this.id());
+      this.completeOpen.set(false);
+      this.projectMessage.set(this.t('projects.details.completed'));
+    });
+  }
+
+  protected async reopen(): Promise<void> {
+    this.statusError.set(null);
+    await this.changeStatus(async () => {
+      await this.store.reopenProject(this.id());
+      this.projectMessage.set(this.t('projects.details.reopened'));
+    });
+  }
+
+  protected startDelete(): void {
+    this.statusError.set(null);
+    this.deleteOpen.set(true);
+  }
+
+  protected async confirmDelete(): Promise<void> {
+    await this.changeStatus(async () => {
+      await this.store.deleteProject(this.id());
+      this.deleteOpen.set(false);
+      // The project is gone: leave its page (or its popup).
+      if (this.embedded()) {
+        if (this.peek.canGoBack()) this.peek.back();
+        else this.peek.close();
+      } else {
+        await this.router.navigate(['/projects']);
+      }
+    });
+  }
+
+  private async changeStatus(change: () => Promise<void>): Promise<void> {
+    if (this.statusSaving()) return;
+    this.statusSaving.set(true);
+    this.statusError.set(null);
+    this.projectMessage.set(null);
+    try {
+      await change();
+    } catch (error) {
+      this.statusError.set(this.i18n.error(error));
+    } finally {
+      this.statusSaving.set(false);
+    }
+  }
 
   protected readonly nameLimit = NAME_LIMIT;
   protected readonly limits = TEXT_LIMITS;

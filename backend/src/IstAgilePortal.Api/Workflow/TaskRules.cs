@@ -46,8 +46,8 @@ public static class TaskRules
 
     /// <summary>
     /// Whether <paramref name="person"/> may be given a task of this kind: their role does it,
-    /// they're active, and on the project's team (or the trip's creator). The Admin account may
-    /// bypass the team.
+    /// they're active, and on the project's team (or the trip's creator). Any Admin (the Admin
+    /// role) may bypass the team.
     /// </summary>
     public static bool CanAssign(User person, string doneBy, IReadOnlySet<string>? team, string? createdById, User actor)
     {

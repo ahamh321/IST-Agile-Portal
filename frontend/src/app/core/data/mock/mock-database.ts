@@ -1,4 +1,5 @@
 import { InjectionToken, inject } from '@angular/core';
+import { DataScope, dataScope } from '../../data-scope';
 import { DEMO_DATA } from '../../demo-mode';
 import { ErrorCode } from '../../i18n/translations-en';
 import {
@@ -19,6 +20,7 @@ import {
 } from '../../permissions';
 import { Session } from '../../session';
 import { taskNumber } from '../../task-filters';
+import { canSee } from '../../task-workflow';
 import {
   withActivityDefaults,
   withClientDefaults,
@@ -287,11 +289,35 @@ export class MockDatabase {
     return this.data.projects.find((project) => project.id === item.projectId);
   }
 
-  /** The id of an existing project, archived or not. */
+  /**
+   * The id of an existing project, archived or not, that the acting user sees (their data scope):
+   * any other project is "not found".
+   */
   requireProjectId(projectId: string): string {
     const project = this.data.projects.find((item) => item.id === projectId);
-    if (!project) throw new PortalApiError('project-not-found');
+    if (!project || !this.sees('projectIds', project.id)) {
+      throw new PortalApiError('project-not-found');
+    }
     return project.id;
+  }
+
+  /** What `viewer` sees of the data (data-scope.ts): the server's filter for loadAll and lookups. */
+  scopeOf(viewer: User): DataScope {
+    const data = this.data;
+    return dataScope(viewer, {
+      ...data,
+      tasks: data.tasks.filter((task) => canSee(task, viewer, this.projectOf(task))),
+      notifications: data.notifications.filter((item) => item.userId === viewer.id),
+    });
+  }
+
+  /**
+   * Whether the acting user's data scope includes `id` in `list`. Records outside it are
+   * "not found" to them, exactly like records that don't exist.
+   */
+  sees(list: Exclude<keyof DataScope, 'all'>, id: string): boolean {
+    const scope = this.scopeOf(this.actor());
+    return scope.all || scope[list].has(id);
   }
 
   /** Fresh data, saved: the demo data, or (published build) the people and master data only. */

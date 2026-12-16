@@ -188,6 +188,56 @@ describe('MockPortalApi: master data details and roles', () => {
     ).rejects.toMatchObject({ code: 'parent-invalid' });
   });
 
+  it('completes a project only without open work, and then gives it no new tasks', async () => {
+    const base = { ...PROJECT_DETAILS, productId: 'pr-fleet', clientId: null };
+    const project = await api.createProject({
+      ...base,
+      name: 'FleetWharf',
+      memberIds: ['u-karim'],
+    });
+    expect(project).toMatchObject({ completedAt: null, completedById: null });
+
+    signInAs('u-karim');
+    await expect(api.completeProject(project.id)).rejects.toMatchObject({ code: 'admin-only' });
+    signInAs('u-islam');
+
+    const { task: open } = await api.createTask(task({ projectId: project.id }));
+    await expect(api.completeProject(project.id)).rejects.toMatchObject({
+      code: 'project-has-open-tasks',
+      params: { count: '1' },
+    });
+
+    // Deleted, it no longer counts; but it can't come back into the completed project.
+    await api.deleteTask(open.id);
+    const completed = await api.completeProject(project.id);
+    expect(completed.completedById).toBe('u-islam');
+    expect(completed.completedAt).not.toBeNull();
+    await expect(api.restoreTask(open.id)).rejects.toMatchObject({
+      code: 'restore-project-completed',
+    });
+    await expect(api.createTask(task({ projectId: project.id }))).rejects.toMatchObject({
+      code: 'project-completed',
+    });
+
+    const reopened = await api.reopenProject(project.id);
+    expect(reopened).toMatchObject({ completedAt: null, completedById: null });
+    await api.restoreTask(open.id);
+
+    // A parent waits for its open subprojects.
+    const parent = await api.createProject({ ...base, name: 'FleetDocks', memberIds: [] });
+    const child = await api.createProject({
+      ...base,
+      name: 'FleetDocks-North',
+      memberIds: [],
+      parentId: parent.id,
+    });
+    await expect(api.completeProject(parent.id)).rejects.toMatchObject({
+      code: 'project-has-open-subprojects',
+    });
+    await api.completeProject(child.id);
+    expect((await api.completeProject(parent.id)).completedAt).not.toBeNull();
+  });
+
   it('dates each team member’s joining, today when none is given', async () => {
     const project = await api.updateProject('p-yard-egyco', {
       name: 'YardEgyco',

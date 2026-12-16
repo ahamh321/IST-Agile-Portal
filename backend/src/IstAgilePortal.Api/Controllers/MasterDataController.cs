@@ -62,9 +62,9 @@ public sealed class AccountOptions
 }
 
 /// <summary>
-/// Master data (masterData.manage). Only the Admin manages people whose role runs things (tasks.manage,
-/// masterData.manage or rbac.manage: what Managers were), and the one Admin account can't be
-/// taken over: only it edits itself, and it can't be deactivated or deleted. Anything with history
+/// Master data (masterData.manage). Only Admins manage people whose role runs things (the Admin
+/// role, tasks.manage, masterData.manage or rbac.manage: what Managers were), so only Admins make
+/// or edit Admins. The original Admin account always stays an active Admin. Anything with history
 /// is deactivated or archived instead of deleted.
 /// </summary>
 [ApiController]
@@ -72,7 +72,7 @@ public sealed class AccountOptions
 [Authorize]
 public sealed class MasterDataController(
     PortalDbContext db, CurrentUser current, SessionStore sessions, IOptions<AccountOptions> accounts, TimeProvider clock,
-    PortalTime time)
+    PortalTime time, DataScope scope)
     : ControllerBase
 {
     private const string Manage = PermissionCodes.MasterDataManage;
@@ -117,9 +117,11 @@ public sealed class MasterDataController(
     public async Task<UserDto> UpdateUser(string userId, UserRequest input)
     {
         var actor = await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Users, userId, "user-not-found");
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId) ?? throw new ApiException("user-not-found");
         var self = user.Id == actor.Id;
-        if (user.RoleCode == Roles.Admin && !self) throw new ApiException("admin-account");
+        // Only Admins edit Admin accounts.
+        if (user.RoleCode == Roles.Admin && actor.RoleCode != Roles.Admin) throw new ApiException("admin-account");
         if (!self && IsPrivileged(user) && actor.RoleCode != Roles.Admin) throw new ApiException("managers-admin-only");
         var name = Validation.RequireText(input.Name, "name-required", Validation.Limits.PersonName);
         var email = await UniqueEmailAsync(input.Email, user.Id);
@@ -129,6 +131,8 @@ public sealed class MasterDataController(
         var roleChanges = input.Role != user.RoleCode;
         var deactivating = user.IsActive && !input.Active;
         if (self && (roleChanges || deactivating)) throw new ApiException("own-account");
+        // The original Admin account stays an active Admin, so there is always one.
+        if (user.Id == Roles.OriginalAdminId && (roleChanges || deactivating)) throw new ApiException("original-admin-fixed");
         if (roleChanges)
         {
             await RequireGivableRoleAsync(input.Role, user.RoleCode, actor);
@@ -186,25 +190,26 @@ public sealed class MasterDataController(
     };
 
     /// <summary>
-    /// Whether a role runs things (tasks.manage, masterData.manage or rbac.manage): only the
-    /// Admin gives it, or manages the people who have it.
+    /// Whether a role runs things (the Admin role, tasks.manage, masterData.manage or rbac.manage):
+    /// only Admins give it, or manage the people who have it.
     /// </summary>
     private bool IsPrivileged(string roleCode) =>
         roleCode == Roles.Admin || PrivilegedPermissions.Any(p => db.RoleHas(roleCode, p));
 
     /// <summary>
-    /// Whether a person runs things: by their role, or by permissions the Admin gave them
-    /// individually (only the Admin manages them either way).
+    /// Whether a person runs things: by their role, or by permissions an Admin gave them
+    /// individually (only Admins manage them either way).
     /// </summary>
     private bool IsPrivileged(User user) => IsPrivileged(user.RoleCode) || PrivilegedPermissions.Any(user.Has);
 
     /// <summary>
-    /// A role someone can be given: an existing, active role (or the one they already have) other
-    /// than the Admin's ("role-invalid", "role-not-allowed"), and only by the Admin if it runs things.
+    /// A role someone can be given: an existing, active role (or the one they already have,
+    /// "role-invalid"); the Admin role only by an Admin ("role-not-allowed"), and any other role
+    /// that runs things only by an Admin too ("managers-admin-only").
     /// </summary>
     private async Task RequireGivableRoleAsync(string? roleCode, string? currentRole, User actor)
     {
-        if (roleCode == Roles.Admin) throw new ApiException("role-not-allowed");
+        if (roleCode == Roles.Admin && actor.RoleCode != Roles.Admin) throw new ApiException("role-not-allowed");
         var role = string.IsNullOrEmpty(roleCode) ? null : await db.Roles.AsNoTracking().SingleOrDefaultAsync(r => r.Code == roleCode);
         if (role is null || (!role.IsActive && role.Code != currentRole)) throw new ApiException("role-invalid");
         if (actor.RoleCode != Roles.Admin && IsPrivileged(role.Code)) throw new ApiException("managers-admin-only");
@@ -214,9 +219,11 @@ public sealed class MasterDataController(
     public async Task<NoContentResult> DeleteUser(string userId)
     {
         var actor = await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Users, userId, "user-not-found");
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId) ?? throw new ApiException("user-not-found");
         if (user.Id == actor.Id) throw new ApiException("own-account");
-        if (user.RoleCode == Roles.Admin) throw new ApiException("admin-account");
+        if (user.Id == Roles.OriginalAdminId) throw new ApiException("original-admin-fixed");
+        if (user.RoleCode == Roles.Admin && actor.RoleCode != Roles.Admin) throw new ApiException("admin-account");
         if (IsPrivileged(user) && actor.RoleCode != Roles.Admin) throw new ApiException("managers-admin-only");
         if (await HasHistoryAsync(user.Id)) throw new ApiException("user-in-use");
         // Team places, sessions, watching and their own notifications go with them (ON DELETE CASCADE).
@@ -230,9 +237,10 @@ public sealed class MasterDataController(
     public async Task<TemporaryPasswordResponse> ResetPassword(string userId)
     {
         var actor = await current.RequireAsync(PermissionCodes.PeopleResetPassword, "admin-only");
+        await scope.RequireAsync(s => s.Users, userId, "user-not-found");
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId) ?? throw new ApiException("user-not-found");
         if (user.Id == actor.Id) throw new ApiException("own-account");
-        if (user.RoleCode == Roles.Admin) throw new ApiException("admin-account");
+        if (user.RoleCode == Roles.Admin && actor.RoleCode != Roles.Admin) throw new ApiException("admin-account");
         if (IsPrivileged(user) && actor.RoleCode != Roles.Admin) throw new ApiException("managers-admin-only");
         var password = Passwords.TemporaryPassword();
         user.PasswordHash = Passwords.Hash(password);
@@ -255,6 +263,7 @@ public sealed class MasterDataController(
     public async Task<UserAccessDto> GetAccess(string userId)
     {
         await current.RequireAsync(PermissionCodes.RbacManage, "admin-only");
+        await scope.RequireAsync(s => s.Users, userId, "user-not-found");
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId) ?? throw new ApiException("user-not-found");
         return await AccessOfAsync(user);
     }
@@ -321,13 +330,14 @@ public sealed class MasterDataController(
     }
 
     /// <summary>
-    /// The Admin (rbac.manage), and someone whose individual permissions may change: not their own
-    /// ("own-account"), and never the Admin account ("override-not-allowed"), which is fixed.
+    /// An Admin (rbac.manage), and someone whose individual permissions may change: not their own
+    /// ("own-account"), and never an Admin's ("override-not-allowed"): the Admin role is fixed.
     /// Deactivated people may be changed: it applies if they're reactivated.
     /// </summary>
     private async Task<(User Actor, User User)> EditableAccessAsync(string userId)
     {
         var actor = await current.RequireAsync(PermissionCodes.RbacManage, "admin-only");
+        await scope.RequireAsync(s => s.Users, userId, "user-not-found");
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId) ?? throw new ApiException("user-not-found");
         if (user.Id == actor.Id) throw new ApiException("own-account");
         if (user.RoleCode == Roles.Admin) throw new ApiException("override-not-allowed");
@@ -389,6 +399,7 @@ public sealed class MasterDataController(
     {
         await current.RequireAsync(Manage, "admin-only");
         var all = await db.Products.ToListAsync();
+        await scope.RequireAsync(s => s.Products, productId, "product-not-found");
         var product = all.SingleOrDefault(p => p.Id == productId) ?? throw new ApiException("product-not-found");
         product.Name = Validation.UniqueName(all, p => p.Id, p => p.Name, input.Name, "product-exists", product.Id);
         product.IsActive = input.Active;
@@ -400,6 +411,7 @@ public sealed class MasterDataController(
     public async Task<NoContentResult> DeleteProduct(string productId)
     {
         await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Products, productId, "product-not-found");
         var product = await db.Products.SingleOrDefaultAsync(p => p.Id == productId) ?? throw new ApiException("product-not-found");
         if (await db.Projects.AnyAsync(p => p.ProductId == productId) || await db.ProjectSystems.AnyAsync(s => s.ProductId == productId))
             throw new ApiException("product-in-use");
@@ -428,6 +440,7 @@ public sealed class MasterDataController(
     {
         await current.RequireAsync(Manage, "admin-only");
         var all = await db.Clients.ToListAsync();
+        await scope.RequireAsync(s => s.Clients, clientId, "client-not-found");
         var client = all.SingleOrDefault(c => c.Id == clientId) ?? throw new ApiException("client-not-found");
         client.Name = Validation.UniqueName(all, c => c.Id, c => c.Name, input.Name, "client-exists", client.Id);
         ApplyClient(client, input);
@@ -586,6 +599,7 @@ public sealed class MasterDataController(
     public async Task<NoContentResult> DeleteClient(string clientId)
     {
         await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Clients, clientId, "client-not-found");
         var client = await db.Clients.SingleOrDefaultAsync(c => c.Id == clientId) ?? throw new ApiException("client-not-found");
         if (await db.Projects.AnyAsync(p => p.ClientId == clientId)) throw new ApiException("client-in-use");
         db.Clients.Remove(client);
@@ -614,6 +628,7 @@ public sealed class MasterDataController(
     public async Task<ProjectDto> UpdateProject(string projectId, [FromBody] JsonObject input)
     {
         await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Projects, projectId, "project-not-found");
         var project = await db.Projects.Include(p => p.Systems).Include(p => p.Members)
             .Include(p => p.PhaseLinks).ThenInclude(l => l.Phase).Include(p => p.Programmes).AsSplitQuery()
             .SingleOrDefaultAsync(p => p.Id == projectId) ?? throw new ApiException("project-not-found");
@@ -623,10 +638,48 @@ public sealed class MasterDataController(
         return await ProjectDtoAsync(project.Id);
     }
 
+    /// <summary>
+    /// Marks a project complete: refused while it has open tasks, or open subprojects. A completed
+    /// project takes no new tasks, like an archived one, until it's reopened.
+    /// </summary>
+    [HttpPost("projects/{projectId}/complete")]
+    public async Task<ProjectDto> CompleteProject(string projectId)
+    {
+        await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Projects, projectId, "project-not-found");
+        var project = await db.Projects.SingleOrDefaultAsync(p => p.Id == projectId) ?? throw new ApiException("project-not-found");
+        if (project.CompletedAt is null)
+        {
+            var openTasks = await db.Tasks.CountAsync(t => t.ProjectId == projectId && t.DeletedAt == null &&
+                t.Status != Statuses.Done && t.Status != Statuses.Rejected);
+            if (openTasks > 0) throw ApiException.With("project-has-open-tasks", "count", openTasks.ToString());
+            var openSubprojects = await db.Projects.CountAsync(p => p.ParentId == projectId && p.IsActive && p.CompletedAt == null);
+            if (openSubprojects > 0)
+                throw ApiException.With("project-has-open-subprojects", "count", openSubprojects.ToString());
+            project.CompletedAt = Now;
+            project.CompletedById = current.Actor.Id;
+            await db.SaveChangesAsync();
+        }
+        return await ProjectDtoAsync(project.Id);
+    }
+
+    [HttpPost("projects/{projectId}/reopen")]
+    public async Task<ProjectDto> ReopenProject(string projectId)
+    {
+        await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Projects, projectId, "project-not-found");
+        var project = await db.Projects.SingleOrDefaultAsync(p => p.Id == projectId) ?? throw new ApiException("project-not-found");
+        project.CompletedAt = null;
+        project.CompletedById = null;
+        await db.SaveChangesAsync();
+        return await ProjectDtoAsync(project.Id);
+    }
+
     [HttpDelete("projects/{projectId}")]
     public async Task<NoContentResult> DeleteProject(string projectId)
     {
         await current.RequireAsync(Manage, "admin-only");
+        await scope.RequireAsync(s => s.Projects, projectId, "project-not-found");
         var project = await db.Projects.SingleOrDefaultAsync(p => p.Id == projectId) ?? throw new ApiException("project-not-found");
         // Its subprojects hang on it: archive it instead.
         if (await db.Projects.AnyAsync(p => p.ParentId == projectId)) throw new ApiException("project-has-subprojects");

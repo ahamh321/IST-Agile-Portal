@@ -55,7 +55,7 @@ export class TaskSubtasks {
 
   /**
    * Who the subtasks can go to: the parent's project team, for its type (engineers, or Tech
-   * Support for a trip), plus others for the Admin account (see assigneeChoices).
+   * Support for a trip), plus others for Admins (see assigneeChoices).
    */
   protected readonly choices = computed(() => {
     const task = this.task();

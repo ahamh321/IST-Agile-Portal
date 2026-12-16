@@ -39,6 +39,18 @@ public sealed class DemoController(PortalDbContext db, SessionStore sessions, IO
     }
 
     /// <summary>
+    /// The "Switch user" list: every active account, for someone signed in. GET /api/data holds
+    /// only what the user may see (DataScope), so the menu can't use it.
+    /// </summary>
+    [HttpGet("accounts")]
+    [Authorize]
+    public async Task<List<UserDto>> Accounts()
+    {
+        RequireDemoMode();
+        return (await db.Users.AsNoTracking().Where(u => u.IsActive).OrderBy(u => u.Name).ToListAsync()).Select(u => u.ToDto()).ToList();
+    }
+
+    /// <summary>
     /// Replaces everything with the frontend's demo data (createSeedData(), sent by the local
     /// copy), every account with the starting password. Sessions of people still there stay.
     /// </summary>
@@ -184,7 +196,12 @@ public static class DemoImport
         }));
         await db.SaveChangesAsync();
 
-        foreach (var (project, dto) in projects.Zip(data.Projects)) project.ParentId = dto.ParentId;
+        foreach (var (project, dto) in projects.Zip(data.Projects))
+        {
+            project.ParentId = dto.ParentId;
+            project.CompletedAt = dto.CompletedAt is { } completedAt ? Time(completedAt) : null;
+            project.CompletedById = dto.CompletedAt is null ? null : dto.CompletedById;
+        }
         await db.SaveChangesAsync();
 
         // Tasks without their links to other tasks first, so the order they're inserted in doesn't matter.

@@ -41,7 +41,9 @@ export class MockDelays implements DelayApi {
     await this.db.delay();
     this.requireWriter();
     const delayRecord = this.db.data.delays.find((item) => item.id === delayId);
-    if (!delayRecord) throw new PortalApiError('delay-not-found');
+    if (!delayRecord || !this.db.sees('delayIds', delayRecord.id)) {
+      throw new PortalApiError('delay-not-found');
+    }
     const fields = this.validDelay(input);
     Object.assign(delayRecord, fields, { updatedAt: new Date().toISOString() });
     return this.db.saved(delayRecord);
@@ -52,7 +54,7 @@ export class MockDelays implements DelayApi {
     this.requireWriter();
     const delays = this.db.data.delays;
     const exists = delays.some((item) => item.id === delayId);
-    if (!exists) throw new PortalApiError('delay-not-found');
+    if (!exists || !this.db.sees('delayIds', delayId)) throw new PortalApiError('delay-not-found');
     this.db.data.delays = delays.filter((item) => item.id !== delayId);
     this.db.persist();
   }

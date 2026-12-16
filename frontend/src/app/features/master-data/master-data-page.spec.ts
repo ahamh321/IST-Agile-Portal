@@ -281,10 +281,10 @@ describe('MasterDataPage', () => {
     expect(root.textContent).toContain('You can’t delete your own account.');
   });
 
-  it('leaves the Managers and the Admin account to the Admin', async () => {
+  it('leaves the Managers and Admin accounts to Admins, who may make another Admin', async () => {
     const manager = await render('people');
     const adminRow = rows(manager.root).find((row) => row.textContent?.includes('admin@'));
-    expect(adminRow?.textContent).toContain('Only the Admin changes this account.');
+    expect(adminRow?.textContent).toContain('Only Admins change Admin accounts.');
     expect(editButton(manager.root, 'Admin')).toBeNull();
     await manager.click(findButton(manager.root, 'Add person'));
     // A Manager gives only roles that don't manage tasks or master data.
@@ -302,12 +302,31 @@ describe('MasterDataPage', () => {
       'tech-support',
       'engineer',
       'manager',
+      'admin',
       'qa-engineer',
     ]);
     await admin.click(findButton(admin.root, 'Cancel'));
-    // The Admin account itself can't be deleted.
+    // The Admin's own account can't be deleted.
     await admin.click(editButton(admin.root, 'Admin'));
     expect(findButton(admin.root, 'Delete').disabled).toBe(true);
+  });
+
+  it('keeps the original Admin account an active Admin, even for another Admin', async () => {
+    const first = await render('people', 'u-admin');
+    const second = await first.store.createUser({
+      name: 'Second Admin',
+      email: 'second.admin@ist.example',
+      role: 'admin',
+      phone: PHONE,
+    });
+    first.fixture.destroy();
+
+    const { root, click } = await render('people', second.id);
+    await click(editButton(root, 'Admin'));
+    expect(root.querySelector('#person-role')).toBeNull(); // shown as text: Admin
+    expect(root.querySelector<HTMLInputElement>('#person-active')?.disabled).toBe(true);
+    expect(findButton(root, 'Delete').disabled).toBe(true);
+    expect(root.textContent).toContain('The original Admin account is the one to fall back on');
   });
 
   it('adds a project, then makes it a product for a company, its name following the choices', async () => {
@@ -547,12 +566,47 @@ describe('MasterDataPage', () => {
     expect(row('New Engineer')).toContain('Not on any project’s team yet.');
   });
 
+  it('lists projects newest first, and people in one section per role, A to Z', async () => {
+    const projects = await render('projects');
+    const projectNames = rows(projects.root).map((row) =>
+      row.querySelector('span')?.textContent?.trim(),
+    );
+    const starts = projectNames.map(
+      (name) => projects.store.projects().find((project) => project.name === name)?.startDate ?? '',
+    );
+    expect(starts).toEqual([...starts].sort().reverse());
+    projects.fixture.destroy();
+
+    const people = await render('people');
+    const roleOf = (id: string) => people.store.roleName(people.store.user(id)!);
+    const expected = [...people.store.users()].sort(
+      (a, b) =>
+        roleOf(a.id).localeCompare(roleOf(b.id), 'en') || a.name.localeCompare(b.name, 'en'),
+    );
+    const sections = [...people.root.querySelectorAll('section')].filter((section) =>
+      section.querySelector(':scope > h3.section-label'),
+    );
+    const headings = sections.map((section) =>
+      section.querySelector('h3')!.textContent!.split('·')[0].trim(),
+    );
+    expect(headings).toEqual([...new Set(expected.map((user) => roleOf(user.id)))]);
+    const listed = sections.flatMap((section) =>
+      [...section.querySelectorAll(':scope > ul > li')].map((item) => item.textContent ?? ''),
+    );
+    expect(listed).toHaveLength(expected.length);
+    expected.forEach((user, index) => expect(listed[index]).toContain(user.name));
+  });
+
   it('filters the projects by main client and product', async () => {
     const { store, root, choose } = await render('projects', 'u-islam', {
       client: 'c-eagle-trans',
     });
     const names = () => rows(root).map((row) => row.querySelector('span')?.textContent?.trim());
-    expect(names()).toEqual(['FleetEagleTrans', 'ForwardingEagleTrans', 'ShippingEagleTrans']);
+    expect([...names()].sort()).toEqual([
+      'FleetEagleTrans',
+      'ForwardingEagleTrans',
+      'ShippingEagleTrans',
+    ]);
     expect(root.textContent).toContain(`Showing 3 of ${store.projects().length} projects`);
 
     await choose('#projects-client', 'none');
@@ -962,7 +1016,7 @@ describe('MasterDataPage', () => {
   it('shows others the roles without letting them change them', async () => {
     const { root } = await render('roles');
     expect(root.textContent).toContain('QA Engineer');
-    expect(root.textContent).toContain('Only the Admin adds, changes or deletes roles.');
+    expect(root.textContent).toContain('Only Admins add, change or delete roles.');
     expect(root.querySelector('button[aria-label="Edit QA Engineer"]')).toBeNull();
     expect(root.querySelector('button[aria-label="Delete QA Engineer"]')).toBeNull();
   });

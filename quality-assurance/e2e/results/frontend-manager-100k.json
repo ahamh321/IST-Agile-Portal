@@ -1,0 +1,22 @@
+{
+  "site": "http://localhost:4300",
+  "account": "perf.user1@…",
+  "at": "2026-12-15T12:06:36.527Z",
+  "signInToFirstPageMs": 24165,
+  "firstPage": "/admin",
+  "tasksFirstRowMs": 68722,
+  "tasksSettledMs": 68723,
+  "tasksRows": 30000,
+  "tasksDomNodes": 1297540,
+  "heapAfterTasksMb": 741.7,
+  "reverseSortMs": 20900,
+  "heapBeforeLoopMb": 727.5,
+  "nodesBeforeLoop": 1297540,
+  "loopMs": 0,
+  "loopNavigations": 0,
+  "heapAfterLoopMb": 727.5,
+  "nodesAfterLoop": 1297540,
+  "heapGrowthMb": 0,
+  "jsEventListeners": 180087,
+  "documents": 3
+}

@@ -22,15 +22,17 @@ const contentWidth = (landscape) => (landscape ? PORTRAIT.height : PORTRAIT.widt
 
 const TABLES = {
   Roles: 'The four fixed roles the workflow is built on: Tech Support, Engineer, Manager and Admin, with their English and Arabic names. CanManage marks the roles that run the workflow and master data; CanBeAssigned the roles that can be on project teams and be given tasks.',
-  Users: 'Everyone who can sign in. Email is unique (case-insensitive collation). The password is stored only as a salted PBKDF2-SHA256 hash. People with history are deactivated (IsActive = 0), never deleted. A filtered unique index allows exactly one Admin account.',
+  Users: 'Everyone who can sign in. Email is unique (case-insensitive collation). The password is stored only as a salted PBKDF2-SHA256 hash. People with history are deactivated (IsActive = 0), never deleted. Several people may have the Admin role; the API keeps the original Admin account (u-admin) an active Admin.',
   UserSessions: 'Signed-in browsers. The browser holds a random 256-bit token in an HttpOnly cookie; only its SHA-256 is stored here, so a copy of the table signs nobody in. A session ends after 8 hours idle or 7 days at most.',
   LoginAttempts: 'Wrong passwords per typed email (not a foreign key: the email may not exist). Five in a row lock the email for 5 minutes.',
   Permissions: 'Every permission a role can have (pages, features, administration), as listed in the frontend\'s permissions.ts.',
   RolePermissions: 'The Roles & permissions matrix the Admin edits: which role has which permission. The Admin always has all of them, and rbac.manage is the Admin\'s alone (enforced by the backend).',
+  UserPermissionOverrides: 'Individual permissions: an Admin\'s exception to one person\'s role, per permission (Effect allow or deny; no row means the role decides). Deny beats allow, allow beats the role. Deleted with the person.',
+  PermissionAuditLog: 'Every change to someone\'s individual permissions: the previous and new state (inherit, allow, deny), who changed it, why and when. It counts as history, so the person can\'t be deleted.',
   Products: 'IST\'s products: Forwarding, Shipping, Fleet, Yard. Archived (IsActive = 0) once projects use them, instead of deleted.',
   Clients: 'Main clients: companies with several projects, such as Eagle Trans.',
   ProjectPhases: 'The list of project phases (Discovery, UAT, Go-Live Preparation...), in order.',
-  Projects: 'One product for one company, named like the TFS project folders (FleetEagleTrans). Its main product, optional main client, phase and target go-live date.',
+  Projects: 'One product for one company, named like the TFS project folders (FleetEagleTrans). Its main product, optional main client, phase and target go-live date, and when it was marked complete (CompletedAt, CompletedById; null while open).',
   ProjectSystems: 'All the IST products (systems) a project uses, in order. The main one is also Projects.ProductId.',
   ProjectMembers: 'A project\'s team: the Tech Support members and engineers responsible for it. They see all of its tasks, and only they can be given them.',
   TaskTypes: 'Kinds of task (Bug, Feature, Trip...) with English and Arabic names and a color. DoneBy says who does them: engineers, or Tech Support (trips).',
@@ -40,6 +42,7 @@ const TABLES = {
   Sprints: 'Time boxes of work. A filtered unique index allows only one active sprint at a time.',
   Requirements: 'A project\'s requirements, typed in or imported from Excel. Tasks can implement one.',
   Tasks: 'The work. Ids are IST-<number>, numbers come from the TaskNumbers sequence and are never reused. The status follows the workflow (see the task statuses diagram). A deleted task is only marked deleted (DeletedAt), so it can be restored within 10 minutes and history keeps pointing at it. A filtered unique index allows one task in progress per person.',
+  TaskAssignees: 'The people on a task, all equal, in the order they were given (Seq, at most 10). ConfirmedAt is set when each one confirms receiving it. The indexed view PeopleInProgress allows one task in progress per person.',
   TaskWorkRequests: 'The assignee\'s open request to put a task on hold (with a reason) or resume it, until a Manager decides. At most one per task (the key is TaskId).',
   TaskTags: 'Free labels on a task, in order (at most 10).',
   TaskChecklistItems: 'A task\'s checklist lines, in order (at most 30).',
@@ -47,6 +50,7 @@ const TABLES = {
   TaskWatchers: 'People who follow a task besides its creator and assignee.',
   TaskAttachments: 'Files on a task: safe types only, checked by their first bytes, at most 1 MB each and 5 per task. The content is only sent when downloaded.',
   TaskActivities: 'A task\'s timeline: every change, comment, question, answer, hold and request, oldest first. Answers point to their question; follow-ups, subtasks, links and holds to the other task.',
+  ActivityAssignees: 'The people a timeline entry names: the new set (Previous = 0) and, for a reassignment or a change of people, the old one (Previous = 1).',
   ActivityMentions: 'The people a comment @mentions (they are notified).',
   Sops: 'Standard operating procedures: drafted, submitted, then approved or rejected by a Manager. Version counts the saved revisions.',
   SopSteps: 'An SOP\'s steps, in order, each with a note and a done mark.',
@@ -59,7 +63,6 @@ const TABLES = {
 };
 
 const RULES = [
-  ['One Admin account', 'UX_Users_OneAdmin: a unique index on RoleCode filtered to admin.'],
   ['Unique emails and names', 'UQ_Users_Email, and a unique name per product, main client, project, task type, priority and phase. The database collation (Arabic_100_CI_AS_SC_UTF8) is case-insensitive, so "Fleet" and "fleet" count as the same.'],
   ['Task numbers never reused', 'The TaskNumbers sequence gives each new task its number; CK_Tasks_Id keeps Id = IST-<Number>. Deleted tasks keep their row (DeletedAt), so a number can\'t come back.'],
   ['One task in progress per person', 'UX_Tasks_OneInProgress: unique AssigneeId among tasks In Progress and not deleted.'],

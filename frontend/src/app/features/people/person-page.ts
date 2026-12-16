@@ -51,8 +51,8 @@ export class PersonPage {
   protected readonly canEdit = computed(() => this.store.can('masterData.manage'));
   protected readonly projects = computed(() => this.store.projectsOf(this.id()));
   /**
-   * The Access section: for whoever manages roles (the Admin), on anyone but their own account
-   * and the Admin account, which are fixed.
+   * The Access section: for whoever manages roles (the Admins), on anyone but their own account
+   * and Admins, whose access is fixed.
    */
   protected readonly access = computed<'edit' | 'fixed' | null>(() => {
     const person = this.person();

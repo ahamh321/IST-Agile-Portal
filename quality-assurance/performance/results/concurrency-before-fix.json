@@ -1,0 +1,47 @@
+{
+  "base": "http://localhost:5310",
+  "at": "2026-12-15T11:11:55.442Z",
+  "scenarios": [
+    {
+      "name": "A. 5 simultaneous confirmations by one engineer",
+      "answers": {
+        "200": 1,
+        "500 server-error": 4
+      },
+      "taskStatuses": {
+        "assigned": "4",
+        "in-progress": "1"
+      },
+      "inProgressForPerson": 1,
+      "pass": false
+    },
+    {
+      "name": "B. A Manager resumes 4 on-hold tasks of one engineer at once",
+      "answers": {
+        "200": 1,
+        "500 server-error": 3
+      },
+      "inProgressForPerson": 1,
+      "pass": false
+    },
+    {
+      "name": "C. 25 simultaneous comments on one task",
+      "answers": {
+        "200": 25
+      },
+      "added": 25,
+      "pass": true
+    },
+    {
+      "name": "D. 20 simultaneous edits of one task by two Managers",
+      "answers": {
+        "200": 1,
+        "409 stale-data": 19
+      },
+      "finalTitle": "Concurrent edit 16",
+      "pass": true
+    }
+  ],
+  "deadlocksDuringRun": 0,
+  "pass": false
+}

@@ -72,8 +72,9 @@ public sealed class DemoTests(DemoApiFactory api)
     [Fact]
     public async Task Nobody_can_list_the_accounts_without_signing_in()
     {
+        // The "Switch user" list is for someone signed in (and only with DemoMode).
         var response = await api.Browser().GetAsync("/api/demo/accounts");
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }

@@ -88,7 +88,7 @@ public sealed class RolePermission
 
 /// <summary>
 /// An Admin's exception to a person's role for one permission: "allow" or "deny" (no row: the
-/// role decides). Never for the Admin account or a locked permission.
+/// role decides). Never for an Admin or a locked permission.
 /// </summary>
 public sealed class UserPermissionOverride
 {
@@ -168,6 +168,9 @@ public sealed class Project
     public string? ManagementLevelId { get; set; }
     public string? SupportLevelId { get; set; }
     public string? ParentId { get; set; }
+    /// <summary>When it was marked complete (null while open), and by whom.</summary>
+    public DateTime? CompletedAt { get; set; }
+    public string? CompletedById { get; set; }
     public ProjectPhase? Phase { get; set; }
     public List<ProjectSystem> Systems { get; set; } = [];
     public List<ProjectMember> Members { get; set; } = [];

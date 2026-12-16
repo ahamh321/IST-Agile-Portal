@@ -123,7 +123,7 @@ export class DashboardPage {
 
   /** Everyone who can be given tasks: the engineers, then Tech Support (their trips). */
   protected readonly workload = computed(() => {
-    const people = [...this.store.activeUsers()]
+    const people = [...this.store.ownPeople()]
       .filter((user) => workSide(user) !== null)
       .sort(
         (a, b) => Number(workSide(a) === 'tech-support') - Number(workSide(b) === 'tech-support'),
@@ -146,7 +146,7 @@ export class DashboardPage {
   /** Active projects, and archived ones only while they still have open tasks; busiest first. */
   protected readonly projects = computed<DashboardProjectRow[]>(() => {
     const base = this.store
-      .projects()
+      .ownProjects()
       .map((project) => ({
         project,
         open: this.store.tasks().filter((task) => task.projectId === project.id && !isFinal(task))
@@ -206,13 +206,16 @@ export class DashboardPage {
       .slice(0, 6),
   );
 
-  /** Who can sign in now; the Master data page also lists the deactivated. */
+  /**
+   * Who can sign in now (only their own teams for people who don't see all the data); the Master
+   * data page also lists the deactivated.
+   */
   protected readonly people = computed(() =>
     this.store
       .roles()
       .map((role) => ({
         role: role.id,
-        users: this.store.activeUsers().filter((user) => user.role === role.id),
+        users: this.store.ownPeople().filter((user) => user.role === role.id),
       }))
       .filter((group) => group.users.length > 0),
   );

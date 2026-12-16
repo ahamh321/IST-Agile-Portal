@@ -1,0 +1,386 @@
+{
+  "base": "http://localhost:5310",
+  "ranAt": "2026-12-15T10:29:46.213Z",
+  "summary": {
+    "pass": 37,
+    "fail": 10
+  },
+  "results": [
+    {
+      "id": "HDR-01",
+      "category": "headers",
+      "name": "X-Content-Type-Options: nosniff",
+      "result": "pass",
+      "severityIfFailed": "medium",
+      "evidence": "nosniff"
+    },
+    {
+      "id": "HDR-02",
+      "category": "headers",
+      "name": "X-Frame-Options: DENY",
+      "result": "pass",
+      "severityIfFailed": "medium",
+      "evidence": "DENY"
+    },
+    {
+      "id": "HDR-03",
+      "category": "headers",
+      "name": "Cache-Control: no-store on API answers",
+      "result": "pass",
+      "severityIfFailed": "medium",
+      "evidence": "no-store"
+    },
+    {
+      "id": "HDR-04",
+      "category": "headers",
+      "name": "Content-Security-Policy on API answers",
+      "result": "pass",
+      "severityIfFailed": "medium",
+      "evidence": "default-src 'none'; frame-ancestors 'none'"
+    },
+    {
+      "id": "HDR-05",
+      "category": "headers",
+      "name": "Referrer-Policy: no-referrer",
+      "result": "pass",
+      "severityIfFailed": "medium",
+      "evidence": "no-referrer"
+    },
+    {
+      "id": "HDR-06",
+      "category": "headers",
+      "name": "No Server banner (server software not disclosed)",
+      "result": "fail",
+      "severityIfFailed": "low",
+      "evidence": "Server: Kestrel"
+    },
+    {
+      "id": "HDR-07",
+      "category": "headers",
+      "name": "No X-Powered-By header",
+      "result": "pass",
+      "severityIfFailed": "low",
+      "evidence": "X-Powered-By: null"
+    },
+    {
+      "id": "HDR-08",
+      "category": "headers",
+      "name": "Security headers also on error answers",
+      "result": "fail",
+      "severityIfFailed": "medium",
+      "evidence": "401 null null"
+    },
+    {
+      "id": "CORS-01",
+      "category": "cors",
+      "name": "Preflight from another origin is not allowed",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "status 405, ACAO=null"
+    },
+    {
+      "id": "CORS-02",
+      "category": "cors",
+      "name": "No Access-Control-Allow-Origin for another origin",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "ACAO=null"
+    },
+    {
+      "id": "AUTH-01",
+      "category": "authentication",
+      "name": "Protected data refused without a session (401, no data)",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "401 {\"code\":\"sign-in-required\",\"params\":{}}"
+    },
+    {
+      "id": "CSRF-01",
+      "category": "csrf",
+      "name": "A change without the X-IST-Client header is refused",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "403 not-allowed"
+    },
+    {
+      "id": "CSRF-02",
+      "category": "csrf",
+      "name": "A plain HTML form post (no custom header) is refused",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "403 not-allowed"
+    },
+    {
+      "id": "AUTH-02",
+      "category": "authentication",
+      "name": "Empty credentials refused",
+      "result": "fail",
+      "severityIfFailed": "medium",
+      "evidence": "400 invalid-credentials"
+    },
+    {
+      "id": "AUTH-03",
+      "category": "input",
+      "name": "Wrong JSON types give a plain bad-request, no details",
+      "result": "pass",
+      "severityIfFailed": "medium",
+      "evidence": "400 {\"code\":\"bad-request\",\"params\":{}}"
+    },
+    {
+      "id": "AUTH-04",
+      "category": "input",
+      "name": "Malformed JSON gives a plain bad-request, no details",
+      "result": "pass",
+      "severityIfFailed": "medium",
+      "evidence": "400 {\"code\":\"bad-request\",\"params\":{}}"
+    },
+    {
+      "id": "SQLI-01",
+      "category": "injection",
+      "name": "SQL injection in the sign-in form is just a wrong email",
+      "result": "fail",
+      "severityIfFailed": "high",
+      "evidence": "400 invalid-credentials"
+    },
+    {
+      "id": "AUTH-05",
+      "category": "input",
+      "name": "Over-long email and password refused before hashing",
+      "result": "fail",
+      "severityIfFailed": "medium",
+      "evidence": "400 invalid-credentials in 55 ms"
+    },
+    {
+      "id": "AUTH-06",
+      "category": "authentication",
+      "name": "No account enumeration: same code and similar timing for unknown and known emails",
+      "result": "fail",
+      "severityIfFailed": "medium",
+      "evidence": "same code: false; mean ms unknown 401, known 414"
+    },
+    {
+      "id": "AUTH-07",
+      "category": "authentication",
+      "name": "Five wrong passwords lock the account (right password refused)",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "429 too-many-attempts"
+    },
+    {
+      "id": "RATE-01",
+      "category": "rate-limiting",
+      "name": "Sign-in is rate limited per client (password spraying, CPU cost of PBKDF2)",
+      "result": "fail",
+      "severityIfFailed": "medium",
+      "evidence": "0/30 answered 429; slowest 2844 ms"
+    },
+    {
+      "id": "SESS-01",
+      "category": "session",
+      "name": "Session cookie is HttpOnly and SameSite=Strict",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "ist_session=<redacted>; max-age=604800; path=/; samesite=strict; httponly"
+    },
+    {
+      "id": "SESS-02",
+      "category": "session",
+      "name": "Session cookie has Secure (production config)",
+      "result": "fail",
+      "severityIfFailed": "informational",
+      "evidence": "This run overrides Sessions:SecureCookie=false to test over http; appsettings.json sets true."
+    },
+    {
+      "id": "SESS-03",
+      "category": "session",
+      "name": "A tampered session token is refused",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "401"
+    },
+    {
+      "id": "SESS-04",
+      "category": "session",
+      "name": "A made-up session token is refused",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "401"
+    },
+    {
+      "id": "SESS-05",
+      "category": "session",
+      "name": "Signing out invalidates the token on the server",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "sign-out 204, reuse 401"
+    },
+    {
+      "id": "IDOR-00",
+      "category": "authorization",
+      "name": "An engineer gets fewer tasks than a Manager (data scope)",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "engineer 267 tasks, 8 projects, 16 people; manager 10000/312/208"
+    },
+    {
+      "id": "IDOR-01",
+      "category": "authorization",
+      "name": "Commenting on another project's task by changing the id is refused",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404 task-not-found"
+    },
+    {
+      "id": "IDOR-02",
+      "category": "authorization",
+      "name": "Downloading a file of another project's task is refused",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404 task-not-found"
+    },
+    {
+      "id": "IDOR-03",
+      "category": "authorization",
+      "name": "Editing another team's project is refused",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "403 admin-only"
+    },
+    {
+      "id": "PRIV-01",
+      "category": "authorization",
+      "name": "Changing their own role through the API is refused",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "403 admin-only"
+    },
+    {
+      "id": "PRIV-02",
+      "category": "authorization",
+      "name": "Granting themselves a permission is refused",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "403 admin-only"
+    },
+    {
+      "id": "PRIV-03",
+      "category": "authorization",
+      "name": "Changing someone else's permissions is refused",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "403 admin-only"
+    },
+    {
+      "id": "PRIV-04",
+      "category": "authorization",
+      "name": "Changing the role-permission matrix is refused",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "403 admin-account"
+    },
+    {
+      "id": "MASS-01",
+      "category": "mass-assignment",
+      "name": "Extra fields on the profile update (role, email, permissions) are ignored",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "profile 200; role engineer, email unchanged true"
+    },
+    {
+      "id": "DBG-01",
+      "category": "configuration",
+      "name": "Demo reset is refused outside the local copy",
+      "result": "fail",
+      "severityIfFailed": "critical",
+      "evidence": "400 bad-request"
+    },
+    {
+      "id": "DBG-02",
+      "category": "configuration",
+      "name": "Switch user (no password) is refused outside the local copy",
+      "result": "pass",
+      "severityIfFailed": "critical",
+      "evidence": "403 not-allowed"
+    },
+    {
+      "id": "DBG-03",
+      "category": "configuration",
+      "name": "The demo account list is refused outside the local copy",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "403 not-allowed"
+    },
+    {
+      "id": "DBG-PATH /swagger",
+      "category": "configuration",
+      "name": "Nothing served at /swagger",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404"
+    },
+    {
+      "id": "DBG-PATH /swagger/index.html",
+      "category": "configuration",
+      "name": "Nothing served at /swagger/index.html",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404"
+    },
+    {
+      "id": "DBG-PATH /appsettings.json",
+      "category": "configuration",
+      "name": "Nothing served at /appsettings.json",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404"
+    },
+    {
+      "id": "DBG-PATH /api/../appsettings.json",
+      "category": "configuration",
+      "name": "Nothing served at /api/../appsettings.json",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404"
+    },
+    {
+      "id": "DBG-PATH /IstAgilePortal.Api.dll",
+      "category": "configuration",
+      "name": "Nothing served at /IstAgilePortal.Api.dll",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404"
+    },
+    {
+      "id": "DBG-PATH /web.config",
+      "category": "configuration",
+      "name": "Nothing served at /web.config",
+      "result": "pass",
+      "severityIfFailed": "high",
+      "evidence": "404"
+    },
+    {
+      "id": "XSS-01",
+      "category": "injection",
+      "name": "Stored XSS probe",
+      "result": "fail",
+      "severityIfFailed": "informational",
+      "evidence": "skipped: no open task assigned to the probe engineer"
+    },
+    {
+      "id": "METH-01",
+      "category": "api",
+      "name": "Unsupported methods are refused",
+      "result": "pass",
+      "severityIfFailed": "low",
+      "evidence": "405"
+    },
+    {
+      "id": "METH-02",
+      "category": "api",
+      "name": "TRACE is not echoed",
+      "result": "pass",
+      "severityIfFailed": "low",
+      "evidence": "client-refused"
+    }
+  ]
+}

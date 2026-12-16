@@ -3,8 +3,9 @@
     type="button"
     class="flex items-center gap-2 rounded-full border border-transparent py-1 ps-1 pe-2 transition-colors hover:border-slate-200 hover:bg-slate-100 dark:hover:border-slate-800 dark:hover:bg-night-elevated"
     aria-haspopup="menu"
+    [attr.aria-label]="current.name"
     [attr.aria-expanded]="menuOpen()"
-    (click)="menuOpen.set(!menuOpen())"
+    (click)="toggleMenu()"
   >
     <app-avatar [name]="current.name" [userId]="current.id" />
     <span class="hidden text-start leading-tight md:block">

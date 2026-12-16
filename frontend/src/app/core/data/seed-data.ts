@@ -49,7 +49,7 @@ export const DEMO_USERS: User[] = [
   person('u-karim', 'Karim Ehab', 'karim.ehab', 'engineer'),
   person('u-elgabry', 'Ahmed El-Gabry', 'ahmed.elgabry', 'engineer'),
   person('u-adham', 'Adham Hegazy', 'adham.hegazy', 'engineer'),
-  // The one Admin account, to fall back on.
+  // The original Admin account (ORIGINAL_ADMIN_ID), to fall back on; Admins may make others.
   person('u-admin', 'Admin', 'admin', 'admin'),
 ];
 
@@ -399,6 +399,8 @@ function project(
     programmeIds: [],
     parentId: null,
     memberJoinedOn: {},
+    completedAt: null,
+    completedById: null,
   };
 }
 

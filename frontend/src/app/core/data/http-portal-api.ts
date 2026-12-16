@@ -102,6 +102,10 @@ export class HttpPortalApi implements PortalApi {
     return { user, token: COOKIE_SESSION };
   }
 
+  demoAccounts(): Promise<User[]> {
+    return this.send<User[]>('GET', 'demo/accounts');
+  }
+
   async signOut(): Promise<void> {
     await this.send('DELETE', 'session');
   }
@@ -201,6 +205,14 @@ export class HttpPortalApi implements PortalApi {
 
   deleteProject(projectId: string): Promise<void> {
     return this.send('DELETE', `projects/${id(projectId)}`);
+  }
+
+  completeProject(projectId: string): Promise<Project> {
+    return this.send('POST', `projects/${id(projectId)}/complete`);
+  }
+
+  reopenProject(projectId: string): Promise<Project> {
+    return this.send('POST', `projects/${id(projectId)}/reopen`);
   }
 
   addProjectPhase(name: string): Promise<string[]> {

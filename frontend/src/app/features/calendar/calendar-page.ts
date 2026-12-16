@@ -298,7 +298,9 @@ export class CalendarPage {
   });
 
   protected readonly projects = computed(() =>
-    [...this.store.projects()].filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name)),
+    [...this.store.ownProjects()]
+      .filter((p) => p.active)
+      .sort((a, b) => a.name.localeCompare(b.name)),
   );
   protected readonly activeUsers = computed(() =>
     [...this.store.activeUsers()].sort((a, b) => a.name.localeCompare(b.name)),

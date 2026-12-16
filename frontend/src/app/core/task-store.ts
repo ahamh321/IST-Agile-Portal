@@ -1,4 +1,5 @@
 import { Service, computed, inject, signal } from '@angular/core';
+import { takesNewWork } from './project-status';
 import {
   ApprovalInput,
   AttachmentContent,
@@ -36,6 +37,7 @@ import {
   UserInput,
   PermissionOverrideInput,
 } from './data/portal-api';
+import { seesAllData } from './data-scope';
 import { byNewestDay } from './daily-updates';
 import { I18n } from './i18n/i18n';
 import {
@@ -179,7 +181,8 @@ export class TaskStore {
   readonly activeProducts = computed(() => this.products().filter((product) => product.active));
   /** Each project is a product at one company; `clientId` links it to its main client. */
   readonly projects = computed(() => this.state().projects);
-  readonly activeProjects = computed(() => this.projects().filter((project) => project.active));
+  /** Projects new tasks can go on: neither archived nor completed (see project-status.ts). */
+  readonly activeProjects = computed(() => this.projects().filter(takesNewWork));
   /** Main clients. */
   readonly clients = computed(() => this.state().clients);
   readonly activeClients = computed(() => this.clients().filter((client) => client.active));
@@ -336,6 +339,37 @@ export class TaskStore {
         .filter((project) => isOnTeam(project, me))
         .map((project) => project.id),
     );
+  });
+
+  /**
+   * The overview pages' projects (dashboard, Projects, the Team calendar, the Excel export): every
+   * project for people who see all the data (data-scope.ts); for everyone else only their own,
+   * the projects of the tasks they see and their parents. The other active projects the data
+   * offers task creators (to file tasks on) stay out.
+   */
+  readonly ownProjects = computed<Project[]>(() => {
+    const me = this.currentUser();
+    if (seesAllData(me)) return this.projects();
+    const ids = new Set(this.myProjectIds());
+    for (const task of this.tasks()) ids.add(task.projectId);
+    for (const project of this.projects()) {
+      if (ids.has(project.id) && project.parentId) ids.add(project.parentId);
+    }
+    return this.projects().filter((project) => ids.has(project.id));
+  });
+
+  /**
+   * The overview pages' people: everyone active for people who see all the data; for everyone
+   * else themselves and the people on their projects' teams (not everyone named on a task).
+   */
+  readonly ownPeople = computed<User[]>(() => {
+    const me = this.currentUser();
+    if (seesAllData(me)) return this.activeUsers();
+    const ids = new Set<string>(me ? [me.id] : []);
+    for (const project of this.projects()) {
+      if (this.myProjectIds().has(project.id)) for (const id of project.memberIds) ids.add(id);
+    }
+    return this.activeUsers().filter((user) => ids.has(user.id));
   });
 
   /** How many active tasks (assigned, in progress or on hold) each person has. */
@@ -540,6 +574,11 @@ export class TaskStore {
     return user;
   }
 
+  /** The local copy's "Switch user" list: every active account (the data holds only the user's). */
+  demoAccounts(): Promise<User[]> {
+    return this.api.demoAccounts();
+  }
+
   /** Ends the session on the server too, so its token stops working, then forgets it here. */
   async signOut(): Promise<void> {
     try {
@@ -620,6 +659,18 @@ export class TaskStore {
   async deleteProject(projectId: string): Promise<void> {
     await this.api.deleteProject(projectId);
     await this.load();
+  }
+
+  async completeProject(projectId: string): Promise<Project> {
+    const project = await this.api.completeProject(projectId);
+    this.patch({ projects: replace(this.projects(), project) });
+    return project;
+  }
+
+  async reopenProject(projectId: string): Promise<Project> {
+    const project = await this.api.reopenProject(projectId);
+    this.patch({ projects: replace(this.projects(), project) });
+    return project;
   }
 
   async addProjectPhase(name: string): Promise<string[]> {

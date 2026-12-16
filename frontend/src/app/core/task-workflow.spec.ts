@@ -192,10 +192,10 @@ describe('task workflow', () => {
     }
   });
 
-  it('lets only the Admin give the Manager role, and nobody the Admin role', () => {
+  it('lets only Admins give the Manager and Admin roles', () => {
     const ids = (user: User) =>
       assignableRoles(user, builtInRoles(), defaultRolePermissions()).map((role) => role.id);
-    expect(ids(admin)).toEqual(['tech-support', 'engineer', 'manager']);
+    expect(ids(admin)).toEqual(['tech-support', 'engineer', 'manager', 'admin']);
     expect(ids(manager)).toEqual(['tech-support', 'engineer']);
     expect(ids(support)).toEqual([]);
     expect(ids(engineer)).toEqual([]);

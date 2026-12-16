@@ -20,6 +20,12 @@
             >{{ t('masterData.archived') }}</span
           >
         }
+        @if (completion(); as done) {
+          <span
+            class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+            >{{ t('projects.details.completedBadge', { date: done.date }) }}</span
+          >
+        }
         @if (parent(); as main) {
           <span
             appPeekCard="project"
@@ -60,9 +66,38 @@
         <button type="button" class="btn-primary" (click)="startEditProject()">
           {{ t('projects.details.editInfo') }}
         </button>
+        @if (proj.completedAt) {
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="statusSaving()"
+            (click)="reopen()"
+          >
+            {{ t('projects.details.reopenAction') }}
+          </button>
+        } @else {
+          <button type="button" class="btn-secondary" (click)="startComplete()">
+            {{ t('projects.details.completeAction') }}
+          </button>
+        }
+        <button type="button" class="btn-danger" (click)="startDelete()">
+          {{ t('projects.details.deleteAction') }}
+        </button>
       }
     </div>
   </div>
+
+  @if (completion(); as done) {
+    @if (done.by) {
+      <p class="field-hint mt-2">
+        {{ t('projects.details.completedBy', { name: done.by, date: done.date }) }}
+      </p>
+    }
+  }
+
+  @if (statusError() && !completeOpen() && !deleteOpen()) {
+    <p class="error-text mt-4" role="alert">{{ statusError() }}</p>
+  }
 
   @if (projectMessage()) {
     <p class="notice-success mt-4" role="status">
@@ -1126,5 +1161,76 @@
         </button>
       </div>
     </form>
+  </app-modal>
+}
+
+@if (completeOpen() && project(); as proj) {
+  <app-modal
+    [heading]="t('projects.details.completeDialog.title', { name: proj.name })"
+    [description]="t('projects.details.completeDialog.description')"
+    [(open)]="completeOpen"
+  >
+    @if (statusError()) {
+      <p class="error-text mb-4" role="alert">{{ statusError() }}</p>
+    }
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="completeOpen.set(false)">
+        {{ t('common.cancel') }}
+      </button>
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="statusSaving()"
+        (click)="confirmComplete()"
+      >
+        {{
+          statusSaving()
+            ? t('projects.details.completeDialog.working')
+            : t('projects.details.completeDialog.confirm')
+        }}
+      </button>
+    </div>
+  </app-modal>
+}
+
+@if (deleteOpen() && project(); as proj) {
+  <app-modal
+    [heading]="t('masterData.deleteDialog.title', { name: proj.name })"
+    [description]="hasHistory() ? '' : t('masterData.deleteDialog.description')"
+    [(open)]="deleteOpen"
+  >
+    @if (hasHistory()) {
+      <p class="mb-4 text-sm text-slate-700 dark:text-slate-300" role="status">
+        {{ t('projects.details.deleteBlocked') }}
+      </p>
+    }
+    @if (statusError()) {
+      <p class="error-text mb-4" role="alert">{{ statusError() }}</p>
+    }
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="deleteOpen.set(false)">
+        {{ t('common.cancel') }}
+      </button>
+      @if (hasHistory()) {
+        @if (!proj.completedAt) {
+          <button type="button" class="btn-primary" (click)="startComplete()">
+            {{ t('projects.details.completeAction') }}
+          </button>
+        }
+      } @else {
+        <button
+          type="button"
+          class="btn-danger"
+          [disabled]="statusSaving()"
+          (click)="confirmDelete()"
+        >
+          {{
+            statusSaving()
+              ? t('masterData.deleteDialog.working')
+              : t('masterData.deleteDialog.confirm')
+          }}
+        </button>
+      }
+    </div>
   </app-modal>
 }

@@ -1,5 +1,6 @@
 import {
   ADMIN_ROLE,
+  ORIGINAL_ADMIN_ID,
   Client,
   PortalSettings,
   Priority,
@@ -30,6 +31,7 @@ import {
   validRoleName,
 } from '../../permissions';
 import { isActive } from '../../task-workflow';
+import { openSubprojectsOf, openTasksOf } from '../../project-status';
 import {
   ClientInput,
   LabelInput,
@@ -71,9 +73,9 @@ import {
 } from './validation';
 
 /**
- * Master data (whoever has masterData.manage). Only the Admin gives or changes roles that run the
- * workflow or the master data (isPowerful), and the one Admin account can't be taken over: only
- * it can edit itself, and it can't be deactivated or deleted. Roles are the Admin's alone.
+ * Master data (whoever has masterData.manage). Only Admins give or change roles that run the
+ * workflow or the master data (isPowerful), the Admin role included, and only Admins edit Admin
+ * accounts. The original Admin account always stays an active Admin. Roles are the Admins' alone.
  */
 export class MockMasterData implements MasterDataApi {
   constructor(private readonly db: MockDatabase) {}
@@ -115,9 +117,11 @@ export class MockMasterData implements MasterDataApi {
     const actor = this.db.requirePermission('masterData.manage', 'admin-only');
     const user = this.requireUser(userId);
     const self = user.id === actor.id;
-    if (user.role === ADMIN_ROLE && !self) throw new PortalApiError('admin-account');
-    // Nobody is made another Admin.
-    if (input.role === ADMIN_ROLE && user.role !== ADMIN_ROLE) {
+    if (user.role === ADMIN_ROLE && actor.role !== ADMIN_ROLE) {
+      throw new PortalApiError('admin-account');
+    }
+    // Only Admins make someone an Admin.
+    if (input.role === ADMIN_ROLE && user.role !== ADMIN_ROLE && actor.role !== ADMIN_ROLE) {
       throw new PortalApiError('role-not-allowed');
     }
     const matrix = this.db.data.rolePermissions;
@@ -135,6 +139,10 @@ export class MockMasterData implements MasterDataApi {
     const roleChanges = input.role !== user.role;
     const deactivating = user.active && !input.active;
     if (self && (roleChanges || deactivating)) throw new PortalApiError('own-account');
+    // The original Admin account stays an active Admin, so there is always one.
+    if (user.id === ORIGINAL_ADMIN_ID && (roleChanges || deactivating)) {
+      throw new PortalApiError('original-admin-fixed');
+    }
     if (roleChanges) {
       this.givableRole(input.role, user, actor);
       // A new role would change who sees their tasks, so it's only for people with no history.
@@ -173,7 +181,10 @@ export class MockMasterData implements MasterDataApi {
     const actor = this.db.requirePermission('masterData.manage', 'admin-only');
     const user = this.requireUser(userId);
     if (user.id === actor.id) throw new PortalApiError('own-account');
-    if (user.role === ADMIN_ROLE) throw new PortalApiError('admin-account');
+    if (user.id === ORIGINAL_ADMIN_ID) throw new PortalApiError('original-admin-fixed');
+    if (user.role === ADMIN_ROLE && actor.role !== ADMIN_ROLE) {
+      throw new PortalApiError('admin-account');
+    }
     if (isPowerfulPerson(user, this.db.data.rolePermissions) && actor.role !== ADMIN_ROLE) {
       throw new PortalApiError('managers-admin-only');
     }
@@ -181,6 +192,10 @@ export class MockMasterData implements MasterDataApi {
     this.leaveTeams(user.id);
     const data = this.db.data;
     data.users = data.users.filter((item) => item.id !== user.id);
+    // Like the database's ON DELETE SET NULL: the completion date stays, without a name.
+    for (const project of data.projects) {
+      if (project.completedById === user.id) project.completedById = null;
+    }
     data.permissionOverrides = data.permissionOverrides.filter((item) => item.userId !== user.id);
     data.notifications = data.notifications.filter((item) => item.userId !== user.id);
     delete data.passwords[user.id];
@@ -203,7 +218,12 @@ export class MockMasterData implements MasterDataApi {
     await this.db.delay();
     this.db.requirePermission('masterData.manage', 'admin-only');
     const products = this.db.data.products;
-    const product = requireNamed(products, productId, 'product-not-found');
+    const product = requireNamed(
+      products,
+      productId,
+      'product-not-found',
+      this.db.sees('productIds', productId),
+    );
     product.name = uniqueName(products, input.name, 'product-exists', product.id);
     product.active = input.active;
     return this.db.saved(product);
@@ -213,7 +233,12 @@ export class MockMasterData implements MasterDataApi {
     await this.db.delay();
     this.db.requirePermission('masterData.manage', 'admin-only');
     const data = this.db.data;
-    requireNamed(data.products, productId, 'product-not-found');
+    requireNamed(
+      data.products,
+      productId,
+      'product-not-found',
+      this.db.sees('productIds', productId),
+    );
     if (
       data.projects.some(
         (project) => project.productId === productId || project.systemIds.includes(productId),
@@ -234,6 +259,8 @@ export class MockMasterData implements MasterDataApi {
       id: this.db.newId('p'),
       ...this.validProject(input),
       active: true,
+      completedAt: null,
+      completedById: null,
     };
     this.db.data.projects.push(project);
     return this.db.saved(project);
@@ -242,10 +269,51 @@ export class MockMasterData implements MasterDataApi {
   async updateProject(projectId: string, input: ProjectInput): Promise<Project> {
     await this.db.delay();
     this.db.requirePermission('masterData.manage', 'admin-only');
-    const project = requireNamed(this.db.data.projects, projectId, 'project-not-found');
+    const project = requireNamed(
+      this.db.data.projects,
+      projectId,
+      'project-not-found',
+      this.db.sees('projectIds', projectId),
+    );
     Object.assign(project, this.validProject(input, project), {
       active: input.active,
     });
+    return this.db.saved(project);
+  }
+
+  async completeProject(projectId: string): Promise<Project> {
+    await this.db.delay();
+    this.db.requirePermission('masterData.manage', 'admin-only');
+    const data = this.db.data;
+    const project = requireNamed(
+      data.projects,
+      projectId,
+      'project-not-found',
+      this.db.sees('projectIds', projectId),
+    );
+    if (project.completedAt !== null) return clone(project);
+    const open = openTasksOf(projectId, data.tasks).length;
+    if (open > 0) throw new PortalApiError('project-has-open-tasks', { count: String(open) });
+    const subprojects = openSubprojectsOf(projectId, data.projects).length;
+    if (subprojects > 0) {
+      throw new PortalApiError('project-has-open-subprojects', { count: String(subprojects) });
+    }
+    project.completedAt = new Date().toISOString();
+    project.completedById = this.db.actor().id;
+    return this.db.saved(project);
+  }
+
+  async reopenProject(projectId: string): Promise<Project> {
+    await this.db.delay();
+    this.db.requirePermission('masterData.manage', 'admin-only');
+    const project = requireNamed(
+      this.db.data.projects,
+      projectId,
+      'project-not-found',
+      this.db.sees('projectIds', projectId),
+    );
+    project.completedAt = null;
+    project.completedById = null;
     return this.db.saved(project);
   }
 
@@ -253,7 +321,12 @@ export class MockMasterData implements MasterDataApi {
     await this.db.delay();
     this.db.requirePermission('masterData.manage', 'admin-only');
     const data = this.db.data;
-    requireNamed(data.projects, projectId, 'project-not-found');
+    requireNamed(
+      data.projects,
+      projectId,
+      'project-not-found',
+      this.db.sees('projectIds', projectId),
+    );
     if (data.tasks.some((task) => task.projectId === projectId)) {
       throw new PortalApiError('project-in-use');
     }
@@ -308,7 +381,12 @@ export class MockMasterData implements MasterDataApi {
   async updateClient(clientId: string, input: ClientInput): Promise<Client> {
     await this.db.delay();
     this.db.requirePermission('masterData.manage', 'admin-only');
-    const client = requireNamed(this.db.data.clients, clientId, 'client-not-found');
+    const client = requireNamed(
+      this.db.data.clients,
+      clientId,
+      'client-not-found',
+      this.db.sees('clientIds', clientId),
+    );
     Object.assign(client, this.validClient(input, client.id), { active: input.active });
     return this.db.saved(client);
   }
@@ -317,7 +395,7 @@ export class MockMasterData implements MasterDataApi {
     await this.db.delay();
     this.db.requirePermission('masterData.manage', 'admin-only');
     const data = this.db.data;
-    requireNamed(data.clients, clientId, 'client-not-found');
+    requireNamed(data.clients, clientId, 'client-not-found', this.db.sees('clientIds', clientId));
     if (data.projects.some((project) => project.clientId === clientId)) {
       throw new PortalApiError('client-in-use');
     }
@@ -621,8 +699,8 @@ export class MockMasterData implements MasterDataApi {
   }
 
   /**
-   * The Admin (rbac.manage), and someone whose individual permissions may change: not their own
-   * (`own-account`), and never the Admin account (`override-not-allowed`), which is fixed.
+   * An Admin (rbac.manage), and someone whose individual permissions may change: not their own
+   * (`own-account`), and never an Admin's (`override-not-allowed`): the Admin role is fixed.
    * Deactivated people may be changed: it applies if they're reactivated.
    */
   private editableAccess(userId: string): { actor: User; user: User } {
@@ -665,16 +743,18 @@ export class MockMasterData implements MasterDataApi {
   }
 
   /**
-   * A new temporary password for someone, returned once for the Admin to pass on; they choose
-   * their own at their next sign-in. Like other changes to people, only the Admin does this for
-   * Managers, and nobody does it for their own account (they change it themselves).
+   * A new temporary password for someone, returned once to pass on; they choose their own at their
+   * next sign-in. Like other changes to people, only Admins do this for Managers and Admins (the
+   * original Admin account included), and nobody does it for their own account.
    */
   async resetPassword(userId: string): Promise<string> {
     await this.db.delay();
     const actor = this.db.requirePermission('people.resetPassword', 'admin-only');
     const user = this.requireUser(userId);
     if (user.id === actor.id) throw new PortalApiError('own-account');
-    if (user.role === ADMIN_ROLE) throw new PortalApiError('admin-account');
+    if (user.role === ADMIN_ROLE && actor.role !== ADMIN_ROLE) {
+      throw new PortalApiError('admin-account');
+    }
     if (isPowerfulPerson(user, this.db.data.rolePermissions) && actor.role !== ADMIN_ROLE) {
       throw new PortalApiError('managers-admin-only');
     }
@@ -691,7 +771,8 @@ export class MockMasterData implements MasterDataApi {
 
   private requireUser(userId: string): User {
     const user = this.db.data.users.find((candidate) => candidate.id === userId);
-    if (!user) throw new PortalApiError('user-not-found');
+    // People outside the acting user's data scope (data-scope.ts) are "not found" to them.
+    if (!user || !this.db.sees('userIds', user.id)) throw new PortalApiError('user-not-found');
     return user;
   }
 
@@ -763,11 +844,14 @@ export class MockMasterData implements MasterDataApi {
   }
 
   /**
-   * A role `actor` may give someone: never the Admin's; an active one (or the one `current`
-   * already has); and one that runs the workflow or the master data only from the Admin.
+   * A role `actor` may give someone: an active one (or the one `current` already has); the Admin
+   * role only from an Admin (`role-not-allowed`), and any other role that runs the workflow or the
+   * master data only from an Admin too (`managers-admin-only`).
    */
   private givableRole(roleId: RoleId, current: User | null, actor: User): RoleId {
-    if (roleId === ADMIN_ROLE) throw new PortalApiError('role-not-allowed');
+    if (roleId === ADMIN_ROLE && actor.role !== ADMIN_ROLE) {
+      throw new PortalApiError('role-not-allowed');
+    }
     const role = this.db.data.roles.find((item) => item.id === roleId);
     if (!role || (!role.active && current?.role !== role.id)) {
       throw new PortalApiError('role-invalid');
@@ -864,7 +948,10 @@ export class MockMasterData implements MasterDataApi {
    * A project's fields, checked: only `name` is required. Systems/product, main client, team,
    * phase, and targetGoLiveDate are all optional and editable later.
    */
-  private validProject(input: NewProjectInput, current?: Project): Omit<Project, 'id' | 'active'> {
+  private validProject(
+    input: NewProjectInput,
+    current?: Project,
+  ): Omit<Project, 'id' | 'active' | 'completedAt' | 'completedById'> {
     const data = this.db.data;
     const name = uniqueName(data.projects, input.name, 'project-exists', current?.id ?? null);
 

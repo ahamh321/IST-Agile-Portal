@@ -78,7 +78,7 @@ describe('permissions (pure rules)', () => {
     expect(validRoleName('x'.repeat(41))).toBe(false);
   });
 
-  it('lets only the Admin give roles that manage tasks or master data', () => {
+  it('lets only Admins give roles that manage tasks or master data, the Admin role included', () => {
     const matrix = { ...defaultRolePermissions(), qa: ['tasks.work' as const] };
     const roles = [...builtInRoles(), { id: 'qa', name: 'QA', nameAr: '', active: true }];
     const actor = (role: string) => ({
@@ -88,7 +88,7 @@ describe('permissions (pure rules)', () => {
     });
     const ids = (role: string) =>
       assignableRoles(actor(role), roles, matrix).map((item) => item.id);
-    expect(ids('admin')).toEqual(['tech-support', 'engineer', 'manager', 'qa']);
+    expect(ids('admin')).toEqual(['tech-support', 'engineer', 'manager', 'admin', 'qa']);
     expect(ids('manager')).toEqual(['tech-support', 'engineer', 'qa']);
     expect(ids('engineer')).toEqual([]);
     expect(isPowerful('manager', matrix)).toBe(true);

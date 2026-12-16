@@ -7,8 +7,18 @@ import type { Permission, PermissionEffect, PermissionState } from './permission
  */
 export type RoleId = string;
 
-/** The one fixed role: the Admin account's. It has every permission and can't be changed. */
+/**
+ * The one fixed role: the Admins'. It has every permission but doing tasks and going on trips, and
+ * can't be changed. Any Admin may give it to someone else.
+ */
 export const ADMIN_ROLE: RoleId = 'admin';
+
+/**
+ * The original Admin account (admin@ist.example), the one to fall back on: it always stays an
+ * active Admin (`original-admin-fixed`), so there is always one. Other Admins are managed like
+ * anyone else, by Admins.
+ */
+export const ORIGINAL_ADMIN_ID = 'u-admin';
 
 /** A role the Admin defines in Master data → Roles & permissions. */
 export interface Role {
@@ -159,6 +169,13 @@ export interface Project {
   parentId: string | null;
   /** When each team member joined the project ('yyyy-mm-dd'), by user id; optional per member. */
   memberJoinedOn: Record<string, string>;
+  /**
+   * When it was marked complete (ISO), or null while it's open. A completed project takes no new
+   * tasks (like an archived one); it needs every task Done or Rejected first, and can be reopened.
+   */
+  completedAt: string | null;
+  /** Who marked it complete, or null. */
+  completedById: string | null;
 }
 
 /** The kinds of project lookup lists in Master data. */

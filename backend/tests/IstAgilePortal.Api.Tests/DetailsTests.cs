@@ -212,7 +212,8 @@ public sealed class DetailsTests(PortalApiFactory api)
             new { name = "Future Hire", email = "future.hire@ist.example", role = "engineer", phone = Phone, joinedOn = "2999-01-01" })));
         Assert.Equal("role-invalid", await Refused(admin.PostAsJsonAsync("/api/users",
             new { name = "No Role", email = "no.role@ist.example", role = "astronaut", phone = Phone })));
-        Assert.Equal("role-not-allowed", await Refused(admin.PostAsJsonAsync("/api/users",
+        var manager = await api.SignedInAs(Manager);
+        Assert.Equal("role-not-allowed", await Refused(manager.PostAsJsonAsync("/api/users",
             new { name = "Second Admin", email = "second.admin@ist.example", role = "admin", phone = Phone })));
 
         var person = await Ok(admin.PostAsJsonAsync("/api/users", new

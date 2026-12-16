@@ -13,6 +13,12 @@ public static class Roles
 {
     public const string Admin = "admin";
 
+    /// <summary>
+    /// The original Admin account, the one to fall back on: it always stays an active Admin
+    /// ("original-admin-fixed"), so there is always one. Any Admin may make others.
+    /// </summary>
+    public const string OriginalAdminId = "u-admin";
+
     /// <summary>TaskType.DoneBy values.</summary>
     public const string DoneByWorkers = "engineer";
     public const string DoneByTrips = "tech-support";

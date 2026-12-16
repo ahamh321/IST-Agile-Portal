@@ -4,6 +4,7 @@ using IstAgilePortal.Api.Infrastructure;
 using IstAgilePortal.Api.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace IstAgilePortal.Api.Controllers;
@@ -29,6 +30,8 @@ public sealed class SessionController(
     /// <summary>After this many wrong passwords in a row, the email is locked for LockMinutes.</summary>
     public const int MaxFailedSignIns = 5;
     public const int LockMinutes = 5;
+    /// <summary>The rate limit on signing in and changing a password (Program.cs).</summary>
+    public const string SignInPolicy = "sign-in";
     private const int PictureMaxBytes = 150 * 1024;
     private static readonly string[] PictureTypes = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
@@ -38,6 +41,7 @@ public sealed class SessionController(
     /// </summary>
     [HttpPost("session")]
     [AllowAnonymous]
+    [EnableRateLimiting(SignInPolicy)]
     public async Task<SignedInResponse> SignIn(SignInRequest request)
     {
         var email = (request.Email ?? "").Trim().ToLowerInvariant();
@@ -79,6 +83,7 @@ public sealed class SessionController(
     /// <summary>Guessing the current password counts against the account, as at sign-in.</summary>
     [HttpPut("account/password")]
     [Authorize]
+    [EnableRateLimiting(SignInPolicy)]
     public async Task<UserDto> ChangePassword(ChangePasswordRequest request)
     {
         var actor = current.Actor;

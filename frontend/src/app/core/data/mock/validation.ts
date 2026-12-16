@@ -86,9 +86,11 @@ export function requireNamed<T extends NamedItem>(
   list: readonly T[],
   id: string,
   missing: ErrorCode,
+  /** False when the acting user doesn't see it (their data scope): "not found" as well. */
+  visible = true,
 ): T {
   const item = list.find((candidate) => candidate.id === id);
-  if (!item) throw new PortalApiError(missing);
+  if (!item || !visible) throw new PortalApiError(missing);
   return item;
 }
 

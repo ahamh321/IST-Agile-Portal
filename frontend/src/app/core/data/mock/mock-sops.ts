@@ -189,7 +189,7 @@ export class MockSops implements SopApi {
 
   private requireSop(sopId: string): Sop {
     const sop = this.db.data.sops.find((item) => item.id === sopId);
-    if (!sop) throw new PortalApiError('sop-not-found');
+    if (!sop || !this.db.sees('sopIds', sop.id)) throw new PortalApiError('sop-not-found');
     return sop;
   }
 

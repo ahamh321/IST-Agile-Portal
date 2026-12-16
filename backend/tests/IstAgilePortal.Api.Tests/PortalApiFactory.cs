@@ -39,6 +39,8 @@ public class PortalApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Portal", Connection);
         builder.UseSetting("Sessions:SecureCookie", "false");
+        // Every test signs in from the same address; SecurityTests checks the limit itself.
+        builder.UseSetting("Security:SignInPermitPerMinute", "100000");
     }
 
     /// <summary>A browser: keeps its cookies, and sends the X-IST-Client header with every request.</summary>

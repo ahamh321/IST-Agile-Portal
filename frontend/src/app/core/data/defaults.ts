@@ -162,6 +162,8 @@ export function withProjectDefaults(project: Project): Project {
       typeof project.memberJoinedOn === 'object' && project.memberJoinedOn !== null
         ? project.memberJoinedOn
         : {},
+    completedAt: project.completedAt ?? null,
+    completedById: project.completedById ?? null,
   };
 }
 

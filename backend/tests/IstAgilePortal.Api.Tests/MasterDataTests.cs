@@ -55,17 +55,17 @@ public sealed class MasterDataTests(PortalApiFactory api)
     }
 
     [Fact]
-    public async Task Only_the_Admin_adds_Managers()
+    public async Task Only_Admins_add_Managers_and_Admins()
     {
         var manager = await api.SignedInAs(Manager);
         var admin = await api.SignedInAs(Admin);
 
         var refused = await manager.PostAsJsonAsync("/api/users", new { name = "New Boss", email = "boss@ist.example", role = "manager", phone = "+20 100 000 0000" });
-        var noSecondAdmin = await admin.PostAsJsonAsync("/api/users", new { name = "Second", email = "second@ist.example", role = "admin", phone = "+20 100 000 0000" });
+        var noAdminFromManager = await manager.PostAsJsonAsync("/api/users", new { name = "Second", email = "second@ist.example", role = "admin", phone = "+20 100 000 0000" });
         var created = await admin.PostAsJsonAsync("/api/users", new { name = "New Boss", email = "Boss@IST.example", role = "manager", phone = "+20 100 000 0000" });
 
         Assert.Equal("managers-admin-only", await refused.ErrorCode(HttpStatusCode.Forbidden));
-        Assert.Equal("role-not-allowed", await noSecondAdmin.ErrorCode(HttpStatusCode.BadRequest));
+        Assert.Equal("role-not-allowed", await noAdminFromManager.ErrorCode(HttpStatusCode.BadRequest));
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
         var user = await created.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("boss@ist.example", user.GetProperty("email").GetString());
@@ -110,7 +110,7 @@ public sealed class MasterDataTests(PortalApiFactory api)
     }
 
     [Fact]
-    public async Task Nobody_edits_the_Admin_account_but_the_Admin()
+    public async Task Only_Admins_edit_Admin_accounts()
     {
         var manager = await api.SignedInAs(Manager);
 

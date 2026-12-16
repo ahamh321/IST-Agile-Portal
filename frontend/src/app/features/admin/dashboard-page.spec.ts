@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { PortalApi } from '../../core/data/portal-api';
 import { DataExport } from '../../core/export/data-export';
 import { TaskStore } from '../../core/task-store';
 import {
@@ -8,6 +9,7 @@ import {
   loadFreshDemoData,
   provideDemoData,
   signInAndLoad,
+  signInAs,
 } from '../../testing/demo-data';
 import { TaskListState } from '../tasks/task-list-state';
 import { DashboardPage } from './dashboard-page';
@@ -45,6 +47,39 @@ describe('DashboardPage', () => {
     const rows = [...root.querySelectorAll('tbody tr')].map((row) => row.textContent ?? '');
     expect(rows).toHaveLength(6);
     expect(rows[4]).toContain('Tech Support');
+  });
+
+  it('shows someone who doesn’t manage tasks only their own projects and teams', async () => {
+    // Blal (Tech Support) is given the dashboard. Creating tasks, he also gets the other active
+    // projects to file tasks on: they stay off his dashboard.
+    signInAs('u-admin');
+    await TestBed.inject(PortalApi).setPermissionOverride('u-blal', {
+      permission: 'dashboard.view',
+      state: 'allow',
+      reason: null,
+    });
+    await signInAndLoad('u-blal');
+    const store = TestBed.inject(TaskStore);
+    const fixture = TestBed.createComponent(DashboardPage);
+    await fixture.whenStable();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    const own = new Set(store.ownProjects().map((project) => project.id));
+    const offeredOnly = store.projects().filter((project) => !own.has(project.id));
+    expect(offeredOnly.length).toBeGreaterThan(0);
+    for (const project of offeredOnly) expect(text).not.toContain(project.name);
+    expect(store.ownProjects().length).toBeLessThan(store.projects().length);
+
+    // Only his teammates, not everyone named on a task.
+    const teammates = new Set(
+      store
+        .projects()
+        .filter((project) => store.myProjectIds().has(project.id))
+        .flatMap((project) => project.memberIds),
+    );
+    expect(store.ownPeople().every((user) => user.id === 'u-blal' || teammates.has(user.id))).toBe(
+      true,
+    );
   });
 
   it('opens the matching task list from a number', async () => {

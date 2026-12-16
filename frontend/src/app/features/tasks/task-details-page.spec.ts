@@ -130,9 +130,9 @@ describe('TaskDetailsPage', () => {
     const forAdmin = await openApproval(pendingOn(admin, 'p-tokyo-marine').id);
     expect(pickerGroups(forAdmin.root, 'approve-people')).toEqual([
       { label: 'TokyoMarine team', people: ['u-elgabry', 'u-karim'] },
-      { label: 'Not on the team (Admin only)', people: ['u-adham', 'u-marawan'] },
+      { label: 'Not on the team (Admins only)', people: ['u-adham', 'u-marawan'] },
     ]);
-    expect(forAdmin.root.textContent).toContain('As the Admin, you can also choose someone');
+    expect(forAdmin.root.textContent).toContain('As an Admin, you can also choose someone');
   });
 
   it('sends a trip to Tech Support, with whoever created it picked already', async () => {

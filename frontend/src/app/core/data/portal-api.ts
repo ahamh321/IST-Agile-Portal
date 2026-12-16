@@ -404,6 +404,12 @@ export interface SessionApi {
    * (`not-allowed`) in the published build; the backend doesn't offer it.
    */
   switchUser(userId: string): Promise<SignedIn>;
+  /**
+   * The local copy's "Switch user" list: every active account, for someone signed in. The loaded
+   * data holds only what the user may see (data-scope.ts), so the menu can't use it. Refused
+   * (`not-allowed`) in the published build.
+   */
+  demoAccounts(): Promise<User[]>;
   /** Ends the current session, so its token no longer works. Fine when there is none. */
   signOut(): Promise<void>;
   loadAll(): Promise<PortalData>;
@@ -442,6 +448,13 @@ export interface MasterDataApi {
   updateProject(projectId: string, input: ProjectInput): Promise<Project>;
   /** Only projects no task uses. */
   deleteProject(projectId: string): Promise<void>;
+  /**
+   * Marks it complete (Project.completedAt): refused while any of its tasks is open
+   * (`project-has-open-tasks`) or any active subproject is still open (`project-has-open-subprojects`).
+   */
+  completeProject(projectId: string): Promise<Project>;
+  /** Opens a completed project again. */
+  reopenProject(projectId: string): Promise<Project>;
   /** Adds a configurable project phase to the master list. */
   addProjectPhase(name: string): Promise<string[]>;
   /** Main clients; deleting one needs no project to use it. */
@@ -491,7 +504,7 @@ export interface MasterDataApi {
   userAccess(userId: string): Promise<UserAccess>;
   /**
    * Sets one individual permission ('inherit' removes it), logged with the optional reason. Not on
-   * one's own account (`own-account`), the Admin account or a locked permission
+   * one's own account (`own-account`), an Admin's or a locked permission
    * (`override-not-allowed`); unknown permissions are `permission-invalid`. Someone who no longer
    * does tasks or goes on trips leaves their teams.
    */

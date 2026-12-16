@@ -355,7 +355,7 @@ export class DataExport {
 
   private projects(): Sheet {
     const store = this.store;
-    return this.sheet('projects', byName(store.projects()), [
+    return this.sheet('projects', byName(store.ownProjects()), [
       { header: 'name', value: (project) => project.name },
       {
         header: 'product',
@@ -403,6 +403,11 @@ export class DataExport {
         format: 'date',
         value: (project) => (project.endDate ? parseDateValue(project.endDate) : null),
       },
+      {
+        header: 'completedOn',
+        format: 'dateTime',
+        value: (project) => (project.completedAt ? new Date(project.completedAt) : null),
+      },
       { header: 'phase', value: (project) => project.phase },
       {
         header: 'phases',
@@ -441,7 +446,7 @@ export class DataExport {
   }
 
   private products(): Sheet {
-    const projects = byName(this.store.projects());
+    const projects = byName(this.store.ownProjects());
     return this.sheet('products', byName(this.store.products()), [
       { header: 'name', value: (product) => product.name },
       { header: 'active', value: (product) => this.yesNo(product.active) },
@@ -454,7 +459,7 @@ export class DataExport {
   }
 
   private clients(): Sheet {
-    const projects = byName(this.store.projects());
+    const projects = byName(this.store.ownProjects());
     return this.sheet('clients', byName(this.store.clients()), [
       { header: 'name', value: (client) => client.name },
       { header: 'email', value: (client) => client.email || null },
@@ -478,7 +483,7 @@ export class DataExport {
 
   /** Management levels, support levels and programmes, with the projects that use each. */
   private lookups(): Sheet {
-    const projects = byName(this.store.projects());
+    const projects = byName(this.store.ownProjects());
     const kinds: ProjectLookupKind[] = ['management-level', 'support-level', 'programme'];
     const items = kinds.flatMap((kind) => this.store.lookups(kind));
     return this.sheet('lookups', items, [

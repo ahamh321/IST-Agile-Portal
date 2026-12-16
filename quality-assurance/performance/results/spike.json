@@ -1,0 +1,258 @@
+{
+  "base": "http://localhost:5310",
+  "think": 1000,
+  "managerShare": 0.05,
+  "startedAt": "2026-12-15T11:09:06.032Z",
+  "stages": [
+    {
+      "users": 10,
+      "seconds": 45,
+      "startedAt": "2026-12-15T11:09:06.077Z",
+      "overall": {
+        "requests": 304,
+        "errors": 0,
+        "errorRate": 0,
+        "rps": 6.76,
+        "avg": 204,
+        "p50": 9,
+        "p90": 477,
+        "p95": 557,
+        "p99": 1435,
+        "max": 1514,
+        "statuses": {
+          "200": 256,
+          "204": 48
+        }
+      },
+      "endpoints": {
+        "POST /api/session (sign in)": {
+          "requests": 10,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 0.22,
+          "avg": 1058,
+          "p50": 952,
+          "p90": 1597,
+          "p95": 1607,
+          "p99": 1607,
+          "max": 1607,
+          "statuses": {
+            "200": 10
+          }
+        },
+        "GET /api/data (load portal)": {
+          "requests": 129,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 2.87,
+          "avg": 472,
+          "p50": 402,
+          "p90": 584,
+          "p95": 1035,
+          "p99": 1492,
+          "max": 1514,
+          "statuses": {
+            "200": 129
+          }
+        },
+        "GET /api/session": {
+          "requests": 127,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 2.82,
+          "avg": 5,
+          "p50": 3,
+          "p90": 10,
+          "p95": 15,
+          "p99": 18,
+          "max": 19,
+          "statuses": {
+            "200": 127
+          }
+        },
+        "POST /api/notifications/read": {
+          "requests": 48,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 1.07,
+          "avg": 6,
+          "p50": 4,
+          "p90": 10,
+          "p95": 10,
+          "p99": 18,
+          "max": 18,
+          "statuses": {
+            "204": 48
+          }
+        }
+      }
+    },
+    {
+      "users": 150,
+      "seconds": 60,
+      "startedAt": "2026-12-15T11:09:51.104Z",
+      "overall": {
+        "requests": 709,
+        "errors": 0,
+        "errorRate": 0,
+        "rps": 11.82,
+        "avg": 6902,
+        "p50": 193,
+        "p90": 16468,
+        "p95": 16738,
+        "p99": 18274,
+        "max": 28847,
+        "statuses": {
+          "200": 625,
+          "204": 84
+        }
+      },
+      "endpoints": {
+        "GET /api/session": {
+          "requests": 309,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 5.15,
+          "avg": 115,
+          "p50": 8,
+          "p90": 315,
+          "p95": 319,
+          "p99": 1064,
+          "max": 10577,
+          "statuses": {
+            "200": 309
+          }
+        },
+        "POST /api/session (sign in)": {
+          "requests": 140,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 2.33,
+          "avg": 13212,
+          "p50": 13294,
+          "p90": 13333,
+          "p95": 13343,
+          "p99": 13386,
+          "max": 13400,
+          "statuses": {
+            "200": 140
+          }
+        },
+        "POST /api/notifications/read": {
+          "requests": 84,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 1.4,
+          "avg": 287,
+          "p50": 6,
+          "p90": 247,
+          "p95": 958,
+          "p99": 12091,
+          "max": 12091,
+          "statuses": {
+            "204": 84
+          }
+        },
+        "GET /api/data (load portal)": {
+          "requests": 307,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 5.12,
+          "avg": 15716,
+          "p50": 15738,
+          "p90": 16842,
+          "p95": 16936,
+          "p99": 28355,
+          "max": 28847,
+          "statuses": {
+            "200": 307
+          }
+        },
+        "POST /api/tasks/{id}/comments": {
+          "requests": 9,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 0.15,
+          "avg": 994,
+          "p50": 102,
+          "p90": 4046,
+          "p95": 4046,
+          "p99": 4046,
+          "max": 4046,
+          "statuses": {
+            "200": 9
+          }
+        }
+      }
+    },
+    {
+      "users": 10,
+      "seconds": 60,
+      "startedAt": "2026-12-15T11:10:51.108Z",
+      "overall": {
+        "requests": 514,
+        "errors": 0,
+        "errorRate": 0,
+        "rps": 8.57,
+        "avg": 4394,
+        "p50": 336,
+        "p90": 14918,
+        "p95": 15098,
+        "p99": 15456,
+        "max": 15661,
+        "statuses": {
+          "200": 455,
+          "204": 59
+        }
+      },
+      "endpoints": {
+        "GET /api/data (load portal)": {
+          "requests": 300,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 5,
+          "avg": 7522,
+          "p50": 844,
+          "p90": 15086,
+          "p95": 15191,
+          "p99": 15469,
+          "max": 15661,
+          "statuses": {
+            "200": 300
+          }
+        },
+        "GET /api/session": {
+          "requests": 155,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 2.58,
+          "avg": 10,
+          "p50": 4,
+          "p90": 15,
+          "p95": 22,
+          "p99": 207,
+          "max": 295,
+          "statuses": {
+            "200": 155
+          }
+        },
+        "POST /api/notifications/read": {
+          "requests": 59,
+          "errors": 0,
+          "errorRate": 0,
+          "rps": 0.98,
+          "avg": 5,
+          "p50": 3,
+          "p90": 9,
+          "p95": 10,
+          "p99": 17,
+          "max": 17,
+          "statuses": {
+            "204": 59
+          }
+        }
+      }
+    }
+  ],
+  "finishedAt": "2026-12-15T11:11:51.603Z"
+}

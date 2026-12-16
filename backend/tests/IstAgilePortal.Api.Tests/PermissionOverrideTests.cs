@@ -90,9 +90,11 @@ public sealed class PermissionOverrideTests(PortalApiFactory api)
         Assert.Equal("admin-only", await Refused(b.PostAsJsonAsync("/api/sprints", Sprint("Override sprint B1")), HttpStatusCode.Forbidden));
         Assert.Equal(engineer, await OwnPermissionsAsync(b, bId));
 
-        // Who has individual permissions is for the people who manage people or roles only.
+        // Who has individual permissions is for the people who manage people or roles only (and B,
+        // on no team with A, doesn't see A at all: DataScope).
         var asB = await b.GetFromJsonAsync<JsonElement>("/api/data");
-        Assert.False(asB.GetProperty("users").EnumerateArray().Single(u => u.GetProperty("id").GetString() == aId).GetProperty("hasOverrides").GetBoolean());
+        Assert.DoesNotContain(asB.GetProperty("users").EnumerateArray(),
+            u => u.GetProperty("id").GetString() == aId && u.GetProperty("hasOverrides").GetBoolean());
         var asManager = await (await api.SignedInAs(Manager)).GetFromJsonAsync<JsonElement>("/api/data");
         Assert.True(asManager.GetProperty("users").EnumerateArray().Single(u => u.GetProperty("id").GetString() == aId).GetProperty("hasOverrides").GetBoolean());
 

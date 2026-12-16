@@ -33,7 +33,7 @@ export function canManage(user: Pick<User, 'permissions'>): boolean {
  * - Visibility: Tech Support sees the tasks they created or were given, an engineer the tasks
  *   assigned to them, and both see every task of the projects they're on. An Admin sees everything.
  * - Assigning: a task can only go to someone on its project's team (Tech Support can also always
- *   take a trip they created). The Admin account can bypass the team, for when it's needed.
+ *   take a trip they created). Admins (the Admin role) can bypass the team, for when it's needed.
  * - The assignee can't reject, but can ask questions; the task's creator or an Admin answers.
  * - An Admin can reassign an active task (the new assignee confirms again) and can create tasks
  *   that skip approval.
@@ -141,8 +141,8 @@ export interface AssignmentContext {
 /**
  * Whether `actor` may give the task to `person`: someone active whose role does its type's tasks
  * (`tasks.work`, or `trips.work` for trips), on its project's team. Whoever created a trip can
- * also always go on it. The Admin account can give it to anyone who does such tasks, to bypass
- * the team when needed.
+ * also always go on it. Any Admin (the Admin role) can give it to anyone who does such tasks, to
+ * bypass the team when needed.
  */
 export function canAssign(
   person: User,

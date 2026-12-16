@@ -14,12 +14,13 @@ public sealed record MarkReadRequest(IReadOnlyList<string>? Ids, bool All = fals
 [ApiController]
 [Route("api")]
 [Authorize]
-public sealed class DataController(PortalDbContext db, CurrentUser current, TimeProvider clock, TaskWorkspace work) : ControllerBase
+public sealed class DataController(PortalDbContext db, CurrentUser current, TimeProvider clock, TaskWorkspace work, DataScope dataScope) : ControllerBase
 {
     /// <summary>
-    /// What the signed-in user may see: all master data (deactivated and archived entries too, since
-    /// their names stay on tasks), their own tasks and their projects' tasks (Managers: all), and
-    /// only their own notifications. Any other task doesn't exist for them.
+    /// What the signed-in user may see: their data scope (<see cref="DataScope"/>: everything for
+    /// people who manage tasks, otherwise what is related to them, deactivated and archived entries
+    /// included, since their names stay on tasks), their own tasks and their projects' tasks, the
+    /// portal's configuration, and only their own notifications. Anything else doesn't exist for them.
     /// </summary>
     [HttpGet("data")]
     public async Task<PortalDataDto> LoadAll()
@@ -37,47 +38,54 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
         var visibleTasks = db.Tasks.AsNoTracking().Where(t => t.DeletedAt == null);
         if (!manager)
         {
-            visibleTasks = visibleTasks.Where(t =>
-                t.Assignees.Any(a => a.UserId == viewer.Id) ||
-                t.CreatedById == viewer.Id ||
-                myProjectIds.Contains(t.ProjectId));
+            var related = DataScope.RelatedTaskIds(db, viewer.Id, myProjectIds);
+            visibleTasks = visibleTasks.Where(t => related.Contains(t.Id));
         }
         var tasks = await visibleTasks
             .Include(t => t.Request).Include(t => t.Assignees).Include(t => t.Tags).Include(t => t.Checklist).Include(t => t.Links)
             .Include(t => t.Watchers)
             .AsSplitQuery().OrderBy(t => t.Number).ToListAsync();
-        var taskIds = tasks.Select(t => t.Id).ToHashSet();
+        // The visible tasks' ids as a subquery: SQL Server filters with a join, rather than receiving
+        // every id as a parameter (thousands for a Manager, 1.9 s at 10,000 tasks in the audit).
+        var visibleIds = visibleTasks.Select(t => t.Id);
         // Attachment contents are fetched one at a time (downloadAttachment), never with the list.
-        var files = await db.TaskAttachments.AsNoTracking().Where(a => taskIds.Contains(a.TaskId))
+        var files = await db.TaskAttachments.AsNoTracking().Where(a => visibleIds.Contains(a.TaskId))
             .Select(a => new TaskAttachment
             {
                 Id = a.Id, TaskId = a.TaskId, FileName = a.FileName, ContentType = a.ContentType, SizeBytes = a.SizeBytes,
                 UploadedById = a.UploadedById, UploadedAt = a.UploadedAt,
             }).ToListAsync();
-        foreach (var task in tasks) task.Attachments = files.Where(f => f.TaskId == task.Id).ToList();
+        var filesByTask = files.ToLookup(f => f.TaskId);
+        foreach (var task in tasks) task.Attachments = filesByTask[task.Id].ToList();
         var deletedIds = (await db.Tasks.AsNoTracking().Where(t => t.DeletedAt != null).Select(t => t.Id).ToListAsync()).ToHashSet();
 
         var activity = await db.TaskActivities.AsNoTracking().Include(a => a.Mentions).Include(a => a.Assignees)
-            .Where(a => taskIds.Contains(a.TaskId)).OrderBy(a => a.At).ToListAsync();
+            .Where(a => visibleIds.Contains(a.TaskId)).OrderBy(a => a.At).AsSplitQuery().ToListAsync();
 
         var roles = await db.Roles.AsNoTracking().OrderBy(r => r.NameEn).ToListAsync();
-        var seesAllUpdates = await current.CanAsync(PermissionCodes.DailyUpdatesTeam);
+        var scope = await dataScope.GetAsync();
+        bool In(HashSet<string> list, string id) => scope.Sees(list, id);
         // Who has individual permissions is for the people who manage people or roles only.
         var seesAccess = await current.CanAsync(PermissionCodes.MasterDataManage) ||
                          await current.CanAsync(PermissionCodes.RbacManage);
         var updates = await db.DailyUpdates.AsNoTracking()
-            .Where(u => seesAllUpdates || u.AuthorId == viewer.Id || u.UserId == viewer.Id ||
-                        (u.ProjectId != null && myProjectIds.Contains(u.ProjectId)))
             .OrderByDescending(u => u.UpdateDate).ThenByDescending(u => u.UpdatedAt).ToListAsync();
+        updates = updates.Where(u => In(scope.DailyUpdates, u.Id)).ToList();
 
         var settings = await db.PortalSettings.AsNoTracking().SingleAsync();
         var workDays = await db.WorkDays.AsNoTracking().ToListAsync();
 
         return new PortalDataDto(
-            users.Select(u => u.ToDto(seesAccess)).ToList(),
-            (await db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync()).Select(p => p.ToDto()).ToList(),
-            projects.Select(p => p.ToDto()).ToList(),
-            (await db.Clients.AsNoTracking().OrderBy(c => c.Name).ToListAsync()).Select(c => c.ToDto()).ToList(),
+            users.Where(u => In(scope.Users, u.Id)).Select(u => u.ToDto(seesAccess)).ToList(),
+            (await db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync()).Where(p => In(scope.Products, p.Id)).Select(p => p.ToDto()).ToList(),
+            projects.Where(p => In(scope.Projects, p.Id) || scope.PickProjects.Contains(p.Id))
+                .Select(p =>
+                {
+                    // Offered for new tasks only: nothing about their team.
+                    if (!In(scope.Projects, p.Id)) p.Members = [];
+                    return p.ToDto();
+                }).ToList(),
+            (await db.Clients.AsNoTracking().OrderBy(c => c.Name).ToListAsync()).Where(c => In(scope.Clients, c.Id)).Select(c => c.ToDto()).ToList(),
             (await db.TaskTypes.AsNoTracking().OrderBy(t => t.Name).ToListAsync()).Select(t => t.ToDto()).ToList(),
             (await db.Priorities.AsNoTracking().OrderByDescending(p => p.Level).ToListAsync()).Select(p => p.ToDto()).ToList(),
             settings.ToDto(workDays),
@@ -87,11 +95,11 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
             (await db.Notifications.AsNoTracking().Where(n => n.UserId == viewer.Id).OrderByDescending(n => n.At).ToListAsync())
                 .Select(n => n.ToDto()).ToList(),
             (await db.Sops.AsNoTracking().Include(s => s.Steps).Include(s => s.Revisions).AsSplitQuery().OrderByDescending(s => s.CreatedAt).ToListAsync())
-                .Select(s => s.ToDto()).ToList(),
+                .Where(s => In(scope.Sops, s.Id)).Select(s => s.ToDto()).ToList(),
             (await db.Meetings.AsNoTracking().Include(m => m.Attendees).OrderBy(m => m.MeetingDate).ThenBy(m => m.MeetingTime).ToListAsync())
-                .Select(m => m.ToDto()).ToList(),
-            (await db.Requirements.AsNoTracking().OrderByDescending(r => r.CreatedAt).ToListAsync()).Select(r => r.ToDto()).ToList(),
-            (await db.ProjectDelays.AsNoTracking().OrderByDescending(d => d.CreatedAt).ToListAsync()).Select(d => d.ToDto()).ToList(),
+                .Where(m => In(scope.Meetings, m.Id)).Select(m => m.ToDto()).ToList(),
+            (await db.Requirements.AsNoTracking().OrderByDescending(r => r.CreatedAt).ToListAsync()).Where(r => In(scope.Requirements, r.Id)).Select(r => r.ToDto()).ToList(),
+            (await db.ProjectDelays.AsNoTracking().OrderByDescending(d => d.CreatedAt).ToListAsync()).Where(d => In(scope.Delays, d.Id)).Select(d => d.ToDto()).ToList(),
             (await db.Sprints.AsNoTracking().OrderByDescending(s => s.StartDate).ToListAsync()).Select(s => s.ToDto()).ToList(),
             updates.Select(u => u.ToDto()).ToList(),
             roles.ToDictionary(r => r.Code, r => db.PermissionsOf(r.Code)),

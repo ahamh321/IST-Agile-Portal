@@ -294,7 +294,7 @@ export function dueReminders(
   return reminders;
 }
 
-/** "Every Admin" in the table above: the Managers and the Admin account. */
+/** "Every Admin" in the table above: the Managers and the Admins. */
 function managers(users: readonly User[]): string[] {
   return users.filter((user) => canManage(user)).map((user) => user.id);
 }

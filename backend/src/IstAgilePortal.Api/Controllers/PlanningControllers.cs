@@ -33,14 +33,6 @@ public sealed record DelayRequest(
 
 public sealed record DailyUpdateRequest(string? Date, string? UserId, string? ProjectId, string? Done, string? Next, string? Blockers);
 
-/// <summary>Shared by the controllers below.</summary>
-internal static class Lookups
-{
-    public static async Task<string> RequireProjectIdAsync(PortalDbContext db, string? projectId) =>
-        await db.Projects.AsNoTracking().Where(p => p.Id == projectId).Select(p => p.Id).FirstOrDefaultAsync()
-        ?? throw new ApiException("project-not-found");
-}
-
 [ApiController]
 [Route("api/sprints")]
 [Authorize]
@@ -110,7 +102,7 @@ public sealed class SprintsController(PortalDbContext db, CurrentUser current, P
 [ApiController]
 [Route("api/sops")]
 [Authorize]
-public sealed class SopsController(PortalDbContext db, CurrentUser current, TaskWorkspace work) : ControllerBase
+public sealed class SopsController(PortalDbContext db, CurrentUser current, TaskWorkspace work, DataScope scope) : ControllerBase
 {
     private const int SummaryMax = 1000;
 
@@ -122,7 +114,7 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
         var actor = current.Actor;
         if (!await current.CanAsync("sops.write")) throw new ApiException("sop-not-allowed");
         var title = RequireText(input.Title, "title-required", Limits.Title);
-        var projectId = string.IsNullOrEmpty(input.ProjectId) ? null : await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+        var projectId = string.IsNullOrEmpty(input.ProjectId) ? null : await scope.RequireProjectIdAsync(input.ProjectId);
         var requested = input.Status ?? "draft";
         var approver = await current.CanAsync("sops.approve");
         if (requested == "approved" && !approver) throw new ApiException("sop-not-allowed");
@@ -155,7 +147,7 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
         if (!approver && !(writer && sop.CreatedById == actor.Id && sop.Status is "draft" or "rejected"))
             throw new ApiException("sop-not-allowed");
         var title = RequireText(input.Title, "title-required", Limits.Title);
-        var projectId = string.IsNullOrEmpty(input.ProjectId) ? null : await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+        var projectId = string.IsNullOrEmpty(input.ProjectId) ? null : await scope.RequireProjectIdAsync(input.ProjectId);
         var next = input.Status ?? sop.Status;
         // Approving or rejecting is for approvers only; keeping the status it already has isn't.
         if (next is "approved" or "rejected" && next != previous && !approver) throw new ApiException("sop-not-allowed");
@@ -261,9 +253,12 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
         return NoContent();
     }
 
-    private async Task<Sop> RequireSopAsync(string sopId) =>
-        await db.Sops.Include(s => s.Steps).Include(s => s.Revisions).AsSplitQuery().FirstOrDefaultAsync(s => s.Id == sopId)
-        ?? throw new ApiException("sop-not-found");
+    private async Task<Sop> RequireSopAsync(string sopId)
+    {
+        await scope.RequireAsync(s => s.Sops, sopId, "sop-not-found");
+        return await db.Sops.Include(s => s.Steps).Include(s => s.Revisions).AsSplitQuery().FirstOrDefaultAsync(s => s.Id == sopId)
+               ?? throw new ApiException("sop-not-found");
+    }
 
     private static string Summary(string? value, string fallback)
     {
@@ -311,7 +306,7 @@ public sealed class SopsController(PortalDbContext db, CurrentUser current, Task
 [ApiController]
 [Route("api/meetings")]
 [Authorize]
-public sealed class MeetingsController(PortalDbContext db, CurrentUser current, TaskWorkspace work) : ControllerBase
+public sealed class MeetingsController(PortalDbContext db, CurrentUser current, TaskWorkspace work, DataScope scope) : ControllerBase
 {
     private static readonly string[] MeetingStatuses = ["scheduled", "in-progress", "completed", "cancelled"];
 
@@ -362,16 +357,19 @@ public sealed class MeetingsController(PortalDbContext db, CurrentUser current, 
     private static string? ValidStatus(string? status) =>
         status is null ? null : MeetingStatuses.Contains(status) ? status : throw new ApiException("meeting-not-allowed");
 
-    private async Task<Meeting> RequireMeetingAsync(string meetingId) =>
-        await db.Meetings.Include(m => m.Attendees).FirstOrDefaultAsync(m => m.Id == meetingId)
-        ?? throw new ApiException("meeting-not-found");
+    private async Task<Meeting> RequireMeetingAsync(string meetingId)
+    {
+        await scope.RequireAsync(s => s.Meetings, meetingId, "meeting-not-found");
+        return await db.Meetings.Include(m => m.Attendees).FirstOrDefaultAsync(m => m.Id == meetingId)
+               ?? throw new ApiException("meeting-not-found");
+    }
 
     private async Task ApplyAsync(Meeting meeting, MeetingRequest input)
     {
         meeting.Title = RequireText(input.Title, "title-required", Limits.Title);
         meeting.MeetingDate = ValidDate(input.Date) ?? throw new ApiException("date-required");
         meeting.MeetingTime = ValidTime(input.Time) ?? new TimeOnly(9, 0);
-        meeting.ProjectId = string.IsNullOrEmpty(input.ProjectId) ? null : await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+        meeting.ProjectId = string.IsNullOrEmpty(input.ProjectId) ? null : await scope.RequireProjectIdAsync(input.ProjectId);
         var ids = (input.AssigneeIds ?? []).Distinct().ToList();
         var users = await work.UsersAsync();
         foreach (var id in ids)
@@ -379,6 +377,7 @@ public sealed class MeetingsController(PortalDbContext db, CurrentUser current, 
             var user = users.FirstOrDefault(u => u.Id == id);
             var kept = meeting.Attendees.Any(a => a.UserId == id);
             if (user is null || (!user.IsActive && !kept)) throw new ApiException("user-not-found");
+            if (!kept) await scope.RequireAsync(s => s.Users, id, "user-not-found");
         }
         meeting.Attendees.RemoveAll(a => !ids.Contains(a.UserId));
         foreach (var id in ids.Where(id => meeting.Attendees.All(a => a.UserId != id)))
@@ -398,7 +397,7 @@ public sealed class MeetingsController(PortalDbContext db, CurrentUser current, 
 [ApiController]
 [Route("api/requirements")]
 [Authorize]
-public sealed class RequirementsController(PortalDbContext db, CurrentUser current, PortalTime time) : ControllerBase
+public sealed class RequirementsController(PortalDbContext db, CurrentUser current, PortalTime time, DataScope scope) : ControllerBase
 {
     private static readonly string[] RequirementStatuses = ["draft", "approved", "in-progress", "completed"];
 
@@ -408,7 +407,7 @@ public sealed class RequirementsController(PortalDbContext db, CurrentUser curre
     public async Task<RequirementDto> Create(RequirementRequest input)
     {
         var actor = await current.RequireAsync("requirements.manage", "not-allowed");
-        var projectId = await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+        var projectId = await scope.RequireProjectIdAsync(input.ProjectId);
         var title = RequireText(input.Title, "title-required", Limits.Title);
         var inProject = await db.Requirements.AsNoTracking().Where(r => r.ProjectId == projectId).ToListAsync();
         var code = input.Code?.Trim() is { Length: > 0 } given ? LimitText(given, 40) : NextCode(inProject);
@@ -430,7 +429,7 @@ public sealed class RequirementsController(PortalDbContext db, CurrentUser curre
     public async Task<IReadOnlyList<RequirementDto>> Import(RequirementImportRequest input)
     {
         var actor = await current.RequireAsync("requirements.manage", "not-allowed");
-        var projectId = await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+        var projectId = await scope.RequireProjectIdAsync(input.ProjectId);
         var existing = await db.Requirements.AsNoTracking().Where(r => r.ProjectId == projectId).ToListAsync();
         var titles = existing.Select(r => r.Title.Trim().ToLowerInvariant()).ToHashSet();
         var codes = existing.Where(r => r.Code.Trim().Length > 0).Select(r => r.Code.Trim().ToLowerInvariant()).ToHashSet();
@@ -466,8 +465,9 @@ public sealed class RequirementsController(PortalDbContext db, CurrentUser curre
     public async Task<RequirementDto> Update(string requirementId, RequirementRequest input)
     {
         await current.RequireAsync("requirements.manage", "not-allowed");
+        await scope.RequireAsync(s => s.Requirements, requirementId, "requirement-not-found");
         var requirement = await db.Requirements.FirstOrDefaultAsync(r => r.Id == requirementId) ?? throw new ApiException("requirement-not-found");
-        var projectId = await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+        var projectId = await scope.RequireProjectIdAsync(input.ProjectId);
         var title = RequireText(input.Title, "title-required", Limits.Title);
         var code = input.Code?.Trim() is { Length: > 0 } given ? LimitText(given, 40) : requirement.Code;
         var inProject = await db.Requirements.AsNoTracking().Where(r => r.ProjectId == projectId).ToListAsync();
@@ -489,6 +489,7 @@ public sealed class RequirementsController(PortalDbContext db, CurrentUser curre
     public async Task<NoContentResult> Delete(string requirementId)
     {
         await current.RequireAsync("requirements.manage", "not-allowed");
+        await scope.RequireAsync(s => s.Requirements, requirementId, "requirement-not-found");
         var requirement = await db.Requirements.FirstOrDefaultAsync(r => r.Id == requirementId) ?? throw new ApiException("requirement-not-found");
         await using var transaction = await db.Database.BeginTransactionAsync();
         await db.Tasks.Where(t => t.RequirementId == requirementId)
@@ -533,7 +534,7 @@ public sealed class RequirementsController(PortalDbContext db, CurrentUser curre
 [ApiController]
 [Route("api/delays")]
 [Authorize]
-public sealed class DelaysController(PortalDbContext db, CurrentUser current, TaskWorkspace work) : ControllerBase
+public sealed class DelaysController(PortalDbContext db, CurrentUser current, TaskWorkspace work, DataScope scope) : ControllerBase
 {
     [HttpPost]
     public async Task<ProjectDelayDto> Create(DelayRequest input)
@@ -557,6 +558,7 @@ public sealed class DelaysController(PortalDbContext db, CurrentUser current, Ta
     public async Task<ProjectDelayDto> Update(string delayId, DelayRequest input)
     {
         await current.RequireAsync("delays.manage", "not-allowed");
+        await scope.RequireAsync(s => s.Delays, delayId, "delay-not-found");
         var delay = await db.ProjectDelays.FirstOrDefaultAsync(d => d.Id == delayId) ?? throw new ApiException("delay-not-found");
         await ApplyAsync(delay, input);
         delay.UpdatedAt = work.Time.UtcNow;
@@ -568,6 +570,7 @@ public sealed class DelaysController(PortalDbContext db, CurrentUser current, Ta
     public async Task<NoContentResult> Delete(string delayId)
     {
         await current.RequireAsync("delays.manage", "not-allowed");
+        await scope.RequireAsync(s => s.Delays, delayId, "delay-not-found");
         var delay = await db.ProjectDelays.FirstOrDefaultAsync(d => d.Id == delayId) ?? throw new ApiException("delay-not-found");
         db.ProjectDelays.Remove(delay);
         await db.SaveChangesAsync();
@@ -576,7 +579,7 @@ public sealed class DelaysController(PortalDbContext db, CurrentUser current, Ta
 
     private async Task ApplyAsync(ProjectDelay delay, DelayRequest input)
     {
-        delay.ProjectId = await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+        delay.ProjectId = await scope.RequireProjectIdAsync(input.ProjectId);
         delay.Reason = RequireText(input.Reason, "delay-reason-required", Limits.Note);
         delay.StartDate = ValidDate(input.StartDate) ?? throw new ApiException("date-required");
         delay.ExpectedResolutionDate = ValidDate(input.ExpectedResolutionDate);
@@ -591,7 +594,7 @@ public sealed class DelaysController(PortalDbContext db, CurrentUser current, Ta
 [ApiController]
 [Route("api/daily-updates")]
 [Authorize]
-public sealed class DailyUpdatesController(PortalDbContext db, CurrentUser current, TaskWorkspace work) : ControllerBase
+public sealed class DailyUpdatesController(PortalDbContext db, CurrentUser current, TaskWorkspace work, DataScope scope) : ControllerBase
 {
     [HttpPost]
     public async Task<DailyUpdateDto> Create(DailyUpdateRequest input)
@@ -633,10 +636,8 @@ public sealed class DailyUpdatesController(PortalDbContext db, CurrentUser curre
     {
         var update = await db.DailyUpdates.FirstOrDefaultAsync(u => u.Id == updateId);
         var manager = await current.CanAsync(PermissionCodes.DailyUpdatesTeam);
-        var team = await work.TeamAsync(update?.ProjectId);
-        var visible = update is not null && actor.IsActive &&
-                      (update.AuthorId == actor.Id || update.UserId == actor.Id ||
-                       (update.ProjectId is not null && (team?.Contains(actor.Id) ?? false)) || manager);
+        // One outside their data scope (DataScope) is "not found", as for tasks.
+        var visible = update is not null && actor.IsActive && await scope.SeesAsync(s => s.DailyUpdates, update.Id);
         if (!visible) throw new ApiException("daily-update-not-found");
         if (!(actor.IsActive && (update!.AuthorId == actor.Id || manager))) throw new ApiException("daily-update-not-allowed");
         return update!;
@@ -652,7 +653,7 @@ public sealed class DailyUpdatesController(PortalDbContext db, CurrentUser curre
         if (!string.IsNullOrEmpty(input.ProjectId))
         {
             if (!manager) throw new ApiException("daily-update-not-allowed");
-            projectId = await Lookups.RequireProjectIdAsync(db, input.ProjectId);
+            projectId = await scope.RequireProjectIdAsync(input.ProjectId);
             if (!unchanged && !((await work.ProjectAsync(projectId))?.IsActive ?? false)) throw new ApiException("project-archived");
         }
         else
@@ -662,7 +663,7 @@ public sealed class DailyUpdatesController(PortalDbContext db, CurrentUser curre
             {
                 if (!manager) throw new ApiException("daily-update-not-allowed");
                 var person = await work.UserAsync(userId);
-                if (person is null || !person.IsActive || !Roles.DoesWork(person))
+                if (person is null || !person.IsActive || !Roles.DoesWork(person) || !await scope.SeesAsync(s => s.Users, person.Id))
                     throw new ApiException("daily-update-person-invalid");
             }
         }

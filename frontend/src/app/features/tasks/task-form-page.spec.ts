@@ -185,7 +185,7 @@ describe('TaskFormPage', () => {
 
     expect(pickerGroups(root, 'task-people')).toEqual([
       { label: 'ForwardingUniFreight team', people: ['u-marawan'] },
-      { label: 'Not on the team (Admin only)', people: ['u-adham', 'u-elgabry', 'u-karim'] },
+      { label: 'Not on the team (Admins only)', people: ['u-adham', 'u-elgabry', 'u-karim'] },
     ]);
   });
 

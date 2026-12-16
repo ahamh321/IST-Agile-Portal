@@ -84,7 +84,9 @@ export class MockMeetings implements MeetingApi {
 
   private requireMeeting(meetingId: string): Meeting {
     const meeting = this.db.data.meetings.find((item) => item.id === meetingId);
-    if (!meeting) throw new PortalApiError('meeting-not-found');
+    if (!meeting || !this.db.sees('meetingIds', meeting.id)) {
+      throw new PortalApiError('meeting-not-found');
+    }
     return meeting;
   }
 
@@ -99,7 +101,9 @@ export class MockMeetings implements MeetingApi {
     for (const id of assigneeIds) {
       const user = this.db.data.users.find((candidate) => candidate.id === id);
       const kept = current?.assigneeIds.includes(id) ?? false;
-      if (!user || (!user.active && !kept)) throw new PortalApiError('user-not-found');
+      if (!user || (!user.active && !kept) || (!kept && !this.db.sees('userIds', id))) {
+        throw new PortalApiError('user-not-found');
+      }
     }
     return {
       title,

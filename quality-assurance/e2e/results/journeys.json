@@ -1,0 +1,101 @@
+{
+  "site": "http://localhost:4300",
+  "ranAt": "2026-12-15T11:58:49.497Z",
+  "summary": {
+    "passed": 18,
+    "failed": 0
+  },
+  "pageErrors": [],
+  "steps": [
+    {
+      "step": "Wrong password shows an error and stays on the sign-in page",
+      "result": "pass",
+      "ms": 3997
+    },
+    {
+      "step": "The Admin signs in and lands on the dashboard",
+      "result": "pass",
+      "ms": 3296
+    },
+    {
+      "step": "The dashboard shows the task counts",
+      "result": "pass",
+      "ms": 35
+    },
+    {
+      "step": "Master data: add a person (engineer)",
+      "result": "pass",
+      "ms": 4897
+    },
+    {
+      "step": "Individual permission: allow \"Plan sprints\" for the new person",
+      "result": "pass",
+      "ms": 2860
+    },
+    {
+      "step": "Master data: add a project",
+      "result": "pass",
+      "ms": 16798
+    },
+    {
+      "step": "Add the new person to the project team",
+      "result": "pass",
+      "ms": 4857
+    },
+    {
+      "step": "Create a task and assign it to the new person",
+      "result": "pass",
+      "ms": 2934
+    },
+    {
+      "step": "A new person must choose a password first",
+      "result": "pass",
+      "ms": 3301
+    },
+    {
+      "step": "The engineer confirms the task (In Progress)",
+      "result": "pass",
+      "ms": 1144
+    },
+    {
+      "step": "The engineer comments",
+      "result": "pass",
+      "ms": 118
+    },
+    {
+      "step": "The engineer attaches a file",
+      "result": "pass",
+      "ms": 113
+    },
+    {
+      "step": "The engineer marks the task done",
+      "result": "pass",
+      "ms": 606
+    },
+    {
+      "step": "Access restriction: the engineer cannot open Master data (UI)",
+      "result": "pass",
+      "ms": 1544
+    },
+    {
+      "step": "Access restriction: the API refuses the engineer a Master data change",
+      "result": "pass",
+      "ms": 19
+    },
+    {
+      "step": "Access restriction: the engineer sees only their own data",
+      "result": "pass",
+      "ms": 1968
+    },
+    {
+      "step": "The Admin sees the task done on the dashboard data",
+      "result": "pass",
+      "ms": 2028
+    },
+    {
+      "step": "Signing out ends the session",
+      "result": "pass",
+      "ms": 156
+    }
+  ]
+}

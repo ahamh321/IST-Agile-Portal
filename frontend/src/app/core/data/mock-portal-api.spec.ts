@@ -775,7 +775,7 @@ describe('MockPortalApi', () => {
     expect((await api.signIn('new.engineer@ist.example', '123456')).user.id).toBe(created.id);
   });
 
-  it('keeps the Managers and the Admin account for the Admin to change', async () => {
+  it('keeps the Managers and Admin accounts for Admins to change', async () => {
     const admin = {
       name: 'Admin',
       email: 'admin@ist.example',
@@ -789,7 +789,7 @@ describe('MockPortalApi', () => {
       active: true,
     } as const;
 
-    // Only the Admin adds Managers, and nobody makes another Admin.
+    // Only Admins add Managers and Admins.
     signInAs('u-admin');
     const mona = await api.createUser({
       phone: '+20 100 000 0000',
@@ -798,21 +798,23 @@ describe('MockPortalApi', () => {
       role: 'manager',
     });
     expect(mona.role).toBe('manager');
-    await expect(
-      api.createUser({
-        phone: '+20 100 000 0000',
-        name: 'Root',
-        email: 'root@ist.example',
-        role: 'admin',
-      }),
-    ).rejects.toMatchObject({ code: 'role-not-allowed' });
+    const root = await api.createUser({
+      phone: '+20 100 000 0000',
+      name: 'Root',
+      email: 'root@ist.example',
+      role: 'admin',
+    });
+    expect(root.role).toBe('admin');
 
-    // A Manager can't touch the Admin account or the other Managers, or make a Manager.
+    // A Manager can't touch an Admin account or the other Managers, or make a Manager.
     signInAs('u-islam');
     await expect(api.updateUser('u-admin', { ...admin, name: 'Root' })).rejects.toMatchObject({
       code: 'admin-account',
     });
-    await expect(api.deleteUser('u-admin')).rejects.toMatchObject({ code: 'admin-account' });
+    await expect(api.deleteUser('u-admin')).rejects.toMatchObject({
+      code: 'original-admin-fixed',
+    });
+    await expect(api.deleteUser(root.id)).rejects.toMatchObject({ code: 'admin-account' });
     await expect(api.updateUser(mona.id, { ...mona, name: 'Mona M.' })).rejects.toMatchObject({
       code: 'managers-admin-only',
     });

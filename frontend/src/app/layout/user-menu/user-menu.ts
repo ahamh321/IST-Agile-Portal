@@ -35,6 +35,8 @@ export class UserMenu {
 
   protected readonly user = this.session.currentUser;
   protected readonly menuOpen = signal(false);
+  /** Everyone who can sign in, fetched when the menu opens (the loaded data is only the user's). */
+  private readonly accounts = signal<User[]>([]);
   protected readonly resetOpen = signal(false);
 
   /** Deactivated people can't sign in, so they aren't offered here either. */
@@ -44,10 +46,20 @@ export class UserMenu {
       .map((role) => ({
         role: role.id,
         label: this.store.roleName(role.id),
-        users: this.store.activeUsers().filter((user) => user.role === role.id),
+        users: this.accounts().filter((user) => user.role === role.id),
       }))
       .filter((group) => group.users.length > 0),
   );
+
+  protected toggleMenu(): void {
+    this.menuOpen.set(!this.menuOpen());
+    if (this.menuOpen() && this.demo) {
+      this.store.demoAccounts().then(
+        (users) => this.accounts.set([...users].sort((a, b) => a.name.localeCompare(b.name))),
+        () => this.accounts.set([]),
+      );
+    }
+  }
 
   protected closeOnOutsideClick(event: Event): void {
     if (this.menuOpen() && !this.host.nativeElement.contains(event.target as Node)) {

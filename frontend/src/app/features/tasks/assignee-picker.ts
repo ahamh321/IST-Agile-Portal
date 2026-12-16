@@ -8,7 +8,7 @@ export interface AssigneeOption {
   label: string;
 }
 
-/** The project's team, and (for the Admin account only) everyone else who does such tasks. */
+/** The project's team, and (for Admins only) everyone else who does such tasks. */
 export interface AssigneeOptions {
   team: AssigneeOption[];
   others: AssigneeOption[];

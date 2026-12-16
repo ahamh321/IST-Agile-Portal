@@ -116,6 +116,10 @@ export class MockPortalApi implements PortalApi {
   switchUser(userId: string): Promise<SignedIn> {
     return this.session.switchUser(userId);
   }
+
+  demoAccounts(): Promise<User[]> {
+    return this.session.demoAccounts();
+  }
   signOut(): Promise<void> {
     return this.session.signOut();
   }
@@ -179,6 +183,12 @@ export class MockPortalApi implements PortalApi {
   }
   deleteProject(projectId: string): Promise<void> {
     return this.masterData.deleteProject(projectId);
+  }
+  completeProject(projectId: string): Promise<Project> {
+    return this.masterData.completeProject(projectId);
+  }
+  reopenProject(projectId: string): Promise<Project> {
+    return this.masterData.reopenProject(projectId);
   }
   addProjectPhase(name: string): Promise<string[]> {
     return this.masterData.addProjectPhase(name);

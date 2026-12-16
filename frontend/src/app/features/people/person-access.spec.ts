@@ -46,7 +46,7 @@ describe('PersonAccess (the person page’s Access section)', () => {
     expect(source('sprints.manage')).toBe('Not granted');
     expect(pressed('sprints.manage')).toBe('Inherit');
     // Locked: rbac.manage is the Admin's alone.
-    expect(source('rbac.manage')).toBe('Fixed, so nobody can lock out the Admin.');
+    expect(source('rbac.manage')).toBe('Fixed, so nobody can lock out the Admins.');
     expect(findButton(row('rbac.manage')!, 'Allow').disabled).toBe(true);
 
     findButton(row('sprints.manage')!, 'Allow').click();
@@ -112,7 +112,7 @@ describe('PersonAccess (the person page’s Access section)', () => {
 
     ({ root } = await render('u-admin'));
     expect(root.querySelector('li[data-permission]')).toBeNull();
-    expect(root.textContent).toContain('The Admin account’s access is fixed.');
+    expect(root.textContent).toContain('An Admin’s access is fixed.');
   });
 
   it('marks people with individual permissions in the People list', async () => {

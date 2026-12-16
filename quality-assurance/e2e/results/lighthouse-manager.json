@@ -1,0 +1,162 @@
+[
+  {
+    "page": "login",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/login",
+    "valid": true,
+    "scores": {
+      "performance": 85,
+      "accessibility": 100,
+      "best-practices": 100
+    },
+    "lcpMs": 1390,
+    "fcpMs": 1109,
+    "cls": 0,
+    "tbtMs": 1,
+    "speedIndexMs": 4067,
+    "transferKb": 872,
+    "domSize": 44,
+    "bootupMs": 74,
+    "mainThreadMs": 248
+  },
+  {
+    "page": "login",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/login",
+    "valid": true,
+    "scores": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100
+    },
+    "lcpMs": 1506,
+    "fcpMs": 995,
+    "cls": 0,
+    "tbtMs": 97,
+    "speedIndexMs": 995,
+    "transferKb": 65,
+    "domSize": 44,
+    "bootupMs": 278,
+    "mainThreadMs": 994
+  },
+  {
+    "page": "dashboard",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/admin",
+    "valid": true,
+    "scores": {
+      "performance": 61,
+      "accessibility": 93,
+      "best-practices": 100
+    },
+    "lcpMs": 14482,
+    "fcpMs": 533,
+    "cls": 0,
+    "tbtMs": 273,
+    "speedIndexMs": 1798,
+    "transferKb": 17455,
+    "domSize": 7567,
+    "bootupMs": 371,
+    "mainThreadMs": 1151
+  },
+  {
+    "page": "dashboard",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/admin",
+    "valid": true,
+    "scores": {
+      "performance": 49,
+      "accessibility": 91,
+      "best-practices": 100
+    },
+    "lcpMs": 88674,
+    "fcpMs": 1631,
+    "cls": 0,
+    "tbtMs": 1246,
+    "speedIndexMs": 3532,
+    "transferKb": 17424,
+    "domSize": 7567,
+    "bootupMs": 1055,
+    "mainThreadMs": 3557
+  },
+  {
+    "page": "tasks",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 36,
+      "accessibility": 0,
+      "best-practices": 100
+    },
+    "lcpMs": 14423,
+    "fcpMs": 954,
+    "cls": 0.001,
+    "tbtMs": 1921,
+    "speedIndexMs": 3506,
+    "transferKb": 17480,
+    "domSize": 130518,
+    "bootupMs": 1312,
+    "mainThreadMs": 4150
+  },
+  {
+    "page": "tasks",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 37,
+      "accessibility": 91,
+      "best-practices": 100
+    },
+    "lcpMs": 89249,
+    "fcpMs": 1416,
+    "cls": 0,
+    "tbtMs": 5147,
+    "speedIndexMs": 7798,
+    "transferKb": 17424,
+    "domSize": 130518,
+    "bootupMs": 5261,
+    "mainThreadMs": 11969
+  },
+  {
+    "page": "projects",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/projects",
+    "valid": true,
+    "scores": {
+      "performance": 57,
+      "accessibility": 90,
+      "best-practices": 100
+    },
+    "lcpMs": 14471,
+    "fcpMs": 364,
+    "cls": 0,
+    "tbtMs": 347,
+    "speedIndexMs": 1812,
+    "transferKb": 17442,
+    "domSize": 18613,
+    "bootupMs": 328,
+    "mainThreadMs": 1278
+  },
+  {
+    "page": "projects",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/projects",
+    "valid": true,
+    "scores": {
+      "performance": 45,
+      "accessibility": 89,
+      "best-practices": 100
+    },
+    "lcpMs": 88822,
+    "fcpMs": 1422,
+    "cls": 0,
+    "tbtMs": 2218,
+    "speedIndexMs": 3904,
+    "transferKb": 17424,
+    "domSize": 18613,
+    "bootupMs": 1289,
+    "mainThreadMs": 4961
+  }
+]

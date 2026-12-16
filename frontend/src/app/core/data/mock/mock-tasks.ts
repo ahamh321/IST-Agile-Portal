@@ -221,6 +221,10 @@ export class MockTasks implements Pick<
       const parent = data.tasks.find((item) => item.id === task.parentId);
       if (!parent || isFinal(parent)) throw new PortalApiError('restore-parent-closed');
     }
+    // Its project was completed meanwhile: an open task can't come back into it.
+    if (!isFinal(task) && this.db.data.projects.find((p) => p.id === task.projectId)?.completedAt) {
+      throw new PortalApiError('restore-project-completed');
+    }
     // Someone on it was deactivated meanwhile: they can't be given work any more.
     if (isActive(task)) {
       const gone = this.usersOf(task.assigneeIds).find((user) => !user.active);
@@ -607,9 +611,16 @@ export class MockTasks implements Pick<
     if (!type.active && type.id !== current?.type) throw new PortalApiError('type-archived');
     const priority = this.validPriority(input.priority, current?.priority);
     const project = this.db.data.projects.find((item) => item.id === input.projectId);
-    if (!project) throw new PortalApiError('project-required');
+    // A project outside their data scope (data-scope.ts) is one they can't choose.
+    const offered = project && this.db.sees('pickProjectIds', project.id);
+    if (!project || !(offered || this.db.sees('projectIds', project.id))) {
+      throw new PortalApiError('project-required');
+    }
     if (!project.active && project.id !== current?.projectId) {
       throw new PortalApiError('project-archived');
+    }
+    if (project.completedAt !== null && project.id !== current?.projectId) {
+      throw new PortalApiError('project-completed');
     }
     const dueDate =
       current && input.dueDate === current.dueDate

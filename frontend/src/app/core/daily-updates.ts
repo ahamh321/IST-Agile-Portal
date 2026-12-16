@@ -1,11 +1,11 @@
 import { DailyUpdate, Project, User } from './models';
-import { doesWork, hasPermission } from './permissions';
+import { doesWork, hasPermission, managesTasks } from './permissions';
 
 /**
  * Daily updates: pure rules, shared by the screens and the mock API.
  *
  * Everyone writes their own. People with `dailyUpdates.team` (Managers and the Admin by default)
- * also write them for a team member or for a project's team, and see and change everyone's.
+ * also write them for a team member or for a project's team, and see and change those they see.
  */
 
 /** Whether `user` writes updates for others and sees everyone's. */
@@ -23,7 +23,9 @@ export function canBeUpdateSubject(person: Pick<User, 'permissions' | 'active'>)
 
 /**
  * Who sees an update: its author, the person it's about, the team of the project it's for, and
- * the Managers. `project` is the update's project (for a team update).
+ * the people who see all the data (`tasks.manage`). People with `dailyUpdates.team` also see the
+ * updates about the people and teams in their data scope (`dataScope()` in data-scope.ts).
+ * `project` is the update's project (for a team update).
  */
 export function canSeeDailyUpdate(
   update: Pick<DailyUpdate, 'authorId' | 'userId' | 'projectId'>,
@@ -35,7 +37,7 @@ export function canSeeDailyUpdate(
     update.authorId === user.id ||
     update.userId === user.id ||
     (update.projectId !== null && !!project?.memberIds.includes(user.id)) ||
-    managesDailyUpdates(user)
+    managesTasks(user)
   );
 }
 

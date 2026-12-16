@@ -63,8 +63,7 @@ CREATE TABLE dbo.Users (
   CONSTRAINT CK_Users_Avatar CHECK ((Avatar IS NULL AND AvatarContentType IS NULL)
     OR (Avatar IS NOT NULL AND AvatarContentType IN ('image/png', 'image/jpeg', 'image/webp', 'image/gif')))
 );
-/* Only one Admin account. */
-CREATE UNIQUE INDEX UX_Users_OneAdmin ON dbo.Users (RoleCode) WHERE RoleCode = 'admin';
+/* Several people may be Admins; the API keeps the original Admin account (u-admin) an active Admin. */
 
 /* A signed-in browser. The cookie holds the token; only its SHA-256 is stored. */
 CREATE TABLE dbo.UserSessions (
@@ -190,8 +189,13 @@ CREATE TABLE dbo.Projects (
   SupportLevelId    VARCHAR(64)   NULL CONSTRAINT FK_Projects_SupportLevel REFERENCES dbo.ProjectLookups (Id),
   /* The project this one is a subproject of (one level only: the backend checks the parent has none). */
   ParentId          VARCHAR(64)   NULL CONSTRAINT FK_Projects_Parent REFERENCES dbo.Projects (Id),
+  /* Marked complete (NULL while open): no new tasks until it's reopened. The backend requires every
+     task Done or Rejected first. Who did it is cleared if that person is ever deleted. */
+  CompletedAt       DATETIME2(3)  NULL,
+  CompletedById     VARCHAR(64)   NULL CONSTRAINT FK_Projects_CompletedBy REFERENCES dbo.Users (Id) ON DELETE SET NULL,
   CONSTRAINT CK_Projects_Dates CHECK (EndDate IS NULL OR StartDate IS NULL OR EndDate >= StartDate),
-  CONSTRAINT CK_Projects_NotOwnParent CHECK (ParentId IS NULL OR ParentId <> Id)
+  CONSTRAINT CK_Projects_NotOwnParent CHECK (ParentId IS NULL OR ParentId <> Id),
+  CONSTRAINT CK_Projects_Completed CHECK (CompletedById IS NULL OR CompletedAt IS NOT NULL)
 );
 CREATE INDEX IX_Projects_ProductId ON dbo.Projects (ProductId);
 CREATE INDEX IX_Projects_ClientId ON dbo.Projects (ClientId);

@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { byName } from '../../core/collections';
 import { todayKey } from '../../core/dates';
 import { I18n } from '../../core/i18n/i18n';
-import { ADMIN_ROLE, Project, Role, RoleId, User } from '../../core/models';
+import { ADMIN_ROLE, ORIGINAL_ADMIN_ID, Project, Role, RoleId, User } from '../../core/models';
 import { doesWork, isPowerful } from '../../core/permissions';
 import { Session } from '../../core/session';
 import { TaskStore } from '../../core/task-store';
@@ -49,10 +49,10 @@ interface PersonRow {
 }
 
 /**
- * The people tab: add engineers and Tech Support (and, for the Admin, Managers), edit people,
- * deactivate those who leave (their names stay on their tasks), and delete people with no
- * history at all. Only the Admin changes Managers, and only the Admin edits the Admin account,
- * which can't be deactivated or deleted. The API enforces the same rules; the UI explains them.
+ * The people tab: add engineers and Tech Support (and, for Admins, Managers and Admins), edit
+ * people, deactivate those who leave (their names stay on their tasks), and delete people with no
+ * history at all. Only Admins change Managers and Admin accounts; the original Admin account
+ * can't be deactivated, deleted or given another role. The API enforces the same rules; the UI explains them.
  */
 @Component({
   selector: 'app-people-section',
@@ -69,20 +69,22 @@ export class PeopleSection {
   /** Gives people temporary passwords (`people.resetPassword`). */
   protected readonly canResetPasswords = computed(() => this.store.can('people.resetPassword'));
   /**
-   * The roles the signed-in user can give (store.assignableRoles): only the Admin gives roles that
-   * manage tasks or master data, and nobody makes another Admin.
+   * The roles the signed-in user can give (store.assignableRoles): only Admins give roles that
+   * manage tasks or master data, the Admin role included.
    */
   protected readonly roles = this.store.assignableRoles;
 
-  /** Active people first, in the order of the roles list. */
+  /** Everyone, by role name (A to Z, in the current language), then by name within each role. */
   protected readonly rows = computed<PersonRow[]>(() => {
     const tasks = this.store.tasks();
     const activity = this.store.activity();
     const me = this.me();
+    const roleName = (user: User) => this.store.roleName(user.role);
     return [...this.store.users()]
       .sort(
         (a, b) =>
-          Number(b.active) - Number(a.active) || this.roleOrder(a.role) - this.roleOrder(b.role),
+          roleName(a).localeCompare(roleName(b), this.i18n.lang()) ||
+          a.name.localeCompare(b.name, this.i18n.lang()),
       )
       .map((user) => {
         const theirs = tasks.filter(
@@ -149,10 +151,10 @@ export class PeopleSection {
   /** What the last change did, shown above the list. */
   protected readonly message = signal<string | null>(null);
 
-  /** Your own account keeps its role, and the Admin account is always the Admin. */
+  /** Your own account keeps its role, and the original Admin account is always an Admin. */
   protected readonly fixedRole = computed(() => {
     const row = this.editing();
-    return row !== null && (row.self || row.user.role === ADMIN_ROLE);
+    return row !== null && (row.self || row.user.id === ORIGINAL_ADMIN_ID);
   });
   /** With history, the role stays. */
   protected readonly roleLocked = computed(() => this.editing()?.hasHistory ?? false);
@@ -172,11 +174,17 @@ export class PeopleSection {
   });
   protected readonly activeLocked = computed(() => {
     const row = this.editing();
-    return row !== null && (row.self || (row.user.active && row.activeTasks > 0));
+    return (
+      row !== null &&
+      (row.self ||
+        (row.user.id === ORIGINAL_ADMIN_ID && row.user.active) ||
+        (row.user.active && row.activeTasks > 0))
+    );
   });
   protected readonly activeHint = computed(() => {
     const row = this.editing();
     if (row?.self) return this.t('masterData.people.ownAccount');
+    if (row?.user.id === ORIGINAL_ADMIN_ID) return this.t('masterData.people.adminKept');
     if (row?.user.active && row.activeTasks > 0) {
       return this.i18n.plural('masterData.people.activeTasks', row.activeTasks);
     }
@@ -220,7 +228,7 @@ export class PeopleSection {
   protected readonly deleteBlocked = computed(() => {
     const row = this.editing();
     if (row?.self) return this.t('masterData.people.cantDeleteSelf');
-    if (row?.user.role === ADMIN_ROLE) return this.t('masterData.people.adminKept');
+    if (row?.user.id === ORIGINAL_ADMIN_ID) return this.t('masterData.people.adminKept');
     if (row?.hasHistory) return this.t('masterData.people.cantDelete');
     return '';
   });
@@ -251,11 +259,16 @@ export class PeopleSection {
     return this.store.roleName(role);
   }
 
-  /** Where a role comes in the roles list; unknown ones last. */
-  private roleOrder(roleId: RoleId): number {
-    const index = this.store.roles().findIndex((role) => role.id === roleId);
-    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
-  }
+  /** The list in one section per role, in the order of `rows()`. */
+  protected readonly groups = computed(() => {
+    const groups: { roleId: RoleId; name: string; rows: PersonRow[] }[] = [];
+    for (const row of this.rows()) {
+      const last = groups.at(-1);
+      if (last?.roleId === row.user.role) last.rows.push(row);
+      else groups.push({ roleId: row.user.role, name: this.roleName(row.user), rows: [row] });
+    }
+    return groups;
+  });
 
   /** "FleetEagleTrans and TokyoMarine" */
   /**
@@ -357,8 +370,8 @@ export class PeopleSection {
   }
 
   /**
-   * For anyone but the Admin: the Admin account, and people whose role manages tasks or master
-   * data, are the Admin's to change.
+   * For anyone but an Admin: Admin accounts, and people whose role manages tasks or master data,
+   * are the Admins' to change.
    */
   private lockedFor(user: User): string {
     if (user.role === ADMIN_ROLE) return this.t('masterData.people.adminOnly');

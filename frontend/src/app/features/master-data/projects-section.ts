@@ -86,11 +86,17 @@ export class ProjectsSection {
   protected readonly clients = computed(() => byName(this.store.clients()));
   protected readonly phases = computed(() => this.store.phases());
 
-  /** Every project, active ones first, then by name. */
+  /**
+   * Every project, most recent first: by start date, newest first (projects have no creation date),
+   * those without one last, then by name.
+   */
   private readonly allRows = computed<ProjectRow[]>(() => {
     const tasks = this.store.tasks();
     return [...this.store.projects()]
-      .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
+      .sort(
+        (a, b) =>
+          (b.startDate ?? '').localeCompare(a.startDate ?? '') || a.name.localeCompare(b.name),
+      )
       .map((project) => {
         const theirs = tasks.filter((task) => task.projectId === project.id);
         const systems = this.store.projectSystems(project);

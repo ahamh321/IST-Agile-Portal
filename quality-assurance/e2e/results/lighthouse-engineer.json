@@ -1,0 +1,218 @@
+[
+  {
+    "page": "login",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/login",
+    "valid": true,
+    "scores": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100
+    },
+    "lcpMs": 1275,
+    "fcpMs": 501,
+    "cls": 0,
+    "tbtMs": 0,
+    "speedIndexMs": 501,
+    "transferKb": 872,
+    "domSize": 44,
+    "bootupMs": 5,
+    "mainThreadMs": 193,
+    "accessibilityIssues": []
+  },
+  {
+    "page": "login",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/login",
+    "valid": true,
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100
+    },
+    "lcpMs": 1518,
+    "fcpMs": 981,
+    "cls": 0,
+    "tbtMs": 82,
+    "speedIndexMs": 981,
+    "transferKb": 65,
+    "domSize": 44,
+    "bootupMs": 245,
+    "mainThreadMs": 950,
+    "accessibilityIssues": []
+  },
+  {
+    "page": "dashboard",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 99,
+      "accessibility": 96,
+      "best-practices": 100
+    },
+    "lcpMs": 907,
+    "fcpMs": 364,
+    "cls": 0,
+    "tbtMs": 0,
+    "speedIndexMs": 488,
+    "transferKb": 586,
+    "domSize": 271,
+    "bootupMs": 82,
+    "mainThreadMs": 266,
+    "accessibilityIssues": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "items": [
+          "<p class=\"px-3 pt-2 text-[11px] text-slate-400 dark:text-slate-500\">"
+        ]
+      }
+    ]
+  },
+  {
+    "page": "dashboard",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 85,
+      "accessibility": 94,
+      "best-practices": 100
+    },
+    "lcpMs": 4379,
+    "fcpMs": 1314,
+    "cls": 0,
+    "tbtMs": 50,
+    "speedIndexMs": 1314,
+    "transferKb": 586,
+    "domSize": 271,
+    "bootupMs": 341,
+    "mainThreadMs": 1054,
+    "accessibilityIssues": [
+      {
+        "id": "button-name",
+        "title": "Buttons do not have an accessible name",
+        "items": [
+          "<button type=\"button\" aria-haspopup=\"menu\" class=\"flex items-center gap-2 rounded-full border border-transparent py-1 ps-1 p…\" aria-expanded=\"false\">"
+        ]
+      }
+    ]
+  },
+  {
+    "page": "tasks",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 99,
+      "accessibility": 96,
+      "best-practices": 100
+    },
+    "lcpMs": 941,
+    "fcpMs": 339,
+    "cls": 0,
+    "tbtMs": 0,
+    "speedIndexMs": 431,
+    "transferKb": 586,
+    "domSize": 271,
+    "bootupMs": 80,
+    "mainThreadMs": 220,
+    "accessibilityIssues": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "items": [
+          "<p class=\"px-3 pt-2 text-[11px] text-slate-400 dark:text-slate-500\">"
+        ]
+      }
+    ]
+  },
+  {
+    "page": "tasks",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 83,
+      "accessibility": 94,
+      "best-practices": 100
+    },
+    "lcpMs": 4521,
+    "fcpMs": 1412,
+    "cls": 0,
+    "tbtMs": 87,
+    "speedIndexMs": 1412,
+    "transferKb": 586,
+    "domSize": 271,
+    "bootupMs": 319,
+    "mainThreadMs": 988,
+    "accessibilityIssues": [
+      {
+        "id": "button-name",
+        "title": "Buttons do not have an accessible name",
+        "items": [
+          "<button type=\"button\" aria-haspopup=\"menu\" class=\"flex items-center gap-2 rounded-full border border-transparent py-1 ps-1 p…\" aria-expanded=\"false\">"
+        ]
+      }
+    ]
+  },
+  {
+    "page": "projects",
+    "formFactor": "desktop",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 99,
+      "accessibility": 96,
+      "best-practices": 100
+    },
+    "lcpMs": 907,
+    "fcpMs": 367,
+    "cls": 0,
+    "tbtMs": 0,
+    "speedIndexMs": 459,
+    "transferKb": 586,
+    "domSize": 271,
+    "bootupMs": 81,
+    "mainThreadMs": 222,
+    "accessibilityIssues": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "items": [
+          "<p class=\"px-3 pt-2 text-[11px] text-slate-400 dark:text-slate-500\">"
+        ]
+      }
+    ]
+  },
+  {
+    "page": "projects",
+    "formFactor": "mobile",
+    "finalUrl": "http://localhost:4300/tasks",
+    "valid": true,
+    "scores": {
+      "performance": 85,
+      "accessibility": 94,
+      "best-practices": 100
+    },
+    "lcpMs": 4377,
+    "fcpMs": 1304,
+    "cls": 0,
+    "tbtMs": 42,
+    "speedIndexMs": 1304,
+    "transferKb": 586,
+    "domSize": 271,
+    "bootupMs": 326,
+    "mainThreadMs": 966,
+    "accessibilityIssues": [
+      {
+        "id": "button-name",
+        "title": "Buttons do not have an accessible name",
+        "items": [
+          "<button type=\"button\" aria-haspopup=\"menu\" class=\"flex items-center gap-2 rounded-full border border-transparent py-1 ps-1 p…\" aria-expanded=\"false\">"
+        ]
+      }
+    ]
+  }
+]

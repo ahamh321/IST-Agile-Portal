@@ -62,7 +62,7 @@ export const PERMISSION_GROUPS: {
   { key: 'administration', permissions: PERMISSIONS.slice(20) },
 ];
 
-/** Only the Admin account changes the matrix itself, and it can't be given to another role. */
+/** Only Admins (the Admin role) change the matrix itself, and it can't be given to another role. */
 export const ADMIN_ONLY: readonly Permission[] = ['rbac.manage'];
 
 /**
@@ -194,8 +194,8 @@ export type PermissionOverrides = Partial<Record<Permission, PermissionEffect>>;
 export type PermissionSource = 'role' | 'allowed' | 'denied' | 'none';
 
 /**
- * Whether `permission` may have an individual setting for someone with `role`: never on the Admin
- * account (it's fixed) or for a locked permission (rbac.manage is the Admin's alone).
+ * Whether `permission` may have an individual setting for someone with `role`: never for an Admin
+ * (the Admin role is fixed) or for a locked permission (rbac.manage is the Admin role's alone).
  */
 export function canOverride(role: RoleId, permission: Permission): boolean {
   return role !== ADMIN_ROLE && !isLocked(role, permission);
@@ -295,7 +295,7 @@ export function workSide(user: Pick<User, 'permissions'>): TaskDoneBy | null {
   return null;
 }
 
-/** A role only the Admin may give: one that runs the workflow or the master data. */
+/** A role only Admins may give: one that runs the workflow or the master data (the Admin role too). */
 export function isPowerful(role: RoleId, matrix: RolePermissions): boolean {
   const granted = permissionsOf(role, matrix);
   return (
@@ -307,7 +307,7 @@ export function isPowerful(role: RoleId, matrix: RolePermissions): boolean {
 
 /**
  * Whether a person runs things, by their role or by permissions given to them individually: only
- * the Admin manages such people.
+ * Admins manage such people.
  */
 export function isPowerfulPerson(
   user: Pick<User, 'role' | 'permissions'>,
@@ -323,19 +323,19 @@ export function isPowerfulPerson(
 }
 
 /**
- * The roles `actor` may give people in Master data: the Admin any active role but Admin; anyone
- * else who manages master data only active roles that don't run the workflow or the master data
- * (isPowerful). Nobody can make another Admin.
+ * The roles `actor` may give people in Master data: an Admin any active role, the Admin role
+ * included; anyone else who manages master data only active roles that don't run the workflow or
+ * the master data (isPowerful), so never the Admin role.
  */
 export function assignableRoles(
   actor: Pick<User, 'role' | 'permissions' | 'active'>,
   roles: readonly Role[],
   matrix: RolePermissions,
 ): Role[] {
-  const usable = roles.filter((role) => role.active && role.id !== ADMIN_ROLE);
+  const usable = roles.filter((role) => role.active);
   if (actor.role === ADMIN_ROLE) return usable;
   if (!hasPermission(actor, 'masterData.manage')) return [];
-  return usable.filter((role) => !isPowerful(role.id, matrix));
+  return usable.filter((role) => role.id !== ADMIN_ROLE && !isPowerful(role.id, matrix));
 }
 
 /** A role's name in a language (nameAr falls back to name). */

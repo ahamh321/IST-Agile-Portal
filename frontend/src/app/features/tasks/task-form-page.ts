@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { takesNewWork } from '../../core/project-status';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -191,7 +192,7 @@ export class TaskFormPage implements HasUnsavedChanges {
 
   /**
    * Who an Admin's new task can go to: the chosen project's team, engineers or (for a trip) Tech
-   * Support; the Admin account may also pick people from outside it. Nobody until a project is
+   * Support; Admins may also pick people from outside it. Nobody until a project is
    * chosen.
    */
   protected readonly engineerChoices = computed<AssigneeChoices>(() => {
@@ -207,7 +208,7 @@ export class TaskFormPage implements HasUnsavedChanges {
     const client = this.chosenClient();
     return this.store
       .projects()
-      .filter((project) => project.active || project.id === current)
+      .filter((project) => takesNewWork(project) || project.id === current)
       .filter((project) => client === '' || project.clientId === client)
       .sort((a, b) => a.name.localeCompare(b.name));
   });

@@ -318,4 +318,27 @@ public sealed class SharedTaskTests(PortalApiFactory api)
             PortalApiFactory.ScalarAsync($"UPDATE dbo.Tasks SET Status = 'in-progress' WHERE Id = '{second}'; SELECT 1"));
         Assert.Equal(2601, error.Number);
     }
+
+    [Fact]
+    public async Task Simultaneous_starts_for_one_person_are_refused_cleanly_not_with_a_server_error()
+    {
+        // Found by the audit's concurrency test: confirming several tasks at the same moment let two requests
+        // pass the "already busy" check together, and the loser hit UX_PeopleInProgress as a 500.
+        var admin = await api.SignedInAs(Admin);
+        var a = await NewPersonAsync(admin, "shared.a7@ist.example");
+        var manager = await api.SignedInAs(Manager);
+        var project = await NewProjectAsync(admin, "SharedRace", a.Id);
+        var ids = new List<string>();
+        for (var i = 0; i < 6; i++) ids.Add(await CreateAsync(manager, project, a.Id));
+
+        var answers = await Task.WhenAll(ids.Select(id => a.Browser.PostAsync($"/api/tasks/{id}/confirm", null)));
+        foreach (var answer in answers)
+        {
+            if (answer.IsSuccessStatusCode) continue;
+            Assert.Equal("stale-data", await answer.ErrorCode(HttpStatusCode.Conflict));
+        }
+        Assert.Contains(answers, answer => answer.IsSuccessStatusCode);
+        Assert.Equal(1, await PortalApiFactory.ScalarAsync(
+            $"SELECT COUNT(*) FROM dbo.TaskAssignees x JOIN dbo.Tasks t ON t.Id = x.TaskId WHERE x.UserId = '{a.Id}' AND t.Status = 'in-progress'"));
+    }
 }

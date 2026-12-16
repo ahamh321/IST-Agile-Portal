@@ -244,6 +244,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
             e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.ManagementLevelId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.SupportLevelId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.CompletedById).OnDelete(DeleteBehavior.SetNull);
         });
         model.Entity<ProjectPhaseLink>(e =>
         {

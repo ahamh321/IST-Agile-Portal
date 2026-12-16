@@ -191,6 +191,22 @@ export const EN = {
       notFound: 'Project was not found.',
       overview: 'Project overview & delivery info',
       editInfo: 'Edit project details',
+      completeAction: 'Mark as complete',
+      reopenAction: 'Reopen',
+      deleteAction: 'Delete project',
+      completedBadge: 'Completed {date}',
+      completedBy: 'Marked complete by {name} on {date}.',
+      completed: 'The project is marked as complete.',
+      reopened: 'The project is open again.',
+      deleteBlocked:
+        'This project has history (tasks, requirements, delays or daily updates), so it can’t be deleted. Mark it as complete instead.',
+      completeDialog: {
+        title: 'Mark {name} as complete?',
+        description:
+          'It takes no new tasks until it’s reopened. Its tasks, team and history stay as they are.',
+        confirm: 'Mark as complete',
+        working: 'Saving…',
+      },
       saveInfo: 'Save details',
       saved: 'Project details saved.',
       requirementsLink: 'Project requirements',
@@ -414,6 +430,7 @@ export const EN = {
       watchers: 'Watchers',
       startDate: 'Start',
       endDate: 'End',
+      completedOn: 'Completed on',
       goal: 'Goal',
       taskCount: 'Tasks',
       points: 'Story points',
@@ -581,7 +598,7 @@ export const EN = {
   masterData: {
     title: 'Master data',
     intro:
-      'The lists and defaults the whole portal uses. Only the task statuses are fixed, because the workflow is built on them. Roles and what each one may do are set by the Admin.',
+      'The lists and defaults the whole portal uses. Only the task statuses are fixed, because the workflow is built on them. Roles and what each one may do are set by the Admins.',
     tabsLabel: 'Master data',
     tabs: {
       roles: 'Roles & permissions',
@@ -603,6 +620,7 @@ export const EN = {
     you: 'You',
     inactive: 'Inactive',
     archived: 'Archived',
+    completed: 'Completed',
     taskCount: {
       one: '{count} task',
       other: '{count} tasks',
@@ -627,7 +645,7 @@ export const EN = {
       passwordReset:
         'New temporary password for {name}: {password} — please pass it on. They choose their own when they next sign in.',
       intro:
-        'Everyone who can sign in. People with tasks can’t be deleted, but they can be deactivated. Only the Admin adds or changes Managers.',
+        'Everyone who can sign in. People with tasks can’t be deleted, but they can be deactivated. Only Admins add or change Managers and Admins.',
       add: 'Add person',
       added: '{name} was added. Their password is 123456.',
       addTitle: 'Add a person',
@@ -650,9 +668,10 @@ export const EN = {
       ownAccount: 'This is your account: it stays active and keeps its role.',
       cantDelete: 'People with tasks can’t be deleted. Deactivate them instead.',
       cantDeleteSelf: 'You can’t delete your own account.',
-      adminKept: 'The Admin account can’t be deleted: it’s the one to fall back on.',
-      adminOnly: 'Only the Admin changes this account.',
-      managersAdminOnly: 'Only the Admin changes people whose role manages tasks or master data.',
+      adminKept:
+        'The original Admin account is the one to fall back on: it stays an active Admin and can’t be deleted.',
+      adminOnly: 'Only Admins change Admin accounts.',
+      managersAdminOnly: 'Only Admins change people whose role manages tasks or master data.',
       projects: 'Projects',
       noProjects: 'Not on any project’s team yet.',
       projectsHint:
@@ -786,7 +805,7 @@ export const EN = {
       title: 'Roles',
       intro:
         'The roles people can have. Add any role you need, then tick what it may open and do in the table below. A new role starts with nothing ticked.',
-      readOnly: 'Only the Admin adds, changes or deletes roles.',
+      readOnly: 'Only Admins add, change or delete roles.',
       add: 'Add role',
       addTitle: 'Add a role',
       editTitle: 'Edit role',
@@ -1101,13 +1120,13 @@ export const EN = {
       other: '{name} · {count} active tasks',
     },
     teamEngineers: '{project} team',
-    otherEngineers: 'Not on the team (Admin only)',
+    otherEngineers: 'Not on the team (Admins only)',
     noTeamEngineers: '{project} has no engineers on its team yet.',
     noTeamTechSupport: '{project} has no Tech Support on its team yet.',
     noOtherTeamEngineers: 'Nobody else is on {project}’s team.',
     addEngineers: 'Add people to its team in Master data',
     adminBypass:
-      'Managers can choose only the project’s team. As the Admin, you can also choose someone from outside it.',
+      'Managers can choose only the project’s team. As an Admin, you can also choose someone from outside it.',
     approveDialog: {
       title: 'Approve and assign',
       description:
@@ -1544,9 +1563,9 @@ export const EN = {
   permissions: {
     intro:
       'Which role may open each page and use each feature. Every page, button and the API follow this table.',
-    readOnly: 'Only the Admin changes this table.',
+    readOnly: 'Only Admins change this table.',
     permission: 'Permission',
-    locked: 'Fixed, so nobody can lock out the Admin.',
+    locked: 'Fixed, so nobody can lock out the Admins.',
     save: 'Save permissions',
     reset: 'Undo changes',
     saved: 'Permissions saved. They apply right away.',
@@ -1671,7 +1690,7 @@ export const EN = {
         resetPassword: 'Give someone a temporary password.',
       },
       rbac: {
-        manage: 'Change this table. The Admin account’s alone.',
+        manage: 'Change this table. Admins only.',
       },
     },
   },
@@ -1718,7 +1737,7 @@ export const EN = {
     history: 'Change history',
     historyEmpty: 'No changes yet.',
     historyEntry: '{actor} changed “{permission}” from {from} to {to}',
-    fixed: 'The Admin account’s access is fixed.',
+    fixed: 'An Admin’s access is fixed.',
   },
   subtasks: {
     title: 'Subtasks',
@@ -1797,7 +1816,7 @@ export const EN = {
   errors: {
     'permission-invalid': 'That permission doesn’t exist. Reload the page and try again.',
     'override-not-allowed':
-      'This permission can’t be set for this person individually: the Admin account and the Admin-only permissions are fixed.',
+      'This permission can’t be set for this person individually: Admins and the Admin-only permissions are fixed.',
     'sign-in-required': 'Please sign in again.',
     'invalid-credentials': 'Wrong email or password.',
     'account-inactive': 'This account has been deactivated. Please contact a Manager.',
@@ -1805,22 +1824,32 @@ export const EN = {
     'name-required': 'Please enter a name.',
     'email-invalid': 'Please enter a valid email address.',
     'email-taken': 'Someone already uses that email.',
-    'role-not-allowed': 'That role can’t be given here: there is only one Admin account.',
+    'role-not-allowed': 'Only Admins can make someone an Admin.',
     'user-not-found': 'That person was not found.',
     'own-account':
       'You can’t deactivate or delete your own account, or change its role or permissions.',
-    'admin-account':
-      'Only the Admin changes the Admin account, and it can’t be deactivated or deleted.',
+    'admin-account': 'Only Admins change Admin accounts.',
+    'original-admin-fixed':
+      'The original Admin account always stays an active Admin: it can’t be deactivated, deleted or given another role.',
     'managers-admin-only':
-      'Only the Admin can give a role that manages tasks or master data, or change the people who have one.',
+      'Only Admins can give a role that manages tasks or master data, or change the people who have one.',
     'role-locked': 'The role can’t change once the person has tasks.',
     'role-fixed': 'The Admin role is fixed: it can’t be changed or deleted.',
     'user-has-active-tasks': '{name} still has active tasks. Please reassign them first.',
     'user-in-use': 'People with tasks can’t be deleted. Deactivate them instead.',
     'project-not-found': 'That project was not found.',
     'project-exists': 'There is already a project called {name}.',
-    'project-in-use': 'Tasks use this project, so it can’t be deleted. Archive it instead.',
+    'project-in-use':
+      'Tasks use this project, so it can’t be deleted. Mark it as complete or archive it instead.',
     'project-archived': 'This project is archived. Please choose another one.',
+    'project-completed':
+      'This project is completed. Please choose another one, or reopen it first.',
+    'project-has-open-tasks':
+      'This project still has open tasks ({count}). Please finish or reject them first.',
+    'project-has-open-subprojects':
+      'This project still has open subprojects ({count}). Please mark them as complete first.',
+    'restore-project-completed':
+      'This task’s project was marked complete meanwhile, so the task can’t be brought back. Please reopen the project first.',
     'client-exists': 'There is already a main client called {name}.',
     'client-in-use': 'Projects use this main client, so it can’t be deleted. Archive it instead.',
     'client-archived': 'This main client is archived. Please choose another one.',
@@ -1935,7 +1964,7 @@ export const EN = {
     'daily-update-future': 'A daily update can’t be for a day that hasn’t come yet.',
     'daily-update-person-invalid':
       'Daily updates can only be written for active Tech Support members and engineers.',
-    'permission-denied': 'Your role doesn’t allow this. Please ask the Admin.',
+    'permission-denied': 'Your role doesn’t allow this. Please ask an Admin.',
     'job-title-invalid': 'Not a valid job title. Use 2 to 80 characters, including letters.',
     'phone-invalid': 'Please enter a phone number (digits, spaces, +, - and brackets).',
     'client-email-invalid': "Please enter the client's email, like name@company.com.",
