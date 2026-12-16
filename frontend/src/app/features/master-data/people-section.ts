@@ -150,6 +150,10 @@ export class PeopleSection {
   protected readonly error = signal<string | null>(null);
   /** What the last change did, shown above the list. */
   protected readonly message = signal<string | null>(null);
+  /** The temporary password just given, shown once in its own popup to pass on. */
+  protected readonly reset = signal<{ name: string; password: string } | null>(null);
+  protected readonly resetOpen = signal(false);
+  protected readonly copied = signal(false);
 
   /** Your own account keeps its role, and the original Admin account is always an Admin. */
   protected readonly fixedRole = computed(() => {
@@ -320,10 +324,27 @@ export class PeopleSection {
     return this.run(async () => {
       const password = await this.store.resetPassword(row.user.id);
       this.dialogOpen.set(false);
-      this.message.set(
-        this.t('masterData.people.passwordReset', { name: row.user.name, password }),
-      );
+      this.reset.set({ name: row.user.name, password });
+      this.copied.set(false);
+      this.resetOpen.set(true);
     });
+  }
+
+  /** Copies the temporary password; where the clipboard is refused, it can still be selected. */
+  protected async copyPassword(): Promise<void> {
+    const reset = this.reset();
+    if (!reset) return;
+    try {
+      await navigator.clipboard.writeText(reset.password);
+      this.copied.set(true);
+    } catch {
+      this.copied.set(false);
+    }
+  }
+
+  protected closeReset(): void {
+    this.resetOpen.set(false);
+    this.reset.set(null);
   }
 
   protected askToDelete(): void {

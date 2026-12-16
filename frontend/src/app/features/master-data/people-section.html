@@ -396,6 +396,39 @@
   </app-modal>
 }
 
+@if (resetOpen() && reset(); as given) {
+  <app-modal
+    [heading]="t('masterData.people.passwordReset.title', { name: given.name })"
+    [(open)]="resetOpen"
+  >
+    <p class="field-label">{{ t('masterData.people.passwordReset.label') }}</p>
+    <div class="mt-1 flex flex-wrap items-center gap-3">
+      <output
+        class="rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 font-mono text-2xl font-semibold tracking-wider text-slate-900 select-all dark:border-slate-600 dark:bg-night-inset dark:text-slate-100"
+        dir="ltr"
+        lang="en"
+        data-temporary-password
+        >{{ given.password }}</output
+      >
+      <button type="button" class="btn-secondary" (click)="copyPassword()">
+        {{
+          copied()
+            ? t('masterData.people.passwordReset.copied')
+            : t('masterData.people.passwordReset.copy')
+        }}
+      </button>
+    </div>
+    <p class="field-hint mt-3">
+      {{ t('masterData.people.passwordReset.note', { name: given.name }) }}
+    </p>
+    <div class="form-actions">
+      <button type="button" class="btn-primary" (click)="closeReset()">
+        {{ t('masterData.people.passwordReset.done') }}
+      </button>
+    </div>
+  </app-modal>
+}
+
 @if (deleteOpen()) {
   <app-modal
     [heading]="t('masterData.deleteDialog.title', { name: editing()?.user?.name ?? '' })"

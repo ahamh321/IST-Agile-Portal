@@ -271,6 +271,32 @@ describe('MasterDataPage', () => {
     expect(store.activeUsers().some((user) => user.id === leaving.id)).toBe(false);
   });
 
+  it('shows a reset password once, in its own popup, with a Copy button', async () => {
+    const { root, settle, click } = await render('people');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    try {
+      await click(editButton(root, 'Karim Ehab'));
+      await click(findButton(root, 'Reset password'));
+      await settle(() => expect(root.textContent).toContain('Password reset for Karim Ehab'));
+
+      const shown = root.querySelector('[data-temporary-password]')?.textContent?.trim() ?? '';
+      expect(shown).toMatch(/^[A-Za-z][A-Za-z0-9]{10}[2-9]$/);
+      expect(root.textContent).toContain('It’s shown only this once');
+
+      await click(findButton(root, 'Copy'));
+      await settle(() => expect(findButton(root, 'Copied')).toBeTruthy());
+      expect(writeText).toHaveBeenCalledWith(shown);
+
+      await click(findButton(root, 'Done'));
+      expect(root.querySelector('[data-temporary-password]')).toBeNull();
+    } finally {
+      vi.restoreAllMocks();
+      delete (navigator as { clipboard?: unknown }).clipboard;
+    }
+  });
+
   it('keeps your own account active, in its role', async () => {
     const { root, click } = await render('people');
     await click(editButton(root, 'Islam Tarek'));

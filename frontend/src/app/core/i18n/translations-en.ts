@@ -642,8 +642,14 @@ export const EN = {
       resetPassword: 'Reset password',
       confirmReset:
         'Give {name} a new temporary password? Their current password stops working at once.',
-      passwordReset:
-        'New temporary password for {name}: {password} — please pass it on. They choose their own when they next sign in.',
+      passwordReset: {
+        title: 'Password reset for {name}',
+        label: 'Temporary password',
+        copy: 'Copy',
+        copied: 'Copied',
+        note: 'Give it to {name}. It’s shown only this once; they’ll choose their own password when they sign in.',
+        done: 'Done',
+      },
       intro:
         'Everyone who can sign in. People with tasks can’t be deleted, but they can be deactivated. Only Admins add or change Managers and Admins.',
       add: 'Add person',
