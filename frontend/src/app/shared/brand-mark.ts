@@ -4,7 +4,7 @@ const PRIMARY_LOGO_SRC = '/assets/aistudio/Gemini_Generated_Image_iel5ptiel5ptie
 const FALLBACK_LOGO_SRC = '/assets/ist-logo-fallback.svg';
 
 /**
- * Official "INFO SYS TECH SOFTWARE SOLUTIONS" / "ist" brand emblem + IST-Agile-Portal wordmark.
+ * Official "INFO SYS TECH SOFTWARE SOLUTIONS" / "ist" brand emblem + IST-Projects wordmark.
  * Renders on a clean high-contrast light backing with generous padding and `object-contain` so the
  * brushed metallic outer ring and orange core remain crisp and unclipped in both Light & Dark modes.
  */
@@ -29,7 +29,7 @@ const FALLBACK_LOGO_SRC = '/assets/ist-logo-fallback.svg';
           <span
             class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
             lang="en"
-            >IST-Agile-Portal</span
+            >IST-Projects</span
           >
           <span
             class="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase dark:text-slate-400"
@@ -60,7 +60,7 @@ const FALLBACK_LOGO_SRC = '/assets/ist-logo-fallback.svg';
           <span
             class="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100"
             lang="en"
-            >IST-Agile-Portal</span
+            >IST-Projects</span
           >
           <span
             class="hidden text-[10px] font-medium tracking-wider text-slate-500 uppercase sm:block dark:text-slate-400"

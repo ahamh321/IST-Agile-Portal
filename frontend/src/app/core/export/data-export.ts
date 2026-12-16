@@ -624,12 +624,12 @@ export class DataExport {
   }
 }
 
-/** "IST-Agile-Portal-2026-11-09-1430.xlsx": the local date and time of the export. */
+/** "IST-Projects-2026-11-09-1430.xlsx": the local date and time of the export. */
 export function exportFileName(now: Date): string {
   const time = [now.getHours(), now.getMinutes()]
     .map((part) => String(part).padStart(2, '0'))
     .join('');
-  return `IST-Agile-Portal-${toDateKey(now)}-${time}.xlsx`;
+  return `IST-Projects-${toDateKey(now)}-${time}.xlsx`;
 }
 
 /** Minutes as hours, to the minute: 95 → 1.5833… (Excel shows 1.58). */

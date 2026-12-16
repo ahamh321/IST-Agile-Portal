@@ -12,7 +12,7 @@ describe('BrandMark', () => {
   it('shows the logo and the name', async () => {
     const { root } = await render();
     expect(root.querySelector('img')?.getAttribute('alt')).toContain('IST logo');
-    expect(root.textContent).toContain('IST-Agile-Portal');
+    expect(root.textContent).toContain('IST-Projects');
   });
 
   it('shows the name on phones too by default', async () => {
@@ -31,7 +31,7 @@ describe('BrandMark', () => {
     )!;
     expect(name.classList).toContain('hidden');
     expect(name.classList).toContain('sm:flex');
-    expect(name.textContent).toContain('IST-Agile-Portal');
+    expect(name.textContent).toContain('IST-Projects');
   });
 
   it('switches to the fallback logo if the picture fails to load', async () => {

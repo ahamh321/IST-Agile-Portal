@@ -5,11 +5,11 @@
  */
 export const EN = {
   app: {
-    name: 'IST Agile Portal',
-    shortName: 'Agile Portal',
+    name: 'IST-Projects',
+    shortName: 'IST-Projects',
     prototype: 'Prototype · demo data',
     prototypePublished: 'Prototype',
-    home: 'IST Agile Portal home',
+    home: 'IST-Projects home',
   },
   language: {
     // Note: never name a key `other` outside plural entries; that is how plurals are recognized.

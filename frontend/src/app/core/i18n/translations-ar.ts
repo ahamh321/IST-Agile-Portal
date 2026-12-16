@@ -9,11 +9,11 @@ import { Translations } from './translations-en';
  */
 export const AR: Translations = {
   app: {
-    name: 'بوابة IST Agile',
-    shortName: 'بوابة Agile',
+    name: 'IST-Projects',
+    shortName: 'IST-Projects',
     prototype: 'نموذج أولي · بيانات تجريبية',
     prototypePublished: 'نموذج أولي',
-    home: 'الصفحة الرئيسية لبوابة IST Agile',
+    home: 'الصفحة الرئيسية لـ IST-Projects',
   },
   language: {
     otherName: 'English',

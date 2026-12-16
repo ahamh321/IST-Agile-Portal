@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-IST Agile Portal is an internal task-approval app for IST. The repository has three folders:
+IST Agile Portal is an internal task-approval app for IST, shown to users as **IST-Projects** (`app.name` in both translation files, the wordmark in `shared/brand-mark.ts`, `index.html`'s title). The repository has three folders:
 
 - `frontend/`: the Angular 22 app (Tailwind CSS 4, Vitest, TypeScript 6). It still runs on its mock API with demo data; all data access goes through one swappable seam (see Architecture). **Every frontend path in this file (`src/...`, `public/...`, `angular.json`) is relative to `frontend/`, and npm commands run there.**
 - `database/`: the SQL Server database (see "Database").
@@ -122,7 +122,7 @@ The workflow rules live in `src/app/core/task-workflow.ts`:
   - open tasks per project;
   - the people who can sign in, with a link to Master data;
   - an "Export to Excel" button (see "Excel export").
-- **Excel export:** the dashboard's button downloads all the data as one `.xlsx` file, for the Managers to analyze later: `IST-Agile-Portal-<yyyy-mm-dd>-<HHmm>.xlsx`.
+- **Excel export:** the dashboard's button downloads all the data as one `.xlsx` file, for the Managers to analyze later: `IST-Projects-<yyyy-mm-dd>-<HHmm>.xlsx`.
   - Sheets: Tasks, Activity, People, Projects (with their teams: Tech Support, Engineers, and "Other team members" with their role), Products, Main clients, Task types, Priorities, Sprints and Daily updates.
   - Tasks has one row per task, with the names written out. That includes the project, product and main client, and who created it and has it (every person on it, joined with `dataExport.separator`).
   - Tasks also has when the task was created, approved, confirmed and done (from the activity), and the due date and time. Then the place, "Overdue", the estimate and hours worked, any open request, the open questions, the follow-up's original, the rejection reason, the last activity and the description.

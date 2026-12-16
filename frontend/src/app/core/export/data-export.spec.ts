@@ -344,7 +344,7 @@ describe('DataExport', () => {
 
     const saved = await captureDownload(() => exporter.download(new Date(2026, 10, 9, 14, 30)));
 
-    expect(saved.name).toBe('IST-Agile-Portal-2026-11-09-1430.xlsx');
+    expect(saved.name).toBe('IST-Projects-2026-11-09-1430.xlsx');
     expect(saved.type).toBe(XLSX_MIME_TYPE);
     expect(saved.files.get('docProps/core.xml')).toContain('<dc:creator>Islam Tarek</dc:creator>');
     const workbook = xmlPart(saved.files, 'xl/workbook.xml');
@@ -368,8 +368,6 @@ describe('DataExport', () => {
   });
 
   it('names the file after the local date and time', () => {
-    expect(exportFileName(new Date(2026, 0, 5, 9, 7))).toBe(
-      'IST-Agile-Portal-2026-01-05-0907.xlsx',
-    );
+    expect(exportFileName(new Date(2026, 0, 5, 9, 7))).toBe('IST-Projects-2026-01-05-0907.xlsx');
   });
 });
