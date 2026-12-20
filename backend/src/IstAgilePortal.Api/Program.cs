@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Threading.RateLimiting;
 using IstAgilePortal.Api.Controllers;
 using IstAgilePortal.Api.Data;
+using IstAgilePortal.Api.Email;
 using IstAgilePortal.Api.Infrastructure;
 using IstAgilePortal.Api.Security;
 using IstAgilePortal.Api.Workflow;
@@ -27,6 +28,15 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<SessionStore>();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<DataScope>();
+
+// Emails (Email/): queued with the change that causes them, sent by a background job. Off unless
+// the settings say how to send (appsettings.json "Email").
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.Section));
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<IEmailSender>(EmailSenders.Create);
+builder.Services.AddScoped<EmailQueue>();
+builder.Services.AddScoped<EmailJobs>();
+builder.Services.AddHostedService<EmailWorker>();
 
 builder.Services
     .AddAuthentication(SessionAuthenticationHandler.SchemeName)
@@ -72,9 +82,27 @@ builder.Services.AddRateLimiter(limiter =>
 
 var app = builder.Build();
 
+// The published site runs the API as the IIS application at /api: IIS hands that over as the
+// PathBase and passes only the rest (/tasks) as the path. The routes say "api/" themselves, so it
+// goes back in front before anything reads the path. Locally there is no PathBase: no change.
+app.Use((context, next) =>
+{
+    if (context.Request.PathBase.HasValue)
+    {
+        context.Request.Path = context.Request.PathBase.Add(context.Request.Path);
+        context.Request.PathBase = PathString.Empty;
+    }
+    return next();
+});
+// Routing comes after that, where it would otherwise be added by itself (the pipeline's start).
+app.UseRouting();
+
 // The testing shortcuts sign people in without a password: never outside the local copy.
 if (app.Configuration.GetValue<bool>("Portal:DemoMode") && !app.Environment.IsDevelopment())
     throw new InvalidOperationException("Portal:DemoMode is only for the Development environment.");
+// Email settings that don't add up leave email off, and say why in the log (the site still runs).
+if (app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<EmailOptions>>().Value.Problem() is { } emailProblem)
+    app.Logger.LogError("Email is off: {Problem}", emailProblem);
 
 app.Use((context, next) =>
 {

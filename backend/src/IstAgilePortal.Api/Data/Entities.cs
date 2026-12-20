@@ -327,6 +327,31 @@ public sealed class TaskAssignee
     public DateTime AddedAt { get; set; }
     public required string AddedById { get; set; }
     public DateTime? ConfirmedAt { get; set; }
+    /// <summary>When their next email reminder is due while they haven't confirmed (null: none).</summary>
+    public DateTime? NextReminderAt { get; set; }
+    /// <summary>0 nothing sent yet, 1 reminded, 2 the Manager alerted (Email/EmailJobs.cs).</summary>
+    public byte ReminderStage { get; set; }
+}
+
+/// <summary>An email waiting to be sent, or sent (table EmailOutbox; see Email/).</summary>
+public sealed class OutboxEmail
+{
+    public long Id { get; set; }
+    public required string Kind { get; set; }
+    public required string ToUserId { get; set; }
+    public required string ToEmail { get; set; }
+    public required string Subject { get; set; }
+    public required string BodyHtml { get; set; }
+    public required string BodyText { get; set; }
+    public string? TaskId { get; set; }
+    public string? ProjectId { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime NextAttemptAt { get; set; }
+    public int Attempts { get; set; }
+    public DateTime? ClaimedUntil { get; set; }
+    public DateTime? SentAt { get; set; }
+    public DateTime? FailedAt { get; set; }
+    public string? LastError { get; set; }
 }
 
 public sealed class TaskWorkRequest

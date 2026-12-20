@@ -43,6 +43,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
     public DbSet<TaskActivity> TaskActivities => Set<TaskActivity>();
     public DbSet<ActivityMention> ActivityMentions => Set<ActivityMention>();
     public DbSet<TaskAssignee> TaskAssignees => Set<TaskAssignee>();
+    public DbSet<OutboxEmail> EmailOutbox => Set<OutboxEmail>();
     public DbSet<ActivityAssignee> ActivityAssignees => Set<ActivityAssignee>();
     public DbSet<Sop> Sops => Set<Sop>();
     public DbSet<SopStep> SopSteps => Set<SopStep>();
@@ -312,6 +313,11 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
             e.HasKey(x => new { x.TaskId, x.UserId });
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.AddedById).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<OutboxEmail>(e =>
+        {
+            e.ToTable("EmailOutbox");
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.ToUserId).OnDelete(DeleteBehavior.Cascade);
         });
         model.Entity<TaskWorkRequest>(e =>
         {

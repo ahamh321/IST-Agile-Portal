@@ -383,9 +383,16 @@ CREATE TABLE dbo.TaskAssignees (
   AddedAt      DATETIME2(3) NOT NULL,
   AddedById    VARCHAR(64)  NOT NULL CONSTRAINT FK_TaskAssignees_AddedBy REFERENCES dbo.Users (Id),
   ConfirmedAt  DATETIME2(3) NULL,
+  /* Email reminders while they haven't confirmed: when the next one is due (NULL: none), and how
+     far they've gone (0 nothing sent yet, 1 reminded, 2 the Manager alerted). */
+  NextReminderAt DATETIME2(3) NULL,
+  ReminderStage  TINYINT NOT NULL CONSTRAINT DF_TaskAssignees_ReminderStage DEFAULT 0
+    CONSTRAINT CK_TaskAssignees_ReminderStage CHECK (ReminderStage BETWEEN 0 AND 2),
   CONSTRAINT PK_TaskAssignees PRIMARY KEY (TaskId, UserId)
 );
 CREATE INDEX IX_TaskAssignees_UserId ON dbo.TaskAssignees (UserId) INCLUDE (ConfirmedAt);
+/* Only the reminders still to come: the background job looks up the due ones directly. */
+CREATE INDEX IX_TaskAssignees_NextReminder ON dbo.TaskAssignees (NextReminderAt) WHERE NextReminderAt IS NOT NULL;
 GO
 
 /* At most one task in progress per person, counting everyone on a shared task: an indexed view
@@ -637,6 +644,35 @@ CREATE TABLE dbo.Notifications (
     'team-daily-update', 'task-removed'))
 );
 CREATE INDEX IX_Notifications_User ON dbo.Notifications (UserId, At DESC) INCLUDE (ReadAt);
+
+/* Emails waiting to be sent, and those sent (kept for KeepDays, then deleted). Each one is saved
+   with the change that caused it, then sent by the API's background job; a failed one is tried
+   again later, and given up (FailedAt) after a few tries. ClaimedUntil keeps two copies of the
+   API from sending the same email. TaskId and ProjectId say what it was about (no foreign keys:
+   the email outlives what it was about). */
+CREATE TABLE dbo.EmailOutbox (
+  Id             BIGINT IDENTITY(1, 1) NOT NULL CONSTRAINT PK_EmailOutbox PRIMARY KEY,
+  Kind           VARCHAR(20)    NOT NULL CONSTRAINT CK_EmailOutbox_Kind CHECK (Kind IN (
+    'task-assigned', 'task-reminder', 'manager-alert', 'task-thanks', 'project-thanks')),
+  ToUserId       VARCHAR(64)    NOT NULL CONSTRAINT FK_EmailOutbox_Users REFERENCES dbo.Users (Id) ON DELETE CASCADE,
+  ToEmail        NVARCHAR(254)  NOT NULL,
+  Subject        NVARCHAR(300)  NOT NULL,
+  BodyHtml       NVARCHAR(MAX)  NOT NULL,
+  BodyText       NVARCHAR(MAX)  NOT NULL,
+  TaskId         VARCHAR(20)    NULL,
+  ProjectId      VARCHAR(64)    NULL,
+  CreatedAt      DATETIME2(3)   NOT NULL,
+  NextAttemptAt  DATETIME2(3)   NOT NULL,
+  Attempts       INT            NOT NULL CONSTRAINT DF_EmailOutbox_Attempts DEFAULT 0,
+  ClaimedUntil   DATETIME2(3)   NULL,
+  SentAt         DATETIME2(3)   NULL,
+  FailedAt       DATETIME2(3)   NULL,
+  LastError      NVARCHAR(500)  NULL,
+  CONSTRAINT CK_EmailOutbox_Outcome CHECK (SentAt IS NULL OR FailedAt IS NULL)
+);
+/* Only the emails still to send. */
+CREATE INDEX IX_EmailOutbox_Due ON dbo.EmailOutbox (NextAttemptAt) WHERE SentAt IS NULL AND FailedAt IS NULL;
+CREATE INDEX IX_EmailOutbox_CreatedAt ON dbo.EmailOutbox (CreatedAt);
 
 COMMIT TRANSACTION;
 GO

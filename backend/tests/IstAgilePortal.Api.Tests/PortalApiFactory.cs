@@ -31,6 +31,9 @@ public class PortalApiFactory : WebApplicationFactory<Program>
 
     public string Connection => ConnectionFor(database);
 
+    /// <summary>Where the tests' emails are written (Email:Mode Folder).</summary>
+    public static readonly string EmailFolder = Path.Combine(AppContext.BaseDirectory, "emails");
+
     private static string ConnectionFor(string name) =>
         $"Server={SqlServer};Database={name};Integrated Security=True;TrustServerCertificate=True;Encrypt=True";
 
@@ -41,6 +44,11 @@ public class PortalApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Sessions:SecureCookie", "false");
         // Every test signs in from the same address; SecurityTests checks the limit itself.
         builder.UseSetting("Security:SignInPermitPerMinute", "100000");
+        // Emails are written to a folder beside the test build, and the tests run the job themselves.
+        builder.UseSetting("Email:Mode", "Folder");
+        builder.UseSetting("Email:Folder", EmailFolder);
+        builder.UseSetting("Email:SiteUrl", "http://localhost");
+        builder.UseSetting("Email:WorkerEnabled", "false");
     }
 
     /// <summary>A browser: keeps its cookies, and sends the X-IST-Client header with every request.</summary>

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using IstAgilePortal.Api.Contracts;
 using IstAgilePortal.Api.Data;
+using IstAgilePortal.Api.Email;
 using IstAgilePortal.Api.Infrastructure;
 using IstAgilePortal.Api.Security;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ public sealed record TaskChangeDto(TaskDto Task, IReadOnlyList<TaskActivityDto> 
 /// action against the workflow, the teams, the timeline entries and their notifications. The
 /// backend's TaskAccess + TaskJournal + Notifier (frontend/src/app/core/data/mock/).
 /// </summary>
-public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, PortalTime time)
+public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, PortalTime time, EmailQueue emails)
 {
     private List<User>? users;
     private Dictionary<string, TaskType>? types;
@@ -196,7 +197,7 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
     public static string Fields(IEnumerable<string> names) => JsonSerializer.Serialize(names);
 
     /// <summary>
-    /// Saves the entries with their notifications, in one save: the frontend's TaskJournal.commit.
+    /// Saves the entries with their notifications (and emails), in one save: the frontend's TaskJournal.commit.
     /// </summary>
     public async Task<TaskChangeDto> CommitAsync(TaskItem task, IReadOnlyList<TaskActivity> added, IReadOnlyList<TaskItem>? others = null)
     {
@@ -216,7 +217,10 @@ public sealed class TaskWorkspace(PortalDbContext db, CurrentUser current, Porta
             }
             var mentions = entry.Mentions.Select(m => m.UserId).ToList();
             var team = await TeamAsync(subject.ProjectId);
-            await NotifyAsync(NotificationRules.For(entry, subject, everyone, mentions, questionAuthor, team), "task", subject.Id, subject.Title, entry.ActorId);
+            var drafts = NotificationRules.For(entry, subject, everyone, mentions, questionAuthor, team);
+            await NotifyAsync(drafts, "task", subject.Id, subject.Title, entry.ActorId);
+            // The emails go with the same save: someone given the task, or a task done.
+            await emails.TaskEventAsync(entry, subject, drafts, everyone);
         }
         await db.SaveChangesAsync();
         return await ChangeAsync(task, added, others);

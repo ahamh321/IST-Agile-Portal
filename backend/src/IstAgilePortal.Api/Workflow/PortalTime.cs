@@ -37,6 +37,9 @@ public sealed class PortalTime(TimeProvider clock, IOptions<PortalOptions> optio
 
     public DateTime LocalNow => TimeZoneInfo.ConvertTimeFromUtc(UtcNow, zone);
 
+    /// <summary>A UTC time as the office's clock shows it.</summary>
+    public DateTime ToLocal(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone);
+
     /// <summary>Today in the office (the frontend's todayKey()).</summary>
     public DateOnly Today => DateOnly.FromDateTime(LocalNow);
 
@@ -60,6 +63,31 @@ public sealed class PortalTime(TimeProvider clock, IOptions<PortalOptions> optio
             if (close > open) total += close - open;
         }
         return total.TotalMinutes;
+    }
+
+    /// <summary>
+    /// The UTC time <paramref name="minutes"/> working minutes after <paramref name="fromUtc"/>:
+    /// counting only working days and hours, the way WorkingMinutesBetween does. A Thursday
+    /// 16:00 plus one working day (8 hours) is the Sunday at 16:00 (1 hour on Thursday, 7 on Sunday). Without a working schedule it's
+    /// plain time.
+    /// </summary>
+    public DateTime AddWorkingMinutes(DateTime fromUtc, double minutes, IReadOnlyCollection<int> days, TimeOnly start, TimeOnly end)
+    {
+        if (end <= start || days.Count == 0) return fromUtc.AddMinutes(minutes);
+        var left = TimeSpan.FromMinutes(minutes);
+        var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(fromUtc, zone));
+        // A year is far more than any reminder needs; it only guards against a loop.
+        for (var i = 0; i < 366; i++, day = day.AddDays(1))
+        {
+            if (!days.Contains((int)day.DayOfWeek)) continue;
+            var open = ToUtc(day.ToDateTime(start));
+            var close = ToUtc(day.ToDateTime(end));
+            if (open < fromUtc) open = fromUtc;
+            if (close <= open) continue;
+            if (close - open >= left) return open + left;
+            left -= close - open;
+        }
+        return fromUtc.AddMinutes(minutes);
     }
 
     private DateTime ToUtc(DateTime local)

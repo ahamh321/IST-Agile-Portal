@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using IstAgilePortal.Api.Contracts;
 using IstAgilePortal.Api.Data;
+using IstAgilePortal.Api.Email;
 using IstAgilePortal.Api.Infrastructure;
 using IstAgilePortal.Api.Security;
 using IstAgilePortal.Api.Workflow;
@@ -72,7 +73,7 @@ public sealed class AccountOptions
 [Authorize]
 public sealed class MasterDataController(
     PortalDbContext db, CurrentUser current, SessionStore sessions, IOptions<AccountOptions> accounts, TimeProvider clock,
-    PortalTime time, DataScope scope)
+    PortalTime time, DataScope scope, EmailQueue emails)
     : ControllerBase
 {
     private const string Manage = PermissionCodes.MasterDataManage;
@@ -658,6 +659,8 @@ public sealed class MasterDataController(
                 throw ApiException.With("project-has-open-subprojects", "count", openSubprojects.ToString());
             project.CompletedAt = Now;
             project.CompletedById = current.Actor.Id;
+            // A thank-you to everyone related to it, saved with the completion.
+            await emails.ProjectCompletedAsync(project, current.Actor);
             await db.SaveChangesAsync();
         }
         return await ProjectDtoAsync(project.Id);

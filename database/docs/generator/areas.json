@@ -19,8 +19,8 @@
   },
   {
     "id": "timeline",
-    "title": "Timeline and notifications",
-    "tables": ["TaskActivities", "ActivityMentions", "ActivityAssignees", "Notifications"],
+    "title": "Timeline, notifications and emails",
+    "tables": ["TaskActivities", "ActivityMentions", "ActivityAssignees", "Notifications", "EmailOutbox"],
     "width": 1500
   },
   {

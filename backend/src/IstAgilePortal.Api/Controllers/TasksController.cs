@@ -416,7 +416,10 @@ public sealed class TasksController(TaskWorkspace work, DataScope scope) : Contr
             task.Status = busy is null ? Statuses.InProgress : Statuses.OnHold;
             task.WorkStartedAt = busy is null ? now : null;
         }
-        task.Assignees.First(a => a.UserId == actor.Id).ConfirmedAt = now;
+        var row = task.Assignees.First(a => a.UserId == actor.Id);
+        row.ConfirmedAt = now;
+        // Received: no reminder email any more.
+        row.NextReminderAt = null;
         task.UpdatedAt = now;
         return await work.CommitAsync(task, [work.Entry(task, "confirmed", actor, e => e.RelatedTaskId = busy?.Id)]);
     }

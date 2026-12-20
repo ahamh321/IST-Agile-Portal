@@ -42,7 +42,7 @@ const TABLES = {
   Sprints: 'Time boxes of work. A filtered unique index allows only one active sprint at a time.',
   Requirements: 'A project\'s requirements, typed in or imported from Excel. Tasks can implement one.',
   Tasks: 'The work. Ids are IST-<number>, numbers come from the TaskNumbers sequence and are never reused. The status follows the workflow (see the task statuses diagram). A deleted task is only marked deleted (DeletedAt), so it can be restored within 10 minutes and history keeps pointing at it. A filtered unique index allows one task in progress per person.',
-  TaskAssignees: 'The people on a task, all equal, in the order they were given (Seq, at most 10). ConfirmedAt is set when each one confirms receiving it. The indexed view PeopleInProgress allows one task in progress per person.',
+  TaskAssignees: 'The people on a task, all equal, in the order they were given (Seq, at most 10). ConfirmedAt is set when each one confirms receiving it. The indexed view PeopleInProgress allows one task in progress per person. NextReminderAt and ReminderStage (0 none sent, 1 reminder sent, 2 Manager alerted) say when the next email about an unconfirmed task is due; the filtered index IX_TaskAssignees_NextReminder finds the due ones.',
   TaskWorkRequests: 'The assignee\'s open request to put a task on hold (with a reason) or resume it, until a Manager decides. At most one per task (the key is TaskId).',
   TaskTags: 'Free labels on a task, in order (at most 10).',
   TaskChecklistItems: 'A task\'s checklist lines, in order (at most 30).',
@@ -59,6 +59,7 @@ const TABLES = {
   MeetingAttendees: 'Who is invited to a meeting.',
   ProjectDelays: 'Delays recorded on a project, by the client or internal, until resolved (ActualResolutionDate).',
   DailyUpdates: 'Standup updates (done, next, blockers) about one person or one project\'s team: exactly one of UserId and ProjectId is set. Filtered unique indexes allow one per person, or team, and day.',
+  EmailOutbox: 'The emails waiting to go out and those sent: assigned, reminder, Manager alert and the two thank-yous, each to one person, in English then Arabic. Written in the same save as the change; the API sends the due ones in small batches (ClaimedUntil stops two copies sending the same one), retries a failure later (Attempts, NextAttemptAt, LastError) and gives up after five (FailedAt). Sent and given-up emails are deleted after 90 days.',
   Notifications: 'What each person is told. Subject says what SubjectId points to (a task, meeting, SOP, project or daily update), so it can\'t be one foreign key; SubjectTitle keeps it readable after the subject is deleted. ActorId is empty for reminders the system sends, and never the recipient.',
 };
 
