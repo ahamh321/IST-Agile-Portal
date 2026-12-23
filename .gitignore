@@ -22,3 +22,6 @@ database/docs/generator/img/
 
 # The local copy's emails, written as .eml files instead of sent (backend Email:Mode Folder)
 backend/src/IstAgilePortal.Api/emails/
+
+# Test data copied from a real database (database/tools/export-test-data.ps1): real names, not for version control.
+database/scripts/test-data/

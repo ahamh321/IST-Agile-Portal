@@ -10,4 +10,39 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
   </ItemGroup>
 
+  <!-- The developer's PC settings never go to a server. -->
+  <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <!--
+    Publishing gives the whole site: the API, with the frontend built afresh from frontend/ (the
+    production build, without the demo data) in its wwwroot, which the API serves
+    (Infrastructure/SiteFiles.cs). So a published site always has the current frontend.
+    dotnet build, run and test don't build the frontend. -p:SkipFrontend=true publishes the API alone.
+  -->
+  <PropertyGroup>
+    <FrontendDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..\frontend'))\</FrontendDir>
+    <FrontendBuildDir>$(MSBuildProjectDirectory)\obj\frontend-build\</FrontendBuildDir>
+  </PropertyGroup>
+
+  <Target Name="PublishFrontend" AfterTargets="Publish" Condition="'$(SkipFrontend)' != 'true'">
+    <Message Importance="high" Text="Building the frontend from $(FrontendDir)" />
+    <Exec Command="npm ci" WorkingDirectory="$(FrontendDir)" Condition="!Exists('$(FrontendDir)node_modules')" />
+    <RemoveDir Directories="$(FrontendBuildDir)" />
+    <Exec Command="npm run build -- --output-path &quot;$(FrontendBuildDir.TrimEnd('\'))&quot;" WorkingDirectory="$(FrontendDir)" />
+    <Error Condition="!Exists('$(FrontendBuildDir)browser\index.html')" Text="The frontend build has no index.html: nothing was published to wwwroot." />
+
+    <!-- The frontend's own web.config is for hosting it alone; here the API's applies. -->
+    <ItemGroup>
+      <FrontendFiles Include="$(FrontendBuildDir)browser\**\*" Exclude="$(FrontendBuildDir)browser\web.config" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PublishDir)wwwroot" />
+    <Copy SourceFiles="@(FrontendFiles)" DestinationFiles="@(FrontendFiles->'$(PublishDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <!-- Opening /version.txt on the site shows which publish it is serving. -->
+    <WriteLinesToFile File="$(PublishDir)wwwroot\version.txt" Overwrite="true"
+                      Lines="IST-Projects, published $([System.DateTime]::Now.ToString('yyyy-MM-dd HH:mm'))" />
+    <Message Importance="high" Text="Frontend published to $(PublishDir)wwwroot" />
+  </Target>
+
 </Project>

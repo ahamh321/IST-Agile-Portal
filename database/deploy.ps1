@@ -11,11 +11,18 @@
   .\deploy.ps1                                  # .\SQLEXPRESS on this PC
   .\deploy.ps1 -Server "db01\SQL2022"           # another server
   .\deploy.ps1 -Recreate                        # drops the database first (all its data is lost)
+  .\deploy.ps1 -TestData                        # a new database with the test data, for testing
+  .\deploy.ps1 -TestData -Recreate              # the same, replacing the database (all its data is lost)
+
+  -TestData runs scripts\test-data\05-test-data.sql in place of 04-starting-data.sql: people,
+  projects and tasks to test with, which can then be corrected in the site. Only for a new
+  database. To start clean instead, run .\deploy.ps1 -Recreate.
 #>
 param(
   [string] $Server = '.\SQLEXPRESS',
   [string] $Database = 'ISTAgilePortal',
-  [switch] $Recreate
+  [switch] $Recreate,
+  [switch] $TestData
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Data
@@ -56,6 +63,10 @@ $check = $exists.CreateCommand()
 $check.CommandText = "SELECT COUNT(*) FROM sys.tables WHERE name = 'Users'"
 $hasTables = [int] $check.ExecuteScalar() -gt 0
 $exists.Dispose()
+if ($hasTables -and $TestData) {
+  # Test data never goes into a database that may already hold real work.
+  throw "$Database already has its tables: -TestData only fills a new database. Add -Recreate to replace it (all its data is lost)."
+}
 if ($hasTables) {
   # An existing database gets only the upgrade scripts: each is additive and safe to run again.
   $upgrades = Join-Path $scripts 'upgrade'
@@ -69,8 +80,13 @@ if ($hasTables) {
   return
 }
 
-foreach ($name in '02-schema.sql', '03-reference-data.sql', '04-starting-data.sql') {
+$data = if ($TestData) { 'test-data\05-test-data.sql' } else { '04-starting-data.sql' }
+foreach ($name in '02-schema.sql', '03-reference-data.sql', $data) {
   Write-Host $name
   Invoke-SqlBatches $target (Get-Content (Join-Path $scripts $name) -Raw -Encoding UTF8)
 }
-Write-Host "Done: $Database on $Server."
+if ($TestData) {
+  Write-Host "Done: $Database on $Server, with the test data."
+} else {
+  Write-Host "Done: $Database on $Server."
+}

@@ -94,6 +94,9 @@ app.Use((context, next) =>
     }
     return next();
 });
+// The published site is one IIS site: the frontend's build is in wwwroot, served here, and
+// every address outside /api is the website's (Infrastructure/SiteFiles.cs). No wwwroot: no change.
+app.UseSite();
 // Routing comes after that, where it would otherwise be added by itself (the pipeline's start).
 app.UseRouting();
 
