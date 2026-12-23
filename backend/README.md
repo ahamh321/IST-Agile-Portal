@@ -11,7 +11,7 @@ dotnet run --project src/IstAgilePortal.Api    # http://localhost:5205
 The connection string is `ConnectionStrings:Portal` in `appsettings.json` (Windows authentication on `.\SQLEXPRESS`).
 Put the production one in environment variables or user secrets, not in the file.
 
-`Portal:TimeZone` (default `Africa/Cairo`) is the office's time zone: "today", working hours and reminders use it.
+`Portal:TimeZone` (default `Egypt Standard Time`) is the office's time zone: "today", working hours and reminders use it. Keep a Windows id: `Africa/Cairo` needs ICU, which Windows Server 2016 and 2019 lack, and the API then fails to start (500.30).
 `Portal:DemoMode` turns on the demo calls (`api/demo`: the sign-in page's accounts, switch user, reset demo data).
 It is on only in `appsettings.Development.json`, and the API refuses to start with it on anywhere else.
 

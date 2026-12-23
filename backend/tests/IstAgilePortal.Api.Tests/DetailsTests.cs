@@ -27,9 +27,9 @@ public sealed class DetailsTests(PortalApiFactory api)
     private static async Task<string> Refused(Task<HttpResponseMessage> request, HttpStatusCode status = HttpStatusCode.BadRequest) =>
         await (await request).ErrorCode(status);
 
-    /// <summary>The office's today (Africa/Cairo).</summary>
+    /// <summary>The office's today (Egypt Standard Time).</summary>
     private static DateOnly Today =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo")));
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Egypt Standard Time")));
 
     private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd");
 

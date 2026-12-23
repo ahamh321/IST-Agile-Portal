@@ -126,7 +126,7 @@ only by administrators and the application pool.
 |---|---|
 | `ConnectionStrings:Portal` | The database. Change `Server=` to your SQL Server, for example `Server=DBSERVER\SQLEXPRESS;Database=ISTAgilePortal;Integrated Security=True;TrustServerCertificate=True;Encrypt=True` |
 | `Portal:DemoMode` | Must stay **false** on the server: the site refuses to start otherwise |
-| `Portal:TimeZone` | `Africa/Cairo`: the office's time zone, used for working hours and due dates |
+| `Portal:TimeZone` | `Egypt Standard Time`: the office's time zone, used for working hours and due dates. Keep a Windows time zone id: an IANA id such as `Africa/Cairo` stops the site from starting (HTTP 500.30) on Windows Server 2016 and 2019 |
 | `Sessions:SecureCookie` | **true**: the sign-in cookie is sent over HTTPS only |
 | `Accounts:StartingPassword` | The password people added later in Master data start with. They must change it at their first sign-in. **Change it from the default before going live**, and tell the Admins the new value. The accounts already in the database keep the starting password they were given |
 
@@ -233,6 +233,7 @@ shows what was sent, and why an email failed (`LastError`).
 |---|---|
 | **HTTP 500.19** | The Hosting Bundle isn't installed (IIS doesn't know `AspNetCoreModuleV2`), or a URL Rewrite rule was added without the module. Install the bundle and run `iisreset`; don't add rewrite rules. |
 | **HTTP 500.30 / 500.31** | The site couldn't start, usually because it can't reach the database. In the site's `web.config`, set `stdoutLogEnabled="true"`, create a `logs` folder that the application pool can write to, recycle the pool and read the log. Turn the log off again afterwards. |
+| **HTTP 500.30**, and the log or event log says `TimeZoneNotFoundException` or `Portal:TimeZone` | `Portal:TimeZone` in `appsettings.json` isn't a Windows time zone id. Set it to `Egypt Standard Time` and recycle the application pool. |
 | No emails arrive | Check `LastError` in `EmailOutbox` (section 5), the "Email is off" line in the site's log, and that the client secret hasn't expired. |
 | **HTTP 503** | The application pool is stopped. Start it, and check the Windows event log for why it stopped. |
 | The old website still shows after an update | IIS is still serving the old frontend files: the site's physical path is the old frontend folder, with the new `site\` only as an `/api` application. Point the site itself at the folder holding the new `site\` contents and remove the `api` application (section 3). Then check `/version.txt` and refresh the browser with Ctrl+F5. |

@@ -8,10 +8,12 @@ public sealed class PortalOptions
     public const string Section = "Portal";
 
     /// <summary>
-    /// The office's time zone (IANA or Windows id). "Today", due dates and working hours are the
-    /// office's, the way the browser's local time was for the mock API.
+    /// The office's time zone, as a Windows id ("Egypt Standard Time"). An IANA id such as
+    /// "Africa/Cairo" needs ICU, which Windows Server 2016 and 2019 don't have: the site would
+    /// then fail to start (HTTP 500.30). "Today", due dates and working hours are the office's,
+    /// the way the browser's local time was for the mock API.
     /// </summary>
-    public string TimeZone { get; set; } = "Africa/Cairo";
+    public string TimeZone { get; set; } = "Egypt Standard Time";
 
     /// <summary>
     /// The local copy's testing shortcuts: "Switch user" without a password, "Reset demo data"
@@ -23,7 +25,21 @@ public sealed class PortalOptions
 /// <summary>Now, today and the office's working hours.</summary>
 public sealed class PortalTime(TimeProvider clock, IOptions<PortalOptions> options)
 {
-    private readonly TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById(options.Value.TimeZone);
+    private readonly TimeZoneInfo zone = FindZone(options.Value.TimeZone);
+
+    /// <summary>The office's zone. A wrong setting stops the start with a message naming it.</summary>
+    private static TimeZoneInfo FindZone(string id)
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(id);
+        }
+        catch (Exception error) when (error is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            throw new InvalidOperationException(
+                $"Portal:TimeZone '{id}' isn't a time zone on this server. Use a Windows id such as 'Egypt Standard Time'.", error);
+        }
+    }
 
     /// <summary>Now, to the millisecond: what datetime2(3) keeps and toISOString() writes.</summary>
     public DateTime UtcNow
