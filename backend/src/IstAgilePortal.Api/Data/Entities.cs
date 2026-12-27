@@ -171,11 +171,27 @@ public sealed class Project
     /// <summary>When it was marked complete (null while open), and by whom.</summary>
     public DateTime? CompletedAt { get; set; }
     public string? CompletedById { get; set; }
+    /// <summary>
+    /// The project it was created from as a new related project (the Projects page shows it under
+    /// that one). Cleared when their link is removed or that project is deleted.
+    /// </summary>
+    public string? CreatedFromId { get; set; }
     public ProjectPhase? Phase { get; set; }
     public List<ProjectSystem> Systems { get; set; } = [];
     public List<ProjectMember> Members { get; set; } = [];
     public List<ProjectPhaseLink> PhaseLinks { get; set; } = [];
     public List<ProjectProgramme> Programmes { get; set; } = [];
+    /// <summary>Its related projects (two-way: each link is stored in both directions).</summary>
+    public List<ProjectLink> Related { get; set; } = [];
+}
+
+/// <summary>A related project: a link apart from subprojects, stored once from each side.</summary>
+public sealed class ProjectLink
+{
+    public required string ProjectId { get; set; }
+    public required string RelatedProjectId { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string? CreatedById { get; set; }
 }
 
 public sealed class ProjectPhaseLink

@@ -193,13 +193,18 @@ CREATE TABLE dbo.Projects (
      task Done or Rejected first. Who did it is cleared if that person is ever deleted. */
   CompletedAt       DATETIME2(3)  NULL,
   CompletedById     VARCHAR(64)   NULL CONSTRAINT FK_Projects_CompletedBy REFERENCES dbo.Users (Id) ON DELETE SET NULL,
+  /* The project it was created from as a new related project: the Projects page shows it under that
+     one. The backend clears it when their link is removed or that project is deleted. */
+  CreatedFromId     VARCHAR(64)   NULL CONSTRAINT FK_Projects_CreatedFrom REFERENCES dbo.Projects (Id),
   CONSTRAINT CK_Projects_Dates CHECK (EndDate IS NULL OR StartDate IS NULL OR EndDate >= StartDate),
   CONSTRAINT CK_Projects_NotOwnParent CHECK (ParentId IS NULL OR ParentId <> Id),
-  CONSTRAINT CK_Projects_Completed CHECK (CompletedById IS NULL OR CompletedAt IS NOT NULL)
+  CONSTRAINT CK_Projects_Completed CHECK (CompletedById IS NULL OR CompletedAt IS NOT NULL),
+  CONSTRAINT CK_Projects_NotOwnOrigin CHECK (CreatedFromId IS NULL OR CreatedFromId <> Id)
 );
 CREATE INDEX IX_Projects_ProductId ON dbo.Projects (ProductId);
 CREATE INDEX IX_Projects_ClientId ON dbo.Projects (ClientId);
 CREATE INDEX IX_Projects_ParentId ON dbo.Projects (ParentId) WHERE ParentId IS NOT NULL;
+CREATE INDEX IX_Projects_CreatedFromId ON dbo.Projects (CreatedFromId) WHERE CreatedFromId IS NOT NULL;
 
 /* The phases a project goes through, in order (Projects.PhaseId is the current one). */
 CREATE TABLE dbo.ProjectPhaseLinks (
@@ -236,6 +241,21 @@ CREATE TABLE dbo.ProjectMembers (
   CONSTRAINT PK_ProjectMembers PRIMARY KEY (ProjectId, UserId)
 );
 CREATE INDEX IX_ProjectMembers_UserId ON dbo.ProjectMembers (UserId);
+
+/*
+  Related projects: a two-way link between two projects, apart from subprojects (no hierarchy).
+  Stored once in each direction, so each project's links are its own rows. Deleting a project
+  removes both rows (the backend does it: SQL Server allows only one cascade path to Projects).
+*/
+CREATE TABLE dbo.ProjectLinks (
+  ProjectId         VARCHAR(64)  NOT NULL CONSTRAINT FK_ProjectLinks_Projects REFERENCES dbo.Projects (Id) ON DELETE CASCADE,
+  RelatedProjectId  VARCHAR(64)  NOT NULL CONSTRAINT FK_ProjectLinks_Related REFERENCES dbo.Projects (Id),
+  CreatedAt         DATETIME2(3) NOT NULL,
+  CreatedById       VARCHAR(64)  NULL CONSTRAINT FK_ProjectLinks_CreatedBy REFERENCES dbo.Users (Id) ON DELETE SET NULL,
+  CONSTRAINT PK_ProjectLinks PRIMARY KEY (ProjectId, RelatedProjectId),
+  CONSTRAINT CK_ProjectLinks_NotSelf CHECK (ProjectId <> RelatedProjectId)
+);
+CREATE INDEX IX_ProjectLinks_RelatedProjectId ON dbo.ProjectLinks (RelatedProjectId);
 
 CREATE TABLE dbo.TaskTypes (
   Id        VARCHAR(64)   NOT NULL CONSTRAINT PK_TaskTypes PRIMARY KEY,

@@ -47,7 +47,8 @@ public sealed record ProjectDto(
     IReadOnlyList<string> MemberIds, string? Phase, string? TargetGoLiveDate, bool Active, string? Description,
     string? StartDate, string? EndDate, IReadOnlyList<string>? Phases, string? ManagementLevelId, string? SupportLevelId,
     IReadOnlyList<string>? ProgrammeIds, string? ParentId, IReadOnlyDictionary<string, string>? MemberJoinedOn,
-    string? CompletedAt, string? CompletedById);
+    string? CompletedAt, string? CompletedById, IReadOnlyList<string>? RelatedIds = null,
+    string? CreatedFromId = null);
 
 public sealed record TaskTypeDto(string Id, string Name, string NameAr, string Color, bool Active, string DoneBy);
 
@@ -184,7 +185,10 @@ public static class Map
         p.ParentId,
         p.Members.Where(m => m.JoinedOn is not null).OrderBy(m => m.UserId, StringComparer.Ordinal)
             .ToDictionary(m => m.UserId, m => Day(m.JoinedOn!.Value)),
-        Iso(p.CompletedAt), p.CompletedById);
+        Iso(p.CompletedAt), p.CompletedById,
+        // Load Related (and filter it to what the viewer sees) before mapping.
+        p.Related.Select(r => r.RelatedProjectId).Order(StringComparer.Ordinal).ToList(),
+        p.CreatedFromId);
 
     public static TaskTypeDto ToDto(this TaskType t) => new(t.Id, t.Name, t.NameAr, t.Color, t.IsActive, t.DoneBy);
 

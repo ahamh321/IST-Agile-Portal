@@ -218,6 +218,16 @@ export interface NewProjectInput {
   parentId?: string | null;
   /** By user id, for members of memberIds only; others are dropped. */
   memberJoinedOn?: Record<string, string>;
+  /**
+   * Its related projects (see Project.relatedIds); left out keeps them. A new link goes to an
+   * active, open project other than itself, its parent and its subprojects (`related-invalid`).
+   */
+  relatedIds?: string[];
+  /**
+   * New projects only: the project it's created from as a related project. It must be in
+   * relatedIds (`related-invalid`); ignored on updates.
+   */
+  createdFromId?: string | null;
 }
 
 export interface ProjectInput extends NewProjectInput {

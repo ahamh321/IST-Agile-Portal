@@ -32,7 +32,7 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
         var users = await db.Users.AsNoTracking().OrderBy(u => u.Name).ToListAsync();
         var projects = await db.Projects.AsNoTracking().Include(p => p.Systems).Include(p => p.Members)
             .Include(p => p.Phase).Include(p => p.PhaseLinks).ThenInclude(l => l.Phase).Include(p => p.Programmes)
-            .AsSplitQuery().OrderBy(p => p.Name).ToListAsync();
+            .Include(p => p.Related).AsSplitQuery().OrderBy(p => p.Name).ToListAsync();
         var myProjectIds = projects.Where(p => p.Members.Any(m => m.UserId == viewer.Id)).Select(p => p.Id).ToHashSet();
 
         var visibleTasks = db.Tasks.AsNoTracking().Where(t => t.DeletedAt == null);
@@ -83,6 +83,9 @@ public sealed class DataController(PortalDbContext db, CurrentUser current, Time
                 {
                     // Offered for new tasks only: nothing about their team.
                     if (!In(scope.Projects, p.Id)) p.Members = [];
+                    // Related projects: only those this person sees.
+                    p.Related = In(scope.Projects, p.Id) ? p.Related.Where(r => In(scope.Projects, r.RelatedProjectId)).ToList() : [];
+                    if (p.CreatedFromId is { } from && !In(scope.Projects, from)) p.CreatedFromId = null;
                     return p.ToDto();
                 }).ToList(),
             (await db.Clients.AsNoTracking().OrderBy(c => c.Name).ToListAsync()).Where(c => In(scope.Clients, c.Id)).Select(c => c.ToDto()).ToList(),

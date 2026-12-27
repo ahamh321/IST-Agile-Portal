@@ -109,6 +109,8 @@ const projects: ReadonlyMap<string, Project> = new Map([
       active: true,
       completedAt: null,
       completedById: null,
+      relatedIds: [],
+      createdFromId: null,
     },
   ],
   [
@@ -134,6 +136,8 @@ const projects: ReadonlyMap<string, Project> = new Map([
       active: true,
       completedAt: null,
       completedById: null,
+      relatedIds: [],
+      createdFromId: null,
     },
   ],
 ]);

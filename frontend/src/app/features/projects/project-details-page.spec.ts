@@ -120,4 +120,68 @@ describe('ProjectDetailsPage', () => {
       expect([...saved.memberIds].sort()).toEqual(everyone);
     });
   });
+
+  it('links an existing project and creates a new related one from the edit form', async () => {
+    const store = await signInAndLoad('u-islam');
+    const project = store.project('p-tokyo-marine')!;
+    const other = store.project('p-forwarding-nautic')!;
+    const { fixture, root } = await render(project.id);
+    expect(root.textContent).toContain('No related projects.');
+    const openEdit = async () => {
+      [...root.querySelectorAll('button')]
+        .find((button) => button.textContent?.trim() === 'Edit project details')
+        ?.click();
+      await fixture.whenStable();
+    };
+    await openEdit();
+
+    // Tick an existing project, then save the form: both projects list each other.
+    const box = [...root.querySelectorAll<HTMLLabelElement>('fieldset label')]
+      .find((label) => label.textContent?.trim() === other.name)
+      ?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    if (!box) throw new Error('No checkbox for the other project');
+    box.click();
+    await fixture.whenStable();
+    root.querySelector<HTMLFormElement>('app-modal form')?.requestSubmit();
+    await vi.waitFor(() => expect(store.project(project.id)!.relatedIds).toEqual([other.id]));
+    expect(store.project(other.id)!.relatedIds).toContain(project.id);
+    await fixture.whenStable();
+    const row = [...root.querySelectorAll<HTMLElement>('li.peek-card')].find((item) =>
+      item.textContent?.includes(other.name),
+    );
+    expect(row).toBeTruthy();
+
+    // Create a new related project: only its required fields, then it's linked straight away.
+    await openEdit();
+    [...root.querySelectorAll('button')]
+      .find((button) => button.textContent?.includes('Create a new related project'))
+      ?.click();
+    await fixture.whenStable();
+    const type = (selector: string, value: string) => {
+      const field = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+    };
+    type('#new-related-name', 'TokyoMarine-Portal');
+    type('#new-related-description', 'The customer portal.');
+    type('#new-related-start', '2026-12-01');
+    [...root.querySelectorAll('button')]
+      .find((button) => button.textContent?.trim() === 'Create and link')
+      ?.click();
+    await vi.waitFor(() =>
+      expect(store.projects().some((item) => item.name === 'TokyoMarine-Portal')).toBe(true),
+    );
+    const created = store.projects().find((item) => item.name === 'TokyoMarine-Portal')!;
+    expect(created.relatedIds).toEqual([project.id]);
+    expect(store.project(project.id)!.relatedIds).toContain(created.id);
+
+    // Saving the form afterwards keeps both links.
+    await fixture.whenStable();
+    root.querySelector<HTMLFormElement>('app-modal form')?.requestSubmit();
+    await vi.waitFor(() =>
+      expect([...store.project(project.id)!.relatedIds].sort()).toEqual(
+        [other.id, created.id].sort(),
+      ),
+    );
+  });
 });

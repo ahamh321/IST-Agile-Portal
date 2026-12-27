@@ -221,6 +221,8 @@ shows what was sent, and why an email failed (`LastError`).
 ## 7. Updating to a new version later
 
 1. Put an `app_offline.htm` file in the site's folder. This stops the site and frees its files.
+   Then take a full backup of the database (in SSMS: right-click the database → Tasks → Back Up),
+   so you can restore it if anything goes wrong.
 2. If the new version has new scripts in `database\scripts\upgrade\`, run `.\deploy.ps1` again
    (section 2, "Later upgrades"). It only applies the upgrades.
 3. Replace the site's files with the new `site\` folder, including `wwwroot`, but **keep your

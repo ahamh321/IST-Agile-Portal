@@ -9,6 +9,7 @@ import {
   ProjectDelay,
   ProjectLookup,
   ProjectLookupKind,
+  MAX_RELATED_PROJECTS,
   User,
 } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
@@ -34,6 +35,16 @@ const PROJECT_FIELDS = {
   'phase-invalid': 'phase',
   'parent-invalid': 'parent',
   'joined-on-invalid': 'team',
+  'related-invalid': 'related',
+  'too-many-related': 'related',
+} as const;
+
+/** The API's refusals about one field of the new related project's form, shown under it. */
+const NEW_RELATED_FIELDS = {
+  'name-required': 'name',
+  'project-exists': 'name',
+  'description-required': 'description',
+  'start-date-required': 'startDate',
 } as const;
 
 /** The API's refusals about one field of the delay form, shown under it. */
@@ -148,6 +159,10 @@ export class ProjectDetailsPage {
   protected readonly editSupportLevelId = signal('');
   protected readonly editProgrammeIds = signal<ReadonlySet<string>>(new Set());
   protected readonly editParentId = signal('');
+  /** Its related projects, as ticked in the form. */
+  protected readonly editRelatedIds = signal<ReadonlySet<string>>(new Set());
+  /** Narrows the related projects' list by name. */
+  protected readonly relatedSearch = signal('');
   /** Each member's joining day, by user id ('' when not given). */
   protected readonly editJoinedOn = signal<Readonly<Record<string, string>>>({});
   protected readonly savingProject = signal(false);
@@ -253,6 +268,10 @@ export class ProjectDetailsPage {
         endDate: this.checks.dateOrder(this.editStartDate(), this.editEndDate()),
         phase: null,
         parent: null,
+        related:
+          this.editRelatedIds().size > MAX_RELATED_PROJECTS
+            ? this.t('errors.too-many-related')
+            : null,
         team: joined.some((day) => day > this.today) ? this.t('errors.joined-on-invalid') : null,
       };
     }),
@@ -273,6 +292,61 @@ export class ProjectDetailsPage {
       .sort((a, b) => a.name.localeCompare(b.name));
   });
   protected readonly hasSubprojects = computed(() => this.subprojects().length > 0);
+
+  /** Its related projects, for the page: two-way links apart from subprojects. */
+  protected readonly relatedProjects = computed(() =>
+    this.store.relatedProjectsOf(this.id()).map((project) => ({
+      project,
+      openTasks: this.store
+        .tasks()
+        .filter((task) => task.projectId === project.id && !isFinal(task)).length,
+    })),
+  );
+  /**
+   * Projects it can be linked to: active and open ones other than itself, the form's parent and
+   * its subprojects, plus those it's already linked to (archived or completed since).
+   */
+  protected readonly relatedOptions = computed(() => {
+    const self = this.project();
+    if (!self) return [];
+    const parentId = this.editParentId();
+    return [...this.store.projects()]
+      .filter(
+        (p) =>
+          p.id !== self.id &&
+          p.id !== parentId &&
+          p.parentId !== self.id &&
+          ((p.active && p.completedAt === null) || self.relatedIds.includes(p.id)),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+  /** The list as narrowed by the search box; ticked ones always stay in view. */
+  protected readonly relatedShown = computed(() => {
+    const query = this.relatedSearch().trim().toLowerCase();
+    const ticked = this.editRelatedIds();
+    return query === ''
+      ? this.relatedOptions()
+      : this.relatedOptions().filter(
+          (p) => ticked.has(p.id) || p.name.toLowerCase().includes(query),
+        );
+  });
+  /** What "Select all" may tick: the shown projects that can take a new link. */
+  protected readonly relatedChoices = computed(() =>
+    this.relatedShown()
+      .filter((p) => p.active && p.completedAt === null)
+      .map((p) => p.id),
+  );
+
+  // A new related project, created from the edit form (only the required fields).
+  protected readonly newRelatedOpen = signal(false);
+  protected readonly newRelatedName = signal('');
+  protected readonly newRelatedDescription = signal('');
+  protected readonly newRelatedStartDate = signal('');
+  protected readonly newRelatedSaving = signal(false);
+  protected readonly newRelatedError = signal<string | null>(null);
+  protected readonly newRelatedMessage = signal<string | null>(null);
+  private readonly newRelatedNameInput =
+    viewChild<ElementRef<HTMLInputElement>>('newRelatedNameInput');
   /** The team chosen in the form, by name, for their joining dates. */
   protected readonly chosenMembers = computed(() => {
     const ids = this.editMemberIds();
@@ -334,6 +408,15 @@ export class ProjectDetailsPage {
    * Each delay field's problem, shown in red under it. The reason and the start date are
    * required; the resolution dates can't be before the start.
    */
+  /** The new related project's form: name, description and start date are required. */
+  protected readonly newRelatedCheck = new FormCheck(
+    computed(() => ({
+      name: this.checks.text(this.newRelatedName(), NAME_LIMIT),
+      description: this.checks.text(this.newRelatedDescription(), TEXT_LIMITS.description),
+      startDate: this.checks.required(this.newRelatedStartDate()),
+    })),
+  );
+
   protected readonly delayCheck = new FormCheck(
     computed(() => {
       const start = this.delayStartDate();
@@ -415,6 +498,9 @@ export class ProjectDetailsPage {
     this.editSupportLevelId.set(p.supportLevelId ?? '');
     this.editProgrammeIds.set(new Set(p.programmeIds));
     this.editParentId.set(p.parentId ?? '');
+    this.editRelatedIds.set(new Set(p.relatedIds));
+    this.relatedSearch.set('');
+    this.closeNewRelated();
     this.editJoinedOn.set({ ...p.memberJoinedOn });
     this.projectError.set(null);
     this.projectMessage.set(null);
@@ -439,6 +525,74 @@ export class ProjectDetailsPage {
   /** "Select all" on the team or one group of it (people added without a date join today). */
   protected setEditMembers(ids: readonly string[], on: boolean): void {
     this.editMemberIds.set(withAll(this.editMemberIds(), ids, on));
+  }
+
+  protected toggleRelated(id: string, on: boolean): void {
+    const next = new Set(this.editRelatedIds());
+    if (on) next.add(id);
+    else next.delete(id);
+    this.editRelatedIds.set(next);
+    this.projectCheck.edited('related');
+  }
+
+  protected setAllRelated(on: boolean): void {
+    this.editRelatedIds.set(withAll(this.editRelatedIds(), this.relatedChoices(), on));
+    this.projectCheck.edited('related');
+  }
+
+  protected openNewRelated(): void {
+    this.newRelatedName.set('');
+    this.newRelatedDescription.set('');
+    this.newRelatedStartDate.set('');
+    this.newRelatedError.set(null);
+    this.newRelatedMessage.set(null);
+    this.newRelatedCheck.reset();
+    this.newRelatedOpen.set(true);
+    setTimeout(() => this.newRelatedNameInput()?.nativeElement.focus());
+  }
+
+  protected closeNewRelated(): void {
+    this.newRelatedOpen.set(false);
+    this.newRelatedError.set(null);
+  }
+
+  /**
+   * Creates the project and links it to this one straight away (both sides). It's also ticked in
+   * the form, so saving the form keeps the link. "Add another" keeps the panel open, emptied.
+   */
+  protected async createRelated(addAnother = false): Promise<void> {
+    const self = this.project();
+    if (!self || this.newRelatedSaving()) return;
+    if (!this.newRelatedCheck.submit()) return;
+    this.newRelatedSaving.set(true);
+    this.newRelatedError.set(null);
+    try {
+      const created = await this.store.createProject({
+        name: this.newRelatedName(),
+        description: this.newRelatedDescription(),
+        startDate: this.newRelatedStartDate() || null,
+        relatedIds: [self.id],
+        createdFromId: self.id,
+      });
+      this.editRelatedIds.set(new Set([...this.editRelatedIds(), created.id]));
+      this.newRelatedMessage.set(this.t('projects.details.relatedCreated', { name: created.name }));
+      if (addAnother) {
+        this.newRelatedName.set('');
+        this.newRelatedDescription.set('');
+        this.newRelatedStartDate.set('');
+        this.newRelatedCheck.reset();
+        setTimeout(() => this.newRelatedNameInput()?.nativeElement.focus());
+      } else {
+        this.newRelatedOpen.set(false);
+      }
+    } catch (error) {
+      const message = this.i18n.error(error);
+      this.newRelatedError.set(
+        this.newRelatedCheck.refuseFrom(error, NEW_RELATED_FIELDS, message) ? null : message,
+      );
+    } finally {
+      this.newRelatedSaving.set(false);
+    }
   }
 
   protected setAllEditSystems(on: boolean): void {
@@ -489,6 +643,8 @@ export class ProjectDetailsPage {
         supportLevelId: this.editSupportLevelId() || null,
         programmeIds: [...this.editProgrammeIds()],
         parentId: this.editParentId() || null,
+        // Its parent is never also a related project: the API drops that link.
+        relatedIds: [...this.editRelatedIds()].filter((id) => id !== this.editParentId()),
         memberJoinedOn,
         name: this.editName(),
         productId: selectedSystems[0] ?? null,

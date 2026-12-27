@@ -631,7 +631,7 @@ public sealed class MasterDataController(
         await current.RequireAsync(Manage, "admin-only");
         await scope.RequireAsync(s => s.Projects, projectId, "project-not-found");
         var project = await db.Projects.Include(p => p.Systems).Include(p => p.Members)
-            .Include(p => p.PhaseLinks).ThenInclude(l => l.Phase).Include(p => p.Programmes).AsSplitQuery()
+            .Include(p => p.PhaseLinks).ThenInclude(l => l.Phase).Include(p => p.Programmes).Include(p => p.Related).AsSplitQuery()
             .SingleOrDefaultAsync(p => p.Id == projectId) ?? throw new ApiException("project-not-found");
         await ApplyProjectAsync(project, input, isNew: false);
         if (input["active"] is JsonValue active) project.IsActive = active.GetValue<bool>();
@@ -695,6 +695,9 @@ public sealed class MasterDataController(
         await using var transaction = await db.Database.BeginTransactionAsync();
         await db.Sops.Where(s => s.ProjectId == projectId).ExecuteUpdateAsync(s => s.SetProperty(x => x.ProjectId, (string?)null));
         await db.Meetings.Where(m => m.ProjectId == projectId).ExecuteUpdateAsync(s => s.SetProperty(x => x.ProjectId, (string?)null));
+        // Its links to related projects, from both sides (they're not history).
+        await db.ProjectLinks.Where(l => l.ProjectId == projectId || l.RelatedProjectId == projectId).ExecuteDeleteAsync();
+        await db.Projects.Where(p => p.CreatedFromId == projectId).ExecuteUpdateAsync(s => s.SetProperty(p => p.CreatedFromId, (string?)null));
         db.Projects.Remove(project);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -1110,6 +1113,76 @@ public sealed class MasterDataController(
         }
 
         if (Has("targetGoLiveDate")) project.TargetGoLiveDate = Validation.ValidDate(Text("targetGoLiveDate"));
+
+        // A subproject's parent is shown as its parent already: a link between them goes.
+        if (project.ParentId is { } parentOf && project.Related.Any(r => r.RelatedProjectId == parentOf))
+            await UnlinkAsync(project, [parentOf]);
+
+        if (Has("relatedIds")) await ApplyRelatedAsync(project, input["relatedIds"] as JsonArray ?? [], isNew);
+
+        // A new related project remembers the project it was created from, which it's linked to.
+        if (isNew && Text("createdFromId") is { Length: > 0 } createdFrom)
+        {
+            if (project.Related.All(r => r.RelatedProjectId != createdFrom)) throw new ApiException("related-invalid");
+            project.CreatedFromId = createdFrom;
+        }
+    }
+
+    /// <summary>The most related projects a project can have.</summary>
+    public const int MaxRelatedProjects = 20;
+
+    /// <summary>
+    /// Sets the project's related projects: two-way links, apart from subprojects. Links to
+    /// projects this person can't see are kept as they are. A new link goes to an active, open
+    /// project that isn't this one, its parent or one of its subprojects.
+    /// </summary>
+    private async Task ApplyRelatedAsync(Project project, JsonArray given, bool isNew)
+    {
+        var ids = given.Select(n => n is JsonValue v && v.TryGetValue<string>(out var x) ? x : "")
+            .Where(id => id != "").Distinct().ToList();
+        var scopeSets = await scope.GetAsync();
+        var linked = project.Related.Select(r => r.RelatedProjectId).ToHashSet();
+        // Links to projects outside this person's view stay: they can't see them to untick them.
+        var hidden = linked.Where(id => !scopeSets.Sees(scopeSets.Projects, id)).ToList();
+        var added = ids.Where(id => !linked.Contains(id)).ToList();
+        if (added.Count > 0)
+        {
+            var others = await db.Projects.AsNoTracking().Where(p => added.Contains(p.Id))
+                .Select(p => new { p.Id, p.IsActive, p.CompletedAt, p.ParentId }).ToListAsync();
+            var children = isNew ? [] : await db.Projects.AsNoTracking().Where(p => p.ParentId == project.Id).Select(p => p.Id).ToListAsync();
+            foreach (var id in added)
+            {
+                var other = others.SingleOrDefault(p => p.Id == id);
+                if (other is null || id == project.Id || !scopeSets.Sees(scopeSets.Projects, id))
+                    throw new ApiException("related-invalid");
+                if (!other.IsActive || other.CompletedAt is not null || id == project.ParentId ||
+                    other.ParentId == project.Id || children.Contains(id))
+                    throw new ApiException("related-invalid");
+            }
+        }
+        var kept = ids.Concat(hidden).Distinct().ToList();
+        if (kept.Count > MaxRelatedProjects) throw new ApiException("too-many-related");
+
+        await UnlinkAsync(project, linked.Where(id => !kept.Contains(id)).ToList());
+        var now = Now;
+        foreach (var id in added)
+        {
+            project.Related.Add(new ProjectLink { ProjectId = project.Id, RelatedProjectId = id, CreatedAt = now, CreatedById = current.Actor.Id });
+            db.ProjectLinks.Add(new ProjectLink { ProjectId = id, RelatedProjectId = project.Id, CreatedAt = now, CreatedById = current.Actor.Id });
+        }
+    }
+
+    /// <summary>Removes the links between the project and these projects, from both sides.</summary>
+    private async Task UnlinkAsync(Project project, IReadOnlyCollection<string> ids)
+    {
+        if (ids.Count == 0) return;
+        project.Related.RemoveAll(r => ids.Contains(r.RelatedProjectId));
+        // Without the link, neither was created from the other any more.
+        if (project.CreatedFromId is { } from && ids.Contains(from)) project.CreatedFromId = null;
+        var createdFromThis = await db.Projects.Where(p => ids.Contains(p.Id) && p.CreatedFromId == project.Id).ToListAsync();
+        foreach (var other in createdFromThis) other.CreatedFromId = null;
+        var mirrors = await db.ProjectLinks.Where(l => ids.Contains(l.ProjectId) && l.RelatedProjectId == project.Id).ToListAsync();
+        db.ProjectLinks.RemoveRange(mirrors);
     }
 
     /// <summary>A lookup of the kind (active, unless the project already has it), or null when empty.</summary>
@@ -1121,8 +1194,15 @@ public sealed class MasterDataController(
         return lookup.Id;
     }
 
-    private async Task<ProjectDto> ProjectDtoAsync(string projectId) =>
-        (await db.Projects.AsNoTracking().Include(p => p.Systems).Include(p => p.Members).Include(p => p.Phase)
-            .Include(p => p.PhaseLinks).ThenInclude(l => l.Phase).Include(p => p.Programmes)
-            .AsSplitQuery().SingleAsync(p => p.Id == projectId)).ToDto();
+    private async Task<ProjectDto> ProjectDtoAsync(string projectId)
+    {
+        var project = await db.Projects.AsNoTracking().Include(p => p.Systems).Include(p => p.Members).Include(p => p.Phase)
+            .Include(p => p.PhaseLinks).ThenInclude(l => l.Phase).Include(p => p.Programmes).Include(p => p.Related)
+            .AsSplitQuery().SingleAsync(p => p.Id == projectId);
+        // Only the related projects this person sees.
+        var sets = await scope.GetAsync();
+        project.Related = project.Related.Where(r => sets.Sees(sets.Projects, r.RelatedProjectId)).ToList();
+        if (project.CreatedFromId is { } from && !sets.Sees(sets.Projects, from)) project.CreatedFromId = null;
+        return project.ToDto();
+    }
 }

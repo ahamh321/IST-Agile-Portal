@@ -137,6 +137,19 @@
                   {{ t('projects.details.subprojectOf', { name: main.name }) }}
                 </p>
               }
+              @if (card.subprojectCount > 0 || card.relatedCount > 0) {
+                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  @if (card.subprojectCount > 0) {
+                    <span>{{ i18n.plural('projects.subprojectCount', card.subprojectCount) }}</span>
+                  }
+                  @if (card.subprojectCount > 0 && card.relatedCount > 0) {
+                    <span aria-hidden="true"> · </span>
+                  }
+                  @if (card.relatedCount > 0) {
+                    <span>{{ i18n.plural('projects.relatedCount', card.relatedCount) }}</span>
+                  }
+                </p>
+              }
               <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 {{ card.systemsText }}
                 @if (card.systems.length > 0) {

@@ -164,6 +164,8 @@ export function withProjectDefaults(project: Project): Project {
         : {},
     completedAt: project.completedAt ?? null,
     completedById: project.completedById ?? null,
+    relatedIds: Array.isArray(project.relatedIds) ? project.relatedIds : [],
+    createdFromId: project.createdFromId ?? null,
   };
 }
 

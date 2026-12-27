@@ -188,6 +188,104 @@ describe('MockPortalApi: master data details and roles', () => {
     ).rejects.toMatchObject({ code: 'parent-invalid' });
   });
 
+  it('links related projects both ways, never to itself, its family or a closed project', async () => {
+    const base = { ...PROJECT_DETAILS, productId: 'pr-fleet', clientId: null, memberIds: [] };
+    const related = async (id: string) =>
+      (await api.loadAll()).projects.find((project) => project.id === id)!.relatedIds;
+    const a = await api.createProject({ ...base, name: 'RelatedA' });
+    const b = await api.createProject({ ...base, name: 'RelatedB' });
+
+    // Linked from A: B lists A too. A new project can be linked as it's created.
+    expect(
+      (await api.updateProject(a.id, { name: 'RelatedA', active: true, relatedIds: [b.id] }))
+        .relatedIds,
+    ).toEqual([b.id]);
+    expect(await related(b.id)).toEqual([a.id]);
+    const c = await api.createProject({ ...base, name: 'RelatedC', relatedIds: [a.id] });
+    expect(await related(a.id)).toEqual([b.id, c.id]);
+
+    // Left out, the links stay; unticked from B's side, they go from both.
+    await api.updateProject(a.id, { name: 'RelatedA', active: true });
+    expect(await related(a.id)).toEqual([b.id, c.id]);
+    await api.updateProject(b.id, { name: 'RelatedB', active: true, relatedIds: [] });
+    expect(await related(a.id)).toEqual([c.id]);
+
+    // Never itself, its parent or subproject, nor an archived or completed project.
+    const sub = await api.createProject({ ...base, name: 'RelatedSub', parentId: a.id });
+    const archived = await api.createProject({ ...base, name: 'RelatedArchived' });
+    await api.updateProject(archived.id, { name: 'RelatedArchived', active: false });
+    const done = await api.createProject({ ...base, name: 'RelatedDone' });
+    await api.completeProject(done.id);
+    for (const [from, to] of [
+      [a.id, a.id],
+      [a.id, sub.id],
+      [sub.id, a.id],
+      [a.id, archived.id],
+      [a.id, done.id],
+      [a.id, 'p-nowhere'],
+    ]) {
+      const name = from === a.id ? 'RelatedA' : 'RelatedSub';
+      await expect(
+        api.updateProject(from, { name, active: true, relatedIds: [to] }),
+      ).rejects.toMatchObject({ code: 'related-invalid' });
+    }
+
+    // Becoming a subproject of a related project turns the link into the parent link.
+    await api.updateProject(c.id, { name: 'RelatedC', active: true, parentId: a.id });
+    expect(await related(c.id)).toEqual([]);
+    expect(await related(a.id)).toEqual([]);
+
+    // At most 20; deleting a project removes its links (they're not history).
+    const spokes = [];
+    for (let i = 0; i < 21; i++)
+      spokes.push((await api.createProject({ ...base, name: `Spoke${i}` })).id);
+    await expect(
+      api.updateProject(b.id, { name: 'RelatedB', active: true, relatedIds: spokes }),
+    ).rejects.toMatchObject({ code: 'too-many-related' });
+    await api.updateProject(b.id, {
+      name: 'RelatedB',
+      active: true,
+      relatedIds: spokes.slice(0, 2),
+    });
+    await api.deleteProject(spokes[0]);
+    expect(await related(b.id)).toEqual([spokes[1]]);
+  });
+
+  it('remembers the project a new related project was created from, while they stay linked', async () => {
+    const base = { ...PROJECT_DETAILS, productId: 'pr-fleet', clientId: null, memberIds: [] };
+    const origin = async (id: string) =>
+      (await api.loadAll()).projects.find((project) => project.id === id)!.createdFromId;
+    const main = await api.createProject({ ...base, name: 'OriginMain' });
+    expect(main.createdFromId).toBeNull();
+
+    // It must be linked to the project it's created from.
+    await expect(
+      api.createProject({ ...base, name: 'OriginLoose', createdFromId: main.id }),
+    ).rejects.toMatchObject({ code: 'related-invalid' });
+    const made = await api.createProject({
+      ...base,
+      name: 'OriginMade',
+      relatedIds: [main.id],
+      createdFromId: main.id,
+    });
+    expect(made.createdFromId).toBe(main.id);
+
+    // Unlinked from either side, it's a project of its own again.
+    await api.updateProject(main.id, { name: 'OriginMain', active: true, relatedIds: [] });
+    expect(await origin(made.id)).toBeNull();
+
+    // Deleting the project it was created from clears it too.
+    const again = await api.createProject({
+      ...base,
+      name: 'OriginAgain',
+      relatedIds: [main.id],
+      createdFromId: main.id,
+    });
+    expect(again.createdFromId).toBe(main.id);
+    await api.deleteProject(main.id);
+    expect(await origin(again.id)).toBeNull();
+  });
+
   it('completes a project only without open work, and then gives it no new tasks', async () => {
     const base = { ...PROJECT_DETAILS, productId: 'pr-fleet', clientId: null };
     const project = await api.createProject({

@@ -299,8 +299,18 @@ export class MockSession implements SessionApi, NotificationApi {
         // Offered for new tasks only: nothing about their team.
         .map((project) =>
           scope && !scope.all && !scope.projectIds.has(project.id)
-            ? { ...project, memberIds: [], memberJoinedOn: {} }
-            : project,
+            ? { ...project, memberIds: [], memberJoinedOn: {}, relatedIds: [] }
+            : scope && !scope.all
+              ? // Only the related projects this person sees.
+                {
+                  ...project,
+                  relatedIds: project.relatedIds.filter((id) => scope.projectIds.has(id)),
+                  createdFromId:
+                    project.createdFromId && scope.projectIds.has(project.createdFromId)
+                      ? project.createdFromId
+                      : null,
+                }
+              : project,
         ),
       clients: within(data.clients, 'clientIds'),
       taskTypes: data.taskTypes,

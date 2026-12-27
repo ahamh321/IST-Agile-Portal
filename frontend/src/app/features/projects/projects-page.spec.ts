@@ -71,11 +71,14 @@ describe('ProjectsPage', () => {
     await fixture.whenStable();
 
     const shown = cards(root).map((item) => item.getAttribute('aria-label'));
-    const nassers = store
-      .projectsOf('u-nasser')
-      .filter((project) => project.active)
-      .map((project) => project.name);
-    expect(shown.sort()).toEqual(nassers.sort());
+    // A subproject shows as its main project's card.
+    const nassers = new Set(
+      store
+        .projectsOf('u-nasser')
+        .filter((project) => project.active)
+        .map((project) => (project.parentId ? store.project(project.parentId)! : project).name),
+    );
+    expect(shown.sort()).toEqual([...nassers].sort());
     expect(shown.length).toBeLessThan(all);
     expect(root.textContent).toContain(`Showing ${shown.length} of ${all} projects`);
   });
@@ -91,5 +94,54 @@ describe('ProjectsPage', () => {
     const state = TestBed.inject(TaskListState);
     expect(state.queue()).toBe('all');
     expect(state.filters()).toMatchObject({ projectId: 'p-tokyo-marine', showDone: 'yes' });
+  });
+
+  it('shows subprojects and the related projects created from a project under its card', async () => {
+    const details = { description: 'Nested', startDate: '2026-01-01' };
+    await store.createProject({ name: 'TokyoMarine-Sub', parentId: 'p-tokyo-marine', ...details });
+    const created = await store.createProject({
+      name: 'TokyoMarine-Portal',
+      relatedIds: ['p-tokyo-marine'],
+      createdFromId: 'p-tokyo-marine',
+      ...details,
+    });
+    // An existing project ticked as related keeps its own card.
+    const tokyo = store.project('p-tokyo-marine')!;
+    await store.updateProject('p-tokyo-marine', {
+      name: tokyo.name,
+      active: true,
+      relatedIds: [...tokyo.relatedIds, 'p-forwarding-nautic'],
+    });
+    const { fixture, root } = await render();
+
+    const names = cards(root).map((item) => item.getAttribute('aria-label'));
+    expect(names).not.toContain('TokyoMarine-Sub');
+    expect(names).not.toContain('TokyoMarine-Portal');
+    expect(names).toContain('ForwardingNautic');
+    const text = card(root, 'TokyoMarine').textContent ?? '';
+    expect(text).toContain('1 subproject');
+    expect(text).toContain('1 related project');
+
+    // Searching for a nested project finds the card it's under.
+    const search = root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'Portal';
+    search.dispatchEvent(new Event('input'));
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await vi.waitFor(() =>
+      expect(cards(root).map((item) => item.getAttribute('aria-label'))).toEqual(['TokyoMarine']),
+    );
+
+    // Unlinked, it's a project of its own again.
+    await store.updateProject(created.id, { name: created.name, active: true, relatedIds: [] });
+    expect(store.project(created.id)?.createdFromId).toBeNull();
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    await vi.waitFor(() =>
+      expect(cards(root).map((item) => item.getAttribute('aria-label'))).toContain(
+        'TokyoMarine-Portal',
+      ),
+    );
   });
 });

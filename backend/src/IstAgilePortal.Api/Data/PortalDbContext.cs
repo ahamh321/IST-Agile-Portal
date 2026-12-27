@@ -14,6 +14,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
     public DbSet<ProjectLookup> ProjectLookups => Set<ProjectLookup>();
     public DbSet<ProjectPhaseLink> ProjectPhaseLinks => Set<ProjectPhaseLink>();
     public DbSet<ProjectProgramme> ProjectProgrammes => Set<ProjectProgramme>();
+    public DbSet<ProjectLink> ProjectLinks => Set<ProjectLink>();
     public DbSet<User> Users => Set<User>();
     public DbSet<UserSession> UserSessions => Set<UserSession>();
     public DbSet<LoginAttempt> LoginAttempts => Set<LoginAttempt>();
@@ -242,9 +243,11 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
             e.HasMany(x => x.Members).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.PhaseLinks).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Programmes).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Related).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.ManagementLevelId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.SupportLevelId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.CreatedFromId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.CompletedById).OnDelete(DeleteBehavior.SetNull);
         });
         model.Entity<ProjectPhaseLink>(e =>
@@ -256,6 +259,16 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
         {
             e.HasKey(x => new { x.ProjectId, x.LookupId });
             e.HasOne<ProjectLookup>().WithMany().HasForeignKey(x => x.LookupId).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<ProjectLink>(e =>
+        {
+            e.HasKey(x => new { x.ProjectId, x.RelatedProjectId });
+            e.Property(x => x.ProjectId).IsUnicode(false);
+            e.Property(x => x.RelatedProjectId).IsUnicode(false);
+            e.Property(x => x.CreatedById).IsUnicode(false);
+            // The other side's row: SQL Server allows one cascade path, so the backend deletes it.
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.RelatedProjectId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.SetNull);
         });
         model.Entity<ProjectSystem>(e =>
         {

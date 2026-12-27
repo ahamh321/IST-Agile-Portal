@@ -179,6 +179,12 @@ export const AR: Translations = {
     systemCount: {
       other: 'الأنظمة: {count}',
     },
+    subprojectCount: {
+      other: 'المشاريع الفرعية: {count}',
+    },
+    relatedCount: {
+      other: 'المشاريع المرتبطة: {count}',
+    },
     goLive: 'تاريخ الإطلاق المستهدف',
     noGoLive: 'غير مجدول',
     upcomingGoLive: 'إطلاق قريب',
@@ -242,6 +248,17 @@ export const AR: Translations = {
       joinedOn: 'تاريخ الانضمام إلى المشروع',
       teamDates: 'تاريخ انضمام كل عضو',
       teamDatesHint: 'عند تركه فارغًا يُستخدم تاريخ اليوم للأعضاء الجدد.',
+      related: 'المشاريع المرتبطة',
+      relatedHint:
+        'مشاريع مرتبطة بهذا المشروع، بخلاف المشاريع الفرعية. الربط في الاتجاهين: يظهر هذا المشروع في المشروع المرتبط أيضًا.',
+      noRelated: 'لا توجد مشاريع مرتبطة.',
+      relatedSearch: 'البحث في المشاريع',
+      relatedNoMatch: 'لا توجد مشاريع مطابقة.',
+      relatedCompleted: 'مكتمل',
+      newRelated: 'إنشاء مشروع مرتبط جديد',
+      relatedCreate: 'إنشاء وربط',
+      relatedCreating: 'جارٍ الإنشاء…',
+      relatedCreated: 'تم إنشاء {name} وربطه بهذا المشروع.',
     },
   },
   menu: {
@@ -479,6 +496,7 @@ export const AR: Translations = {
       phase: 'المرحلة',
       phases: 'المراحل',
       parentProject: 'مشروع فرعي من',
+      relatedProjects: 'المشاريع المرتبطة',
       managementLevel: 'مستوى الإدارة',
       supportLevel: 'مستوى الدعم',
       programmes: 'البرامج',
@@ -2013,6 +2031,9 @@ export const AR: Translations = {
       'لا يمكن جعل هذا المشروع مشروعًا فرعيًا للمشروع المختار. يرجى اختيار مشروع رئيسي نشط ليس مشروعًا فرعيًا.',
     'project-has-subprojects':
       'لهذا المشروع مشاريع فرعية، لذا لا يمكن حذفه. يمكن أرشفته بدلًا من ذلك.',
+    'related-invalid':
+      'لا يمكن ربط هذا المشروع: قد يكون هو نفس المشروع، أو مشروعه الرئيسي أو الفرعي، أو مؤرشفًا أو مكتملًا.',
+    'too-many-related': 'يمكن أن يكون للمشروع 20 مشروعًا مرتبطًا على الأكثر.',
     'task-dates-invalid': 'لا يمكن أن يكون تاريخ البدء بعد تاريخ الاستحقاق.',
     'phone-required': 'يرجى إدخال رقم الهاتف.',
     'secondary-email-invalid': 'يرجى إدخال بريد إلكتروني إضافي صالح، مختلف عن بريد تسجيل الدخول.',

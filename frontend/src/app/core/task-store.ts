@@ -237,6 +237,14 @@ export class TaskStore {
   }
 
   /** A project's subprojects (archived ones included), by name. */
+  /** Its related projects (two-way links apart from subprojects), A to Z. */
+  relatedProjectsOf(projectId: string): Project[] {
+    const ids = new Set(this.project(projectId)?.relatedIds ?? []);
+    return this.projects()
+      .filter((project) => ids.has(project.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   subprojectsOf(projectId: string): Project[] {
     return this.projects()
       .filter((project) => project.parentId === projectId)
@@ -646,13 +654,13 @@ export class TaskStore {
 
   async createProject(input: NewProjectInput): Promise<Project> {
     const project = await this.api.createProject(input);
-    this.patch({ projects: [...this.projects(), project] });
+    this.patch({ projects: withRelatedSides([...this.projects(), project], project) });
     return project;
   }
 
   async updateProject(projectId: string, input: ProjectInput): Promise<Project> {
     const project = await this.api.updateProject(projectId, input);
-    this.patch({ projects: replace(this.projects(), project) });
+    this.patch({ projects: withRelatedSides(replace(this.projects(), project), project) });
     return project;
   }
 
@@ -1195,4 +1203,26 @@ function upsert<T extends { id: string }>(list: T[], items: readonly T[]): T[] {
     return item ?? existing;
   });
   return [...updated, ...byItemId.values()];
+}
+
+/**
+ * Links are two-way: after a project is saved, the other projects list it exactly when it lists
+ * them (the API changed their side too). The store holds only projects this person sees, and the
+ * saved project's links are filtered the same way, so this matches the server.
+ */
+function withRelatedSides(projects: readonly Project[], saved: Project): Project[] {
+  const linked = new Set(saved.relatedIds);
+  return projects.map((project) => {
+    if (project.id === saved.id) return project;
+    const has = project.relatedIds.includes(saved.id);
+    if (has === linked.has(project.id)) return project;
+    return {
+      ...project,
+      relatedIds: has
+        ? project.relatedIds.filter((id) => id !== saved.id)
+        : [...project.relatedIds, saved.id],
+      // Unlinked: it no longer counts as created from the saved project.
+      createdFromId: has && project.createdFromId === saved.id ? null : project.createdFromId,
+    };
+  });
 }

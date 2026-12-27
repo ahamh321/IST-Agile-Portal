@@ -392,6 +392,14 @@ export class DataExport {
         header: 'parentProject',
         value: (project) => (project.parentId ? store.projectName(project.parentId) : null),
       },
+      {
+        header: 'relatedProjects',
+        value: (project) =>
+          store
+            .relatedProjectsOf(project.id)
+            .map((related) => related.name)
+            .join(this.t('dataExport.separator')) || null,
+      },
       { header: 'description', width: LONG_TEXT, value: (project) => project.description || null },
       {
         header: 'startDate',

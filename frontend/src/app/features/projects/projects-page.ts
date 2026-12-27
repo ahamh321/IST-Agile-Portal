@@ -46,6 +46,23 @@ interface ProjectCard {
   done: number;
   /** All its tasks, done and rejected ones included. */
   total: number;
+  /** The projects shown under this one instead of on their own card (see shownUnder()). */
+  nested: Project[];
+  /** Its subprojects, and the related projects created from it, that this person sees. */
+  subprojectCount: number;
+  relatedCount: number;
+}
+
+/**
+ * The project this one is shown under on the Projects page: its main project, or the project it
+ * was created from as a related project while they're still linked. Null for a project of its own.
+ */
+function shownUnder(project: Project): string | null {
+  if (project.parentId) return project.parentId;
+  if (project.createdFromId && project.relatedIds.includes(project.createdFromId)) {
+    return project.createdFromId;
+  }
+  return null;
 }
 
 /**
@@ -83,7 +100,8 @@ export class ProjectsPage {
 
   /**
    * Projects that take new work, and archived or completed ones only while they still have open tasks. Those being worked
-   * on now come first, then the ones with the most open tasks.
+   * on now come first, then the ones with the most open tasks. Subprojects and the related projects created from a project
+   * go under that project's card, not on cards of their own, unless its card isn't shown.
    */
   private readonly cards = computed<ProjectCard[]>(() => {
     const now = this.clock.now();
@@ -100,8 +118,8 @@ export class ProjectsPage {
       if (list) list.push(task);
       else tasksByProject.set(task.projectId, [task]);
     }
-    return this.store
-      .ownProjects()
+    const own = this.store.ownProjects();
+    const all = own
       .map((project) => {
         const tasks = tasksByProject.get(project.id) ?? [];
         const open = tasks.filter((task) => !isFinal(task));
@@ -123,15 +141,37 @@ export class ProjectsPage {
           waiting: open.filter((task) => task.status !== 'in-progress').sort(inOrder),
           done: tasks.filter((task) => task.status === 'done').length,
           total: tasks.length,
+          nested: [] as Project[],
+          subprojectCount: own.filter((p) => p.parentId === project.id).length,
+          relatedCount: own.filter((p) => !p.parentId && shownUnder(p) === project.id).length,
         };
       })
-      .filter((card) => takesNewWork(card.project) || openCount(card) > 0)
-      .sort(
-        (a, b) =>
-          b.working.length - a.working.length ||
-          openCount(b) - openCount(a) ||
-          a.project.name.localeCompare(b.project.name),
-      );
+      .filter((card) => takesNewWork(card.project) || openCount(card) > 0);
+    const byId = new Map(all.map((card) => [card.project.id, card]));
+    /** The card a project goes under: the top of its chain that has a card, or its own. */
+    const home = (card: ProjectCard): ProjectCard => {
+      let found = card;
+      const seen = new Set<string>([card.project.id]);
+      for (let id = shownUnder(card.project); id && !seen.has(id);) {
+        seen.add(id);
+        const next = byId.get(id);
+        if (next) found = next;
+        id = next ? shownUnder(next.project) : null;
+      }
+      return found;
+    };
+    const top: ProjectCard[] = [];
+    for (const card of all) {
+      const under = home(card);
+      if (under === card) top.push(card);
+      else under.nested.push(card.project);
+    }
+    return top.sort(
+      (a, b) =>
+        b.working.length - a.working.length ||
+        openCount(b) - openCount(a) ||
+        a.project.name.localeCompare(b.project.name),
+    );
   });
 
   protected readonly visible = computed(() => {
@@ -142,12 +182,14 @@ export class ProjectsPage {
     const openOnly = this.openOnly();
     return this.cards().filter(
       (card) =>
-        (search === '' || card.project.name.toLowerCase().includes(search)) &&
+        (search === '' ||
+          [card.project, ...card.nested].some((p) => p.name.toLowerCase().includes(search))) &&
         (product === '' ||
           card.project.productId === product ||
           card.project.systemIds.includes(product)) &&
         (client === '' || card.project.clientId === client) &&
-        (member === '' || card.project.memberIds.includes(member)) &&
+        (member === '' ||
+          [card.project, ...card.nested].some((p) => p.memberIds.includes(member))) &&
         (!openOnly || openCount(card) > 0),
     );
   });

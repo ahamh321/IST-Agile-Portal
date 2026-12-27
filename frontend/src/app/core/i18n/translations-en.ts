@@ -181,6 +181,14 @@ export const EN = {
       one: '{count} system',
       other: '{count} systems',
     },
+    subprojectCount: {
+      one: '{count} subproject',
+      other: '{count} subprojects',
+    },
+    relatedCount: {
+      one: '{count} related project',
+      other: '{count} related projects',
+    },
     goLive: 'Target Go-Live',
     noGoLive: 'Not scheduled',
     upcomingGoLive: 'Upcoming Go-Live',
@@ -247,6 +255,17 @@ export const EN = {
       joinedOn: 'Joined the project',
       teamDates: 'When each member joined',
       teamDatesHint: 'Leave empty to use today’s date for new members.',
+      related: 'Related projects',
+      relatedHint:
+        'Projects linked to this one, apart from subprojects. Links go both ways: a linked project lists this one too.',
+      noRelated: 'No related projects.',
+      relatedSearch: 'Search projects',
+      relatedNoMatch: 'No projects match.',
+      relatedCompleted: 'Completed',
+      newRelated: 'Create a new related project',
+      relatedCreate: 'Create and link',
+      relatedCreating: 'Creating…',
+      relatedCreated: '{name} was created and linked to this project.',
     },
   },
   menu: {
@@ -487,6 +506,7 @@ export const EN = {
       phase: 'Phase',
       phases: 'Phases',
       parentProject: 'Subproject of',
+      relatedProjects: 'Related projects',
       managementLevel: 'Management level',
       supportLevel: 'Support level',
       programmes: 'Programmes',
@@ -1993,6 +2013,9 @@ export const EN = {
       'This project can’t be a subproject of the one chosen. Choose an active main project that isn’t itself a subproject.',
     'project-has-subprojects':
       'This project has subprojects, so it can’t be deleted. Archive it instead.',
+    'related-invalid':
+      'That project can’t be linked: it may be this project, its parent or subproject, or archived or complete.',
+    'too-many-related': 'A project can have at most 20 related projects.',
     'task-dates-invalid': 'The start date can’t be after the due date.',
     'phone-required': 'Please enter a phone number.',
     'secondary-email-invalid':

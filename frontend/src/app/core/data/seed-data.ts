@@ -401,6 +401,8 @@ function project(
     memberJoinedOn: {},
     completedAt: null,
     completedById: null,
+    relatedIds: [],
+    createdFromId: null,
   };
 }
 

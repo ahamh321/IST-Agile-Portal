@@ -2,6 +2,7 @@ import {
   ADMIN_ROLE,
   ORIGINAL_ADMIN_ID,
   Client,
+  MAX_RELATED_PROJECTS,
   PortalSettings,
   Priority,
   Product,
@@ -261,8 +262,18 @@ export class MockMasterData implements MasterDataApi {
       active: true,
       completedAt: null,
       completedById: null,
+      relatedIds: [],
+      createdFromId: null,
     };
     this.db.data.projects.push(project);
+    this.applyRelated(project, input.relatedIds);
+    // A new related project remembers the project it was created from, which it's linked to.
+    if (input.createdFromId) {
+      if (!project.relatedIds.includes(input.createdFromId)) {
+        throw new PortalApiError('related-invalid');
+      }
+      project.createdFromId = input.createdFromId;
+    }
     return this.db.saved(project);
   }
 
@@ -278,6 +289,7 @@ export class MockMasterData implements MasterDataApi {
     Object.assign(project, this.validProject(input, project), {
       active: input.active,
     });
+    this.applyRelated(project, input.relatedIds);
     return this.db.saved(project);
   }
 
@@ -340,6 +352,11 @@ export class MockMasterData implements MasterDataApi {
       data.dailyUpdates.some((item) => item.projectId === projectId);
     if (records) throw new PortalApiError('project-has-records');
     data.projects = data.projects.filter((project) => project.id !== projectId);
+    // Its links to related projects go from the other side too (they're not history).
+    for (const other of data.projects) {
+      other.relatedIds = other.relatedIds.filter((id) => id !== projectId);
+      if (other.createdFromId === projectId) other.createdFromId = null;
+    }
     data.requirements = data.requirements.filter((req) => req.projectId !== projectId);
     data.delays = data.delays.filter((delay) => delay.projectId !== projectId);
     for (const sop of data.sops) {
@@ -945,13 +962,58 @@ export class MockMasterData implements MasterDataApi {
   }
 
   /**
+   * Sets a project's related projects, on both sides. A subproject's link with its parent goes (the
+   * parent link shows it). Left out (undefined), the links stay. Links to projects this person
+   * can't see stay too, since they can't untick them.
+   */
+  private applyRelated(project: Project, given: readonly string[] | undefined): void {
+    const data = this.db.data;
+    const byId = (id: string) => data.projects.find((item) => item.id === id);
+    const unlink = (ids: readonly string[]) => {
+      project.relatedIds = project.relatedIds.filter((id) => !ids.includes(id));
+      // Without the link, neither was created from the other any more.
+      if (project.createdFromId && ids.includes(project.createdFromId))
+        project.createdFromId = null;
+      for (const id of ids) {
+        const other = byId(id);
+        if (!other) continue;
+        other.relatedIds = other.relatedIds.filter((item) => item !== project.id);
+        if (other.createdFromId === project.id) other.createdFromId = null;
+      }
+    };
+    if (project.parentId && project.relatedIds.includes(project.parentId))
+      unlink([project.parentId]);
+    if (given === undefined) return;
+    const ids = [...new Set(given.filter((id) => id !== ''))];
+    // Links to projects outside this person's view stay: they can't see them to untick them.
+    const hidden = project.relatedIds.filter((id) => !this.db.sees('projectIds', id));
+    const added = ids.filter((id) => !project.relatedIds.includes(id));
+    for (const id of added) {
+      if (!this.db.sees('projectIds', id) || relatedProblem(project, byId(id))) {
+        throw new PortalApiError('related-invalid');
+      }
+    }
+    const kept = [...new Set([...ids, ...hidden])];
+    if (kept.length > MAX_RELATED_PROJECTS) throw new PortalApiError('too-many-related');
+    unlink(project.relatedIds.filter((id) => !kept.includes(id)));
+    for (const id of added) {
+      project.relatedIds = [...project.relatedIds, id];
+      const other = byId(id)!;
+      other.relatedIds = [...other.relatedIds, project.id];
+    }
+  }
+
+  /**
    * A project's fields, checked: only `name` is required. Systems/product, main client, team,
    * phase, and targetGoLiveDate are all optional and editable later.
    */
   private validProject(
     input: NewProjectInput,
     current?: Project,
-  ): Omit<Project, 'id' | 'active' | 'completedAt' | 'completedById'> {
+  ): Omit<
+    Project,
+    'id' | 'active' | 'completedAt' | 'completedById' | 'relatedIds' | 'createdFromId'
+  > {
     const data = this.db.data;
     const name = uniqueName(data.projects, input.name, 'project-exists', current?.id ?? null);
 
@@ -1119,6 +1181,21 @@ export class MockMasterData implements MasterDataApi {
       memberJoinedOn,
     };
   }
+}
+
+/**
+ * Whether a new link from `project` to `other` is refused: a new link goes to an active, open
+ * project other than itself, its parent and its subprojects.
+ */
+function relatedProblem(project: Project, other: Project | undefined): boolean {
+  return (
+    !other ||
+    other.id === project.id ||
+    !other.active ||
+    other.completedAt !== null ||
+    other.id === project.parentId ||
+    other.parentId === project.id
+  );
 }
 
 const LOOKUP_KINDS: readonly ProjectLookup['kind'][] = [

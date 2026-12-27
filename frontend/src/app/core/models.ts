@@ -176,7 +176,20 @@ export interface Project {
   completedAt: string | null;
   /** Who marked it complete, or null. */
   completedById: string | null;
+  /**
+   * Its related projects: two-way links apart from subprojects (no hierarchy). If A lists B, B
+   * lists A. Never itself, its parent or its subprojects; at most MAX_RELATED_PROJECTS.
+   */
+  relatedIds: string[];
+  /**
+   * The project it was created from as a new related project (one of its relatedIds), or null. The
+   * Projects page shows it under that project. Cleared when their link is removed.
+   */
+  createdFromId: string | null;
 }
+
+/** The most related projects a project can have. */
+export const MAX_RELATED_PROJECTS = 20;
 
 /** The kinds of project lookup lists in Master data. */
 export type ProjectLookupKind = 'management-level' | 'support-level' | 'programme';

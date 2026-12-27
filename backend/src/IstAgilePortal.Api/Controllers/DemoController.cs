@@ -73,7 +73,7 @@ public static class DemoImport
     [
         "ActivityAssignees", "ActivityMentions", "TaskActivities", "TaskAssignees", "TaskAttachments", "TaskWatchers", "TaskLinks", "TaskChecklistItems",
         "TaskTags", "TaskWorkRequests", "Notifications", "Tasks", "DailyUpdates", "ProjectDelays", "MeetingAttendees",
-        "Meetings", "SopRevisions", "SopSteps", "Sops", "Requirements", "Sprints", "ProjectMembers", "ProjectSystems",
+        "Meetings", "SopRevisions", "SopSteps", "Sops", "Requirements", "Sprints", "ProjectLinks", "ProjectMembers", "ProjectSystems",
         "ProjectPhaseLinks", "ProjectProgrammes", "Projects", "ProjectLookups", "ProjectPhases", "Clients",
         "PortalSettings", "Priorities", "TaskTypes", "Products", "WorkDays", "RolePermissions",
         "PermissionAuditLog", "UserPermissionOverrides", "LoginAttempts", "UserSessions", "Users", "Roles",
@@ -202,6 +202,17 @@ public static class DemoImport
             project.CompletedAt = dto.CompletedAt is { } completedAt ? Time(completedAt) : null;
             project.CompletedById = dto.CompletedAt is null ? null : dto.CompletedById;
         }
+        // Related projects, from both sides, once every project is in.
+        var projectIds = projects.Select(p => p.Id).ToHashSet();
+        foreach (var (project, dto) in projects.Zip(data.Projects))
+            project.CreatedFromId = dto.CreatedFromId is { } from && projectIds.Contains(from) && from != project.Id ? from : null;
+        var pairs = data.Projects.SelectMany(p => (p.RelatedIds ?? []).Where(id => id != p.Id && projectIds.Contains(id))
+                .SelectMany(id => new[] { (p.Id, id), (id, p.Id) }))
+            .Distinct();
+        db.ProjectLinks.AddRange(pairs.Select(pair => new ProjectLink
+        {
+            ProjectId = pair.Item1, RelatedProjectId = pair.Item2, CreatedAt = DateTime.UtcNow,
+        }));
         await db.SaveChangesAsync();
 
         // Tasks without their links to other tasks first, so the order they're inserted in doesn't matter.
